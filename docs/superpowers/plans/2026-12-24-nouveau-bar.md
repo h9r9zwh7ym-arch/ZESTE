@@ -23,15 +23,15 @@
 
 ## Review Focus
 
-1. Une sauvegarde de l'ancienne version (sans `S.bottles`, avec softs, identifiants inconnus, niveaux à 0) : tout est repris, rien n'est inventé. (Tâche 1)
-2. Un verre noté alors qu'il reste trop peu : jamais de niveau négatif, le verre est noté quand même, l'annulation rend exactement ce qui a été pris. (Tâche 2)
-3. Annuler après avoir corrigé le niveau à la main, ou après avoir retiré la bouteille : pas de dépassement de contenance, pas d'erreur. (Tâche 2)
-4. Nom de bouteille long ou contenant du HTML, texte « Très grand », écran de 320 px : rien ne déborde ni ne s'exécute. (Tâches 4 et 5)
-5. Un bar de 60 bouteilles, dont douze du même alcool : défilement fluide, rangées de six, réponse du magasin correcte. (Tâches 4 et 6)
+1. Une sauvegarde de l'ancienne version (sans `S.bottles`, avec softs, identifiants inconnus, niveaux à 0) : tout est repris, rien n'est inventé. (Task 1)
+2. Un verre noté alors qu'il reste trop peu : jamais de niveau négatif, le verre est noté quand même, l'annulation rend exactement ce qui a été pris. (Task 2)
+3. Annuler après avoir corrigé le niveau à la main, ou après avoir retiré la bouteille : pas de dépassement de contenance, pas d'erreur. (Task 2)
+4. Nom de bouteille long ou contenant du HTML, texte « Très grand », écran de 320 px : rien ne déborde ni ne s'exécute. (Tasks 4 et 5)
+5. Un bar de 60 bouteilles, dont douze du même alcool : défilement fluide, rangées de six, réponse du magasin correcte. (Tasks 4 et 6)
 
 ---
 
-### Tâche 1 : La cave
+### Task 1 : La cave
 
 **Files:** Create `src/facade/cave.js`, `tests/features/cave_test.js` ; Modify `src/ORDRE`, `src/versions/v120.js` (`sanitizeBackup` : garder `m`, `v`, `x` dans `hist`), `tests/wrappers.js`.
 
@@ -49,7 +49,7 @@
 - [ ] Écrire `cave.js`. Synchronisation dans `save` et `fixState` enveloppés : tout code neuf appelle `caveDerive(id)` après avoir changé une bouteille, donc une différence entre `S.stock` et le niveau déduit vient d'un ancien écran, qui a raison. `CAVE_HOLD` suspend cette règle pendant `logMade`.
 - [ ] Relancer → réussite, plus `storage_test`, `persist`, `robust_test`, `wrappers.js`. Commit.
 
-### Tâche 2 : Le journal
+### Task 2 : Le journal
 
 **Files:** Create `src/facade/journal.js`, `tests/features/verre_test.js` ; Modify `src/ORDRE`, `tests/features/bacmult_test.js` si besoin.
 
@@ -61,7 +61,7 @@
 
 Le reçu est une carte posée en bas, sans fond bloquant : elle part quand on touche ailleurs. Bouteilles dont le niveau descend, « Reste 12 verres », − et +, bouteille voisine du même type au toucher, « Annuler ».
 
-### Tâche 3 : Les dessins, la police, les couleurs
+### Task 3 : Les dessins, la police, les couleurs
 
 **Files:** Create `src/facade/dessins.js`, `src/facade.css`, `src/donnees/variantes.js`, `assets/fonts/monasans.woff2`, `assets/fonts/MonaSans-OFL.txt`, `tests/features/dessins_test.js` ; Modify `build.sh`, `src/ORDRE`, `tests/contrast.js`.
 
@@ -70,17 +70,17 @@ Le reçu est une carte posée en bas, sans fond bloquant : elle part quand on to
 - [ ] Test : chaque ingrédient suivi a un dessin propre (`btSVG` non vide, identifiants SVG uniques dans la page), chaque recette a un verre ; texte noir ou blanc sur `fondDe(col)` ≥ 4,5:1 pour toutes les couleurs de recettes et de bouteilles, dans les deux thèmes ; `ficheDe` ne pointe que vers des recettes existantes, jamais vers une création ; les glyphes œ ’ « » € ‰ − ½ ¼ ¾ ≈ × … ont une largeur non nulle dans la police.
 - [ ] Échec, portage depuis les essais, réussite. Commit.
 
-### Tâche 4 : L'écran Bar
+### Task 4 : L'écran Bar
 
 **Files:** Create `src/facade/bar.js`, `tests/features/facade_bar_test.js` ; Modify `src/facade.css`, `src/ORDRE`, `tests/features/{bar_test,hick_test,levels_test,gestures_test,v142_test,v143_test,landscape_test,hier_test}.js`, `tests/wrappers.js`.
 
-**Interfaces — Consumes:** tâches 1 à 3. **Produces:** `vBar(): string`, `fbSel(uOuId)`, `fbClear()`, `fbFaisables(): [recette]` (une par fiche, sans création), `fbAvec(ids): [recette]`, `fbPaint()`.
+**Interfaces — Consumes:** tasks 1 à 3. **Produces:** `vBar(): string`, `fbSel(uOuId)`, `fbClear()`, `fbFaisables(): [recette]` (une par fiche, sans création), `fbAvec(ids): [recette]`, `fbPaint()`.
 
 - [ ] Test à 390 × 844 : une bouteille par `S.bottles`, six par rangée ; titre = `fbFaisables().length` ; deux gins côte à côte, nom et « Gin » ; toucher → panneau à la couleur, « Encore N verres » = `caveGlasses`, réglette qui change `q` au centilitre et « Annuler » à zéro ; « Sec » en premier, puis seulement des cocktails faisables contenant ce type ; deuxième bouteille → intersection ; autre gin → remplace ; × ou nouveau toucher → repos ; ce que la bouteille touchée cache est ramené au-dessus du panneau ; silhouettes « +N » = `bottleRecs()` ; pastille « 1 j » = `keepLeft` ; commandes hors bouteilles et verres ≤ 12.
 - [ ] Test des cas limites : nom de 40 caractères et `<img onerror>` ; 320 px et texte 1.3 : aucun débordement horizontal ; 60 bouteilles ; bar vide → invitation à ajouter ; paysage.
 - [ ] Échec, écriture, réussite ; adapter les tests listés en gardant leur intention. Captures clair et sombre comparées à la maquette. Commit.
 
-### Tâche 5 : Ajouter, la fiche d'une bouteille, « Je me sers »
+### Task 5 : Ajouter, la fiche d'une bouteille, « Je me sers »
 
 **Files:** Modify `src/facade/bar.js`, `src/facade/journal.js`, `src/facade.css` ; Test `tests/features/ajout_test.js`.
 
@@ -89,7 +89,7 @@ Le reçu est une carte posée en bas, sans fond bloquant : elle part quand on to
 - [ ] Test : « + » → taper « hendri » → une touche → `S.bottles` +1, nom « Hendrick’s », type gin, pleine ; champ jamais recréé pendant la frappe ; un deuxième gin s'ajoute de la même façon ; softs et frais basculent ; lien vers les basiques ; fiche : renommer, 35/50/70/75/100 cl (le reste est borné), prix repris par `costOf`, « J'en ai racheté une », « Retirer » avec Annuler, lien vers `ingSheet` ; « Je me sers » → un verre → noté en deux touches depuis le Bar, reçu visible ; les plus fréquents d'abord.
 - [ ] Échec, écriture, réussite, commit.
 
-### Tâche 6 : Au magasin et les idées d'achat
+### Task 6 : Au magasin et les idées d'achat
 
 **Files:** Create `src/facade/magasin.js`, `tests/features/magasin_test.js` ; Modify `src/versions/v137.js` (réglage dans « Mon bar »), `src/facade/bar.js`.
 
@@ -98,7 +98,7 @@ Le reçu est une carte posée en bas, sans fond bloquant : elle part quand on to
 - [ ] Test : gin à 19 verres dans deux bouteilles → « Pas besoin, encore 19 verres dans 2 bouteilles » ; 1 verre → « Rachète, il reste 1 verre » ; vide → « Rachète, c’est vide » ; jamais eu → « Tu n’en as pas » (et « +N » si les idées sont actives) ; seuils 2 et 4 ; taper « whisky » donne bourbon, scotch, rye, irlandais ; « Racheté » : vide → pleine, entamée → neuve à côté ; réglage coupé → plus aucun « +N » dans le Bar, l'ajout ni le magasin ; réglage conservé au rechargement et dans une sauvegarde.
 - [ ] Échec, écriture, réussite, commit.
 
-### Tâche 7 : La fiche recette
+### Task 7 : La fiche recette
 
 **Files:** Create `src/facade/recette.js`, `tests/features/recette_test.js` ; Modify `src/facade.css`, tests qui lisent l'ancienne fiche (via `recPlus`).
 
@@ -107,14 +107,14 @@ Le reçu est une carte posée en bas, sans fond bloquant : elle part quand on to
 - [ ] Test sur toutes les recettes : aucune erreur, chaque ingrédient et chaque étape de `buildSteps` présents, doses = `fmtQ` × verres ; contraste du texte ≥ 4,5:1 ; manque signalé avec le remplacement proposé ; cœur, « Je me sers », « Préparer » toujours visibles ; « En savoir plus » ouvre `recPlus` ; créations marquées « à tester » ; 320 px et texte 1.3 sans débordement.
 - [ ] Échec, écriture, réussite, commit.
 
-### Tâche 8 : Le reste de l'app
+### Task 8 : Le reste de l'app
 
 **Files:** Modify `src/facade.css` (couleurs neutres et police pour les autres onglets), `build.sh` (theme-color blanc et noir), `src/versions/v188.js` (`no-in` gardé jusqu'à la fermeture), `src/versions/v127.js` et `v185.js` (l'accueil ne retient plus), `tests/features/{splash_test,wave_test}.js`.
 
 - [ ] Test : à « Préparer », l'opacité de l'écran ne redescend jamais pendant 1,5 s ; à l'ouverture, le Bar répond à une touche en moins de 700 ms ; contraste des 12 vues ; `wave_test` ne dépend plus de la date.
 - [ ] Échec, écriture, réussite, commit.
 
-### Tâche 9 : Vérifier et livrer à l'essai
+### Task 9 : Vérifier et livrer à l'essai
 
 - [ ] `APP_VERSION` 2.0 et `CACHE`, `HANDOFF.md` (une entrée, avec ce qui remplace « garder le design »), `CARTE.md`.
 - [ ] `sh tests/all.sh` complet, WebKit si possible, parcours et captures iPhone clair, sombre, grand texte, paysage, mouvement réduit.
