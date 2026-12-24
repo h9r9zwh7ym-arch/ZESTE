@@ -94,7 +94,8 @@ require('../page.js')("Écran Bar",async({page,ok,eq})=>{
     await p.click('#v-bar .fb-v[data-a="fbsec"]'); await p.waitForTimeout(900);
     eq(await p.evaluate(()=>[S.bottles.find(b=>b.u==="b2").q,S.drinks.length,document.querySelector('#v-bar .fb-b[data-id="gin"] .av').dataset.u]),[170,1,"b2"],"« Sec » : 4 cl de moins, la bouteille passe devant");
     ok(await p.evaluate(()=>Math.abs(+document.querySelector('#v-bar .fb-b[data-id="gin"] .av .niv').style.transform.match(/([\d.]+)px/)[1]-btY(BT_FORMES[btHabit("gin","Bombay Sapphire").sh],170/700))<.2),"niveau dessiné après le verre");
-    // une recette s'ouvre depuis le panneau, et le panneau est toujours là au retour
+    // une recette s'ouvre depuis le panneau (le reçu part dès qu'on touche ailleurs), et le panneau est toujours là au retour
+    await p.click('#v-bar h1'); await p.waitForTimeout(350);
     await p.click('#v-bar .fb-v[data-id="gin_tonic"]'); await p.waitForTimeout(500); ok(await p.evaluate(()=>SHEETS.length===1&&SHEETS[0].recId==="gin_tonic"),"la recette ne s’ouvre pas"); await p.evaluate(()=>closeAll()); await p.waitForTimeout(600); ok(await p.evaluate(()=>/Gin/.test((document.querySelector('#v-bar .fb-co h2')||{}).textContent)),"retour de la recette : panneau perdu");
     await p.evaluate(()=>fbClear()); await p.waitForTimeout(400);
     // ---------- 5. ce que le panneau cacherait remonte au-dessus ----------

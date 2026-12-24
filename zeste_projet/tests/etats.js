@@ -8,5 +8,9 @@ module.exports={
     ["aujourd’hui",()=>switchTab("today")],["cocktails",()=>switchTab("cocktails")],["bar",()=>switchTab("bar")],["labo",()=>switchTab("labo")],["profil",()=>switchTab("profil")],
     ["fiche",()=>recSheet("negroni")],
     ["bar, une bouteille",()=>{ closeAll(); switchTab("bar"); fbSel("campari"); }],["bar, une pile",()=>{ fbClear(); fbSel("gin"); }],["bar, deux bouteilles",()=>fbSel("campari")],
-    ["bar, à finir",()=>{ fbClear(); fbSel("prosecco"); }],["bar, vide",()=>{ fbClear(); fbSel("cognac"); }],["bar, soft",()=>{ fbClear(); fbSel("tonic"); }],["bar, idée d’achat",()=>{ fbClear(); document.querySelector('#v-bar [data-a="fbidee"]').click(); }]
+    ["bar, à finir",()=>{ fbClear(); fbSel("prosecco"); }],["bar, vide",()=>{ fbClear(); fbSel("cognac"); }],["bar, soft",()=>{ fbClear(); fbSel("tonic"); }],["bar, idée d’achat",()=>{ fbClear(); document.querySelector('#v-bar [data-a="fbidee"]').click(); }],
+    ["ajouter",()=>{ fbClear(); addSheet(); }],["ajouter, recherche",()=>{ const i=document.getElementById("aq"); i.value="gin"; i.oninput(); }],["ajouter, inconnu",()=>{ const i=document.getElementById("aq"); i.value="zzz"; i.oninput(); }],
+    ["bouteille personnalisée",()=>{ closeAll(); persoSheet("Gin du Valais"); }],["bouteille sans alcool choisi",()=>{ closeAll(); persoSheet(""); document.getElementById("pa").value="400"; document.getElementById("pa").dispatchEvent(new Event("input",{bubbles:true})); }],
+    ["fiche d’une bouteille",()=>{ closeAll(); btSheet("g3"); }],["fiche d’une bouteille à finir",()=>{ closeAll(); btSheet(caveOf("prosecco")[0].u); }],["fiche d’un alcool",()=>{ closeAll(); ingSheet("gin"); }],
+    ["je me sers",()=>{ closeAll(); servirSheet(); }],["reçu d’un cocktail",()=>{ closeAll(); recuShow(servirCocktail("negroni")); }],["reçu d’un verre sec",()=>recuShow(servirSec("g3"))]
   ]};

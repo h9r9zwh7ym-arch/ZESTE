@@ -53,7 +53,7 @@
 .fb-bas>*{pointer-events:auto}
 .fb-bas::after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;height:35px;background:var(--fb-fond)}
 .fb-re{margin:0 8px 8px}
-.fb-go{width:100%;min-height:54px;border-radius:27px;background:var(--fb-jaune);color:#000;font-size:1rem;font-weight:700}
+.fb-go{display:grid;place-items:center;width:100%;min-height:54px;border-radius:27px;background:var(--fb-jaune);color:#000;font-size:1rem;font-weight:700;text-align:center;cursor:pointer}
 .fb-go:active{transform:scale(.985)}
 .fb-co{position:relative;margin:0 8px 8px;border-radius:30px;background:var(--fo);transition:background-color .3s}
 .fb-co.neuf{animation:fb-monte .34s cubic-bezier(.2,.9,.3,1)}
@@ -86,7 +86,7 @@
 .fb-l i::after{content:"";position:absolute;top:-7px;left:clamp(0px,calc(var(--q) - 13px),calc(100% - 26px));width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.35);transition:transform .15s}
 .fb-l.tenu i::after{transform:scale(1.16)}
 .fb-l input:focus-visible+i{outline:3px solid currentColor;outline-offset:9px}
-#v-bar.tire .niv{transition:none}
+.fb-tire .niv{transition:none}
 .fb-vs,.fb-us{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
 .fb-vs::-webkit-scrollbar,.fb-us::-webkit-scrollbar{display:none}
 .fb-vs{padding:6px 10px 16px}
@@ -123,3 +123,127 @@
 }
 @media (orientation:landscape) and (max-height:540px){.fb-bas{padding-top:6px}.fb:has(.fb-co:not(.part)) .fb-h{visibility:hidden}}
 @media (min-width:1000px) and (min-height:541px){.fb-bas{align-self:start;top:calc(84rem / 17);bottom:auto;padding-top:34px}}
+
+/* ---------- les feuilles de la façade (facade/ajout.js, facade/servir.js) : même fond nu, mêmes cases que le Bar ---------- */
+.sheet.fa{background:var(--fb-fond);color:var(--fb-tx);font-family:var(--fb-police);line-height:1.3;border-radius:30px 30px 0 0;--fb-bh:calc(90rem / 17)}
+.fa .sheet-head{height:66px;justify-content:flex-start;padding-left:20px}
+.fa .sheet-head.titled{background:var(--fb-fond)}
+.fa .sheet-head::before{top:7px;background:var(--fb-tx);opacity:.22}
+.fa .sheet-head .st{max-width:calc(100% - 64px);margin-top:12px;font-size:calc(27rem / 17);font-weight:720;font-stretch:108%;letter-spacing:-.022em}
+.fa .sheet-head .sr{top:16px;right:8px;height:44px}
+.fa .sheet-head .fb-x{margin:0}
+.fa .sheet-head.scrolled{box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.fa .sheet-body{margin-top:66px;padding-top:0;-webkit-user-select:none;user-select:none}
+.fa .sheet-body p,.fa .sheet-body h2,.fa .sheet-body h3{margin:0}
+.fa .sheet-foot{padding:10px 8px calc(8px + env(safe-area-inset-bottom,0px));background:var(--fb-fond);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+.fa-q{position:sticky;top:0;z-index:4;display:flex;align-items:center;padding:0 16px 8px;background:var(--fb-fond)}
+.fa-q label{flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:50px;padding:0 48px 0 16px;border-radius:25px;background:var(--fb-s1)}
+.fa-q label svg{flex:none;opacity:.6}
+.fa-q input{flex:1;min-width:0;height:100%;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:1rem;font-weight:500;outline:0;-webkit-appearance:none;appearance:none}
+.fa-q input::placeholder,.pe-i::placeholder{color:var(--fb-doux);opacity:1}
+.fa-q input::-webkit-search-cancel-button{display:none}
+.fa-q label:focus-within{box-shadow:inset 0 0 0 2px var(--fb-tx)}
+.fa-q .fb-x{position:absolute;right:19px;top:3px;margin:0}
+.fa-q .fb-x[hidden]{display:none}
+.fa-h{padding:20px 20px 10px;font-size:calc(18rem / 17);line-height:1.2;font-weight:720}
+.fa-q+div>.fa-h:first-child{padding-top:10px}
+.fa-p{padding:0 20px 12px;font-size:calc(15rem / 17);font-weight:500;color:var(--fb-doux)}
+.fa .fb-g{padding-bottom:4px}
+.fa .fb-as{padding:18px 14px 8px}
+.fa-lien{flex:1 1 100%;order:9;min-height:44px;font-size:calc(15rem / 17);font-weight:500;color:var(--fb-doux)}
+.fa-moi{flex-basis:100%;overflow-wrap:anywhere;padding:10px 18px}
+.aj-b{position:absolute;z-index:1;top:0;left:calc(50% + 6px);min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--fb-tx);color:var(--fb-fond);box-shadow:0 0 0 2px var(--fb-fond);display:grid;place-items:center;font-size:calc(13rem / 17);font-weight:700}
+.fa .fb-b[aria-pressed=true] .fb-d{transform:none}
+.fa .fb-b[aria-pressed=true] .fb-n{background:none;color:inherit}
+.fa .fb-b:active .fb-d{transform:scale(1.08)}
+.aj.neuf .fb-d{animation:aj-saut .42s cubic-bezier(.3,1.4,.5,1)}
+.aj.neuf .aj-b{animation:aj-pop .34s .08s cubic-bezier(.3,1.7,.5,1) backwards}
+@keyframes aj-saut{35%{transform:translateY(-13px) scale(1.06)}}
+@keyframes aj-pop{from{transform:scale(0)}}
+/* la bouteille que Zeste ne connaît pas */
+.pe-c{display:flex;align-items:center;margin:2px 12px 0;min-height:calc(168rem / 17);border-radius:30px;background:var(--fo);transition:background-color .3s}
+.pe-c .fb-cb{align-self:stretch}
+.pe-c .fb-cb svg{bottom:12px;height:calc(146rem / 17);width:calc(63rem / 17)}
+.pe-c .fb-ci{padding:14px 14px 14px 0}
+.pe-al{padding:4px 12px 2px}
+.pe-l{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 16px}
+.pe-al+.pe-l{padding-top:12px}
+.pe-b{flex:0 0 auto;min-width:54px;height:46px;padding:0 15px;border-radius:23px;background:var(--fb-s1);font-size:calc(16rem / 17);font-weight:600}
+.pe-b[aria-pressed=true]{background:var(--fb-jaune);color:#000}
+.pe-b:disabled{opacity:.4}
+.pe-i{width:100%;height:50px;padding:0 18px;border:0;border-radius:25px;background:var(--fb-s1);color:inherit;font:inherit;font-size:1rem;font-weight:500;outline:0;-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text}
+.pe-i.court{width:calc(88rem / 17);height:46px}
+.pe-i:focus{box-shadow:inset 0 0 0 2px var(--fb-tx)}
+.pe-v{gap:7px}
+.pe-v .pe-b{min-width:calc(48rem / 17);padding:0 9px}
+.pe-v .pe-i.court{flex:1 1 calc(74rem / 17);min-width:0;padding:0 14px}
+.pe-p{margin-left:-2px;font-size:1rem;font-weight:600}
+.pe-d{flex:1 1 calc(170rem / 17);font-size:calc(14rem / 17);line-height:1.25;color:var(--fb-doux)}
+.pe-d.faux{color:var(--fb-alerte);font-weight:600}
+.pe-s{position:relative;display:flex;align-items:center;height:46px;border-radius:23px;background:var(--fb-s1);max-width:100%}
+.pe-s select{height:100%;max-width:100%;padding:0 42px 0 18px;border:0;border-radius:23px;background:none;color:inherit;font:inherit;font-size:calc(16rem / 17);font-weight:600;-webkit-appearance:none;appearance:none}
+.pe-s select option,.pe-s select optgroup{color:#000;background:#fff}
+.pe-s .fb-va{position:absolute;right:18px;transform:rotate(90deg);pointer-events:none}
+.pe-s:focus-within{box-shadow:0 0 0 2px var(--fb-tx)}
+.fa .fb-go[aria-disabled=true]{background:var(--fb-s1);color:var(--fb-doux)}
+/* la fiche d'une bouteille */
+.bts .sheet-body{margin-top:0}
+.bts .sheet-head{background:none}
+.bt-h{padding:44px 0 20px;background:var(--fo)}
+.bt-h .fb-ct{min-height:calc(206rem / 17);padding:0 16px 0 0;align-items:center}
+.bt-h .fb-cb{align-self:stretch;width:calc(132rem / 17)}
+.bt-h .fb-cb svg{left:calc(26rem / 17);height:calc(202rem / 17);width:calc(87rem / 17)}
+.bt-h .fb-ci h2{font-size:calc(31rem / 17)}
+.bt-h .fb-l{margin:14px 24px 0}
+.bt-d{margin:0;padding:10px 20px 0}
+.bt-d>div,.bt-p{display:flex;align-items:center;gap:8px;min-height:46px;font-size:1rem}
+.bt-d dt,.bt-p label{flex:1;color:var(--fb-doux);font-weight:500}
+.bt-d dd{margin:0;font-weight:600;text-align:right}
+.bt-p{padding:4px 20px 0}
+.bt-p .pe-i{text-align:right}
+.bt-r{padding:8px 0 10px}
+.bt-r button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:0 20px;font-size:1rem;font-weight:600;text-align:left}
+.bt-r .rouge{color:var(--fb-alerte)}
+.bt-li>svg:first-child{flex:none;height:46px;width:auto}
+.fb-u .fb-va{width:7px;height:11px;margin-left:5px;opacity:1}
+.fb-u .fb-go2{color:inherit;opacity:.75}
+/* je me sers */
+.fa-v{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(84rem / 17),1fr));row-gap:16px;padding:0 10px}
+.fa-v .fb-v{width:auto}
+#sq-res .fb-us+.fa-v{padding-top:18px}
+/* le reçu : posé par-dessus, à la couleur du verre, il s'en va dès qu'on touche ailleurs */
+#recu{position:fixed;z-index:90;left:8px;right:8px;bottom:calc(64px + env(safe-area-inset-bottom,0px));max-width:480px;margin:0 auto;padding:16px 0 14px;border-radius:30px;background:var(--fo);color:var(--fb-tx);font-family:var(--fb-police);line-height:1.3;box-shadow:0 0 0 6px var(--fb-fond);-webkit-user-select:none;user-select:none;transition:background-color .3s}
+#recu.on{animation:fb-monte .34s cubic-bezier(.2,.9,.3,1)}
+#recu.part{visibility:hidden;pointer-events:none;transform:translateY(40px);opacity:0;transition:transform .2s ease-in,opacity .2s,visibility 0s .2s}
+body.sheet-open #recu{bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+#recu h2,#recu p{margin:0}
+#recu .niv{transition:transform .95s cubic-bezier(.4,.1,.2,1) .26s}
+.rc-t{display:flex;align-items:center;padding:0 16px}
+.rc-t>div{min-width:0}
+.rc-g{flex:none;width:calc(62rem / 17)}
+.rc-g svg{height:calc(74rem / 17);width:calc(52.6rem / 17)}
+.rc-t h2{font-size:calc(25rem / 17);line-height:1.06;font-weight:720;font-stretch:108%;letter-spacing:-.022em;overflow-wrap:anywhere}
+.rc-t p,.rc-f{font-size:calc(16rem / 17);font-weight:500}
+.rc-a{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px 0}
+.rc-n{display:flex;align-items:center;border-radius:23px;background:var(--fb-voile)}
+.rc-n b{min-width:calc(66rem / 17);text-align:center;font-size:calc(16rem / 17);font-weight:700}
+.rc-p{width:48px;height:46px;display:grid;place-items:center;border-radius:23px;cursor:pointer}
+.rc-p:disabled{opacity:.3}
+#recu .fb-ac{flex:0 1 auto}
+#recu .rc-bs{padding:14px 14px 0}
+#recu .fb-u{width:calc(78rem / 17);cursor:default}
+#recu .fb-u[data-a]{cursor:pointer}
+#recu .fb-u .fb-d{height:calc(84rem / 17);width:calc(36.2rem / 17)}
+.rc-m{position:absolute;z-index:1;top:2px;left:calc(50% + 4px);height:20px;padding:0 6px;border-radius:10px;background:var(--fb-tx);color:var(--fb-fond);font-size:calc(12.5rem / 17);line-height:20px;font-weight:700;font-stretch:85%;white-space:nowrap}
+.rc-ch{display:inline-block;vertical-align:-2px;margin-left:4px}
+.rc-f{padding:10px 18px 0;font-weight:700}
+/* le message du bas : noir (gris foncé en sombre), l'action en jaune ; dans le Bar il se pose au-dessus de « Je me sers » */
+#toast{background:#000;color:#fff;font-family:var(--fb-police);font-size:calc(15rem / 17);line-height:1.25;border-radius:24px;padding:14px 20px}
+#toast .tbtn,:root:not([data-theme="light"]) #toast .tbtn,:root[data-theme="dark"] #toast .tbtn{color:#FFD63A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #toast{background:#2F2F34}}
+:root[data-theme="dark"] #toast{background:#2F2F34}
+body:not(.sheet-open):has(#v-bar.active) #toast{bottom:calc(132px + env(safe-area-inset-bottom,0px))}
+body:has(#recu.on) #toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 12px)}
+@media (orientation:landscape) and (max-height:540px),(min-width:1000px){#recu,body.sheet-open #recu{left:auto;right:12px;width:min(420px,calc(100% - 24px));bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+  body:not(.sheet-open):has(#v-bar.active) #toast{bottom:calc(20px + env(safe-area-inset-bottom,0px))}}
+@media (prefers-reduced-motion:reduce){.aj.neuf .fb-d,.aj.neuf .aj-b,#recu.on{animation:none}}

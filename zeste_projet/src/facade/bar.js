@@ -44,9 +44,9 @@ const fbLa=id=>{ const b=caveBy(FB.u[id]); return b&&b.id===id?b:caveActive(id)|
 
 // ---------- dessins : le niveau affiché part du dernier niveau vu, puis rejoint le vrai ----------
 function fbBt(b){ const k=b.q/b.v, a=FB.lv[b.u]; FB.vus.push([b.u,k]); return btSVG(b.id,a==null?k:a,{n:b.n})||omSVG(b.id); }
-function fbNiv(b,k){ const h=btHabit(b.id,b.n); if(h) document.querySelectorAll(`#v-bar [data-u="${CSS.escape(b.u)}"] .niv`).forEach(n=>{ n.style.transform=`translateY(${btY(BT_FORMES[h.sh],k).toFixed(1)}px)`; }); }
+function fbNiv(b,k){ const h=btHabit(b.id,b.n); if(h) document.querySelectorAll(`[data-u="${CSS.escape(b.u)}"] .niv`).forEach(n=>{ n.style.transform=`translateY(${btY(BT_FORMES[h.sh],k).toFixed(1)}px)`; }); }
 function fbAnime(){ const V=FB.vus.filter(([u,k])=>FB.lv[u]!=null&&FB.lv[u]!==k); FB.vus.forEach(([u,k])=>{ FB.lv[u]=k; }); FB.vus=[]; if(!V.length) return;
-  void document.getElementById("v-bar").offsetHeight; V.forEach(([u])=>{ const b=caveBy(u); if(b) fbNiv(b,b.q/b.v); }); }
+  void document.body.offsetHeight; V.forEach(([u])=>{ const b=caveBy(u); if(b) fbNiv(b,b.q/b.v); }); }
 
 // ---------- une place ----------
 const fbJ=l=>l==null?"":`<span class="fb-j">${l>0?l+" j":l?"!":"auj."}</span>`;
@@ -64,12 +64,13 @@ const fbIdee=b=>fbB("fbidee",b.id,{vide:1,d:omSVG(b.id),p:`<span class="fb-plus"
 const FB_X=`<button class="fb-x" data-a="fbclear" aria-label="Fermer"><svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3L17 17M17 3L3 17" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>`;
 const FB_PLUS=`<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2V18M2 10H18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>`;
 const FB_VA=`<svg class="fb-va" width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M2 2L8 8L2 14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const fbV=(r,s)=>`<button class="fb-v${s?" loin":""}" data-a="rec" data-id="${r.id}">${gvSVG(r)}<span>${esc(r.n)}</span>${s||r.cr?`<i>${esc(s||"à tester")}</i>`:""}</button>`;
+const fbV=(r,s,a)=>`<button class="fb-v${s?" loin":""}" data-a="${a||"rec"}" data-id="${r.id}">${gvSVG(r)}<span>${esc(r.n)}</span>${s||r.cr?`<i>${esc(s||"à tester")}</i>`:""}</button>`;
 const fbVs=h=>h?`<div class="fb-vs">${h}</div>`:"";
 const fbAc=(a,id,t)=>`<button class="fb-ac" data-a="${a}" data-id="${id}">${t}</button>`;
 // « Sec » : un verre de la bouteille choisie, sans rien
 const FB_VERRE={prosecco:"flute",champagne:"flute",prosecco_0:"flute"};
-const fbSec=b=>`<button class="fb-v" data-a="fbsec" data-u="${esc(b.u)}" aria-label="${ING[b.id].cat==="vin"?"Un verre":"Sec"}, ${fmtMl(secDose(b.id))}">${gvSVG({g:FB_VERRE[b.id]||(ING[b.id].cat==="vin"?"vin":"rocks"),ice:"none",col:btFond(b.id,b.n),gar:""})}<span>${ING[b.id].cat==="vin"?"Un verre":"Sec"}</span></button>`;
+const fbVerre=b=>gvSVG({g:FB_VERRE[b.id]||(ING[b.id].cat==="vin"?"vin":"rocks"),ice:"none",col:btFond(b.id,b.n),gar:""});
+const fbSec=b=>`<button class="fb-v" data-a="fbsec" data-u="${esc(b.u)}" aria-label="${ING[b.id].cat==="vin"?"Un verre":"Sec"}, ${fmtMl(secDose(b.id))}">${fbVerre(b)}<span>${ING[b.id].cat==="vin"?"Un verre":"Sec"}</span></button>`;
 const fbReglette=b=>`<div class="fb-l" data-u="${esc(b.u)}" style="--q:${(b.q/b.v*100).toFixed(1)}%"><input type="range" class="fb-ni" min="0" max="${b.v}" step="10" value="${b.q}" data-u="${esc(b.u)}" aria-label="Niveau, ${esc(caveLabel(b))}" aria-valuetext="${fmtMl(b.q)}"><i></i></div>`;
 const fbLigne=(b,plus)=>plus? fbVerres(caveSum(b.id),b.id)+(fbPleines(b.id).length>1?" dans "+fbPleines(b.id).length+" bouteilles":"") : fbVerres(b.q,b.id);
 // rien de faisable avec : ce à quoi il ne manque qu'une chose, et laquelle
@@ -88,9 +89,9 @@ function fbPanneau(){ const sel=FB.sel;
     return {col:btFond(id,""),html:fbTete(`<span>${on?dsSVG(id,1):omSVG(id)}</span>`,`<h2><button data-a="ing" data-id="${id}">${esc(caveType(id))}${FB_VA}</button></h2><p class="fb-tx">${on?"Tu en as":"Tu n’en as plus"}</p>`)
       +(on?fbRien(L.map(r=>fbV(r)).join("")||fbPresque(id)):"")+`<div class="fb-as">${fbAc("fbsoft",id,on?"Je n’en ai plus":"J’en ai racheté")}${on?"":fbAc("fbretire",id,"Retirer du bar")}</div>`}; }
   const U=caveOf(id), b=fbLa(id), pile=U.length>1, plein=caveSum(id)>0, l=fbUrge(id,caveKeep(b)), nom=pile?caveType(id):caveLabel(b);
-  const tete=`<h2><button data-a="ing" data-id="${id}">${esc(nom)}${FB_VA}</button></h2>${!pile&&b.n?`<p class="fb-ty">${esc(caveType(id))}</p>`:""}<p class="fb-tx">${fbLigne(b,pile)}</p>${l==null?"":`<p class="fb-fin">${fbFin(l)}</p>`}`;
+  const tete=`<h2><button ${pile?`data-a="ing" data-id="${id}"`:`data-a="bt" data-u="${esc(b.u)}"`}>${esc(nom)}${FB_VA}</button></h2>${!pile&&b.n?`<p class="fb-ty">${esc(caveType(id))}</p>`:""}<p class="fb-tx">${fbLigne(b,pile)}</p>${l==null?"":`<p class="fb-fin">${fbFin(l)}</p>`}`;
   const L=plein?fbAvec([id]):[], sert=b.q>0?b:caveActive(id), sec=plein&&sert&&secOk(id)?fbSec(sert):"";
-  return {col:btFond(id,b.n),html:(pile? `<div class="fb-ct pile"><div class="fb-ci">${tete}</div>${FB_X}</div><div class="fb-us${FB.neuf===id?" ecarte":""}" role="group" aria-label="Tes bouteilles de ${esc(lc(caveType(id)))}">${U.map((x,k)=>`<button class="fb-u" data-a="fbchoix" data-u="${esc(x.u)}" aria-pressed="${x===b}" style="--i:${k}"><span class="fb-d">${x.q>0?fbBt(x):omSVG(x.id)}</span>${fbJ(fbUrge(id,caveKeep(x)))}<span class="fb-n">${esc(caveLabel(x))}</span><i>${esc(fbCourt(x))}</i></button>`).join("")}</div>${fbReglette(b)}`
+  return {col:btFond(id,b.n),html:(pile? `<div class="fb-ct pile"><div class="fb-ci">${tete}</div>${FB_X}</div><div class="fb-us${FB.neuf===id?" ecarte":""}" role="group" aria-label="Tes bouteilles de ${esc(lc(caveType(id)))}">${U.map((x,k)=>`<button class="fb-u" data-a="fbchoix" data-u="${esc(x.u)}" aria-pressed="${x===b}" style="--i:${k}"><span class="fb-d">${x.q>0?fbBt(x):omSVG(x.id)}</span>${fbJ(fbUrge(id,caveKeep(x)))}<span class="fb-n">${esc(caveLabel(x))}${x===b?FB_VA:""}</span><i>${esc(fbCourt(x))}</i>${caveGouts(x).length?`<i class="fb-go2">${btGouts(caveGouts(x).slice(0,2))}</i>`:""}</button>`).join("")}</div>${fbReglette(b)}`
       : fbTete(`<span data-u="${esc(b.u)}">${b.q>0?fbBt(b):omSVG(id)}</span>`,tete+fbReglette(b)))
     +(plein?fbRien(sec+(L.map(r=>fbV(r)).join("")||fbPresque(id))):"")
     +(b.q>0?"":`<div class="fb-as">${fbAc("fbrachat",id,"J’en ai racheté")}${fbAc("fbretire",id,"Retirer du bar")}</div>`)}; }
@@ -133,36 +134,37 @@ function fbMontre(id){ const V=document.getElementById("v-bar"), b=V&&V.querySel
 function fbSel(id){ const k=FB.sel.indexOf(id), vide=caveHas(id)?!(caveSum(id)>0):S.stock[id]!==1; FB.idee="";
   if(k>=0) FB.sel.splice(k,1); else { if(vide||(FB.sel.length&&!fbIng(fbTous(FB.sel)).has(id))) FB.sel=[]; FB.sel.push(id); delete FB.u[id]; FB.neuf=id; }
   fbPaint(); if(k<0) fbMontre(id); }
-function fbChoix(u){ const b=caveBy(u); if(!b) return; FB.u[b.id]=u; const x=document.querySelector("#v-bar .fb-us"), g=x?x.scrollLeft:0; fbPaint(); const y=document.querySelector("#v-bar .fb-us"); if(y) y.scrollLeft=g; }
+function fbChoix(u){ const b=caveBy(u); if(!b) return; if(fbLa(b.id)===b&&FB.sel.length) return btSheet(u); FB.u[b.id]=u; const x=document.querySelector("#v-bar .fb-us"), g=x?x.scrollLeft:0; fbPaint(); const y=document.querySelector("#v-bar .fb-us"); if(y) y.scrollLeft=g; }
 function fbClear(){ FB.sel=[]; FB.idee=""; fbPaint(); }
 
 // ---------- le niveau, à la réglette ----------
 // pendant le geste : seuls le dessin et le texte suivent ; au lâcher, la cave est mise à jour
-function fbGlisse(u,ml){ const b=caveBy(u), R=document.querySelector("#v-bar .fb-l"); if(!b||!R) return; ml=Math.max(0,Math.min(b.v,Math.round(ml/10)*10)); const i=R.querySelector("input"); i.value=ml; i.setAttribute("aria-valuetext",fmtMl(ml)); R.style.setProperty("--q",(ml/b.v*100).toFixed(1)+"%");
-  fbNiv(b,ml/b.v); const t=document.querySelector("#v-bar .fb-co .fb-tx"); if(t) t.textContent=fmtMl(ml)+(ml?", "+fbS(caveGlasses(ml,b.id),"verre"):""); return ml; }
-function fbPose(u,ml){ const b=caveBy(u); if(!b) return; const q=b.q, o=b.o, avant=has(b.id); caveSet(u,ml); FB.lv[u]=b.q/b.v; softChanged();
+const fbAutour=e=>e.closest(".bt-h,.fb-co");
+function fbGlisse(u,ml,h){ const b=caveBy(u), R=h&&h.querySelector(".fb-l"); if(!b||!R) return; ml=Math.max(0,Math.min(b.v,Math.round(ml/10)*10)); const i=R.querySelector("input"); i.value=ml; i.setAttribute("aria-valuetext",fmtMl(ml)); R.style.setProperty("--q",(ml/b.v*100).toFixed(1)+"%");
+  fbNiv(b,ml/b.v); const t=h.querySelector(".fb-tx"); if(t) t.textContent=fmtMl(ml)+(ml?", "+fbS(caveGlasses(ml,b.id),"verre"):""); return ml; }
+function fbPose(u,ml,h){ const b=caveBy(u); if(!b) return; const q=b.q, o=b.o, avant=has(b.id); caveSet(u,ml); FB.lv[u]=b.q/b.v; if(h&&h.closest(".sheet")) changed(); else softChanged();
   const e=document.querySelector(`#v-bar .fb-b[data-id="${b.id}"]`); if(e) e.outerHTML=fbPlace(b.id); fbTitre();
   if(has(b.id)!==avant||(b.q>0)!==(q>0)) fbPaint(); else { fbClasses(); fbAnime(); const t=document.querySelector("#v-bar .fb-co .fb-tx"), n=document.querySelector(`#v-bar .fb-u[data-u="${CSS.escape(u)}"] i`); if(t) t.textContent=fbLigne(b,caveOf(b.id).length>1); if(n) n.textContent=fbCourt(b); }
   if(b.q<=0&&q>0) toast(caveLabel(b)+" : bouteille vide",{action:{label:"Annuler",fn:()=>{ const x=caveBy(u); if(!x) return; x.q=q; x.o=o; caveDerive(x.id); changed(); }}}); }
-document.addEventListener("input",e=>{ if(e.target.classList&&e.target.classList.contains("fb-ni")) fbGlisse(e.target.dataset.u,+e.target.value); });
-document.addEventListener("change",e=>{ if(e.target.classList&&e.target.classList.contains("fb-ni")) fbPose(e.target.dataset.u,+e.target.value); });
+document.addEventListener("input",e=>{ if(e.target.classList&&e.target.classList.contains("fb-ni")) fbGlisse(e.target.dataset.u,+e.target.value,fbAutour(e.target)); });
+document.addEventListener("change",e=>{ if(e.target.classList&&e.target.classList.contains("fb-ni")) fbPose(e.target.dataset.u,+e.target.value,fbAutour(e.target)); });
 // le doigt peut partir de n'importe où sur la réglette, et c'est son déplacement qui compte : la toucher ne change rien
 let FBG=null;
-document.addEventListener("pointerdown",e=>{ const l=e.target.closest&&e.target.closest("#v-bar .fb-l"); if(!l||(e.pointerType==="mouse"&&e.button!==0)) return; const b=caveBy(l.dataset.u); if(!b) return; FBG={l,b,x:e.clientX,y:e.clientY,q:b.q,w:l.clientWidth,id:e.pointerId,ml:null}; },{passive:true});
-document.addEventListener("pointermove",e=>{ const g=FBG; if(!g||e.pointerId!==g.id) return; const dx=e.clientX-g.x; if(g.ml==null){ if(Math.abs(dx)<4) return; if(Math.abs(e.clientY-g.y)>Math.abs(dx)*1.4){ FBG=null; return; } try{ g.l.setPointerCapture(g.id); }catch(_){} g.l.classList.add("tenu"); document.getElementById("v-bar").classList.add("tire"); }
-  const av=g.ml; g.ml=fbGlisse(g.b.u,g.q+dx/g.w*g.b.v); if(av!=null&&(g.ml<=0)!==(av<=0)&&typeof SND!=="undefined"&&SND.tap) SND.tap(); },{passive:true});
-["pointerup","pointercancel"].forEach(k=>document.addEventListener(k,e=>{ const g=FBG; if(!g||e.pointerId!==g.id) return; FBG=null; g.l.classList.remove("tenu"); document.getElementById("v-bar").classList.remove("tire"); if(g.ml==null) return; if(k==="pointerup") fbPose(g.b.u,g.ml); else { fbGlisse(g.b.u,g.q); fbPaint(); } },{passive:true}));
+document.addEventListener("pointerdown",e=>{ const l=e.target.closest&&e.target.closest(".fb-l"); if(!l||(e.pointerType==="mouse"&&e.button!==0)) return; const b=caveBy(l.dataset.u); if(!b) return; FBG={l,b,h:fbAutour(l),x:e.clientX,y:e.clientY,q:b.q,w:l.clientWidth,id:e.pointerId,ml:null}; },{passive:true});
+document.addEventListener("pointermove",e=>{ const g=FBG; if(!g||e.pointerId!==g.id) return; const dx=e.clientX-g.x; if(g.ml==null){ if(Math.abs(dx)<4) return; if(Math.abs(e.clientY-g.y)>Math.abs(dx)*1.4){ FBG=null; return; } try{ g.l.setPointerCapture(g.id); }catch(_){} g.l.classList.add("tenu"); document.body.classList.add("fb-tire"); }
+  const av=g.ml; g.ml=fbGlisse(g.b.u,g.q+dx/g.w*g.b.v,g.h); if(av!=null&&(g.ml<=0)!==(av<=0)&&typeof SND!=="undefined"&&SND.tap) SND.tap(); },{passive:true});
+["pointerup","pointercancel"].forEach(k=>document.addEventListener(k,e=>{ const g=FBG; if(!g||e.pointerId!==g.id) return; FBG=null; g.l.classList.remove("tenu"); document.body.classList.remove("fb-tire"); if(g.ml==null) return; if(k==="pointerup") fbPose(g.b.u,g.ml,g.h); else { fbGlisse(g.b.u,g.q,g.h); if(g.h.closest("#v-bar")) fbPaint(); else refreshSheets(); } },{passive:true}));
 
 // ---------- actions ----------
 Object.assign(ACT,{
   fbsel:d=>fbSel(d.id), fbchoix:d=>fbChoix(d.u), fbclear:()=>fbClear(),
   fbidee:d=>{ FB.sel=[]; FB.idee=FB.idee===d.id?"":d.id; fbPaint(); if(FB.idee) fbMontre(d.id); },
   fbsec:d=>{ const ref=servirSec(d.u); if(ref) recuShow(ref); },
-  fbrachat:d=>{ const b=fbLa(d.id); if(!b) return; const x=[b.q,b.o,b.b]; b.q=b.v; b.o=0; b.b=Date.now(); markBought(d.id); caveDerive(d.id); changed(); toast(caveLabel(b)+" : de nouveau pleine",{action:{label:"Annuler",fn:()=>{ [b.q,b.o,b.b]=x; caveDerive(d.id); changed(); }}}); },
+  fbrachat:d=>{ const b=fbLa(d.id); if(b) btRachat(b.u); },
   fbsoft:d=>ACT.toggle({id:d.id}),
   // retire la bouteille vide choisie, ou le soft
-  fbretire:d=>{ const id=d.id, b=caveHas(id)&&fbLa(id), x=b?caveDel(b.u):null, v=S.stock[id]; if(!b) delete S.stock[id]; delete FB.u[id]; if(S.stock[id]===undefined) FB.sel=[]; changed();
-    toast((b?caveLabel(b):caveType(id))+" retiré du bar",{action:{label:"Annuler",fn:()=>{ if(x) cavePut(x); else S.stock[id]=v; changed(); }}}); },
+  fbretire:d=>{ const id=d.id, b=caveHas(id)&&fbLa(id), v=S.stock[id]; if(b) return btRetire(b.u); delete S.stock[id]; FB.sel=[]; changed();
+    toast(caveType(id)+" retiré du bar",{action:{label:"Annuler",fn:()=>{ S.stock[id]=v; changed(); }}}); },
   // une idée d'achat déjà chez toi
   fbjai:d=>{ const id=d.id, b=caveHas(id)?caveAdd(id):null; if(!b){ S.stock[id]=1; markBought(id); } FB.idee=""; FB.sel=[id]; FB.neuf=""; changed(); fbMontre(id);
     toast(caveType(id)+" : dans ton bar",{action:{label:"Annuler",fn:()=>{ if(b) caveDel(b.u); else delete S.stock[id]; FB.sel=[]; changed(); }}}); }

@@ -1,7 +1,8 @@
 // ================= ZESTE 2.0, façade : la cave =================
-// Plusieurs bouteilles par alcool, chacune avec ce qu'il lui reste. S.bottles = [{u,id,n,v,q,o,b,l,p}] :
+// Plusieurs bouteilles par alcool, chacune avec ce qu'il lui reste. S.bottles = [{u,id,n,v,q,o,b,l,p,a,g}] :
 //   u identifiant, id alcool, n nom donné (« Hendrick’s », ou vide), v contenance et q reste (ml),
-//   o ouverte le, b achetée le, l servie en dernier le (ms, 0 si jamais), p prix.
+//   o ouverte le, b achetée le, l servie en dernier le (ms, 0 si jamais), p prix ;
+//   a degré et g goûts (trois au plus parmi GOUTS), seulement si la personne les a saisis : sinon ceux de la marque, sinon ceux de l'alcool.
 // S.stock (0 à 4), lu par tout le moteur, en est déduit. Le code neuf passe par les fonctions cave…, qui le recalculent aussitôt.
 // S'il diffère au moment d'enregistrer, c'est qu'un ancien écran vient de l'écrire : c'est lui qui a raison, les bouteilles suivent.
 let CAVE_HOLD=0, CAVE_N=0, CAVE_T=0;
@@ -25,6 +26,14 @@ const CAVE_COURT={gin:"Gin",tequila:"Tequila",scotch:"Scotch",islay:"Scotch tour
 const caveType=id=>CAVE_COURT[id]||shortN(id);
 const caveLabel=b=>b.n||caveType(b.id);
 
+// ---------- degré et goûts : saisis, sinon ceux de la marque quand ils sont vérifiés, sinon le degré moyen de l'alcool (« environ ») ----------
+const caveA=a=>typeof a==="number"&&isFinite(a)&&a>=0&&a<=96?Math.round(a*10)/10:null, caveG=g=>Array.isArray(g)?[...new Set(g)].filter(k=>GOUTS.some(x=>x[0]===k)).slice(0,3):[], caveV=v=>Math.max(50,Math.min(5000,Math.round(v)));
+const caveMarque=b=>{ const m=marqueDe(b.n); return m&&m.id===b.id?m:{}; };
+const caveDegSu=b=>b.a!=null||caveMarque(b).a!=null;
+const caveDeg=b=>b.a!=null?b.a:caveMarque(b).a!=null?caveMarque(b).a:ING[b.id].abv||0;
+const caveGouts=b=>b.g||caveMarque(b).g||[];
+const caveRien=(g,n)=>Array.isArray(g)&&!!(marqueDe(n)||{}).g;      // « aucun goût », choisi pour une marque qui en a
+
 // ---------- S.stock et S.opened, déduits ----------
 function caveDerive(id){ const l=caveLevel(id); if(S.stock[id]!==l){ STC={}; MEMO={}; } if(l===undefined) delete S.stock[id]; else S.stock[id]=l;
   if(!KEEP[id]&&!PERISH[id]) return; S.opened=S.opened||{};
@@ -43,10 +52,16 @@ function caveSync(){ if(!Array.isArray(S.bottles)) S.bottles=[]; if(CAVE_HOLD) r
     caveDerive(id); }); }
 
 // ---------- gestes ----------
-function caveNew(id,o){ o=o||{}; const v=o.v||caveCap(id);
-  return {u:"b"+Date.now().toString(36)+(CAVE_N++).toString(36),id,n:String(o.n||"").slice(0,40),v,q:o.q==null?v:caveR(Math.max(0,Math.min(v,o.q))),o:o.o||0,b:o.b||0,l:0,p:o.p||((S.price||{})[id]||{}).p||0}; }
+// une bouteille sans nom reprend la contenance et le prix notés pour l'alcool ; une marque, seulement ceux de la même marque
+function caveNew(id,o){ o=o||{}; const n=String(o.n||"").trim().slice(0,40), S1=n&&(S.bottles||[]).find(b=>b&&b.id===id&&b.n===n)||0, v=o.v||(n?S1.v||(marqueDe(n)||{}).v||DEFVOL[ING[id].cat]||700:caveCap(id)), a=caveA(o.a===undefined?S1.a:o.a), g0=o.g||S1.g, g=caveG(g0);
+  return Object.assign({u:"b"+Date.now().toString(36)+(CAVE_N++).toString(36),id,n,v,q:o.q==null?v:caveR(Math.max(0,Math.min(v,o.q))),o:o.o||0,b:o.b||0,l:0,p:o.p||(n?S1.p:((S.price||{})[id]||{}).p)||0},a==null?0:{a},g.length||caveRien(g0,n)?{g}:0); }
 function caveAdd(id,o){ const b=caveNew(id,Object.assign({b:Date.now()},o)); S.bottles.push(b); markBought(id); caveDerive(id); return b; }
 function caveSet(u,ml){ const b=caveBy(u); if(!b) return; b.q=caveR(Math.max(0,Math.min(b.v,ml))); if(b.q>=b.v) b.o=0; else if(!b.o) b.o=Date.now(); caveFini(b); caveDerive(b.id); }
+// rachetée : une bouteille vide se remplit, une bouteille entamée en reçoit une deuxième, pareille
+function caveRachat(u){ const b=caveBy(u); if(!b) return null; if(b.q>0) return caveAdd(b.id,{n:b.n,v:b.v,p:b.p,a:b.a,g:b.g}); b.q=b.v; b.o=0; b.b=Date.now(); markBought(b.id); caveDerive(b.id); return b; }
+// corriger : la part restante suit la contenance ; changer d'alcool met les deux à jour ; a:null rend le degré de l'alcool
+function caveEdit(u,o){ const b=caveBy(u); if(!b) return; const id=b.id; if(o.v&&o.v!==b.v){ b.q=caveR(b.q/b.v*o.v); b.v=o.v; } if(o.n!=null) b.n=String(o.n).trim().slice(0,40); if(o.id&&caveHas(o.id)) b.id=o.id;
+  if("a" in o){ const a=caveA(o.a); if(a==null) delete b.a; else b.a=a; } if("g" in o){ const g=caveG(o.g); if(g.length||caveRien(o.g,b.n)) b.g=g; else delete b.g; } if(o.p!=null) b.p=o.p; caveDerive(id); caveDerive(b.id); }
 // Sert ml : la bouteille u si elle est donnée, sinon celle en cours ; la suivante du même type complète. Rend ce qui a été pris, par bouteille.
 function caveTake(id,ml,u){ const out=[]; let left=ml;
   for(const b of caveOrder(id,u)){ const t=caveR(Math.min(b.q,left)); if(t<=0) break; if(!b.o) b.o=Date.now(); b.q=caveR(b.q-t); const l=b.l; b.l=caveNow(); CAVE_AV[b.u]=[b.l,l]; left-=t; out.push([b.u,t]); caveFini(b); }
@@ -73,10 +88,12 @@ function caveKeep(b){ return KEEP[b.id]&&b.o&&b.q>0&&b.q<b.v? KEEP[b.id]-Math.fl
 keepLeft=function(id){ const d=caveOf(id).map(caveKeep).filter(x=>x!=null); return d.length?Math.min(...d):null; };
 // prix : celui de la bouteille en cours, sinon d'une autre du même type, sinon le prix enregistré pour l'alcool
 { const _up=unitPrice; unitPrice=function(id){ const L=caveOf(id).filter(b=>b.p>0), a=caveActive(id), b=L.find(x=>a&&x.u===a.u)||L[0]; return b? b.p/b.v : _up(id); }; }
+{ const _hp=hasPrices; hasPrices=function(){ return (S.bottles||[]).some(b=>b.p>0)||_hp(); }; }
+barValue=function(){ return (S.bottles||[]).reduce((t,b)=>t+b.p*b.q/b.v,0); };
 
 // ---------- enregistrement, réparation, sauvegardes ----------
 function caveHeal(list){ const seen=new Set(), num=x=>typeof x==="number"&&isFinite(x), date=x=>num(x)&&x>0&&x<Date.now()+864e5?x:0;
-  return (Array.isArray(list)?list:[]).filter(b=>b&&typeof b==="object"&&caveHas(b.id)).slice(0,400).map(b=>{ const f=caveNew(b.id,{v:num(b.v)&&b.v>=50&&b.v<=5000?b.v:0,n:typeof b.n==="string"?b.n:"",q:num(b.q)?b.q:0,o:date(b.o),b:date(b.b)});
+  return (Array.isArray(list)?list:[]).filter(b=>b&&typeof b==="object"&&caveHas(b.id)).slice(0,400).map(b=>{ const f=caveNew(b.id,{v:num(b.v)&&b.v>=50&&b.v<=5000?b.v:0,n:typeof b.n==="string"?b.n:"",q:num(b.q)?b.q:0,o:date(b.o),b:date(b.b),a:b.a,g:b.g});
     if(typeof b.u==="string"&&b.u&&!seen.has(b.u)) f.u=b.u; seen.add(f.u); f.l=date(b.l); f.p=num(b.p)&&b.p>=0&&b.p<1e5?b.p:0; return f; }); }
 { const _sv=save; save=function(){ caveSync(); return _sv.apply(this,arguments); }; }
 { const _fs=fixState; fixState=function(){ const r=_fs.apply(this,arguments); S.bottles=caveHeal(S.bottles); caveSync(); return r; }; }

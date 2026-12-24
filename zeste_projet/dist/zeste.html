@@ -2009,7 +2009,7 @@ svg.phys .tiltfix.slosh .liq{animation:none!important}
 .fb-bas>*{pointer-events:auto}
 .fb-bas::after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;height:35px;background:var(--fb-fond)}
 .fb-re{margin:0 8px 8px}
-.fb-go{width:100%;min-height:54px;border-radius:27px;background:var(--fb-jaune);color:#000;font-size:1rem;font-weight:700}
+.fb-go{display:grid;place-items:center;width:100%;min-height:54px;border-radius:27px;background:var(--fb-jaune);color:#000;font-size:1rem;font-weight:700;text-align:center;cursor:pointer}
 .fb-go:active{transform:scale(.985)}
 .fb-co{position:relative;margin:0 8px 8px;border-radius:30px;background:var(--fo);transition:background-color .3s}
 .fb-co.neuf{animation:fb-monte .34s cubic-bezier(.2,.9,.3,1)}
@@ -2042,7 +2042,7 @@ svg.phys .tiltfix.slosh .liq{animation:none!important}
 .fb-l i::after{content:"";position:absolute;top:-7px;left:clamp(0px,calc(var(--q) - 13px),calc(100% - 26px));width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.35);transition:transform .15s}
 .fb-l.tenu i::after{transform:scale(1.16)}
 .fb-l input:focus-visible+i{outline:3px solid currentColor;outline-offset:9px}
-#v-bar.tire .niv{transition:none}
+.fb-tire .niv{transition:none}
 .fb-vs,.fb-us{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
 .fb-vs::-webkit-scrollbar,.fb-us::-webkit-scrollbar{display:none}
 .fb-vs{padding:6px 10px 16px}
@@ -2078,6 +2078,123 @@ svg.phys .tiltfix.slosh .liq{animation:none!important}
 }
 @media (orientation:landscape) and (max-height:540px){.fb-bas{padding-top:6px}.fb:has(.fb-co:not(.part)) .fb-h{visibility:hidden}}
 @media (min-width:1000px) and (min-height:541px){.fb-bas{align-self:start;top:calc(84rem / 17);bottom:auto;padding-top:34px}}
+.sheet.fa{background:var(--fb-fond);color:var(--fb-tx);font-family:var(--fb-police);line-height:1.3;border-radius:30px 30px 0 0;--fb-bh:calc(90rem / 17)}
+.fa .sheet-head{height:66px;justify-content:flex-start;padding-left:20px}
+.fa .sheet-head.titled{background:var(--fb-fond)}
+.fa .sheet-head::before{top:7px;background:var(--fb-tx);opacity:.22}
+.fa .sheet-head .st{max-width:calc(100% - 64px);margin-top:12px;font-size:calc(27rem / 17);font-weight:720;font-stretch:108%;letter-spacing:-.022em}
+.fa .sheet-head .sr{top:16px;right:8px;height:44px}
+.fa .sheet-head .fb-x{margin:0}
+.fa .sheet-head.scrolled{box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.fa .sheet-body{margin-top:66px;padding-top:0;-webkit-user-select:none;user-select:none}
+.fa .sheet-body p,.fa .sheet-body h2,.fa .sheet-body h3{margin:0}
+.fa .sheet-foot{padding:10px 8px calc(8px + env(safe-area-inset-bottom,0px));background:var(--fb-fond);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+.fa-q{position:sticky;top:0;z-index:4;display:flex;align-items:center;padding:0 16px 8px;background:var(--fb-fond)}
+.fa-q label{flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:50px;padding:0 48px 0 16px;border-radius:25px;background:var(--fb-s1)}
+.fa-q label svg{flex:none;opacity:.6}
+.fa-q input{flex:1;min-width:0;height:100%;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:1rem;font-weight:500;outline:0;-webkit-appearance:none;appearance:none}
+.fa-q input::placeholder,.pe-i::placeholder{color:var(--fb-doux);opacity:1}
+.fa-q input::-webkit-search-cancel-button{display:none}
+.fa-q label:focus-within{box-shadow:inset 0 0 0 2px var(--fb-tx)}
+.fa-q .fb-x{position:absolute;right:19px;top:3px;margin:0}
+.fa-q .fb-x[hidden]{display:none}
+.fa-h{padding:20px 20px 10px;font-size:calc(18rem / 17);line-height:1.2;font-weight:720}
+.fa-q+div>.fa-h:first-child{padding-top:10px}
+.fa-p{padding:0 20px 12px;font-size:calc(15rem / 17);font-weight:500;color:var(--fb-doux)}
+.fa .fb-g{padding-bottom:4px}
+.fa .fb-as{padding:18px 14px 8px}
+.fa-lien{flex:1 1 100%;order:9;min-height:44px;font-size:calc(15rem / 17);font-weight:500;color:var(--fb-doux)}
+.fa-moi{flex-basis:100%;overflow-wrap:anywhere;padding:10px 18px}
+.aj-b{position:absolute;z-index:1;top:0;left:calc(50% + 6px);min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--fb-tx);color:var(--fb-fond);box-shadow:0 0 0 2px var(--fb-fond);display:grid;place-items:center;font-size:calc(13rem / 17);font-weight:700}
+.fa .fb-b[aria-pressed=true] .fb-d{transform:none}
+.fa .fb-b[aria-pressed=true] .fb-n{background:none;color:inherit}
+.fa .fb-b:active .fb-d{transform:scale(1.08)}
+.aj.neuf .fb-d{animation:aj-saut .42s cubic-bezier(.3,1.4,.5,1)}
+.aj.neuf .aj-b{animation:aj-pop .34s .08s cubic-bezier(.3,1.7,.5,1) backwards}
+@keyframes aj-saut{35%{transform:translateY(-13px) scale(1.06)}}
+@keyframes aj-pop{from{transform:scale(0)}}
+.pe-c{display:flex;align-items:center;margin:2px 12px 0;min-height:calc(168rem / 17);border-radius:30px;background:var(--fo);transition:background-color .3s}
+.pe-c .fb-cb{align-self:stretch}
+.pe-c .fb-cb svg{bottom:12px;height:calc(146rem / 17);width:calc(63rem / 17)}
+.pe-c .fb-ci{padding:14px 14px 14px 0}
+.pe-al{padding:4px 12px 2px}
+.pe-l{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 16px}
+.pe-al+.pe-l{padding-top:12px}
+.pe-b{flex:0 0 auto;min-width:54px;height:46px;padding:0 15px;border-radius:23px;background:var(--fb-s1);font-size:calc(16rem / 17);font-weight:600}
+.pe-b[aria-pressed=true]{background:var(--fb-jaune);color:#000}
+.pe-b:disabled{opacity:.4}
+.pe-i{width:100%;height:50px;padding:0 18px;border:0;border-radius:25px;background:var(--fb-s1);color:inherit;font:inherit;font-size:1rem;font-weight:500;outline:0;-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text}
+.pe-i.court{width:calc(88rem / 17);height:46px}
+.pe-i:focus{box-shadow:inset 0 0 0 2px var(--fb-tx)}
+.pe-v{gap:7px}
+.pe-v .pe-b{min-width:calc(48rem / 17);padding:0 9px}
+.pe-v .pe-i.court{flex:1 1 calc(74rem / 17);min-width:0;padding:0 14px}
+.pe-p{margin-left:-2px;font-size:1rem;font-weight:600}
+.pe-d{flex:1 1 calc(170rem / 17);font-size:calc(14rem / 17);line-height:1.25;color:var(--fb-doux)}
+.pe-d.faux{color:var(--fb-alerte);font-weight:600}
+.pe-s{position:relative;display:flex;align-items:center;height:46px;border-radius:23px;background:var(--fb-s1);max-width:100%}
+.pe-s select{height:100%;max-width:100%;padding:0 42px 0 18px;border:0;border-radius:23px;background:none;color:inherit;font:inherit;font-size:calc(16rem / 17);font-weight:600;-webkit-appearance:none;appearance:none}
+.pe-s select option,.pe-s select optgroup{color:#000;background:#fff}
+.pe-s .fb-va{position:absolute;right:18px;transform:rotate(90deg);pointer-events:none}
+.pe-s:focus-within{box-shadow:0 0 0 2px var(--fb-tx)}
+.fa .fb-go[aria-disabled=true]{background:var(--fb-s1);color:var(--fb-doux)}
+.bts .sheet-body{margin-top:0}
+.bts .sheet-head{background:none}
+.bt-h{padding:44px 0 20px;background:var(--fo)}
+.bt-h .fb-ct{min-height:calc(206rem / 17);padding:0 16px 0 0;align-items:center}
+.bt-h .fb-cb{align-self:stretch;width:calc(132rem / 17)}
+.bt-h .fb-cb svg{left:calc(26rem / 17);height:calc(202rem / 17);width:calc(87rem / 17)}
+.bt-h .fb-ci h2{font-size:calc(31rem / 17)}
+.bt-h .fb-l{margin:14px 24px 0}
+.bt-d{margin:0;padding:10px 20px 0}
+.bt-d>div,.bt-p{display:flex;align-items:center;gap:8px;min-height:46px;font-size:1rem}
+.bt-d dt,.bt-p label{flex:1;color:var(--fb-doux);font-weight:500}
+.bt-d dd{margin:0;font-weight:600;text-align:right}
+.bt-p{padding:4px 20px 0}
+.bt-p .pe-i{text-align:right}
+.bt-r{padding:8px 0 10px}
+.bt-r button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:0 20px;font-size:1rem;font-weight:600;text-align:left}
+.bt-r .rouge{color:var(--fb-alerte)}
+.bt-li>svg:first-child{flex:none;height:46px;width:auto}
+.fb-u .fb-va{width:7px;height:11px;margin-left:5px;opacity:1}
+.fb-u .fb-go2{color:inherit;opacity:.75}
+.fa-v{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(84rem / 17),1fr));row-gap:16px;padding:0 10px}
+.fa-v .fb-v{width:auto}
+#sq-res .fb-us+.fa-v{padding-top:18px}
+#recu{position:fixed;z-index:90;left:8px;right:8px;bottom:calc(64px + env(safe-area-inset-bottom,0px));max-width:480px;margin:0 auto;padding:16px 0 14px;border-radius:30px;background:var(--fo);color:var(--fb-tx);font-family:var(--fb-police);line-height:1.3;box-shadow:0 0 0 6px var(--fb-fond);-webkit-user-select:none;user-select:none;transition:background-color .3s}
+#recu.on{animation:fb-monte .34s cubic-bezier(.2,.9,.3,1)}
+#recu.part{visibility:hidden;pointer-events:none;transform:translateY(40px);opacity:0;transition:transform .2s ease-in,opacity .2s,visibility 0s .2s}
+body.sheet-open #recu{bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+#recu h2,#recu p{margin:0}
+#recu .niv{transition:transform .95s cubic-bezier(.4,.1,.2,1) .26s}
+.rc-t{display:flex;align-items:center;padding:0 16px}
+.rc-t>div{min-width:0}
+.rc-g{flex:none;width:calc(62rem / 17)}
+.rc-g svg{height:calc(74rem / 17);width:calc(52.6rem / 17)}
+.rc-t h2{font-size:calc(25rem / 17);line-height:1.06;font-weight:720;font-stretch:108%;letter-spacing:-.022em;overflow-wrap:anywhere}
+.rc-t p,.rc-f{font-size:calc(16rem / 17);font-weight:500}
+.rc-a{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px 0}
+.rc-n{display:flex;align-items:center;border-radius:23px;background:var(--fb-voile)}
+.rc-n b{min-width:calc(66rem / 17);text-align:center;font-size:calc(16rem / 17);font-weight:700}
+.rc-p{width:48px;height:46px;display:grid;place-items:center;border-radius:23px;cursor:pointer}
+.rc-p:disabled{opacity:.3}
+#recu .fb-ac{flex:0 1 auto}
+#recu .rc-bs{padding:14px 14px 0}
+#recu .fb-u{width:calc(78rem / 17);cursor:default}
+#recu .fb-u[data-a]{cursor:pointer}
+#recu .fb-u .fb-d{height:calc(84rem / 17);width:calc(36.2rem / 17)}
+.rc-m{position:absolute;z-index:1;top:2px;left:calc(50% + 4px);height:20px;padding:0 6px;border-radius:10px;background:var(--fb-tx);color:var(--fb-fond);font-size:calc(12.5rem / 17);line-height:20px;font-weight:700;font-stretch:85%;white-space:nowrap}
+.rc-ch{display:inline-block;vertical-align:-2px;margin-left:4px}
+.rc-f{padding:10px 18px 0;font-weight:700}
+#toast{background:#000;color:#fff;font-family:var(--fb-police);font-size:calc(15rem / 17);line-height:1.25;border-radius:24px;padding:14px 20px}
+#toast .tbtn,:root:not([data-theme="light"]) #toast .tbtn,:root[data-theme="dark"] #toast .tbtn{color:#FFD63A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #toast{background:#2F2F34}}
+:root[data-theme="dark"] #toast{background:#2F2F34}
+body:not(.sheet-open):has(#v-bar.active) #toast{bottom:calc(132px + env(safe-area-inset-bottom,0px))}
+body:has(#recu.on) #toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 12px)}
+@media (orientation:landscape) and (max-height:540px),(min-width:1000px){#recu,body.sheet-open #recu{left:auto;right:12px;width:min(420px,calc(100% - 24px));bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+body:not(.sheet-open):has(#v-bar.active) #toast{bottom:calc(20px + env(safe-area-inset-bottom,0px))}}
+@media (prefers-reduced-motion:reduce){.aj.neuf .fb-d,.aj.neuf .aj-b,#recu.on{animation:none}}
 </style></head><body><div id="app"><div class="view" id="v-today"></div><div class="view" id="v-cocktails"></div><div class="view" id="v-bar"></div><div class="view" id="v-labo"></div><div class="view" id="v-profil"></div></div><nav class="tabbar" aria-label="Onglets"></nav><div id="sheets"></div><div id="overlay" role="dialog"></div><div id="toast" role="status" aria-live="polite"></div><script>const ING_RAW = [
 ["gin","Gin London Dry","spirit",42,0,0,"h2f1",{col:"#DDEBEE",tip:"Le style de base : genévrier marqué, sec, polyvalent. Tanqueray, Beefeater ou Bombay Sapphire se trouvent en grande surface et font parfaitement le job pour la plupart des recettes."}],
 ["vodka","Vodka","spirit",40,0,0,"",{col:"#E6EEF2",tip:"Neutre par définition : inutile de viser le haut de gamme pour les cocktails. Une vodka propre, sans arôme ajouté, suffit largement."}],
@@ -3895,7 +4012,7 @@ function closeSheet(){ const sh=SHEETS.pop(); if(!sh) return; if(!SHEETS.length)
 function closeAll(){ while(SHEETS.length) closeSheet(); }
 function dragSheet(sh){
 let y0=null,dy=0; const el=sh.el;
-el.addEventListener("touchstart",e=>{ const head=e.target.closest(".sheet-head"); const body=el.querySelector(".sheet-body"); if(!head && body.scrollTop>0) return; if(e.target.closest("button,input,textarea,.stepper,.lvl,.chips,.segchips,.scroller,.sheet-foot")) return; y0=e.touches[0].clientY; dy=0; },{passive:true});
+el.addEventListener("touchstart",e=>{ const head=e.target.closest(".sheet-head"); const body=el.querySelector(".sheet-body"); if(!head && body.scrollTop>0) return; if(e.target.closest("button,label,select,input,textarea,.stepper,.lvl,.chips,.segchips,.scroller,.sheet-foot,.fb-l,.fb-us,.fb-vs")) return; y0=e.touches[0].clientY; dy=0; },{passive:true});
 el.addEventListener("touchmove",e=>{ if(y0==null) return; dy=e.touches[0].clientY-y0; if(dy>0){ el.classList.add("drag"); el.style.transform=`translateY(${dy}px)`; } },{passive:true});
 el.addEventListener("touchend",()=>{ if(y0==null) return; el.classList.remove("drag"); el.style.transform=""; if(dy>110) closeSheet(); y0=null; });
 }
@@ -3945,17 +4062,16 @@ const unlock=RECS.filter(r=>{ const s=status(r); return s.miss.length===1&&s.mis
 let b=`<div style="text-align:center;padding:0 20px"><div style="height:110px;display:grid;place-items:center">${tracked(id)?bottleSVG(id,v==null?4:v).replace("<svg","<svg style='height:110px;width:auto'"):`<div class="badge" style="font-size:calc(14rem / 17);height:30px;padding:0 var(--z-s2)">${CATS[i.cat].n}</div>`}</div><h1 style="font-family:var(--serif);font-size:calc(28rem / 17);margin:var(--z-s1) 0 4px">${esc(i.n)}</h1><div class="muted" style="font-size:calc(15rem / 17)">${CATS[i.cat].n}${i.abv?", "+num(i.abv)+" %":""}${i.basic?", toujours disponible":""}</div></div>`;
 if(i.basic) b+=`<div class="card" style="margin-top:18px;font-size:calc(15rem / 17)">Zeste le compte comme toujours chez toi. Tu peux changer ça ici, ou dans Paramètres.<div class="sp8"></div><button class="btn small sec" data-a="basics">Gérer les basiques</button></div>`;
 if(!i.basic){
-if(tracked(id)){ b+=`<div class="gh">Niveau dans ton bar</div><div class="card"><div class="lvl-big">${[0,1,2,3,4].map(l=>`<button class="${v===l?"on":""}" data-a="setlvl" data-id="${id}" data-l="${l}">${bottleSVG(id,l)}${LVLN[l]}</button>`).join("")}</div></div>`;
-if(v===undefined) b+=`<div class="gf">Pas encore dans ton bar : choisis un niveau pour l’ajouter.</div>`; }
+if(tracked(id)) b+=btListe(id);
 else b+=`<div class="group" style="margin-top:18px"><div class="row"><div class="grow">J’en ai</div><button class="switch ${v===1?"on":""}" data-a="toggle" data-id="${id}"></button></div></div>`;
 }
 if(prepActive(id)) b+=`<div class="gf">Tu en as une préparation maison en cours.</div>`;
-b+=priceBlock(id);
+if(i.basic||!tracked(id)) b+=priceBlock(id);
 if(i.tip) b+=`<div class="gh">Conseil</div><div class="card" style="font-size:calc(15rem / 17)">${esc(i.tip)}</div>`;
 const tech=TECH.find(t=>t.u.includes(id)&&t.p.length); if(tech) b+=`<div class="sp8"></div><div class="group"><button class="row tap" data-a="tech" data-id="${tech.id}"><div class="grow link">Le faire maison : ${esc(tech.n.toLowerCase())}</div>${IC.chev}</button></div>`;
 if(!hv&&unlock.length) b+=`<div class="gh">Si tu l’achètes, tu débloques</div><div class="group">${unlock.slice(0,8).map(r=>recRow(r)).join("")}</div>`;
 if(uses.length) b+=`<div class="gh">Utilisé dans ${uses.length} recette${uses.length>1?"s":""}</div><div class="group">${uses.slice(0,30).map(r=>recRow(r)).join("")}</div>`;
-if(inBar(id)&&!i.basic) b+=`<div class="sp16"></div><div class="btn-row"><button class="btn danger" data-a="rmstock" data-id="${id}">Retirer de mon bar</button></div>`;
+if(inBar(id)&&!i.basic&&!tracked(id)) b+=`<div class="sp16"></div><div class="btn-row"><button class="btn danger" data-a="rmstock" data-id="${id}">Retirer de mon bar</button></div>`;
 return {title:"",body:b};
 });
 }
@@ -5142,7 +5258,7 @@ const out=DEF();
 Object.entries(d.stock).forEach(([id,v])=>{ if(ING[id]&&num(v)) out.stock[id]=Math.max(0,Math.min(4,Math.round(v))); });
 if(isObj(d.ratings)) Object.entries(d.ratings).forEach(([id,v])=>{ if(num(v)&&v>=1&&v<=5) out.ratings[id]=Math.round(v); });
 if(Array.isArray(d.hist)) out.hist=d.hist.filter(h=>h&&typeof h.id==="string"&&num(h.t)).map(h=>{ const o={id:h.id,t:h.t}; if(num(h.m)&&h.m>1&&h.m<=99) o.m=Math.round(h.m); if(h.v==="mine") o.v="mine";
-if(Array.isArray(h.x)) o.x=h.x.filter(x=>Array.isArray(x)&&typeof x[0]==="string"&&num(x[1])&&x[1]>0).map(x=>[x[0],x[1]]); return o; });
+if(Array.isArray(h.x)) o.x=h.x.filter(x=>Array.isArray(x)&&typeof x[0]==="string"&&num(x[1])&&x[1]>0).map(x=>[x[0],x[1]]); if(num(h.dg)&&Math.abs(h.dg)<500) o.dg=h.dg; return o; });
 if(Array.isArray(d.fav)) out.fav=d.fav.filter(x=>typeof x==="string");
 if(Array.isArray(d.custom)) out.custom=d.custom.filter(r=>r&&typeof r.id==="string"&&typeof r.n==="string"&&Array.isArray(r.ing)&&r.ing.every(i=>i&&ING[i.id]&&num(i.q)));
 if(isObj(d.settings)) out.settings=Object.assign({},out.settings,d.settings);
@@ -6819,7 +6935,7 @@ if(has(id)&&ok.length){ const sub=(ING[id].subs||[]).find(s=>s!==id&&has(s));
 b+=`<div class="gf">${sub?`Sans elle, tu pourrais la remplacer par ${esc(lc(shortN(sub)))} dans ces ${ok.length} cocktail${ok.length>1?"s":""}.`:`Sans elle, ${ok.length>1?"ces "+ok.length+" cocktails ne seraient plus faisables":"ce cocktail ne serait plus faisable"} : rien dans ton bar ne la remplace.`}</div>`; }
 const l=keepLeft(id); if(l!=null) b+=`<div class="gf fin">Ouverte : ${leftTxt(l)} (se garde ${KEEP[id]} jour${KEEP[id]>1?"s":""} au frais).</div>`;
 if(near.length) b+=`<div class="gh">À une bouteille près</div><div class="group">${near.slice(0,3).map(r=>recRow(r,"Il manque "+lc(shortN(status(r).miss[0])))).join("")}</div>`;
-let at=o.body.indexOf('<div class="gh">Prix'); if(at<0||at>a) at=a;
+let at=o.body.search(/<div class="gh">(Prix|Conseil)/); if(at<0||at>a) at=a;
 o.body=o.body.slice(0,at)+b+o.body.slice(at); return o; };
 paintSheet(sh); return sh; };
 }
@@ -7368,6 +7484,12 @@ const CAVE_COURT={gin:"Gin",tequila:"Tequila",scotch:"Scotch",islay:"Scotch tour
 appenzeller:"Appenzeller",orange_bitters:"Bitter orange",peychaud:"Peychaud’s",sirop_passion:"Sirop de passion",allspice:"Pimento dram",cordial_camomille:"Cordial camomille",pimms:"Pimm’s"};
 const caveType=id=>CAVE_COURT[id]||shortN(id);
 const caveLabel=b=>b.n||caveType(b.id);
+const caveA=a=>typeof a==="number"&&isFinite(a)&&a>=0&&a<=96?Math.round(a*10)/10:null, caveG=g=>Array.isArray(g)?[...new Set(g)].filter(k=>GOUTS.some(x=>x[0]===k)).slice(0,3):[], caveV=v=>Math.max(50,Math.min(5000,Math.round(v)));
+const caveMarque=b=>{ const m=marqueDe(b.n); return m&&m.id===b.id?m:{}; };
+const caveDegSu=b=>b.a!=null||caveMarque(b).a!=null;
+const caveDeg=b=>b.a!=null?b.a:caveMarque(b).a!=null?caveMarque(b).a:ING[b.id].abv||0;
+const caveGouts=b=>b.g||caveMarque(b).g||[];
+const caveRien=(g,n)=>Array.isArray(g)&&!!(marqueDe(n)||{}).g;
 function caveDerive(id){ const l=caveLevel(id); if(S.stock[id]!==l){ STC={}; MEMO={}; } if(l===undefined) delete S.stock[id]; else S.stock[id]=l;
 if(!KEEP[id]&&!PERISH[id]) return; S.opened=S.opened||{};
 const o=caveOf(id).filter(b=>b.o&&b.q>0&&b.q<b.v).map(b=>b.o); if(o.length) S.opened[id]=Math.min(...o); else delete S.opened[id]; }
@@ -7382,10 +7504,13 @@ const ids=new Set(S.bottles.map(b=>b.id)); for(const id in S.stock) if(caveHas(i
 ids.forEach(id=>{ if(S.stock[id]!==caveLevel(id)) caveAlign(id);
 const t=(S.opened||{})[id], a=t&&caveActive(id); if(a&&a.q<a.v&&!a.o) a.o=t;
 caveDerive(id); }); }
-function caveNew(id,o){ o=o||{}; const v=o.v||caveCap(id);
-return {u:"b"+Date.now().toString(36)+(CAVE_N++).toString(36),id,n:String(o.n||"").slice(0,40),v,q:o.q==null?v:caveR(Math.max(0,Math.min(v,o.q))),o:o.o||0,b:o.b||0,l:0,p:o.p||((S.price||{})[id]||{}).p||0}; }
+function caveNew(id,o){ o=o||{}; const n=String(o.n||"").trim().slice(0,40), S1=n&&(S.bottles||[]).find(b=>b&&b.id===id&&b.n===n)||0, v=o.v||(n?S1.v||(marqueDe(n)||{}).v||DEFVOL[ING[id].cat]||700:caveCap(id)), a=caveA(o.a===undefined?S1.a:o.a), g0=o.g||S1.g, g=caveG(g0);
+return Object.assign({u:"b"+Date.now().toString(36)+(CAVE_N++).toString(36),id,n,v,q:o.q==null?v:caveR(Math.max(0,Math.min(v,o.q))),o:o.o||0,b:o.b||0,l:0,p:o.p||(n?S1.p:((S.price||{})[id]||{}).p)||0},a==null?0:{a},g.length||caveRien(g0,n)?{g}:0); }
 function caveAdd(id,o){ const b=caveNew(id,Object.assign({b:Date.now()},o)); S.bottles.push(b); markBought(id); caveDerive(id); return b; }
 function caveSet(u,ml){ const b=caveBy(u); if(!b) return; b.q=caveR(Math.max(0,Math.min(b.v,ml))); if(b.q>=b.v) b.o=0; else if(!b.o) b.o=Date.now(); caveFini(b); caveDerive(b.id); }
+function caveRachat(u){ const b=caveBy(u); if(!b) return null; if(b.q>0) return caveAdd(b.id,{n:b.n,v:b.v,p:b.p,a:b.a,g:b.g}); b.q=b.v; b.o=0; b.b=Date.now(); markBought(b.id); caveDerive(b.id); return b; }
+function caveEdit(u,o){ const b=caveBy(u); if(!b) return; const id=b.id; if(o.v&&o.v!==b.v){ b.q=caveR(b.q/b.v*o.v); b.v=o.v; } if(o.n!=null) b.n=String(o.n).trim().slice(0,40); if(o.id&&caveHas(o.id)) b.id=o.id;
+if("a" in o){ const a=caveA(o.a); if(a==null) delete b.a; else b.a=a; } if("g" in o){ const g=caveG(o.g); if(g.length||caveRien(o.g,b.n)) b.g=g; else delete b.g; } if(o.p!=null) b.p=o.p; caveDerive(id); caveDerive(b.id); }
 function caveTake(id,ml,u){ const out=[]; let left=ml;
 for(const b of caveOrder(id,u)){ const t=caveR(Math.min(b.q,left)); if(t<=0) break; if(!b.o) b.o=Date.now(); b.q=caveR(b.q-t); const l=b.l; b.l=caveNow(); CAVE_AV[b.u]=[b.l,l]; left-=t; out.push([b.u,t]); caveFini(b); }
 caveDerive(id); return out; }
@@ -7405,8 +7530,10 @@ glassesLeft=function(id){ return caveGlasses(caveSum(id),id); };
 function caveKeep(b){ return KEEP[b.id]&&b.o&&b.q>0&&b.q<b.v? KEEP[b.id]-Math.floor((Date.now()-b.o)/864e5) : null; }
 keepLeft=function(id){ const d=caveOf(id).map(caveKeep).filter(x=>x!=null); return d.length?Math.min(...d):null; };
 { const _up=unitPrice; unitPrice=function(id){ const L=caveOf(id).filter(b=>b.p>0), a=caveActive(id), b=L.find(x=>a&&x.u===a.u)||L[0]; return b? b.p/b.v : _up(id); }; }
+{ const _hp=hasPrices; hasPrices=function(){ return (S.bottles||[]).some(b=>b.p>0)||_hp(); }; }
+barValue=function(){ return (S.bottles||[]).reduce((t,b)=>t+b.p*b.q/b.v,0); };
 function caveHeal(list){ const seen=new Set(), num=x=>typeof x==="number"&&isFinite(x), date=x=>num(x)&&x>0&&x<Date.now()+864e5?x:0;
-return (Array.isArray(list)?list:[]).filter(b=>b&&typeof b==="object"&&caveHas(b.id)).slice(0,400).map(b=>{ const f=caveNew(b.id,{v:num(b.v)&&b.v>=50&&b.v<=5000?b.v:0,n:typeof b.n==="string"?b.n:"",q:num(b.q)?b.q:0,o:date(b.o),b:date(b.b)});
+return (Array.isArray(list)?list:[]).filter(b=>b&&typeof b==="object"&&caveHas(b.id)).slice(0,400).map(b=>{ const f=caveNew(b.id,{v:num(b.v)&&b.v>=50&&b.v<=5000?b.v:0,n:typeof b.n==="string"?b.n:"",q:num(b.q)?b.q:0,o:date(b.o),b:date(b.b),a:b.a,g:b.g});
 if(typeof b.u==="string"&&b.u&&!seen.has(b.u)) f.u=b.u; seen.add(f.u); f.l=date(b.l); f.p=num(b.p)&&b.p>=0&&b.p<1e5?b.p:0; return f; }); }
 { const _sv=save; save=function(){ caveSync(); return _sv.apply(this,arguments); }; }
 { const _fs=fixState; fixState=function(){ const r=_fs.apply(this,arguments); S.bottles=caveHeal(S.bottles); caveSync(); return r; }; }
@@ -7414,14 +7541,15 @@ if(typeof b.u==="string"&&b.u&&!seen.has(b.u)) f.u=b.u; seen.add(f.u); f.l=date(
 let JOUR=null, JOUR_MUET=0;
 function journalNeed(id,m,ver){ const r=RMAP[id], out={}; if(!r) return []; const st=status(r);
 (ver==="mine"?adjItems(r):r.ing).forEach(it=>{ if(it.r==="opt"||it.r==="rinse") return; const k=has(it.id)?it.id:st.subs[it.id]||it.id; if(!caveHas(k)) return;
-const ml=mlOf(it)*(m||1); if(ml>0) out[k]=(out[k]||0)+ml; });
-return Object.keys(out).map(k=>({id:k,ml:caveR(out[k])})); }
-const jourPrendre=(need,pref)=>[].concat(...need.map(n=>caveTake(n.id,n.ml,pref&&pref[n.id])));
+const ml=mlOf(it)*(m||1); if(ml>0){ const o=out[k]=out[k]||{ml:0,al:0}; o.ml+=ml; o.al+=ml*(ING[it.id].abv||0); } });
+return Object.keys(out).map(k=>({id:k,ml:caveR(out[k].ml),a:out[k].al/out[k].ml})); }
+function jourPrendre(need,pref){ const x=[]; let dg=0; need.forEach(n=>caveTake(n.id,n.ml,pref&&pref[n.id]).forEach(y=>{ x.push(y); dg+=y[1]*(caveDeg(caveBy(y[0]))-n.a)/100*BAC_DENSITY; })); return {x,dg:Math.round(dg*100)/100}; }
+const jourPose=(h,p)=>{ if(p.x.length) h.x=p.x; else delete h.x; if(p.dg) h.dg=p.dg; else delete h.dg; };
 const jourPref=x=>{ const o={}; caveX(x).forEach(([u])=>{ const b=caveBy(u); if(b&&!o[b.id]) o[b.id]=u; }); return o; };
 { const _lm=logMade;
-logMade=function(id){ const c=MADE_CTX||{}, n=S.hist.length, x=jourPrendre(journalNeed(id,c.m,c.v)); let r;
+logMade=function(id){ const c=MADE_CTX||{}, n=S.hist.length, p=jourPrendre(journalNeed(id,c.m,c.v)); let r;
 CAVE_HOLD++; try{ r=_lm.apply(this,arguments); } finally{ CAVE_HOLD--; }
-S.bottles.forEach(b=>caveDerive(b.id)); const h=S.hist[n]; if(h&&h.id===id){ if(x.length) h.x=x; JOUR={k:"c",t:h.t}; }
+S.bottles.forEach(b=>caveDerive(b.id)); const h=S.hist[n]; if(h&&h.id===id){ jourPose(h,p); JOUR={k:"c",t:h.t}; }
 save(); return r; }; }
 { const _mo=markOpened; markOpened=function(id,silent){ if(!CAVE_HOLD) _mo(id,silent); }; }
 function servirCocktail(id,ctx){ JOUR=null; MADE_CTX=ctx||(getAdj(id)?{m:1,v:"mine"}:null); try{ logMade(id); } finally{ MADE_CTX=null; } return JOUR; }
@@ -7429,24 +7557,23 @@ const SEC_CATS=["spirit","liqueur","amaro","vin"], SEC_VERM=["vermouth_rouge","v
 const secOk=id=>SEC_CATS.includes(ING[id].cat);
 function secStd(id){ return SEC_VERM.includes(id)?60:ING[id].cat==="vin"?100:40; }
 function secDose(id){ const L=S.drinks||[]; for(let k=L.length-1;k>=0;k--) if(L[k].i===id) return L[k].ml; return secStd(id); }
-function servirSec(u,ml){ const b=caveBy(u); if(!b) return null; const t=caveNow(), e={id:"bd"+t,i:b.id,n:b.n,abv:ING[b.id].abv,ml:ml||secDose(b.id),t};
-e.x=caveTake(b.id,e.ml,u); (S.drinks=S.drinks||[]).push(e); changed(); return JOUR={k:"s",t}; }
+function servirSec(u,ml){ const b=caveBy(u); if(!b) return null; const t=caveNow(), e={id:"bd"+t,i:b.id,n:b.n,abv:caveDeg(b),ml:ml||secDose(b.id),t};
+jourSec(e,u); (S.drinks=S.drinks||[]).push(e); changed(); return JOUR={k:"s",t}; }
+function jourSec(e,u){ e.x=caveTake(e.i,e.ml,u); const L=e.x.map(([v,ml])=>[ml,caveDeg(caveBy(v))]), ml=L.reduce((s,y)=>s+y[0],0); if(ml>0) e.abv=Math.round(L.reduce((s,y)=>s+y[0]*y[1],0)/ml*10)/10; }
 function verreOf(ref){ return ref&&(ref.k==="c"?S.hist:S.drinks||[]).find(e=>e.t===ref.t)||null; }
 function verreParts(ref){ const e=verreOf(ref); return e?caveX(e.x).map(([u,ml])=>{ const b=caveBy(u); return b&&{b,ml,left:caveGlasses(b.q,b.id)}; }).filter(Boolean):[]; }
-function verreSet(ref,n){ const e=verreOf(ref); if(!e) return; const pref=jourPref(e.x); caveGive(e.x);
-if(ref.k==="c"){ n=Math.max(1,Math.min(20,Math.round(n)||1)); if(n>1) e.m=n; else delete e.m; e.x=jourPrendre(journalNeed(e.id,n,e.v),pref); }
-else { e.ml=Math.max(5,Math.min(1000,n)); e.x=caveTake(e.i,e.ml,pref[e.i]); }
+function verreSet(ref,n,to){ const e=verreOf(ref); if(!e) return; const pref=jourPref(e.x), b=caveBy(to); if(b) pref[b.id]=to; caveGive(e.x);
+if(ref.k==="c"){ n=Math.max(1,Math.min(20,Math.round(n)||1)); if(n>1) e.m=n; else delete e.m; jourPose(e,jourPrendre(journalNeed(e.id,n,e.v),pref)); }
+else { e.ml=Math.max(5,Math.min(1000,n)); if(b) e.n=b.n; jourSec(e,pref[e.i]); }
 changed(); }
-function verreSwap(ref,from,to){ const e=verreOf(ref), b=caveBy(to); if(!e||!b) return; const mine=y=>(caveBy(y[0])||{}).id===b.id, k=caveX(e.x).findIndex(mine); if(k<0) return;
-const x=caveX(e.x), need=ref.k==="s"?e.ml:(journalNeed(e.id,e.m,e.v).find(n=>n.id===b.id)||{}).ml||x.filter(mine).reduce((a,y)=>a+y[1],0);
-caveGive(x.filter(mine)); const rest=x.filter(y=>!mine(y)); rest.splice(k,0,...caveTake(b.id,need,to)); e.x=rest; if(ref.k==="s") e.n=b.n; changed(); }
+function verreSwap(ref,to){ const e=verreOf(ref); if(e&&caveBy(to)) verreSet(ref,ref.k==="c"?e.m||1:e.ml,to); }
 function verreUndo(ref){ const e=verreOf(ref); if(!e) return; caveGive(e.x); if(ref.k==="c") S.hist.splice(S.hist.indexOf(e),1); else S.drinks.splice(S.drinks.indexOf(e),1); changed(); }
 function frequents(){ return memo("frequents",()=>{ const c={}, now=Date.now(), add=(key,t)=>{ c[key]=(c[key]||0)+Math.pow(.5,(now-t)/(45*864e5)); };
 S.hist.slice(-600).forEach(h=>{ if(RMAP[h.id]) add("c:"+h.id,h.t); }); (S.drinks||[]).forEach(d=>{ if(d.i&&ING[d.i]) add("s:"+d.i,d.t); });
 return Object.keys(c).sort((a,b)=>c[b]-c[a]).map(k=>({k:k[0],id:k.slice(2)})); }); }
-function recuShow(ref){ const e=verreOf(ref); if(!e) return; toast("C’est noté",{action:{label:"Annuler",fn:()=>verreUndo(ref)}}); }
 { const _t=toast; toast=function(m,o){ if(JOUR_MUET&&!(o&&o.trophy)) return; return _t.apply(this,arguments); }; }
 ["made","bmfinish"].forEach(k=>{ const g=ACT[k]; ACT[k]=(d,t,e)=>{ JOUR=null; JOUR_MUET++; let r; try{ r=g(d,t,e); } finally{ JOUR_MUET--; } if(JOUR) recuShow(JOUR); return r; }; });
+{ const _bg=bacGramsOf; bacGramsOf=function(h){ const g=_bg(h); return g>0&&typeof h.dg==="number"&&isFinite(h.dg)?Math.max(0,g+h.dg):g; }; }
 { const _dl=drinkLabel; drinkLabel=function(d){ return d.i&&ING[d.i]? (d.n||caveType(d.i))+", "+fmtMl(d.ml) : _dl(d); }; }
 { const _rm=ACT.bacrm; ACT.bacrm=(d,t)=>{ const e=(S.drinks||[]).find(y=>y.id===d.id); if(!e||!e.i) return _rm(d,t);
 const k=S.drinks.indexOf(e), u=(caveX(e.x)[0]||[])[0]; verreUndo({k:"s",t:e.t});
@@ -7786,9 +7913,9 @@ const fbFin=l=>l<0?"Ouverte depuis longtemps : goûte avant de servir":l===0?"À
 const fbPleines=id=>caveOf(id).filter(b=>b.q>0);
 const fbLa=id=>{ const b=caveBy(FB.u[id]); return b&&b.id===id?b:caveActive(id)||caveOf(id)[0]||null; };
 function fbBt(b){ const k=b.q/b.v, a=FB.lv[b.u]; FB.vus.push([b.u,k]); return btSVG(b.id,a==null?k:a,{n:b.n})||omSVG(b.id); }
-function fbNiv(b,k){ const h=btHabit(b.id,b.n); if(h) document.querySelectorAll(`#v-bar [data-u="${CSS.escape(b.u)}"] .niv`).forEach(n=>{ n.style.transform=`translateY(${btY(BT_FORMES[h.sh],k).toFixed(1)}px)`; }); }
+function fbNiv(b,k){ const h=btHabit(b.id,b.n); if(h) document.querySelectorAll(`[data-u="${CSS.escape(b.u)}"] .niv`).forEach(n=>{ n.style.transform=`translateY(${btY(BT_FORMES[h.sh],k).toFixed(1)}px)`; }); }
 function fbAnime(){ const V=FB.vus.filter(([u,k])=>FB.lv[u]!=null&&FB.lv[u]!==k); FB.vus.forEach(([u,k])=>{ FB.lv[u]=k; }); FB.vus=[]; if(!V.length) return;
-void document.getElementById("v-bar").offsetHeight; V.forEach(([u])=>{ const b=caveBy(u); if(b) fbNiv(b,b.q/b.v); }); }
+void document.body.offsetHeight; V.forEach(([u])=>{ const b=caveBy(u); if(b) fbNiv(b,b.q/b.v); }); }
 const fbJ=l=>l==null?"":`<span class="fb-j">${l>0?l+" j":l?"!":"auj."}</span>`;
 const fbB=(a,id,o)=>`<button class="fb-b${o.vide?" vide":""}" data-a="${a}" data-id="${id}" aria-pressed="false" aria-label="${esc(o.lab)}"><span class="fb-d${o.n>1?" n"+Math.min(3,o.n):""}">${o.d}</span>${o.p||""}<span class="fb-t"><span class="fb-n">${esc(o.t)}</span>${o.s?`<i>${esc(o.s)}</i>`:""}</span></button>`;
 function fbPlace(id){ const nom=caveType(id);
@@ -7802,11 +7929,12 @@ const fbIdee=b=>fbB("fbidee",b.id,{vide:1,d:omSVG(b.id),p:`<span class="fb-plus"
 const FB_X=`<button class="fb-x" data-a="fbclear" aria-label="Fermer"><svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3L17 17M17 3L3 17" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>`;
 const FB_PLUS=`<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2V18M2 10H18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>`;
 const FB_VA=`<svg class="fb-va" width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M2 2L8 8L2 14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const fbV=(r,s)=>`<button class="fb-v${s?" loin":""}" data-a="rec" data-id="${r.id}">${gvSVG(r)}<span>${esc(r.n)}</span>${s||r.cr?`<i>${esc(s||"à tester")}</i>`:""}</button>`;
+const fbV=(r,s,a)=>`<button class="fb-v${s?" loin":""}" data-a="${a||"rec"}" data-id="${r.id}">${gvSVG(r)}<span>${esc(r.n)}</span>${s||r.cr?`<i>${esc(s||"à tester")}</i>`:""}</button>`;
 const fbVs=h=>h?`<div class="fb-vs">${h}</div>`:"";
 const fbAc=(a,id,t)=>`<button class="fb-ac" data-a="${a}" data-id="${id}">${t}</button>`;
 const FB_VERRE={prosecco:"flute",champagne:"flute",prosecco_0:"flute"};
-const fbSec=b=>`<button class="fb-v" data-a="fbsec" data-u="${esc(b.u)}" aria-label="${ING[b.id].cat==="vin"?"Un verre":"Sec"}, ${fmtMl(secDose(b.id))}">${gvSVG({g:FB_VERRE[b.id]||(ING[b.id].cat==="vin"?"vin":"rocks"),ice:"none",col:btFond(b.id,b.n),gar:""})}<span>${ING[b.id].cat==="vin"?"Un verre":"Sec"}</span></button>`;
+const fbVerre=b=>gvSVG({g:FB_VERRE[b.id]||(ING[b.id].cat==="vin"?"vin":"rocks"),ice:"none",col:btFond(b.id,b.n),gar:""});
+const fbSec=b=>`<button class="fb-v" data-a="fbsec" data-u="${esc(b.u)}" aria-label="${ING[b.id].cat==="vin"?"Un verre":"Sec"}, ${fmtMl(secDose(b.id))}">${fbVerre(b)}<span>${ING[b.id].cat==="vin"?"Un verre":"Sec"}</span></button>`;
 const fbReglette=b=>`<div class="fb-l" data-u="${esc(b.u)}" style="--q:${(b.q/b.v*100).toFixed(1)}%"><input type="range" class="fb-ni" min="0" max="${b.v}" step="10" value="${b.q}" data-u="${esc(b.u)}" aria-label="Niveau, ${esc(caveLabel(b))}" aria-valuetext="${fmtMl(b.q)}"><i></i></div>`;
 const fbLigne=(b,plus)=>plus? fbVerres(caveSum(b.id),b.id)+(fbPleines(b.id).length>1?" dans "+fbPleines(b.id).length+" bouteilles":"") : fbVerres(b.q,b.id);
 const fbPresque=id=>fbTri(RECS.filter(r=>!r.cr&&fbDans(r,id)&&status(r).miss.length===1)).slice(0,8).map(r=>fbV(r,"il manque "+art(status(r).miss[0]))).join("");
@@ -7824,9 +7952,9 @@ if(!caveHas(id)){ const on=S.stock[id]===1, L=on?fbAvec([id]):[];
 return {col:btFond(id,""),html:fbTete(`<span>${on?dsSVG(id,1):omSVG(id)}</span>`,`<h2><button data-a="ing" data-id="${id}">${esc(caveType(id))}${FB_VA}</button></h2><p class="fb-tx">${on?"Tu en as":"Tu n’en as plus"}</p>`)
 +(on?fbRien(L.map(r=>fbV(r)).join("")||fbPresque(id)):"")+`<div class="fb-as">${fbAc("fbsoft",id,on?"Je n’en ai plus":"J’en ai racheté")}${on?"":fbAc("fbretire",id,"Retirer du bar")}</div>`}; }
 const U=caveOf(id), b=fbLa(id), pile=U.length>1, plein=caveSum(id)>0, l=fbUrge(id,caveKeep(b)), nom=pile?caveType(id):caveLabel(b);
-const tete=`<h2><button data-a="ing" data-id="${id}">${esc(nom)}${FB_VA}</button></h2>${!pile&&b.n?`<p class="fb-ty">${esc(caveType(id))}</p>`:""}<p class="fb-tx">${fbLigne(b,pile)}</p>${l==null?"":`<p class="fb-fin">${fbFin(l)}</p>`}`;
+const tete=`<h2><button ${pile?`data-a="ing" data-id="${id}"`:`data-a="bt" data-u="${esc(b.u)}"`}>${esc(nom)}${FB_VA}</button></h2>${!pile&&b.n?`<p class="fb-ty">${esc(caveType(id))}</p>`:""}<p class="fb-tx">${fbLigne(b,pile)}</p>${l==null?"":`<p class="fb-fin">${fbFin(l)}</p>`}`;
 const L=plein?fbAvec([id]):[], sert=b.q>0?b:caveActive(id), sec=plein&&sert&&secOk(id)?fbSec(sert):"";
-return {col:btFond(id,b.n),html:(pile? `<div class="fb-ct pile"><div class="fb-ci">${tete}</div>${FB_X}</div><div class="fb-us${FB.neuf===id?" ecarte":""}" role="group" aria-label="Tes bouteilles de ${esc(lc(caveType(id)))}">${U.map((x,k)=>`<button class="fb-u" data-a="fbchoix" data-u="${esc(x.u)}" aria-pressed="${x===b}" style="--i:${k}"><span class="fb-d">${x.q>0?fbBt(x):omSVG(x.id)}</span>${fbJ(fbUrge(id,caveKeep(x)))}<span class="fb-n">${esc(caveLabel(x))}</span><i>${esc(fbCourt(x))}</i></button>`).join("")}</div>${fbReglette(b)}`
+return {col:btFond(id,b.n),html:(pile? `<div class="fb-ct pile"><div class="fb-ci">${tete}</div>${FB_X}</div><div class="fb-us${FB.neuf===id?" ecarte":""}" role="group" aria-label="Tes bouteilles de ${esc(lc(caveType(id)))}">${U.map((x,k)=>`<button class="fb-u" data-a="fbchoix" data-u="${esc(x.u)}" aria-pressed="${x===b}" style="--i:${k}"><span class="fb-d">${x.q>0?fbBt(x):omSVG(x.id)}</span>${fbJ(fbUrge(id,caveKeep(x)))}<span class="fb-n">${esc(caveLabel(x))}${x===b?FB_VA:""}</span><i>${esc(fbCourt(x))}</i>${caveGouts(x).length?`<i class="fb-go2">${btGouts(caveGouts(x).slice(0,2))}</i>`:""}</button>`).join("")}</div>${fbReglette(b)}`
 : fbTete(`<span data-u="${esc(b.u)}">${b.q>0?fbBt(b):omSVG(id)}</span>`,tete+fbReglette(b)))
 +(plein?fbRien(sec+(L.map(r=>fbV(r)).join("")||fbPresque(id))):"")
 +(b.q>0?"":`<div class="fb-as">${fbAc("fbrachat",id,"J’en ai racheté")}${fbAc("fbretire",id,"Retirer du bar")}</div>`)}; }
@@ -7859,34 +7987,179 @@ const haut=v.bottom-parseFloat(getComputedStyle(V).paddingBottom)-c.offsetHeight
 function fbSel(id){ const k=FB.sel.indexOf(id), vide=caveHas(id)?!(caveSum(id)>0):S.stock[id]!==1; FB.idee="";
 if(k>=0) FB.sel.splice(k,1); else { if(vide||(FB.sel.length&&!fbIng(fbTous(FB.sel)).has(id))) FB.sel=[]; FB.sel.push(id); delete FB.u[id]; FB.neuf=id; }
 fbPaint(); if(k<0) fbMontre(id); }
-function fbChoix(u){ const b=caveBy(u); if(!b) return; FB.u[b.id]=u; const x=document.querySelector("#v-bar .fb-us"), g=x?x.scrollLeft:0; fbPaint(); const y=document.querySelector("#v-bar .fb-us"); if(y) y.scrollLeft=g; }
+function fbChoix(u){ const b=caveBy(u); if(!b) return; if(fbLa(b.id)===b&&FB.sel.length) return btSheet(u); FB.u[b.id]=u; const x=document.querySelector("#v-bar .fb-us"), g=x?x.scrollLeft:0; fbPaint(); const y=document.querySelector("#v-bar .fb-us"); if(y) y.scrollLeft=g; }
 function fbClear(){ FB.sel=[]; FB.idee=""; fbPaint(); }
-function fbGlisse(u,ml){ const b=caveBy(u), R=document.querySelector("#v-bar .fb-l"); if(!b||!R) return; ml=Math.max(0,Math.min(b.v,Math.round(ml/10)*10)); const i=R.querySelector("input"); i.value=ml; i.setAttribute("aria-valuetext",fmtMl(ml)); R.style.setProperty("--q",(ml/b.v*100).toFixed(1)+"%");
-fbNiv(b,ml/b.v); const t=document.querySelector("#v-bar .fb-co .fb-tx"); if(t) t.textContent=fmtMl(ml)+(ml?", "+fbS(caveGlasses(ml,b.id),"verre"):""); return ml; }
-function fbPose(u,ml){ const b=caveBy(u); if(!b) return; const q=b.q, o=b.o, avant=has(b.id); caveSet(u,ml); FB.lv[u]=b.q/b.v; softChanged();
+const fbAutour=e=>e.closest(".bt-h,.fb-co");
+function fbGlisse(u,ml,h){ const b=caveBy(u), R=h&&h.querySelector(".fb-l"); if(!b||!R) return; ml=Math.max(0,Math.min(b.v,Math.round(ml/10)*10)); const i=R.querySelector("input"); i.value=ml; i.setAttribute("aria-valuetext",fmtMl(ml)); R.style.setProperty("--q",(ml/b.v*100).toFixed(1)+"%");
+fbNiv(b,ml/b.v); const t=h.querySelector(".fb-tx"); if(t) t.textContent=fmtMl(ml)+(ml?", "+fbS(caveGlasses(ml,b.id),"verre"):""); return ml; }
+function fbPose(u,ml,h){ const b=caveBy(u); if(!b) return; const q=b.q, o=b.o, avant=has(b.id); caveSet(u,ml); FB.lv[u]=b.q/b.v; if(h&&h.closest(".sheet")) changed(); else softChanged();
 const e=document.querySelector(`#v-bar .fb-b[data-id="${b.id}"]`); if(e) e.outerHTML=fbPlace(b.id); fbTitre();
 if(has(b.id)!==avant||(b.q>0)!==(q>0)) fbPaint(); else { fbClasses(); fbAnime(); const t=document.querySelector("#v-bar .fb-co .fb-tx"), n=document.querySelector(`#v-bar .fb-u[data-u="${CSS.escape(u)}"] i`); if(t) t.textContent=fbLigne(b,caveOf(b.id).length>1); if(n) n.textContent=fbCourt(b); }
 if(b.q<=0&&q>0) toast(caveLabel(b)+" : bouteille vide",{action:{label:"Annuler",fn:()=>{ const x=caveBy(u); if(!x) return; x.q=q; x.o=o; caveDerive(x.id); changed(); }}}); }
-document.addEventListener("input",e=>{ if(e.target.classList&&e.target.classList.contains("fb-ni")) fbGlisse(e.target.dataset.u,+e.target.value); });
-document.addEventListener("change",e=>{ if(e.target.classList&&e.target.classList.contains("fb-ni")) fbPose(e.target.dataset.u,+e.target.value); });
+document.addEventListener("input",e=>{ if(e.target.classList&&e.target.classList.contains("fb-ni")) fbGlisse(e.target.dataset.u,+e.target.value,fbAutour(e.target)); });
+document.addEventListener("change",e=>{ if(e.target.classList&&e.target.classList.contains("fb-ni")) fbPose(e.target.dataset.u,+e.target.value,fbAutour(e.target)); });
 let FBG=null;
-document.addEventListener("pointerdown",e=>{ const l=e.target.closest&&e.target.closest("#v-bar .fb-l"); if(!l||(e.pointerType==="mouse"&&e.button!==0)) return; const b=caveBy(l.dataset.u); if(!b) return; FBG={l,b,x:e.clientX,y:e.clientY,q:b.q,w:l.clientWidth,id:e.pointerId,ml:null}; },{passive:true});
-document.addEventListener("pointermove",e=>{ const g=FBG; if(!g||e.pointerId!==g.id) return; const dx=e.clientX-g.x; if(g.ml==null){ if(Math.abs(dx)<4) return; if(Math.abs(e.clientY-g.y)>Math.abs(dx)*1.4){ FBG=null; return; } try{ g.l.setPointerCapture(g.id); }catch(_){} g.l.classList.add("tenu"); document.getElementById("v-bar").classList.add("tire"); }
-const av=g.ml; g.ml=fbGlisse(g.b.u,g.q+dx/g.w*g.b.v); if(av!=null&&(g.ml<=0)!==(av<=0)&&typeof SND!=="undefined"&&SND.tap) SND.tap(); },{passive:true});
-["pointerup","pointercancel"].forEach(k=>document.addEventListener(k,e=>{ const g=FBG; if(!g||e.pointerId!==g.id) return; FBG=null; g.l.classList.remove("tenu"); document.getElementById("v-bar").classList.remove("tire"); if(g.ml==null) return; if(k==="pointerup") fbPose(g.b.u,g.ml); else { fbGlisse(g.b.u,g.q); fbPaint(); } },{passive:true}));
+document.addEventListener("pointerdown",e=>{ const l=e.target.closest&&e.target.closest(".fb-l"); if(!l||(e.pointerType==="mouse"&&e.button!==0)) return; const b=caveBy(l.dataset.u); if(!b) return; FBG={l,b,h:fbAutour(l),x:e.clientX,y:e.clientY,q:b.q,w:l.clientWidth,id:e.pointerId,ml:null}; },{passive:true});
+document.addEventListener("pointermove",e=>{ const g=FBG; if(!g||e.pointerId!==g.id) return; const dx=e.clientX-g.x; if(g.ml==null){ if(Math.abs(dx)<4) return; if(Math.abs(e.clientY-g.y)>Math.abs(dx)*1.4){ FBG=null; return; } try{ g.l.setPointerCapture(g.id); }catch(_){} g.l.classList.add("tenu"); document.body.classList.add("fb-tire"); }
+const av=g.ml; g.ml=fbGlisse(g.b.u,g.q+dx/g.w*g.b.v,g.h); if(av!=null&&(g.ml<=0)!==(av<=0)&&typeof SND!=="undefined"&&SND.tap) SND.tap(); },{passive:true});
+["pointerup","pointercancel"].forEach(k=>document.addEventListener(k,e=>{ const g=FBG; if(!g||e.pointerId!==g.id) return; FBG=null; g.l.classList.remove("tenu"); document.body.classList.remove("fb-tire"); if(g.ml==null) return; if(k==="pointerup") fbPose(g.b.u,g.ml,g.h); else { fbGlisse(g.b.u,g.q,g.h); if(g.h.closest("#v-bar")) fbPaint(); else refreshSheets(); } },{passive:true}));
 Object.assign(ACT,{
 fbsel:d=>fbSel(d.id), fbchoix:d=>fbChoix(d.u), fbclear:()=>fbClear(),
 fbidee:d=>{ FB.sel=[]; FB.idee=FB.idee===d.id?"":d.id; fbPaint(); if(FB.idee) fbMontre(d.id); },
 fbsec:d=>{ const ref=servirSec(d.u); if(ref) recuShow(ref); },
-fbrachat:d=>{ const b=fbLa(d.id); if(!b) return; const x=[b.q,b.o,b.b]; b.q=b.v; b.o=0; b.b=Date.now(); markBought(d.id); caveDerive(d.id); changed(); toast(caveLabel(b)+" : de nouveau pleine",{action:{label:"Annuler",fn:()=>{ [b.q,b.o,b.b]=x; caveDerive(d.id); changed(); }}}); },
+fbrachat:d=>{ const b=fbLa(d.id); if(b) btRachat(b.u); },
 fbsoft:d=>ACT.toggle({id:d.id}),
-fbretire:d=>{ const id=d.id, b=caveHas(id)&&fbLa(id), x=b?caveDel(b.u):null, v=S.stock[id]; if(!b) delete S.stock[id]; delete FB.u[id]; if(S.stock[id]===undefined) FB.sel=[]; changed();
-toast((b?caveLabel(b):caveType(id))+" retiré du bar",{action:{label:"Annuler",fn:()=>{ if(x) cavePut(x); else S.stock[id]=v; changed(); }}}); },
+fbretire:d=>{ const id=d.id, b=caveHas(id)&&fbLa(id), v=S.stock[id]; if(b) return btRetire(b.u); delete S.stock[id]; FB.sel=[]; changed();
+toast(caveType(id)+" retiré du bar",{action:{label:"Annuler",fn:()=>{ S.stock[id]=v; changed(); }}}); },
 fbjai:d=>{ const id=d.id, b=caveHas(id)?caveAdd(id):null; if(!b){ S.stock[id]=1; markBought(id); } FB.idee=""; FB.sel=[id]; FB.neuf=""; changed(); fbMontre(id);
 toast(caveType(id)+" : dans ton bar",{action:{label:"Annuler",fn:()=>{ if(b) caveDel(b.u); else delete S.stock[id]; FB.sel=[]; changed(); }}}); }
 });
 ["fbsec","fbrachat","fbsoft","fbjai"].forEach(k=>HAPTIC.add(k));
 { const g=SET_GROUPS.bar, corps=g[2]; g[2]=()=>{ const L=BASICS.filter(id=>ING[id]&&!ING[id].al); return corps()+`<div class="gh">Ton bar</div><div class="group">${srow("home","Toujours chez toi",`<span class="val">${L.filter(has).length} sur ${L.length}</span>`,"basics")}</div>`; }; }
+const FA_X=FB_X.replace('data-a="fbclear"','data-a="closesheet"');
+function feuille(render,maj,cls){ const sh=openSheet(()=>Object.assign({right:FA_X},render())); sh.el.classList.add("fa"); if(cls) sh.el.classList.add(cls); sh.maj=maj; return sh; }
+{ const _ps=paintSheet; paintSheet=function(sh){ if(sh&&sh.maj&&sh.painted) try{ return sh.maj(sh.el); }catch(e){ sh.maj=null; rethrow(e); } return _ps.apply(this,arguments); }; }
+const faHaut=()=>SHEETS[SHEETS.length-1]||{};
+const FA_LOUPE=`<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 2.6a6 6 0 1 1 0 12 6 6 0 0 1 0-12ZM13.2 13.2L17.6 17.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+const faChamp=(id,ph)=>`<div class="fa-q"><label>${FA_LOUPE}<input id="${id}" type="search" enterkeyhint="search" autocorrect="off" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="${ph}" aria-label="${ph}"></label>${FA_X.replace('class="fb-x" data-a="closesheet" aria-label="Fermer"','class="fb-x" data-a="ajvide" aria-label="Effacer" hidden')}</div>`;
+const faEcoute=(id,res)=>el=>{ const i=el.querySelector("#"+id); i.oninput=()=>{ i.closest(".fa-q").querySelector(".fb-x").hidden=!i.value; faHaut().maj(el); el.querySelector(".sheet-body").scrollTop=0; }; };
+const AJ_SYN={}; [["whisky whiskey wisky wiskey whiskies malt","scotch islay bourbon rye irish tennessee"],["rum ron rhums","rhum_blanc rhum_ambre rhum_brun rhum_jam rhum_agricole rhum_epice"],["bulles mousseux petillant cava sekt","champagne prosecco"],
+["tourbe tourbes peated fume","islay mezcal"],["anis pastaga","pastis absinthe"],["brandy armagnac","cognac"],["triple","triple_sec"],["schnaps","kirsch williamine abricotine pflumli trasch"],["cafe","kahlua"],["coco","malibu creme_coco"],["amer amers","campari aperol amaro fernet cynar picon gentiane appenzeller"],
+["orange","triple_sec grand_marnier"],["sureau","st_germain"],["gentiane","gentiane"],["port","porto porto_blanc"],["soda sodas","cola limonade soda_pamplemousse"]].forEach(([m,l])=>m.split(" ").forEach(x=>{ AJ_SYN[x]=l.split(" "); }));
+const ajMots=t=>norm(t).split(/[^a-z0-9]+/).filter(Boolean);
+const ajDans=(M,Q)=>Q.every(q=>M.some(m=>m.startsWith(q)));
+const ajRang=(M,Q)=>M.join(" ")===Q.join(" ")?0:M[0]===Q[0]?1:M.includes(Q[0])?2:M[0].startsWith(Q[0])?3:4;
+let AJ_U=null;
+function ajUtile(id){ if(!AJ_U){ AJ_U={}; RECS.forEach(r=>{ if(!r.cr&&!r.mine) r.ing.forEach(i=>{ if(i.r!=="opt") (AJ_U[i.id]=AJ_U[i.id]||new Set()).add(ficheDe(r.id)); }); }); } return AJ_U[id]?AJ_U[id].size:0; }
+const ajTous=()=>Object.keys(ING).filter(id=>!ING[id].al&&!ING[id].basic&&id!=="eau"), ajTri=(a,b)=>ajUtile(b)-ajUtile(a)||fbRang(a)-fbRang(b);
+function ajTrouve(q){ const Q=ajMots(q); if(!Q.length) return []; const syn=Q.length<2&&AJ_SYN[Q[0]]||[], rang={};
+const T=ajTous().filter(id=>{ const M=ajMots(caveType(id)); rang[id]=syn.includes(id)?0:ajRang(M,Q); return syn.includes(id)||ajDans(M.concat(ajMots(ING[id].n)),Q); }).sort((a,b)=>rang[a]-rang[b]||ajTri(a,b));
+const perso=S.bottles.filter(b=>b.n&&!marqueDe(b.n)).map(b=>({n:b.n,id:b.id})), vus=new Set(), forts=T.filter(id=>rang[id]<3), N=[], D=[];
+perso.concat(MARQUES).forEach(m=>{ const k=m.id+m.n; if(vus.has(k)) return; vus.add(k); const M=ajMots(m.n); if(ajDans(M,Q)) N.push([ajRang(M,Q),m]); else if(forts.includes(m.id)||ajDans(M.concat(ajMots(caveType(m.id))),Q)) D.push([forts.indexOf(m.id),m]); });
+const s=L=>L.sort((a,b)=>a[0]-b[0]).map(x=>[x[1].id,x[1].n]); return T.map(id=>[id,""]).concat(s(N),s(D)).slice(0,36); }
+const AJ_AVANT=[["tourbe tourbee peated smoky","islay"],["reposado","tequila_repo"],["agricole","rhum_agricole"],["spiced arrange","rhum_epice"]];
+const AJ_APRES=[["whisky whiskey malt","scotch"],["rhum rum ron","rhum_ambre"],["vermouth","vermouth_rouge"],["cremant mousseux cava sekt","champagne"],["spumante","prosecco"],["port","porto"],["armagnac brandy","cognac"],["anisette ouzo","pastis"],["triple curacao","triple_sec"],["gentiane","gentiane"],["prune","pflumli"],
+["cafe","kahlua"],["cassis","cassis"],["mure","creme_mure"],["framboise","framboise_liq"],["peche","peche"],["cerise","cerise"],["violette","violette"],["menthe","creme_menthe"],["cacao","creme_cacao"],["noisette","frangelico"],["sureau","st_germain"],["coco","malibu"],["amer","amaro"]];
+function ajDevine(n){ const m=marqueDe(n); if(m) return m.id; if(/(^|\s)poire(\s|$)/i.test(n)) return "williamine";
+const M=ajMots(n), t=" "+M.join(" ")+" ", mot=L=>(L.find(([w])=>w.split(" ").some(x=>M.includes(x)))||[])[1];
+const noms=Object.keys(ING).filter(caveHas).flatMap(id=>[caveType(id),shortN(id)].map(x=>[ajMots(x).join(" "),id])).sort((a,b)=>b[0].length-a[0].length), f=noms.find(([x])=>t.includes(" "+x+" "));
+const p=M[0]&&M[0].length>4&&MARQUES.find(m=>ajMots(m.n)[0]===M[0]); return mot(AJ_AVANT)||(f&&f[1])||(p&&p.id)||mot(AJ_APRES)||""; }
+let AJ_NEUF="";
+const ajNb=(id,n)=>caveOf(id).filter(b=>b.q>0&&(!n||b.n===n)).length;
+const ajGain=id=>{ const x=S.stock[id]===undefined&&fbIdees().find(b=>b.id===id); return x?x.n:0; };
+const FA_OK=`<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.4L4.8 9L10 3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function ajCase(id,n){ const bt=caveHas(id), k=bt?ajNb(id,n):0, on=!bt&&S.stock[id]===1, p=n?0:ajGain(id), nom=n||caveType(id);
+return `<button class="fb-b aj${AJ_NEUF===id+"|"+n?" neuf":""}" data-a="${bt?"aj":"addtoggle"}" data-id="${id}"${bt?` data-n="${esc(n)}"`:` aria-pressed="${on}"`} aria-label="${esc([nom,n?caveType(id):"",k?"tu en as "+k:"",p?fbS(p,"cocktail")+" de plus":""].filter(Boolean).join(", "))}"><span class="fb-d">${n?btSVG(id,1,{n}):dsSVG(id,1)}</span>${k||on?`<b class="aj-b">${k||FA_OK}</b>`:""}<span class="fb-t"><span class="fb-n">${esc(nom)}</span>${n?`<i>${esc(caveType(id))}</i>`:p?`<i>+${p}</i>`:""}</span></button>`; }
+const ajGrille=L=>`<div class="fb-g">${L.map(([id,n])=>ajCase(id,n)).join("")}</div>`;
+const AJ_CATS=[["spirit","Alcools forts"],["amaro","Apéritifs et amers"],["vin","Vins, vermouths et bulles"],["liqueur","Liqueurs"],["bitters","Bitters"],["sirop","Sirops"],["soft","Softs"],["jus","Jus et purées"],["frais","Frais et épicerie"]];
+const ajMoi=(q,seul)=>`<button class="${seul?"fb-go":"fb-ac"} fa-moi" data-a="ajperso" data-n="${esc(q)}">${q?`Ajouter « ${esc(q)} » moi-même`:"Ajouter une bouteille moi-même"}</button>`;
+function ajRes(q,tout){ const lien=`<button class="fa-lien" data-a="basics">Toujours chez toi : citron, sucre, œuf…</button>`;
+if(q){ const L=ajTrouve(q), Q=ajMots(q), B=L.length?[]:BASICS.filter(id=>ING[id]&&!ING[id].al&&ajDans(ajMots(ING[id].n),Q));
+return (L.length?ajGrille(L):`<p class="fa-p">${B.length?esc(B.map(id=>ING[id].n).join(", "))+" : compté comme toujours chez toi.":"Zeste ne connaît pas ce nom."}</p>${B.length?`<div class="fb-as">${lien}</div>`:""}`)+`<div class="fb-as">${ajMoi(q,!L.length&&!B.length)}</div>`; }
+if(tout) return AJ_CATS.map(([c,t])=>`<h3 class="fa-h">${t}</h3>`+ajGrille(ajTous().filter(id=>ING[id].cat===c).sort((a,b)=>fbRang(a)-fbRang(b)).map(id=>[id,""]))).join("")+`<div class="fb-as">${lien}${ajMoi("")}</div>`;
+const A=ajTous().filter(caveHas).sort(ajTri).slice(0,24), F=ajTous().filter(id=>!caveHas(id)).sort(ajTri).slice(0,12), p=A.concat(F).map(ajGain).find(n=>n>1);
+return `<h3 class="fa-h">Les plus utiles</h3>${p?`<p class="fa-p">« +${p} » : ${p} cocktails de plus avec cette bouteille.</p>`:""}${ajGrille(A.map(id=>[id,""]))}<h3 class="fa-h">Softs, jus et frais</h3>${ajGrille(F.map(id=>[id,""]))}<div class="fb-as"><button class="fb-ac" data-a="ajtout">Tout voir</button>${lien}${ajMoi("")}</div>`; }
+addSheet=function(){ AJ_NEUF=""; const sh=feuille(()=>({title:"Ajouter",body:faChamp("aq","Alcool, marque ou soft")+`<div id="aq-res">${ajRes("")}</div>`,after:faEcoute("aq")}),
+el=>{ el.querySelector("#aq-res").innerHTML=ajRes(el.querySelector("#aq").value.trim(),sh.tout); }); };
+quickAdd=function(){ addSheet(); };
+function ajMettre(id,n,u){ const v=u?caveBy(u):caveOf(id).find(b=>b.q<=0&&b.n===n), x=v&&[v.q,v.o,v.b], b=v?caveRachat(v.u):caveAdd(id,{n});
+return {b,annule:()=>{ if(b===v){ if(caveBy(b.u)===b){ [b.q,b.o,b.b]=x; caveDerive(b.id); } } else caveDel(b.u); changed(); }}; }
+const faAnnule=fn=>({action:{label:"Annuler",fn}});
+function btRachat(u){ const r=ajMettre(caveBy(u).id,"",u), seule=r.b.u===u; changed(); toast(caveLabel(r.b)+(seule?" : de nouveau pleine":" : une deuxième dans ton bar"),faAnnule(r.annule)); }
+function btRetire(u){ const x=caveDel(u); if(!x) return; delete FB.u[x.id]; if(S.stock[x.id]===undefined) FB.sel=FB.sel.filter(i=>i!==x.id); if(faHaut().bt===u) closeSheet(); changed(); toast(caveLabel(x)+" retiré du bar",faAnnule(()=>{ cavePut(x); changed(); })); }
+const PE_TYPES="gin vodka rhum_blanc rhum_ambre scotch islay bourbon tequila mezcal cognac vermouth_rouge".split(" "), PE_VOLS=[350,500,700,750,1000];
+const peVol=P=>P.v||(P.id?DEFVOL[ING[P.id].cat]:0)||700, peNum=t=>{ const x=parseFloat(String(t).replace(",",".")); return isFinite(x)?x:null; };
+const peType=id=>PE_TYPES.includes(id)||!id?PE_TYPES:[id].concat(PE_TYPES);
+const peAl=P=>peType(P.id).map(id=>`<button class="fb-u" data-a="ptype" data-id="${id}" aria-pressed="${P.id===id}"><span class="fb-d">${btSVG(id,1)}</span><span class="fb-n">${esc(caveType(id))}</span></button>`).join("");
+function peTete(P){ const a=caveA(peNum(P.a)); return `<h2>${esc(P.n||(P.id?caveType(P.id):"Ta bouteille"))}</h2>${P.n&&P.id?`<p class="fb-ty">${esc(caveType(P.id))}</p>`:""}<p class="fb-tx">${[num(peVol(P)/10)+" cl",a==null?"":num(a)+" %"].filter(Boolean).join(", ")}</p>${P.g.length?`<p class="fb-tx">${btGouts(P.g)}</p>`:""}`; }
+const btGouts=g=>g.map((k,i)=>{ const t=GOUTS.find(x=>x[0]===k)[1]; return i?t.toLowerCase():t; }).join(", ");
+function persoSheet(nom,u){ const b=u&&caveBy(u), n=b?b.n:String(nom||"").trim().slice(0,40), m=b?{}:marqueDe(n)||{}, su=b?caveDegSu(b)&&caveDeg(b):m.a;
+const P={u:b?u:"",n,id:b?b.id:ajDevine(n),v:b?b.v:m.v||0,a:su==null||su===false?"":num(su),g:(b?caveGouts(b):m.g||[]).slice()};
+const autres=AJ_CATS.slice(0,6).map(([c,t])=>`<optgroup label="${t}">${Object.keys(ING).filter(id=>ING[id].cat===c&&caveHas(id)).sort((x,y)=>caveType(x).localeCompare(caveType(y),"fr")).map(id=>`<option value="${id}">${esc(caveType(id))}</option>`).join("")}</optgroup>`).join("");
+const sh=feuille(()=>({title:b?"Modifier":"Ta bouteille",body:`<div class="pe-c fnd"><div class="fb-cb"></div><div class="fb-ci"></div></div>
+<h3 class="fa-h" id="pe-1">C’est quel alcool ?</h3><div class="fb-us pe-al" role="group" aria-labelledby="pe-1"></div><div class="pe-l"><label class="pe-s"><select id="pt" aria-label="Un autre alcool"><option value="">Un autre alcool</option>${autres}</select>${FB_VA}</label></div>
+<h3 class="fa-h"><label for="pn">Son nom</label></h3><div class="pe-l"><input id="pn" class="pe-i" type="text" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Gin du Valais" value="${esc(P.n)}"></div>
+<h3 class="fa-h" id="pe-2">Contenance, en cl</h3><div class="pe-l pe-v" role="group" aria-labelledby="pe-2">${PE_VOLS.map(v=>`<button class="pe-b" data-a="pvol" data-v="${v}">${v/10}</button>`).join("")}<input id="pv" class="pe-i court" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="autre" aria-label="Autre contenance, en centilitres" value="${P.v&&!PE_VOLS.includes(P.v)?num(P.v/10):""}"></div>
+<h3 class="fa-h"><label for="pa">Degré d’alcool</label></h3><div class="pe-l"><input id="pa" class="pe-i court" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="${esc(P.a)}" aria-describedby="pe-d"><span class="pe-p">%</span><p class="pe-d" id="pe-d"></p></div>
+<h3 class="fa-h" id="pe-3">Ses goûts, trois au plus</h3><div class="pe-l" role="group" aria-labelledby="pe-3">${GOUTS.map(([k,t])=>`<button class="pe-b" data-a="pgout" data-k="${k}">${t}</button>`).join("")}</div>`,
+foot:`<button class="fb-go" data-a="pok"><span></span></button>`,
+after:el=>{ el.addEventListener("input",e=>{ const t=e.target; if(t.id==="pn"){ P.n=t.value.trim().slice(0,40); if(!P.u&&!P.main) P.id=ajDevine(P.n)||P.id; } else if(t.id==="pa") P.a=t.value; else if(t.id==="pv"){ const x=peNum(t.value); P.v=x==null?0:caveV(x*10); } else return; peMaj(el,P,t.id==="pn"); });
+el.querySelector("#pt").addEventListener("change",e=>{ if(e.target.value) ACT.ptype({id:e.target.value}); }); peMaj(el,P); }}),
+()=>{},"pe"); sh.pe=P; }
+function peMaj(el,P,tape){ const $1=s=>el.querySelector(s), pr=(s,f)=>el.querySelectorAll(s).forEach(b=>b.setAttribute("aria-pressed",f(b.dataset)));
+if(P.vuId!==P.id){ const g=$1(".pe-al"); if(!P.vu||peType(P.id)!==P.vuL){ g.innerHTML=peAl(P); P.vuL=peType(P.id); } P.vuId=P.id; const s=[...g.children].find(b=>b.dataset.id===P.id); if(s&&!P.main) g.scrollLeft=Math.max(0,s.offsetLeft-20); }
+pr('[data-a="ptype"]',d=>d.id===P.id); pr('[data-a="pvol"]',d=>+d.v===peVol(P)); pr('[data-a="pgout"]',d=>P.g.includes(d.k)); el.querySelectorAll('[data-a="pgout"]').forEach(b=>{ b.disabled=P.g.length>2&&!P.g.includes(b.dataset.k); });
+$1("#pt").value=PE_TYPES.includes(P.id)?"":P.id; $1(".fb-ci").innerHTML=peTete(P);
+const d=P.id?ING[P.id].abv||0:null, x=peNum(P.a), faux=String(P.a).trim()&&caveA(x)==null; $1("#pa").placeholder=d==null?"":num(d); const h=$1("#pe-d"); h.classList.toggle("faux",!!faux); h.textContent=faux?"Un nombre entre 0 et 96.":d==null||String(P.a).trim()?"":"Laisse vide si tu ne sais pas : Zeste compte "+num(d)+" %.";
+const go=$1('[data-a="pok"]'); go.setAttribute("aria-disabled",!P.id); go.firstChild.textContent=!P.id?"Choisis d’abord l’alcool":P.u?"Enregistrer":"Ajouter à mon bar";
+const dessin=()=>{ const c=$1(".pe-c"); if(!c) return; c.style.cssText=fondStyle(P.id?btFond(P.id,P.n):"#ffffff"); c.querySelector(".fb-cb").innerHTML=P.id?btSVG(P.id,1,{n:P.n}):omSVG("gin"); }; clearTimeout(P.t); if(tape) P.t=setTimeout(dessin,280); else dessin(); P.vu=1; }
+const peP=()=>faHaut().pe, peVoir=()=>peMaj(faHaut().el,peP());
+const btJours=t=>{ const j=Math.floor((Date.now()-t)/864e5); return j<1?"aujourd’hui":j<2?"hier":"il y a "+j+" jours"; };
+const btTete=b=>`<div class="fb-ct"><div class="fb-cb"><span data-u="${esc(b.u)}">${b.q>0?fbBt(b):omSVG(b.id)}</span></div><div class="fb-ci"><h2>${esc(caveLabel(b))}</h2>${b.n?`<p class="fb-ty">${esc(caveType(b.id))}</p>`:""}<p class="fb-tx">${fbVerres(b.q,b.id)}</p>${fbUrge(b.id,caveKeep(b))==null?"":`<p class="fb-fin">${fbFin(caveKeep(b))}</p>`}</div></div>${fbReglette(b)}`;
+function btFaits(b){ const d=caveDeg(b), g=caveGouts(b), F=[["Reste",fmtMl(b.q)+" sur "+num(b.v/10)]]; if(d||caveDegSu(b)) F.push(["Alcool",(caveDegSu(b)?"":"environ ")+num(d)+" %"]); if(g.length) F.push(["Goûts",btGouts(g)]); if(b.o&&b.q>0&&b.q<b.v) F.push(["Ouverte",btJours(b.o)]);
+return F.map(([t,v])=>`<div><dt>${t}</dt><dd>${v}</dd></div>`).join(""); }
+function btSheet(u){ const b0=caveBy(u); if(!b0) return; const id="bt-"+u;
+feuille(()=>({title:"",body:`<div class="bt-h fnd" style="${fondStyle(btFond(b0.id,b0.n))}">${btTete(b0)}</div><dl class="bt-d">${btFaits(b0)}</dl><div class="bt-p"><label for="${esc(id)}">Prix payé</label><input id="${esc(id)}" class="pe-i court" data-btprix="${esc(u)}" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0" value="${b0.p?num(b0.p):""}"><span>${(S.settings.cur||"CHF")==="EUR"?"€":"CHF"}</span></div><div class="fb-as"><button class="fb-ac" data-a="btrachat" data-u="${esc(u)}">J’en ai racheté une</button><button class="fb-ac" data-a="btmod" data-u="${esc(u)}">Modifier</button></div><div class="bt-r"><button data-a="ing" data-id="${b0.id}">Recettes et conseils${FB_VA}</button><button class="rouge" data-a="btretire" data-u="${esc(u)}">Retirer du bar</button></div>`,after:fbAnime}),
+el=>{ const b=caveBy(u); if(!b) return; const h=el.querySelector(".bt-h"); h.style.cssText=fondStyle(btFond(b.id,b.n)); h.innerHTML=btTete(b); el.querySelector(".bt-d").innerHTML=btFaits(b); el.querySelector('.bt-r [data-a="ing"]').dataset.id=b.id; const p=el.querySelector("[data-btprix]"); if(p!==document.activeElement) p.value=b.p?num(b.p):""; fbAnime(); },"bts").bt=u; }
+document.addEventListener("change",e=>{ const u=e.target.dataset&&e.target.dataset.btprix, b=u&&caveBy(u); if(!b) return; const p=Math.max(0,Math.min(1e5,Math.round((peNum(e.target.value)||0)*100)/100)); caveEdit(u,{p}); if(!b.n) S.price=Object.assign({},S.price,{[b.id]:{p,v:b.v}}); changed(); });
+function btListe(id){ const L=caveOrder(id).concat(caveOf(id).filter(b=>b.q<=0)); if(!L.length) return `<div class="sp16"></div><div class="btn-row"><button class="btn" data-a="fbjai" data-id="${id}">Ajouter à mon bar</button></div>`;
+return `<div class="gh">${L.length>1?"Tes bouteilles":"Ta bouteille"}</div><div class="group">${L.map(b=>`<button class="row tap bt-li" data-a="bt" data-u="${esc(b.u)}">${b.q>0?btSVG(b.id,b.q/b.v,{n:b.n}):omSVG(b.id)}<div class="grow"><div class="t">${esc(caveLabel(b))}</div><div class="s">${fbVerres(b.q,b.id)}</div></div>${IC.chev}</button>`).join("")}</div>`; }
+Object.assign(ACT,{
+aj:d=>{ const i=document.getElementById("aq"); if(i) i.blur(); AJ_NEUF=d.id+"|"+d.n; const r=ajMettre(d.id,d.n); changed(); AJ_NEUF=""; toast(caveLabel(r.b)+" : dans ton bar",faAnnule(r.annule)); },
+ajvide:(d,t)=>{ const i=t.closest(".fa-q").querySelector("input"); i.value=""; i.dispatchEvent(new Event("input",{bubbles:true})); i.focus(); },
+ajtout:()=>{ const sh=faHaut(); sh.tout=1; sh.maj(sh.el); }, ajperso:d=>persoSheet(d.n),
+ptype:d=>{ const P=peP(); P.id=d.id; P.main=1; peVoir(); }, pgout:d=>{ const P=peP(), k=P.g.indexOf(d.k); if(k>=0) P.g.splice(k,1); else if(P.g.length<3) P.g.push(d.k); peVoir(); },
+pvol:d=>{ peP().v=+d.v; document.getElementById("pv").value=""; peVoir(); },
+pok:()=>{ const P=peP(), el=faHaut().el; if(!P.id){ el.querySelector(".sheet-body").scrollTo({top:0,behavior:REDUCED.matches?"auto":"smooth"}); return; } if(document.activeElement) document.activeElement.blur();
+const m=marqueDe(P.n), a=caveA(peNum(P.a)), o={n:P.n,v:peVol(P),a:m&&m.id===P.id&&m.a===a?null:a,g:P.g}, b=P.u?(caveEdit(P.u,Object.assign({id:P.id},o)),caveBy(P.u)):caveAdd(P.id,o);
+if(P.u){ if(FB.sel.length) FB.sel=[b.id]; } else { FB.sel=[b.id]; FB.idee=""; } FB.u[b.id]=b.u; if(P.u) closeSheet(); else closeAll(); changed(); if(!P.u){ if(TAB==="bar") fbMontre(b.id); toast(caveLabel(b)+" : dans ton bar",faAnnule(()=>{ caveDel(b.u); changed(); })); } },
+bt:d=>btSheet(d.u), btmod:d=>persoSheet("",d.u), btrachat:d=>btRachat(d.u), btretire:d=>btRetire(d.u)
+});
+["pok","btrachat"].forEach(k=>HAPTIC.add(k));
+const seBt=b=>`<button class="fb-u" data-a="servs" data-u="${esc(b.u)}" aria-label="${esc(caveLabel(b))}, ${fmtMl(secDose(b.id))}"><span class="fb-d">${btSVG(b.id,b.q/b.v,{n:b.n})}</span><span class="fb-n">${esc(caveLabel(b))}</span><i>${fmtMl(secDose(b.id))}</i></button>`;
+const seSec=b=>`<button class="fb-v" data-a="servs" data-u="${esc(b.u)}">${fbVerre(b)}<span>${esc(caveLabel(b))}</span><i>${fmtMl(secDose(b.id))}</i></button>`;
+const seCo=L=>L.length?`<div class="fa-v">${L.join("")}</div>`:"", seRang=L=>L.length?`<div class="fb-us">${L.map(seBt).join("")}</div>`:"";
+const seManque=r=>{ const m=status(r).miss; return status(r).ok?"":m.length>1?"il manque "+m.length+" choses":"il manque "+art(m[0]); };
+function seRes(q,tout){ const B=S.bottles.filter(b=>b.q>0&&secOk(b.id)).sort((a,b)=>fbRang(a.id)-fbRang(b.id)||b.l-a.l);
+if(q){ const Q=ajMots(q), C=RECS.filter(r=>ajDans(ajMots(r.n),Q)).sort((a,b)=>status(b).ok-status(a).ok||ajRang(ajMots(a.n),Q)-ajRang(ajMots(b.n),Q)||fbConnu(a)-fbConnu(b)).slice(0,24);
+return seRang(B.filter(b=>ajDans(ajMots(caveLabel(b)+" "+caveType(b.id)),Q)))+seCo(C.map(r=>fbV(r,seManque(r),"servc")))||`<p class="fa-p">Rien à ce nom.</p>`; }
+const F=frequents().map(f=>f.k==="c"?RMAP[f.id]&&status(RMAP[f.id]).ok&&{r:RMAP[f.id]}:(b=>b&&{b})(caveHas(f.id)&&caveActive(f.id))).filter(Boolean).slice(0,8), vus=F.map(x=>x.r&&x.r.id);
+const C=fbTri(RECS.filter(r=>status(r).ok)).filter(r=>!vus.includes(r.id));
+return (F.length?`<h3 class="fa-h">Souvent</h3>`+seCo(F.map(x=>x.r?fbV(x.r,"","servc"):seSec(x.b))):"")+(B.length?`<h3 class="fa-h">Sans mélange</h3>`+seRang(B):"")
++(C.length?`<h3 class="fa-h">Cocktails</h3>`+seCo(C.slice(0,tout?999:12).map(r=>fbV(r,"","servc")))+(tout||C.length<13?"":`<div class="fb-as"><button class="fb-ac" data-a="ajtout">Voir les ${C.length-12} autres</button></div>`):"")||`<p class="fa-p">Ton bar est vide, mais tu peux chercher ce que tu as bu.</p>`; }
+function servirSheet(){ const sh=feuille(()=>({title:"Je me sers",body:faChamp("sq","Cocktail ou bouteille")+`<div id="sq-res">${seRes("")}</div>`,after:faEcoute("sq")}),
+el=>{ el.querySelector("#sq-res").innerHTML=seRes(el.querySelector("#sq").value.trim(),sh.tout); }); }
+const seNote=ref=>{ if(!ref) return; if(typeof SND!=="undefined") SND.pour(.5); recuShow(ref); };
+let RECU=null;
+const RC_CH=`<svg class="rc-ch" width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 5H12M9 1.8L12.2 5M12.5 9H2M5 12.2L1.8 9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const RC_MOINS=`<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10H17" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>`, RC_PLUS=FB_PLUS.replace('width="20" height="20"','width="18" height="18"');
+const rcAutres=b=>caveOf(b.id).filter(x=>x.q>0||x===b);
+function rcBt({b,ml}){ const t=rcAutres(b).length>1, h=`<span class="fb-d">${fbBt(b)}</span><span class="rc-m">−${fmtMl(ml)}</span><span class="fb-n">${esc(caveLabel(b))}${t?RC_CH:""}</span><i>${esc(fbCourt(b))}</i>`;
+return t?`<button class="fb-u" data-a="recuautre" data-u="${esc(b.u)}" aria-label="${esc(caveLabel(b))}, ${fmtMl(ml)}. Prendre une autre bouteille">${h}</button>`:`<div class="fb-u" data-u="${esc(b.u)}">${h}</div>`; }
+function recuHote(){ let e=document.getElementById("recu"); if(!e&&document.body){ e=document.createElement("section"); e.id="recu"; e.className="part"; e.setAttribute("aria-label","Verre noté"); e.innerHTML=`<div class="rc"></div><p class="fb-sr" role="status"></p>`; document.body.appendChild(e); } return e; }
+function recuPeint(av){ const e=RECU&&verreOf(RECU), H=recuHote(); if(!e||!H) return recuHide(); const c=RECU.k==="c", r=c&&RMAP[e.id], P=verreParts(RECU), n=c?e.m||1:e.ml, col=c?r.col:btFond(e.i,e.n), nom=c?r.n:e.n||caveType(e.i), qte=c?fbS(n,"verre"):fmtMl(n);
+P.forEach(({b})=>{ if(av[b.u]!=null) FB.lv[b.u]=av[b.u]; }); FB.vus=[];
+const fin=P.map(p=>p.b).filter(b=>fbUrge(b.id,caveKeep(b))!=null).map(b=>caveLabel(b)+" : "+lc(fbFin(caveKeep(b))))[0], bt=(a,t,i,off)=>`<button class="rc-p" data-a="${a}" aria-label="${t}"${off?" disabled":""}>${i}</button>`;
+H.style.cssText=fondStyle(col); H.querySelector(".rc").innerHTML=`<div class="rc-t"><span class="rc-g">${c?gvSVG(r):fbVerre({id:e.i,n:e.n})}</span><div><h2>${esc(nom)}</h2><p>C’est noté</p></div></div>
+<div class="rc-a"><span class="rc-n">${bt("recumoins",c?"Un verre de moins":"Un centilitre de moins",RC_MOINS,c?n<2:n<=10)}<b>${qte}</b>${bt("recuplus",c?"Un verre de plus":"Un centilitre de plus",RC_PLUS,c?n>19:n>=1000)}</span><button class="fb-ac" data-a="verreundo">Annuler</button></div>${P.length?`<div class="fb-us rc-bs">${P.map(rcBt).join("")}</div>`:""}${fin?`<p class="rc-f">${esc(fin)}</p>`:""}`;
+fbAnime(); S.bottles.forEach(b=>{ if(FB.lv[b.u]!=null) FB.lv[b.u]=b.q/b.v; });
+const d=H.querySelector("[role=status]"), t=nom+", "+qte+", c’est noté. "+P.map(({b})=>caveLabel(b)+" : "+fbCourt(b)).join(", "); setTimeout(()=>{ if(RECU) d.textContent=t; },120); }
+const rcNiveaux=()=>{ const o={}; S.bottles.forEach(b=>{ o[b.u]=b.q/b.v; }); return o; };
+function recuShow(ref){ const H=recuHote(); if(!verreOf(ref)||!H) return; RECU=ref; const av=rcNiveaux(); verreParts(ref).forEach(({b,ml})=>{ av[b.u]=Math.min(1,(b.q+ml)/b.v); }); H.className="fnd on"; recuPeint(av); }
+function recuHide(dit){ const H=document.getElementById("recu"); if(!H||!RECU&&!H.classList.contains("on")) return; RECU=null; H.classList.remove("on"); H.classList.add("part"); H.querySelector("[role=status]").textContent=dit||""; setTimeout(()=>{ if(!RECU) H.querySelector(".rc").innerHTML=""; },REDUCED.matches?0:220); }
+function recuFait(fn){ if(!RECU) return; const av=rcNiveaux(); fn(verreOf(RECU)); recuPeint(av); }
+document.addEventListener("pointerdown",e=>{ if(RECU&&!(e.target.closest&&e.target.closest("#recu,#toast"))) recuHide(); },{capture:true,passive:true});
+{ const _os=openSheet; openSheet=function(){ recuHide(); return _os.apply(this,arguments); }; }
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&RECU){ e.stopPropagation(); recuHide(); } },true);
+recuHote();
+Object.assign(ACT,{
+fbsers:()=>servirSheet(),
+servc:d=>{ closeAll(); const ref=servirCocktail(d.id); changed(); seNote(ref); }, servs:d=>{ closeAll(); seNote(servirSec(d.u)); },
+recuplus:()=>recuFait(e=>verreSet(RECU,RECU.k==="c"?(e.m||1)+1:e.ml+10)), recumoins:()=>recuFait(e=>verreSet(RECU,RECU.k==="c"?(e.m||1)-1:e.ml-10)),
+recuautre:d=>recuFait(()=>{ const b=caveBy(d.u), L=rcAutres(b); verreSwap(RECU,L[(L.indexOf(b)+1)%L.length].u); }),
+verreundo:()=>{ const r=RECU; recuHide("Verre retiré"); verreUndo(r); }
+});
+["servc","servs","recuplus","recumoins","recuautre"].forEach(k=>HAPTIC.add(k));
 const FX_LIST=[
 ["splash","Animation de lancement","Le verre qui se dessine et se remplit à l’ouverture"],
 ["sky","Ciel animé","Soleil, étoiles et poussières dorées qui bougent selon l’heure"],

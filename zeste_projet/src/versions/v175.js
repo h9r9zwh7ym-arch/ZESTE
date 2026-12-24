@@ -71,7 +71,7 @@ Object.assign(ACT,{ finsheet:()=>openSheet(()=>{ const F=toFinish(), seen=new Se
       const l=keepLeft(id); if(l!=null) b+=`<div class="gf fin">Ouverte : ${leftTxt(l)} (se garde ${KEEP[id]} jour${KEEP[id]>1?"s":""} au frais).</div>`;
       if(near.length) b+=`<div class="gh">À une bouteille près</div><div class="group">${near.slice(0,3).map(r=>recRow(r,"Il manque "+lc(shortN(status(r).miss[0])))).join("")}</div>`;
       // juste sous le niveau, avant le prix et le conseil
-      let at=o.body.indexOf('<div class="gh">Prix'); if(at<0||at>a) at=a;
+      let at=o.body.search(/<div class="gh">(Prix|Conseil)/); if(at<0||at>a) at=a;
       o.body=o.body.slice(0,at)+b+o.body.slice(at); return o; };
     paintSheet(sh); return sh; };
 }

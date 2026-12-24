@@ -18,7 +18,7 @@ function sanitizeBackup(d){
   Object.entries(d.stock).forEach(([id,v])=>{ if(ING[id]&&num(v)) out.stock[id]=Math.max(0,Math.min(4,Math.round(v))); });
   if(isObj(d.ratings)) Object.entries(d.ratings).forEach(([id,v])=>{ if(num(v)&&v>=1&&v<=5) out.ratings[id]=Math.round(v); });
   if(Array.isArray(d.hist)) out.hist=d.hist.filter(h=>h&&typeof h.id==="string"&&num(h.t)).map(h=>{ const o={id:h.id,t:h.t}; if(num(h.m)&&h.m>1&&h.m<=99) o.m=Math.round(h.m); if(h.v==="mine") o.v="mine"; // (2.0) nombre de verres, ta version, ce qui a été pris dans la cave
-    if(Array.isArray(h.x)) o.x=h.x.filter(x=>Array.isArray(x)&&typeof x[0]==="string"&&num(x[1])&&x[1]>0).map(x=>[x[0],x[1]]); return o; });
+    if(Array.isArray(h.x)) o.x=h.x.filter(x=>Array.isArray(x)&&typeof x[0]==="string"&&num(x[1])&&x[1]>0).map(x=>[x[0],x[1]]); if(num(h.dg)&&Math.abs(h.dg)<500) o.dg=h.dg; return o; });
   if(Array.isArray(d.fav)) out.fav=d.fav.filter(x=>typeof x==="string");
   if(Array.isArray(d.custom)) out.custom=d.custom.filter(r=>r&&typeof r.id==="string"&&typeof r.n==="string"&&Array.isArray(r.ing)&&r.ing.every(i=>i&&ING[i.id]&&num(i.q)));
   if(isObj(d.settings)) out.settings=Object.assign({},out.settings,d.settings);

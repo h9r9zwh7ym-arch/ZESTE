@@ -406,7 +406,7 @@ function closeSheet(){ const sh=SHEETS.pop(); if(!sh) return; if(!SHEETS.length)
 function closeAll(){ while(SHEETS.length) closeSheet(); }
 function dragSheet(sh){
   let y0=null,dy=0; const el=sh.el;
-  el.addEventListener("touchstart",e=>{ const head=e.target.closest(".sheet-head"); const body=el.querySelector(".sheet-body"); if(!head && body.scrollTop>0) return; if(e.target.closest("button,input,textarea,.stepper,.lvl,.chips,.segchips,.scroller,.sheet-foot")) return; y0=e.touches[0].clientY; dy=0; },{passive:true});
+  el.addEventListener("touchstart",e=>{ const head=e.target.closest(".sheet-head"); const body=el.querySelector(".sheet-body"); if(!head && body.scrollTop>0) return; if(e.target.closest("button,label,select,input,textarea,.stepper,.lvl,.chips,.segchips,.scroller,.sheet-foot,.fb-l,.fb-us,.fb-vs")) return; y0=e.touches[0].clientY; dy=0; },{passive:true});
   el.addEventListener("touchmove",e=>{ if(y0==null) return; dy=e.touches[0].clientY-y0; if(dy>0){ el.classList.add("drag"); el.style.transform=`translateY(${dy}px)`; } },{passive:true});
   el.addEventListener("touchend",()=>{ if(y0==null) return; el.classList.remove("drag"); el.style.transform=""; if(dy>110) closeSheet(); y0=null; });
 }
@@ -460,17 +460,16 @@ function ingSheet(id){
     let b=`<div style="text-align:center;padding:0 20px"><div style="height:110px;display:grid;place-items:center">${tracked(id)?bottleSVG(id,v==null?4:v).replace("<svg","<svg style='height:110px;width:auto'"):`<div class="badge" style="font-size:calc(14rem / 17);height:30px;padding:0 var(--z-s2)">${CATS[i.cat].n}</div>`}</div><h1 style="font-family:var(--serif);font-size:calc(28rem / 17);margin:var(--z-s1) 0 4px">${esc(i.n)}</h1><div class="muted" style="font-size:calc(15rem / 17)">${CATS[i.cat].n}${i.abv?", "+num(i.abv)+" %":""}${i.basic?", toujours disponible":""}</div></div>`;
     if(i.basic) b+=`<div class="card" style="margin-top:18px;font-size:calc(15rem / 17)">Zeste le compte comme toujours chez toi. Tu peux changer ça ici, ou dans Paramètres.<div class="sp8"></div><button class="btn small sec" data-a="basics">Gérer les basiques</button></div>`;
     if(!i.basic){
-      if(tracked(id)){ b+=`<div class="gh">Niveau dans ton bar</div><div class="card"><div class="lvl-big">${[0,1,2,3,4].map(l=>`<button class="${v===l?"on":""}" data-a="setlvl" data-id="${id}" data-l="${l}">${bottleSVG(id,l)}${LVLN[l]}</button>`).join("")}</div></div>`;
-        if(v===undefined) b+=`<div class="gf">Pas encore dans ton bar : choisis un niveau pour l’ajouter.</div>`; }
+      if(tracked(id)) b+=btListe(id);
       else b+=`<div class="group" style="margin-top:18px"><div class="row"><div class="grow">J’en ai</div><button class="switch ${v===1?"on":""}" data-a="toggle" data-id="${id}"></button></div></div>`;
     }
     if(prepActive(id)) b+=`<div class="gf">Tu en as une préparation maison en cours.</div>`;
-    b+=priceBlock(id);
+    if(i.basic||!tracked(id)) b+=priceBlock(id);      // le prix d'une bouteille est dans sa fiche
     if(i.tip) b+=`<div class="gh">Conseil</div><div class="card" style="font-size:calc(15rem / 17)">${esc(i.tip)}</div>`;
     const tech=TECH.find(t=>t.u.includes(id)&&t.p.length); if(tech) b+=`<div class="sp8"></div><div class="group"><button class="row tap" data-a="tech" data-id="${tech.id}"><div class="grow link">Le faire maison : ${esc(tech.n.toLowerCase())}</div>${IC.chev}</button></div>`;
     if(!hv&&unlock.length) b+=`<div class="gh">Si tu l’achètes, tu débloques</div><div class="group">${unlock.slice(0,8).map(r=>recRow(r)).join("")}</div>`;
     if(uses.length) b+=`<div class="gh">Utilisé dans ${uses.length} recette${uses.length>1?"s":""}</div><div class="group">${uses.slice(0,30).map(r=>recRow(r)).join("")}</div>`;
-    if(inBar(id)&&!i.basic) b+=`<div class="sp16"></div><div class="btn-row"><button class="btn danger" data-a="rmstock" data-id="${id}">Retirer de mon bar</button></div>`;
+    if(inBar(id)&&!i.basic&&!tracked(id)) b+=`<div class="sp16"></div><div class="btn-row"><button class="btn danger" data-a="rmstock" data-id="${id}">Retirer de mon bar</button></div>`;
     return {title:"",body:b};
   });
 }

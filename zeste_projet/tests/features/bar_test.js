@@ -35,9 +35,9 @@ const APP='file://'+path.join(__dirname,'../../dist/zeste.html');
   // fiche bouteille
   await p.evaluate(()=>ingSheet('campari')); await p.waitForTimeout(700);
   const I=await p.evaluate(()=>{ const s=[...document.querySelectorAll('.sheet')].pop(), st0=s.querySelector('.ing-stats'), st=st0&&{textContent:st0.textContent.replace(/[\u00a0\u202f]/g," ")}; const ok=RECS.filter(r=>status(r).ok&&r.ing.some(i=>i.id==="campari"&&i.r!=="opt")).length;
-    const html=s.innerHTML; return {st:st&&st.textContent, ok, before:html.indexOf("ing-stats")<html.indexOf('class="gh">Prix'), near:s.querySelectorAll('.gh').length&&[...s.querySelectorAll('.gh')].some(h=>h.textContent==="À une bouteille près")}; });
+    const html=s.innerHTML; return {st:st&&st.textContent, ok, before:html.indexOf("ing-stats")<html.search(/class="gh">(Prix|Conseil|Utilisé dans)/), near:s.querySelectorAll('.gh').length&&[...s.querySelectorAll('.gh')].some(h=>h.textContent==="À une bouteille près")}; });
   if(!I.st||!I.st.startsWith(I.ok+"faisable")||!/verres? restants?/.test(I.st)) fail.push("fiche : "+I.st+" (attendu "+I.ok+" faisables)");
-  if(!I.before) fail.push("fiche : « Ce qu’elle t’apporte » pas avant le prix");
+  if(!I.before) fail.push("fiche : « Ce qu’elle t’apporte » pas avant les conseils et les recettes");
   if(!I.near) fail.push("fiche : pas de « À une bouteille près »");
   await p.evaluate(()=>closeAll()); await p.waitForTimeout(300);
   await p.evaluate(()=>ingSheet('vermouth_rouge')); await p.waitForTimeout(600);

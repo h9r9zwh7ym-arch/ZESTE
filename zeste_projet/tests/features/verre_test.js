@@ -27,7 +27,7 @@ require('../page.js')("Verres notés",async({page,ok,eq})=>{
     eq(await p.evaluate(()=>{ servirCocktail("negroni"); return [caveSum("gin_rose"),caveSum("campari")]; }),[670,670],"la bouteille de remplacement descend"); await p.close(); }
   // deux gins : celui en cours, puis changer de bouteille
   { const p=await page({stock:{gin:4}});
-    eq(await p.evaluate(()=>{ const a=caveOf("gin")[0], h=caveAdd("gin",{n:"Hendrick’s"}); caveSet(a.u,350); const ref=servirCocktail("gin_tonic"); const s1=[a.q,h.q]; verreSwap(ref,a.u,h.u); const s2=[a.q,h.q]; verreSet(ref,2); const s3=[a.q,h.q]; verreUndo(ref); return [s1,s2,s3,[a.q,h.q]]; }),[[300,700],[350,650],[350,600],[350,700]],"changer de bouteille sur le reçu"); await p.close(); }
+    eq(await p.evaluate(()=>{ const a=caveOf("gin")[0], h=caveAdd("gin",{n:"Hendrick’s"}); caveSet(a.u,350); const ref=servirCocktail("gin_tonic"); const s1=[a.q,h.q]; verreSwap(ref,h.u); const s2=[a.q,h.q]; verreSet(ref,2); const s3=[a.q,h.q]; verreUndo(ref); return [s1,s2,s3,[a.q,h.q]]; }),[[300,700],[350,650],[350,600],[350,700]],"changer de bouteille sur le reçu"); await p.close(); }
   // verre sec
   { const p=await page({stock:{bourbon:4,vermouth_rouge:4,prosecco:4},settings:{fx:{splash:false},hintSwipe:1,weightKg:75,sex:"h"}});
     eq(await p.evaluate(()=>[secDose("bourbon"),secDose("vermouth_rouge"),secDose("prosecco"),secDose("campari"),secDose("porto")]),[40,60,100,40,60],"dose d’un verre sec");
