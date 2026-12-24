@@ -84,7 +84,7 @@ const SND=(()=>{
 (function(){
   const W=(k,f)=>{ const g=ACT[k]; if(!g) return; ACT[k]=(d,t)=>{ const r=g(d,t); try{ f(d||{},t); }catch(e){} return r; }; };
   ["tab","lt","cmain","cmode2","tf","tsort","bf","as","barview","unit","unit2","setcur","setexplore","settheme","setfxp","homemv","qznav","bmnav","mapzoom","radpreset","radmine","filters","ver","mult","bmmult","mm","mixtype","mixglass","mixglassauto","showall","region","mapreg","lineage","cmode","setmoment","famgo","nafilter"].forEach(k=>W(k,()=>SND.tap()));
-  ["setamb","setna","setctx","setsplash","nobasic"].forEach(k=>W(k,()=>SND.toggle(true)));
+  ["setna","setctx","setsplash","nobasic"].forEach(k=>W(k,()=>SND.toggle(true)));
   W("setfx",(d)=>SND.toggle(FX(d.k))); W("homeon",(d)=>SND.toggle(!!(S.settings.home.find(x=>x[0]===d.k)||[])[1]));
   W("stepck",(d,t)=>t&&t.classList.contains("done")?SND.check():SND.uncheck()); W("bmck",()=>SND.check());
   W("toggle",(d)=>d.id&&has(d.id)?SND.check():SND.remove()); W("addtoggle",(d)=>d.id&&has(d.id)?SND.check():SND.remove()); W("refill",()=>SND.pour(0.45));

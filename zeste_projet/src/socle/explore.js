@@ -85,7 +85,7 @@ let TREE_I=0;
 function treeView(){
   const L=LINEAGES[TREE_I]; let k=0;
   const node=(n,depth,last)=>{ const r=RMAP[n[0]]; if(!r) return ""; const i=k++, made=madeCount(n[0]), ok=status(r).ok, ch=(n[2]||[]).filter(c=>RMAP[c[0]]);
-    return `<li class="tli ${last?"last":""}" style="--d:${i*70}ms"><button class="tcard ${made?"made":""}" data-a="rec" data-id="${r.id}"><span class="tg">${glassThumb(r)}</span><span class="tt2"><b>${esc(r.n)}</b><span>${esc(ingList(r))}</span></span>${n[1]?`<i class="ty">${n[1]}</i>`:""}${ok?`<span class="tok"></span>`:""}</button>${ch.length?`<ul class="tul">${ch.map((c,j)=>node(c,depth+1,j===ch.length-1)).join("")}</ul>`:""}</li>`; };
+    return `<li class="tli ${last?"last":""}" style="--d:${i*70}ms"><button class="tcard ${made?"made":""}" data-a="rec" data-id="${r.id}"><span class="tg">${glassSVG(r)}</span><span class="tt2"><b>${esc(r.n)}</b><span>${esc(ingList(r))}</span></span>${n[1]?`<i class="ty">${n[1]}</i>`:""}${ok?`<span class="tok"></span>`:""}</button>${ch.length?`<ul class="tul">${ch.map((c,j)=>node(c,depth+1,j===ch.length-1)).join("")}</ul>`:""}</li>`; };
   return `<div class="chips lin-chips" style="flex-wrap:nowrap">${LINEAGES.map((l,i)=>`<button class="chip ${i===TREE_I?"on":""}" data-a="lineage" data-i="${i}">${esc(l.n)}</button>`).join("")}</div>
   <div class="card lin-card"><b>${esc(L.n)}</b><span>${esc(L.d)}</span></div>
   <ul class="ttree">${node(L.t,0,true)}</ul>

@@ -8,7 +8,7 @@ function warmOn(){ return !!(S&&S.settings&&S.settings.warm)&&warmNow(); }
   applyTheme=function(){ const r=_a.apply(this,arguments); const el=document.documentElement;
     // variante du thème sombre : toutes les règles « sombre » s'appliquent, puis la palette chaude (data-warm) par-dessus
     if(warmOn()){ el.dataset.theme="dark"; el.dataset.warm="1"; } else if(el.dataset.warm){ delete el.dataset.warm; _a.apply(this,arguments); }
-    const m=document.querySelectorAll('meta[name="theme-color"]'); m.forEach(x=>{ if(!x.dataset.orig) x.dataset.orig=x.content; x.content=warmOn()? "#17110C" : x.dataset.orig; });
+    const m=document.querySelectorAll('meta[name="theme-color"]'); m.forEach(x=>{ if(!x.dataset.orig) x.dataset.orig=x.content; x.content=warmOn()? "#17110C" : {light:"#FFFFFF",dark:"#000000"}[el.dataset.theme]||x.dataset.orig; }); // un thème imposé dans les réglages vaut aussi pour la barre d’état
     return r; };
 }
 // bascule à l'heure dite sans relancer l'app

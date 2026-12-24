@@ -259,14 +259,15 @@ function gvGarni(txt,rx,ry,y){ const t=(txt||"").toLowerCase(); let s="", dessus
   if(/muscade/.test(t)) dessus+=`<g fill="#8A5A2B"><circle cx="-5" cy="${y-1}" r="1"/><circle cx="1" cy="${y-1.6}" r="1"/><circle cx="6" cy="${y-1}" r="1"/></g>`;
   if(/fleur/.test(t)) dessus+=`<g fill="#fff">${[0,72,144,216,288].map(a=>`<circle cx="${(Math.cos(a*Math.PI/180)*2.6).toFixed(1)}" cy="${(y-2+Math.sin(a*Math.PI/180)*2.2).toFixed(1)}" r="1.9"/>`).join("")}<circle cx="0" cy="${y-2}" r="1.4" fill="#F6CF1C"/></g>`;
   return [s,dessus]; }
-function gvSVG(r){ const v=GV_FORMES[r.g]||GV_FORMES.rocks, c="gv"+(++BT_N), d=btPath(v), rx=v.s[0], ry=v.s[1], bas=v.tige===1?51:v.tige===2?70:v.fond||88, w=v.tige===2?2:1.7, menthe=/menthe/i.test(r.gar||"");
+// o.pour : la boisson monte dans le verre ; o.vide : le verre seul
+function gvSVG(r,o){ o=o||{}; const v=GV_FORMES[r.g]||GV_FORMES.rocks, c="gv"+(++BT_N), d=btPath(v), rx=v.s[0], ry=v.s[1], bas=v.tige===1?51:v.tige===2?70:v.fond||88, w=v.tige===2?2:1.7, menthe=/menthe/i.test(r.gar||"");
   const pied=v.tige?`<path d="M${-w} ${bas-1}V80Q-3 84 -13 85.4V88H13V85.4Q3 84 ${w} 80V${bas-1}Z"/>`:"", [gar,dessus]=gvGarni(r.gar,rx,ry,v.metal?ry:v.y);
-  let s=`<svg class="gv" viewBox="-32 0 64 90" aria-hidden="true"><defs><clipPath id="${c}"><path d="${d}"/></clipPath></defs><ellipse class="pied" cx="0" cy="88" rx="${(v.tige?15:v.p[v.p.length-1].slice(-2)[0])+4}" ry="2.4" fill="url(#zo)"/>`;
+  let s=`<svg class="gv${o.pour?" pour":""}" viewBox="-32 0 64 90" aria-hidden="true"><defs><clipPath id="${c}"><path d="${d}"/></clipPath></defs><ellipse class="pied" cx="0" cy="88" rx="${(v.tige?15:v.p[v.p.length-1].slice(-2)[0])+4}" ry="2.4" fill="url(#zo)"/>`;
   if(menthe) s+=gar;
   if(v.anse) s+=`<path d="M${rx-1} ${ry+8}Q${rx+12} ${ry+8} ${rx+12} ${(ry+88)/2+2}Q${rx+12} 80 ${rx-1.5} 80" fill="none" stroke="${v.metal||"var(--fb-bord)"}" stroke-width="${v.metal?4:3}"/>`;
   if(v.metal){ if(r.ice!=="none") s+=`<g fill="#EFF8FD" stroke="#C4DCEA" stroke-width=".8"><rect x="-12" y="${ry-6}" width="10" height="10" rx="2" transform="rotate(-10 -7 ${ry})"/><rect x="0" y="${ry-7}" width="10" height="10" rx="2" transform="rotate(12 5 ${ry})"/></g>`;
     s+=`<path d="${d}" fill="${v.metal}"/><g clip-path="url(#${c})"><path d="${d}" fill="url(#zc)"/>${v.tiki?`<path d="M-8 40h6v5h-6zM3 40h6v5H3zM-7 58h14v3H-7zM-7 64h14v3H-7z" fill="#1D5A45"/>`:""}</g>`; }
-  else { s+=`<path d="${d}" fill="var(--fb-verre)"/>${pied?`<g fill="var(--fb-verre)">${pied}</g><g fill="url(#zc)" opacity=".55">${pied}</g><g class="bord">${pied}</g>`:""}<g clip-path="url(#${c})"><g class="tiltfix"><g class="liq"><rect x="-60" y="${v.y}" width="120" height="120" fill="${r.col}"/><rect x="-60" y="${v.y}" width="120" height="1.2" fill="#fff" opacity=".6"/><rect x="-60" y="${v.y}" width="120" height="${bas-v.y}" fill="url(#zp)"/></g></g>`;
+  else { s+=`<path d="${d}" fill="var(--fb-verre)"/>${pied?`<g fill="var(--fb-verre)">${pied}</g><g fill="url(#zc)" opacity=".55">${pied}</g><g class="bord">${pied}</g>`:""}<g clip-path="url(#${c})">${o.vide?"":`<g class="tiltfix"><g class="liq"><rect x="-60" y="${v.y}" width="120" height="120" fill="${r.col}"/><rect x="-60" y="${v.y}" width="120" height="1.2" fill="#fff" opacity=".6"/><rect x="-60" y="${v.y}" width="120" height="${bas-v.y}" fill="url(#zp)"/></g></g>`}`;
     if(r.ice==="cubes") s+=[[-8,3,10,-9],[2,6,10,11],[-5,15,10,6]].filter(k=>v.y+k[1]+8<bas).map(k=>`<rect x="${k[0]}" y="${v.y+k[1]}" width="10" height="10" rx="2.2" transform="rotate(${k[3]} ${k[0]+5} ${v.y+k[1]+5})" fill="#fff" fill-opacity=".34" stroke="#fff" stroke-opacity=".75" stroke-width="1"/>`).join("");
     if(r.ice==="big") s+=`<rect x="-10" y="${v.y+3}" width="20" height="20" rx="3" transform="rotate(-6 0 ${v.y+12})" fill="#fff" fill-opacity=".32" stroke="#fff" stroke-opacity=".8" stroke-width="1.1"/>`;
     if(r.ice==="pilee") s+=[[-9,2],[-2,-1],[5,2],[-6,8],[2,7],[9,9],[-1,13]].map(([x,y])=>`<path d="M${x-3} ${v.y+y}l4 -3l4 3l-2 4l-5 .6z" fill="#fff" fill-opacity=".5"/>`).join("");
@@ -334,3 +335,6 @@ function recFond(r){ if(FOND_REC[r.id]&&FOND_REC[r.id][0]===r.col) return FOND_R
   if(gris(c)) c=s>.2&&(h<30||h>80)? tslHex(h,60,55) : fondFruit(r.gar||"")||r.ing.map(i=>ING[i.id].abv?0:fondFruit(ING[i.id].n)).find(Boolean)||r.ing.map(i=>colOf(i.id)).find(x=>x&&!gris(x))||c;
   FOND_REC[r.id]=[r.col,c]; return c; }
 const btFond=(id,n)=>{ const b=btHabit(id,n); return b?b.liq:colOf(id); };
+// Les cinq onglets : un seul trait, plein quand l'onglet est ouvert (style.css, .tabbar)
+const TAB_D={today:"M3 3H21L12 13ZM12 13V21M7 21H17",cocktails:"M4 5H20M4 12H20M4 19H14",bar:"M10 2H14V8Q18 10 18 14V21H6V14Q6 10 10 8Z",labo:"M6.5 10H17.5L15.8 21.5H8.2ZM8.4 10L9.6 4.6H14.4L15.6 10M10.6 4.6V2.4H13.4V4.6",profil:"M12 3A4.4 4.4 0 1 1 12 11.8A4.4 4.4 0 1 1 12 3ZM4 21A8 6.4 0 0 1 20 21Z"};
+const tabSVG=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${TAB_D[k]}"/></svg>`;

@@ -17,4 +17,21 @@ module.exports={
     ["bouteille personnalisée",()=>{ closeAll(); persoSheet("Gin du Valais"); }],["bouteille sans alcool choisi",()=>{ closeAll(); persoSheet(""); document.getElementById("pa").value="400"; document.getElementById("pa").dispatchEvent(new Event("input",{bubbles:true})); }],
     ["fiche d’une bouteille",()=>{ closeAll(); btSheet("g3"); }],["fiche d’une bouteille à finir",()=>{ closeAll(); btSheet(caveOf("prosecco")[0].u); }],["fiche d’un alcool",()=>{ closeAll(); ingSheet("gin"); }],
     ["je me sers",()=>{ closeAll(); servirSheet(); }],["reçu d’un cocktail",()=>{ closeAll(); recuShow(servirCocktail("negroni")); }],["reçu d’un verre sec",()=>recuShow(servirSec("g3"))]
+  ],
+  // (2.0) les écrans pas encore refaits : onglets, réglages, feuilles et plein écran, dans une page à part.
+  // « trophées » ne dépend d'aucun état d'avant : la liste se coupe là, pour la mesurer dans deux pages à la fois.
+  autres:[
+    ["paramètres",()=>settingsSheet()],["réglages, apparence",()=>ACT.setgroup({g:"look"})],["réglages, sons",()=>{ closeSheet(); ACT.setgroup({g:"snd"}); }],["réglages, suggestions",()=>{ closeSheet(); ACT.setgroup({g:"reco"}); }],
+    ["réglages, bar",()=>{ closeSheet(); ACT.setgroup({g:"bar"}); }],["réglages, données",()=>{ closeSheet(); ACT.setgroup({g:"data"}); }],["animations",()=>{ closeSheet(); fxSheet(); }],["à propos",()=>{ closeSheet(); ACT.about(); }],["accueil, sections",()=>{ closeAll(); homeSheet(); }],
+    ["cocktails, radar",()=>{ closeAll(); switchTab("cocktails"); ACT.cmode2({v:"radar"}); }],["cocktails, lignées",()=>ACT.cmode2({v:"tree"})],["cocktails, monde",()=>ACT.cmode2({v:"world"})],["une ville",()=>citySheet(0)],["filtres",()=>{ closeAll(); ACT.cmode2({v:"list"}); filterSheet(); }],
+    ["surprends-moi",()=>{ closeAll(); switchTab("today"); roulette(); }],["un plat",()=>{ closeOverlay(); closeAll(); dishSheet("pizza"); }],["une occasion",()=>{ closeAll(); occasionSheet("valentin"); }],
+    ["labo, un mélange",()=>{ closeAll(); S.mix={items:[{id:"gin",q:45},{id:"campari",q:30},{id:"vermouth_rouge",q:30}],m:"stir",gar:["zo"]}; changed(); switchTab("labo"); }],["labo, fait maison",()=>ACT.lt({t:"home"})],["une technique",()=>techSheet("sirops")],["une préparation",()=>{ closeAll(); newPrepSheet(); }],
+    ["trophées",()=>{ closeAll(); switchTab("profil"); allTrophiesSheet(); }],["un trophée",()=>trophySheet("fam")],["alcoolémie",()=>{ closeAll(); bacDetailSheet(); }],["ajouter une boisson",()=>{ closeAll(); bacAddSheet(); }],["duels",()=>{ closeAll(); duelSheet(); }],["carnet",()=>{ closeAll(); carnetSheet("hist"); }],
+    ["préparer, les verres",()=>{ closeAll(); barMode("negroni"); }],["préparer, une étape",()=>{ BM.i=2; paintBM(); }],["préparer, la fin",()=>{ BM.i=bmSteps().length-1; paintBM(); }],
+    ["quiz",()=>{ closeOverlay(); openQuiz(); }],["quiz, une question",()=>ACT.qzintro()],["quiz, la fin",()=>{ S.quiz={t:1}; paintQuizEnd(); }],
+    ["accueil, le saviez-vous",()=>{ closeOverlay(); switchTab("today"); ACT.hometab({k:"disc"}); }],["accueil, carte retournée",()=>document.querySelector("#v-today .disc").click()],["accueil, de saison",()=>ACT.hometab({k:"season"})],
+    ["accueil, une fête",()=>{ occActive=()=>[{o:OCCASIONS.find(o=>o.id==="noel"),days:1}]; dirty.today=1; renderView("today"); document.querySelector("#v-today .occ").scrollIntoView({block:"center"}); }],["aperçu, appui long",()=>recPeek("negroni")],
+    ["récap de l’année",()=>{ closeAll(); S.hist=["negroni","negroni","mojito","daiquiri"].map((id,k)=>({id,t:Date.now()-k*864e5})); changed(); openRewind(); }],["récap, ton cocktail",()=>rwShow(1)],["récap, ton alcool",()=>rwShow(2)],["récap, tes familles",()=>rwShow(3)],["récap, la fin",()=>rwShow(RW.slides.length-1)],
+    ["trophée débloqué",()=>{ rwClose(); TRO_Q=["fam"]; TRO_SHOW=false; showTrophy(); }],["labo, servi",()=>{ document.querySelector(".tro-pop").click(); S.mix={items:[{id:"gin",q:45},{id:"campari",q:30},{id:"vermouth_rouge",q:30}],m:"stir",gar:["zo"]}; changed(); switchTab("labo"); openServe(); svSkip(); }],
+    ["accueil, le matin",()=>{ svClose(); S.settings.moment="matin"; dirty.today=1; switchTab("today"); renderView("today"); scrollTo(0,0); }],["accueil, bar vide",()=>{ S.settings.moment="soir"; S.stock={}; S.bottles=[]; changed(); dirty.today=1; renderView("today"); }]
   ]};

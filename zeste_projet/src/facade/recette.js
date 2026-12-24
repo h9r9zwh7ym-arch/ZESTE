@@ -38,7 +38,7 @@ const RE_COEUR=on=>`<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden=
 // le nom revient en petit dans la barre quand le grand est sorti de l'écran : pour les yeux seulement, VoiceOver a déjà lu le grand
 const reTitre=sh=>{ const t=sh.el.querySelector(".sheet-head .st"); if(t) t.setAttribute("aria-hidden","true"); };
 const reItems=(r,sh)=>sh._ver==="mine"?adjItems(r):r.ing;
-function reVerre(r){ const f=GV_FORMES[r.g]||GV_FORMES.rocks, y=Math.max(0,f.s[1]-(/menthe|basilic/i.test(r.gar||"")?19:12)); return gvSVG(r).replace('viewBox="-32 0 64 90"',`viewBox="-29 ${y} 62 ${90-y}" preserveAspectRatio="xMidYMax meet"`); }
+function reVerre(r,o){ const f=GV_FORMES[r.g]||GV_FORMES.rocks, y=Math.max(0,f.s[1]-(/menthe|basilic/i.test(r.gar||"")?19:12)); return gvSVG(r,o).replace('viewBox="-32 0 64 90"',`viewBox="-29 ${y} 62 ${90-y}" preserveAspectRatio="xMidYMax meet"`); }
 // la taille du nom suit son mot le plus long et sa longueur : jamais coupé, trois lignes au plus
 function reTaille(n){ const L=Math.max(...n.split(/[\s-]+/).map(x=>x.length)); return Math.max(25,Math.min(44,Math.floor(n.length>22?33:n.length>15?37:44),Math.floor(400/L))); }
 function reSous(r,sh){ const m=sh._ver==="mine"?calc(adjItems(r),r.m,r.ice):metricsR(r), st=status(r), X=st.miss.filter(i=>!st.subs[i]);

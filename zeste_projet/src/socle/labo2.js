@@ -76,8 +76,7 @@ function vCompose(){
   const SC=A?labScore(A):null, served=LAB_SERVE&&LAB_SERVE.key===JSON.stringify(M);
   let o=`<div class="sp16"></div>`;
   // ---- la scène ----
-  o+=`<div class="lab-stage ${fill>1.02?"over":""}"><div class="lab-glow" style="background:radial-gradient(circle at 50% 55%, ${A?labBlendCol(mixItems()):"#E8D8B0"}66, transparent 62%)"></div>
-    <div class="lab-top"><span class="lab-chip">${esc(LTYPE.find(x=>x[0]===M.t)[1]==="Je ne sais pas"?(A?"Style deviné : "+{sour:"cocktail court",stirred:"sec et fort",long:"long drink",spritz:"spritz",cremeux:"crémeux"}[A.st]:"Style libre"):LTYPE.find(x=>x[0]===M.t)[1])}</span>${SC?`<span class="lab-score ${served?"shown":""}" data-a="mixserve"><b>${served?SC.score:"?"}</b><i>/100</i></span>`:""}</div>
+  o+=`<div class="lab-stage ${fill>1.02?"over":""}"><div class="lab-top"><span class="lab-chip">${esc(LTYPE.find(x=>x[0]===M.t)[1]==="Je ne sais pas"?(A?"Style deviné : "+{sour:"cocktail court",stirred:"sec et fort",long:"long drink",spritz:"spritz",cremeux:"crémeux"}[A.st]:"Style libre"):LTYPE.find(x=>x[0]===M.t)[1])}</span>${SC?`<span class="lab-score ${served?"shown":""}" data-a="mixserve"><b>${served?SC.score:"?"}</b><i>/100</i></span>`:""}</div>
     <div class="lab-glass" data-a="jiggle">${labGlassSVG(true)}<div class="lab-tool"></div></div>
     <div class="lab-gauge"><div class="lab-gbar"><i style="width:${Math.min(100,fill*100).toFixed(0)}%"></i></div><span>${fmtMl(vol)} versés sur ${fmtMl(avail)} disponibles${ICESHARE[ice]?", glace déduite":""}</span></div>
     ${SC?`<div class="lab-goals">${SC.goals.map(([k,n,v])=>`<span class="goal ${v>=0.85?"ok":k==="gar"?"bonus":v>=0.5?"mid":""}"><i>${v>=0.85?IC.check:k==="gar"?"+":v>=0.5?"~":"·"}</i>${n}</span>`).join("")}</div>`:``}
@@ -90,7 +89,7 @@ function vCompose(){
   // ---- étape 3 : ingrédients ----
   const shelf=Object.keys(S.stock).filter(id=>ING[id]&&has(id)&&!ING[id].basic).concat(["citron","citron_vert","sirop_sucre","sirop_miel","blanc_oeuf","menthe"]).filter((x,i,a)=>a.indexOf(x)===i);
   o+=`<h2 class="sh lab-h"><span class="lab-n">3</span>Les ingrédients${items.length?`<button class="more" data-a="mixfit">Ajuster au verre</button>`:""}</h2><div class="sh-sub">Touche une bouteille pour verser, ou choisis dans toute la carte.</div>
-    <div class="scroller lab-shelf">${shelf.map(id=>{ const inMix=items.find(i=>i.id===id); return `<button class="shelf ${inMix?"in":""}" data-a="mixpour" data-id="${id}">${ING[id].basic&&!tracked(id)?`<span class="sh-ic" style="background:${colOf(id)}"></span>`:`<span class="sh-b">${bottleSVG(id,4)}</span>`}<span class="sh-n">${esc(shortN(id))}</span>${inMix?`<span class="sh-q">${esc(fmtQ({q:inMix.q,u:unitOf(id)}))}</span>`:""}</button>`; }).join("")}<button class="shelf more" data-a="mixadd"><span class="sh-plus">${IC.plus}</span><span class="sh-n">Autre</span></button></div>`;
+    <div class="scroller lab-shelf">${shelf.map(id=>{ const inMix=items.find(i=>i.id===id); return `<button class="shelf ${inMix?"in":""}" data-a="mixpour" data-id="${id}"><span class="sh-b">${dsSVG(id,1)}</span><span class="sh-n">${esc(shortN(id))}</span>${inMix?`<span class="sh-q">${esc(fmtQ({q:inMix.q,u:unitOf(id)}))}</span>`:""}</button>`; }).join("")}<button class="shelf more" data-a="mixadd"><span class="sh-plus">${IC.plus}</span><span class="sh-n">Autre</span></button></div>`;
   if(items.length) o+=`<div class="sp8"></div><div class="group">${items.map((it,k)=>`<div class="mix-row"><button class="rm" data-a="mixrm" data-k="${k}" aria-label="Retirer">${IC.x}</button><div class="n"><i style="display:inline-block;width:9px;height:9px;border-radius:5px;background:${colOf(it.id)};margin-right:var(--z-s1);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.2)"></i>${esc(ING[it.id].n)}</div><div class="stepper"><button data-a="mixq" data-k="${k}" data-d="-1" aria-label="Moins">${IC.minus}</button><span>${fmtQ({q:it.q,u:unitOf(it.id)}).replace(/ (traits?|feuilles|rondelles?|morceaux?)$/,"")}</span><button data-a="mixq" data-k="${k}" data-d="1" aria-label="Plus">${IC.plus}</button></div></div>`).join("")}</div>`;
   // ---- étape 4 : glace et décor ----
   o+=`<h2 class="sh lab-h"><span class="lab-n">4</span>Glace et décor</h2><div class="seg lab-ice" data-k="labice">${LICE.map(([k,n])=>`<button class="${ice===k?"on":""}" data-a="mixice" data-v="${k}">${n}</button>`).join("")}</div>
@@ -168,18 +167,18 @@ function openServe(){
   const fill=Math.min(1,A.met.vol/labAvail(g,ice)), C=2*Math.PI*52;
   const tool=M.m==="shake"?`<span class="sv-shaker">${IC.shaker}</span>`:M.m==="stir"?`<span class="sv-mix" style="--lc:${col}"><span class="sv-liq"><b class="c1"></b><b class="c2"></b><b class="c3"></b></span><span class="sv-sp"></span></span>`:"";
   const GL={bal:"Équilibre",abv:"Force",fill:"Remplissage",glass:"Verre",ice:"Glace",gar:"Décor (bonus)"};
-  const el=document.createElement("div"); el.id="serve"; el.style.setProperty("--c",col);
-  el.innerHTML=`<div class="sv-bg"></div><button class="close-x sv-x" data-a="svclose" aria-label="Fermer">${IC.x}</button>
+  const el=document.createElement("div"); el.id="serve"; el.className="fnd"; el.style.cssText=fondStyle(col)+";--c:"+col;
+  el.innerHTML=`<button class="close-x sv-x" data-a="svclose" aria-label="Fermer">${IC.x}</button>
    <div class="sv-in">
     <div class="sv-kick">${M.m==="shake"?"On secoue…":M.m==="stir"?"On remue…":"On sert…"}</div>
     <div class="sv-glass"><div class="sv-g">${glassSVG(r,{fill,smilFrom:Math.max(20,(GLASS_SHAPES[g]||GLASS_SHAPES.rocks).bot-8),smilDur:1.1})}</div><div class="sv-tool">${tool}</div></div>
     <div class="sv-res">
-      <div class="sv-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="10"/><circle class="sv-arc" cx="60" cy="60" r="52" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 ${C}" transform="rotate(-90 60 60)"/></svg><div class="sv-num"><b>0</b><span>/100</span></div></div>
+      <div class="sv-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--fb-piste)" stroke-width="10"/><circle class="sv-arc" cx="60" cy="60" r="52" fill="none" stroke="var(--label)" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 ${C}" transform="rotate(-90 60 60)"/></svg><div class="sv-num"><b>0</b><span>/100</span></div></div>
       <div class="sv-grade"><span class="sv-e">${lu(ge)}</span><b>${esc(gt)}</b>${record?`<em>Nouveau record !</em>`:""}</div>
     </div>
     <div class="sv-goals">${SC.goals.map(([k,n,v],i)=>`<div class="sv-goal ${v>=0.85?"ok":k==="gar"?"bonus":v>=0.5?"mid":"ko"}" style="--i:${i}"><span class="sv-gi">${v>=0.85?IC.check:k==="gar"?"+":v>=0.5?"~":"!"}</span><div class="grow"><b>${GL[k]}</b><i><u style="--w:${Math.round(v*100)}%"></u></i></div></div>`).join("")}</div>
     <p class="sv-sum">${esc(labSummary(A,SC))}</p>
-    <div class="sv-actions"><button class="btn sv-btn" data-a="svsave">Enregistrer ma création</button><div class="sv-row"><button class="btn sv-btn2" data-a="svtips">Conseils</button><button class="btn sv-btn2" data-a="svclose">Continuer</button></div></div>
+    <div class="sv-actions"><button class="btn" data-a="svsave">Enregistrer ma création</button><div class="sv-row"><button class="btn sec" data-a="svtips">Conseils</button><button class="btn sec" data-a="svclose">Continuer</button></div></div>
    </div>`;
   document.body.appendChild(el); SV={el,score:SC.score,timers:[]};
   const T=(ms,f)=>SV.timers.push(setTimeout(f,ms));

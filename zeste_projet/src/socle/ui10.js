@@ -2,14 +2,13 @@
 const DEFAULT_HOME=[["suggest",1],["duo",1],["table",1],["rewind",1],["na",1],["disc",1],["season",1],["prep",1]];
 const HOME_N={suggest:"Aussi pour toi",duo:"Surprends-moi et achat malin",table:"À table : accords mets",rewind:"Ton Zeste Rewind",na:"Sans alcool",disc:"Le saviez-vous ?",season:"De saison",prep:"Préparations à surveiller"};
 // (fixState : remplacée plus loin, voir ui_final.js)
-function WOW(){ return FX("stream"); }
 function ctxInfo(){ const h=new Date().getHours(), m=new Date().getMonth()+1;
   const auto= momentForHour(h);
   const f=S.settings&&S.settings.moment; const moment=f&&f!=="auto"?f:auto;
   const saison= [12,1,2].includes(m)?"hiver":[11,3].includes(m)?"frais":[6,7,8].includes(m)?"ete":"doux";
   return {moment,saison,label:{matin:"Pour ce matin",aprem:"Pour cet après-midi",apero:"Pour l’apéro",soir:"Pour ce soir",nuit:"Pour finir la soirée"}[moment]}; }
 
-// ---------- Ambiance selon l'heure ----------
+// ---------- Moment de la journée ----------
 const MO_IC={ // Lucide (sunrise, sun, sunset, moon, moon-star) ; les rayons et l'étoile restent animables
  matin:lu("sunrise").replace('<path d="m4.93','<g class="rays"><path d="m4.93').replace('<path d="M22 22H2"/>','</g><path d="M22 22H2"/>'),
  aprem:lu("sun").replace('<path d="M12 2v2"/>','<g class="rays"><path d="M12 2v2"/>').replace('</svg>','</g></svg>'),
@@ -17,18 +16,9 @@ const MO_IC={ // Lucide (sunrise, sun, sunset, moon, moon-star) ; les rayons et 
  soir:lu("moon"),
  nuit:lu("moon-star").replace('<path d="M18 5h4"/><path d="M20 3v4"/>','<g class="tw"><path d="M18 5h4"/><path d="M20 3v4"/></g>')
 };
+// (2.0) plus de ciel dessiné ni d'étoiles : quand le moment change (matin, apéro, soir…), l'accueil se remet à l'heure, c'est tout
 let AMB_M=null;
-function applyAmbient(){
-  const on=S.settings.ambiance!==false, m=currentMoment();
-  if(on) document.documentElement.dataset.moment=m; else delete document.documentElement.dataset.moment;
-  let a=document.getElementById("ambient");
-  if(!a){ a=document.createElement("div"); a.id="ambient"; a.setAttribute("aria-hidden","true");
-    a.innerHTML=`<div class="amb-sky"></div><div class="amb-sun"></div><div class="amb-stars">${[...Array(46)].map((_,k)=>`<i style="left:${(hrand("x"+k)*100).toFixed(1)}%;top:${(hrand("y"+k)*48).toFixed(1)}%;--s:${(0.6+hrand("s"+k)*1.6).toFixed(1)}px;animation-delay:${(hrand("d"+k)*4).toFixed(2)}s"></i>`).join("")}<b class="shoot"></b></div><div class="amb-dust">${[...Array(18)].map((_,k)=>`<i style="left:${(hrand("dx"+k)*100).toFixed(1)}%;top:${(8+hrand("dy"+k)*40).toFixed(1)}%;animation-delay:${(hrand("dd"+k)*9).toFixed(2)}s;animation-duration:${(8+hrand("du"+k)*7).toFixed(1)}s"></i>`).join("")}</div>`;
-    document.body.prepend(a); }
-  a.style.display=on?"":"none";
-  if(AMB_M!==null&&AMB_M!==m){ dirty.today=1; if(TAB==="today") renderView("today"); }
-  AMB_M=m;
-}
+function applyAmbient(){ const m=currentMoment(); if(AMB_M!==null&&AMB_M!==m){ dirty.today=1; if(TAB==="today") renderView("today"); } AMB_M=m; }
 setInterval(()=>{ if(S&&S.settings) applyAmbient(); },60000);
 
 // ---------- Accueil personnalisable ----------
@@ -38,18 +28,18 @@ function vToday(){
   const list=tonight(), empty=!barCount(), taste=hasTaste();
   let o=nav(title)+`<div class="content"><div class="eyebrow mo-eyebrow"><span class="mo-ic mo-${mo}">${MO_IC[mo]}</span>${dateLabel()}</div><h1 class="lt">${esc(title)}</h1>`;
   if(empty){
-    o+=`<div class="hero"><div class="glow" style="background:radial-gradient(circle at 50% 40%, #F5C51838, transparent 65%)"></div><div class="hg" data-a="jiggle">${glassSVG(RMAP.negroni,{pour:HERO_LAST!=="_w",live:1,stream:HERO_LAST!=="_w"&&WOW()})}</div><div class="hn">Bienvenue au bar</div><div class="hr">Dis-moi quelles bouteilles tu as. Sucre, œufs, agrumes et autres basiques sont déjà comptés.</div><div class="btn-row"><button class="btn" data-a="quickadd">Remplir mon bar</button></div></div>`;
+    o+=`<div class="hero fnd" style="${fondStyle(recFond(RMAP.negroni))}"><div class="hg" data-a="jiggle">${glassSVG(RMAP.negroni,{pour:HERO_LAST!=="_w"})}</div><div class="hn">Bienvenue au bar</div><div class="hr">Dis-moi quelles bouteilles tu as. Sucre, œufs, agrumes et autres basiques sont déjà comptés.</div><div class="btn-row"><button class="btn" data-a="quickadd">Remplir mon bar</button></div></div>`;
     HERO_LAST="_w";
   } else if(mo==="matin"){
     // le matin, pas de cocktail mis en avant : un état du bar, et de quoi préparer la soirée
     const n=makeable(); HERO_LAST="_m";
-    o+=`<div class="hero still"><div class="glow" style="background:radial-gradient(circle at 50% 40%, #FFD44740, transparent 62%)"></div><div class="hg">${glassSVG({id:"_matin",g:"coupe",col:"#F6EEDD",ing:[],ice:"none",gar:""},{fill:0,garnish:false})}</div><div class="hn">Le bar se repose</div><div class="hr">${n?`${n} cocktail${n>1?"s":""} faisable${n>1?"s":""}`:"Rien n’est encore faisable avec ton bar : c’est le bon moment pour le compléter."}</div><div class="btn-row"><button class="btn sec" data-a="tab" data-t="cocktails">Voir la carte</button><button class="btn sec" data-a="tab" data-t="bar">Mon bar</button></div></div>`;
+    o+=`<div class="hero"><div class="hg">${glassSVG({g:"coupe",ice:"none",gar:""},{vide:1})}</div><div class="hn">Le bar se repose</div><div class="hr">${n?`${n} cocktail${n>1?"s":""} faisable${n>1?"s":""}`:"Rien n’est encore faisable avec ton bar : c’est le bon moment pour le compléter."}</div><div class="btn-row"><button class="btn sec" data-a="tab" data-t="cocktails">Voir la carte</button><button class="btn sec" data-a="tab" data-t="bar">Mon bar</button></div></div>`;
   } else if(list.length){
     const r=list[0], anim=HERO_LAST!==r.id; HERO_LAST=r.id; const m=metricsR(r);
     S.heroLog=S.heroLog||[]; const dsd=daySeed(); if(!S.heroLog.some(x=>x.id===r.id&&x.d===dsd)){ S.heroLog.push({id:r.id,d:dsd}); S.heroLog=S.heroLog.slice(-30); try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
-    o+=`<div class="hero ${anim?"":"still"}"><div class="glow" style="background:radial-gradient(circle at 50% 36%, ${r.col}70, transparent 62%)"></div><div class="hg" data-a="jiggle">${glassSVG(r,{pour:anim,live:1,stream:anim&&WOW()})}</div><div class="hn">${esc(r.n)}</div><div class="hr">${esc(reasons(r))}</div><div class="pills">${S.ratings[r.id]?`<span class="pill match">Noté ${S.ratings[r.id]} sur 5</span>`:taste&&matchPct(r)>=62?`<span class="pill match">${matchPct(r)} % pour toi</span>`:`<span class="pill">${esc(FAMILIES[r.fam])}</span>`}<span class="pill">${Math.round(m.abv)} % d’alcool</span>${hasPrices()&&!costOf(r.ing).miss.length?`<span class="pill">${chf(costOf(r.ing).tot)}</span>`:""}</div><div class="btn-row"><button class="btn sec" data-a="rec" data-id="${r.id}">Voir la recette</button><button class="btn" data-a="barmode" data-id="${r.id}">${IC.play}Préparer</button></div></div>`;
+    o+=`<div class="hero fnd" style="${fondStyle(recFond(r))}"><div class="hg" data-a="jiggle">${glassSVG(r,{pour:anim})}</div><div class="hn">${esc(r.n)}</div><div class="hr">${esc(reasons(r))}</div><div class="pills">${S.ratings[r.id]?`<span class="pill match">Noté ${S.ratings[r.id]} sur 5</span>`:taste&&matchPct(r)>=62?`<span class="pill match">${matchPct(r)} % pour toi</span>`:`<span class="pill">${esc(FAMILIES[r.fam])}</span>`}<span class="pill">${Math.round(m.abv)} % d’alcool</span>${hasPrices()&&!costOf(r.ing).miss.length?`<span class="pill">${chf(costOf(r.ing).tot)}</span>`:""}</div><div class="btn-row"><button class="btn sec" data-a="rec" data-id="${r.id}">Voir la recette</button><button class="btn" data-a="barmode" data-id="${r.id}">${IC.play}Préparer</button></div></div>`;
   } else {
-    o+=`<div class="hero"><div class="hg">${glassSVG({g:"coupe",col:"#D8D0C0",ing:[]})}</div><div class="hn">Presque !</div><div class="hr">Rien n’est encore faisable avec ton bar, mais il manque souvent une seule bouteille.</div><div class="btn-row"><button class="btn sec" data-a="tab" data-t="bar">Voir les achats malins</button></div></div>`;
+    o+=`<div class="hero"><div class="hg">${glassSVG({g:"coupe",ice:"none",gar:""},{vide:1})}</div><div class="hn">Presque !</div><div class="hr">Rien n’est encore faisable avec ton bar, mais il manque souvent une seule bouteille.</div><div class="btn-row"><button class="btn sec" data-a="tab" data-t="bar">Voir les achats malins</button></div></div>`;
   }
   o+=remindCard();
   const ctx={list,empty};
@@ -62,12 +52,12 @@ const HOME_SEC={
   duo:({list,empty})=>{ const br=!empty&&(bottleRecs().find(b=>tracked(b.id))||bottleRecs()[0]);
     return `<div class="duo"><button class="duo-c" data-a="roulette"><div class="di">${IC.dice}</div><div class="dt">Surprends-moi</div><div class="ds">${list.length?"Au hasard parmi tes idées":"Toute la carte"}</div></button>${br?`<button class="duo-c" data-a="ing" data-id="${br.id}"><div class="db">${bottleSVG(br.id,4)}</div><div class="dt">${esc(shortN(br.id))}</div><div class="ds">+${br.rs.length} cocktail${br.rs.length>1?"s":""} si tu l’achètes</div></button>`:`<button class="duo-c" data-a="tab" data-t="labo"><div class="di">${IC.flask}</div><div class="dt">Le labo</div><div class="ds">Compose ta création</div></button>`}</div>`; },
   table:()=>`<h2 class="sh">À table</h2><div class="dishes">${DISHES.map((d,k)=>`<button class="dish" data-a="dish" data-id="${d.id}" style="animation-delay:${k*25}ms"><span class="de">${lu(d.ic)}</span><span class="dn">${esc(d.n)}</span></button>`).join("")}</div>`,
-  rewind:()=> rewindEligible()? `<button class="rw-card" data-a="rewind"><div class="rw-bg"></div><div class="rw-in"><div class="rw-k">${IC.sparkle}Zeste Rewind</div><div class="rw-t">Ton année en cocktails</div><div class="rw-s">${rewindData().count} verres, ${rewindData().distinct} recettes. Revis tout ça en quelques histoires.</div></div><div class="rw-play">${IC.play}</div></button>` : "",
+  rewind:()=> rewindEligible()? rwCarte({a:"rewind",k:"Zeste Rewind",t:"Ton année en cocktails",s:`${rewindData().count} verres, ${rewindData().distinct} recettes. Revis tout ça en quelques histoires.`,col:rwCol(rewindData().top)}) : "",
   na:()=>{ const naL=RECS.filter(r=>r.na&&status(r).ok).sort((a,b)=>score(b)-score(a)).slice(0,8);
     return naL.length? `<h2 class="sh">Sans alcool<button class="more" data-a="nafilter">Tout voir</button></h2><div class="sh-sub">Tout le plaisir, zéro degré</div><div class="scroller">${naL.map(r=>tile(r)).join("")}</div>` : ""; },
   disc:()=>discoveryCard(),
   season:()=>{ const mo=new Date().getMonth()+1, se=SEASON[mo];
-    return `<h2 class="sh">De saison</h2><div class="sh-sub">${esc(se.p.charAt(0).toUpperCase()+se.p.slice(1))}</div><div class="card season"><div class="mini-list">${se.r.map(id=>RMAP[id]).filter(Boolean).map(r=>`<button class="mini" data-a="rec" data-id="${r.id}">${glassSVG(r)}<div class="mn">${esc(r.n)}</div></button>`).join("")}</div></div>`; },
+    return `<h2 class="sh">De saison</h2><div class="sh-sub">${esc(se.p.charAt(0).toUpperCase()+se.p.slice(1))}</div><div class="card season"><div class="mini-list">${se.r.map(id=>RMAP[id]).filter(Boolean).map(r=>`<button class="mini fnd" data-a="rec" data-id="${r.id}" style="${fondStyle(recFond(r))}">${glassSVG(r)}<div class="mn">${esc(r.n)}</div></button>`).join("")}</div></div>`; },
   prep:()=>{ const exp=(S.preps||[]).filter(p=>daysLeft(p)<=3); return exp.length? `<h2 class="sh">À surveiller</h2><div class="sh-sub">Préparations maison bientôt périmées</div><div class="group">${exp.map(p=>prepRow(p)).join("")}</div>` : ""; }
 };
 function homeSheet(){
@@ -118,36 +108,42 @@ function rewindDataRaw(){
   const topMonth=months.indexOf(Math.max(...months));
   return {count:H.length,distinct:Object.keys(cnt).length,top:top&&{id:top[0],n:top[1]},bases:Object.entries(bases).sort((a,b)=>b[1]-a[1]),fams:[...fams],months,monthNames,topMonth,best,avgCost:priced?spent/priced:null,priced,style:tasteStyle(),tro:(S.tro||[]).length,crea:(S.custom||[]).length};
 }
+// (2.0) carte d'un récap ou d'une fête, à plat sur une couleur : celle du cocktail le plus préparé, ou de la fête
+const rwCol=top=>top&&RMAP[top.id]?recFond(RMAP[top.id]):"#F2B632";
+function rwCarte(o){ return `<button class="rw-card fnd" data-a="${o.a}" ${o.attrs||""} style="${fondStyle(o.col)}"><div class="rw-in"><div class="rw-k">${o.ic||IC.sparkle}${o.k}</div><div class="rw-t">${o.t}</div><div class="rw-s">${o.s}</div></div><div class="rw-play">${o.va||IC.play}</div></button>`; }
 function rewindEligible(){ return S.hist.filter(h=>RMAP[h.id]).length>=3; }
 let RW=null;
 function openRewind(){
   const D=rewindData(), top=D.top&&RMAP[D.top.id], best=D.best&&RMAP[D.best];
-  const col=top?top.col:"#2E7A52";
+  const col=rwCol(D.top);
   const slides=[];
-  slides.push({c:[col,"#1A1020"],h:`<div class="rw-small">Ton année Zeste</div><div class="rw-big" data-count="${D.count}">0</div><div class="rw-mid">cocktails préparés</div><div class="rw-note">dont ${D.distinct} recettes différentes</div>`});
-  if(top) slides.push({c:[top.col,mix(top.col,"#000000",.6)],h:`<div class="rw-small">Ton cocktail de l’année</div><div class="rw-glass">${glassSVG(top,{pour:true,live:1})}</div><div class="rw-name">${esc(top.n)}</div><div class="rw-note">préparé ${D.top.n} fois${S.ratings[top.id]?", noté "+S.ratings[top.id]+" sur 5":""}</div>`});
-  if(D.bases.length){ const mx=D.bases[0][1]; slides.push({c:["#C98A2E","#2A1606"],h:`<div class="rw-small">Ton alcool fétiche</div><div class="rw-name">${esc(D.bases[0][0])}</div><div class="rw-bars">${D.bases.slice(0,5).map(([n,v],k)=>`<div class="rw-bar"><span>${esc(n)}</span><i style="--w:${Math.round(v/mx*100)}%;animation-delay:${0.3+k*0.12}s"></i><b>${v}</b></div>`).join("")}</div>`}); }
-  slides.push({c:["#6A9A4A","#0E1A0A"],h:`<div class="rw-small">Tu as exploré</div><div class="rw-big" data-count="${D.fams.length}">0</div><div class="rw-mid">famille${D.fams.length>1?"s":""} de cocktails sur ${Object.keys(FAMILIES).length}</div><div class="rw-chips">${Object.keys(FAMILIES).map((f,k)=>`<span class="${D.fams.includes(f)?"on":""}" style="animation-delay:${0.4+k*0.06}s">${esc(FAMILIES[f])}</span>`).join("")}</div>`});
-  if(D.count>=3){ const mx=Math.max(...D.months,1); slides.push({c:["#3A6AC0","#08102A"],h:`<div class="rw-small">Ton mois le plus festif</div><div class="rw-name">${esc(D.monthNames[D.topMonth].charAt(0).toUpperCase()+D.monthNames[D.topMonth].slice(1))}</div><div class="rw-months">${D.months.map((v,k)=>`<div class="rw-m ${k===D.topMonth?"top":""}"><i style="--h:${Math.round(v/mx*100)}%;animation-delay:${0.2+k*0.05}s"></i><span>${esc(D.monthNames[k].slice(0,1).toUpperCase())}</span></div>`).join("")}</div>`}); }
-  if(best&&best!==top) slides.push({c:[best.col,mix(best.col,"#000000",.6)],h:`<div class="rw-small">Ton coup de cœur</div><div class="rw-glass">${glassSVG(best,{pour:true,live:1})}</div><div class="rw-name">${esc(best.n)}</div><div class="rw-stars">${[1,2,3,4,5].map(k=>`<span class="${k<=S.ratings[best.id]?"on":""}" style="animation-delay:${0.5+k*0.1}s">${IC.star}</span>`).join("")}</div>`});
-  if(D.style){ const rv=tasteRadar(); slides.push({c:["#8A4AB8","#140820"],h:`<div class="rw-small">Ton style</div><div class="rw-name">${esc(D.style)}</div>${rv?`<div class="rw-radar">${radarSVG(rv)}</div>`:""}`}); }
-  if(D.avgCost!=null&&D.priced>=2) slides.push({c:["#C8A020","#1A1404"],h:`<div class="rw-small">Côté porte-monnaie</div><div class="rw-big money">${chf(D.avgCost)}</div><div class="rw-mid">le verre en moyenne</div><div class="rw-note">Au bar, compte plutôt entre 14 et 20 CHF. Ton bar à la maison est rentable.</div>`});
-  slides.push({c:[col,"#100A14"],end:1,h:`<div class="rw-small">C’était ton année</div><div class="rw-sum"><div><b>${D.count}</b><span>verres</span></div><div><b>${D.distinct}</b><span>recettes</span></div><div><b>${D.fams.length}</b><span>familles</span></div><div><b>${D.tro}</b><span>trophées</span></div></div>${top?`<div class="rw-note">Cocktail de l’année : <b>${esc(top.n)}</b></div>`:""}<div class="rw-actions"><button class="btn" data-a="rwsave">${IC.share}Enregistrer ma carte</button><button class="btn gray" data-a="rwclose">Terminer</button></div>`});
-  RW={i:0,slides,D,t0:0,timer:null,paused:false};
+  slides.push({c:col,h:`<div class="rw-small">Ton année Zeste</div><div class="rw-big" data-count="${D.count}">0</div><div class="rw-mid">cocktails préparés</div><div class="rw-note">dont ${D.distinct} recettes différentes</div>`});
+  if(top) slides.push({c:col,h:`<div class="rw-small">Ton cocktail de l’année</div><div class="rw-glass">${glassSVG(top,{pour:true})}</div><div class="rw-name">${esc(top.n)}</div><div class="rw-note">préparé ${D.top.n} fois${S.ratings[top.id]?", noté "+S.ratings[top.id]+" sur 5":""}</div>`});
+  if(D.bases.length){ const mx=D.bases[0][1]; slides.push({c:"#C98A2E",h:`<div class="rw-small">Ton alcool fétiche</div><div class="rw-name">${esc(D.bases[0][0])}</div><div class="rw-bars">${D.bases.slice(0,5).map(([n,v],k)=>`<div class="rw-bar"><span>${esc(n)}</span><i style="--w:${Math.round(v/mx*100)}%;animation-delay:${0.3+k*0.12}s"></i><b>${v}</b></div>`).join("")}</div>`}); }
+  slides.push({c:"#6A9A4A",h:`<div class="rw-small">Tu as exploré</div><div class="rw-big" data-count="${D.fams.length}">0</div><div class="rw-mid">famille${D.fams.length>1?"s":""} de cocktails sur ${Object.keys(FAMILIES).length}</div><div class="rw-chips">${Object.keys(FAMILIES).map((f,k)=>`<span class="${D.fams.includes(f)?"on":""}" style="animation-delay:${0.4+k*0.06}s">${esc(FAMILIES[f])}</span>`).join("")}</div>`});
+  if(D.count>=3){ const mx=Math.max(...D.months,1); slides.push({c:"#D9486E",h:`<div class="rw-small">Ton mois le plus festif</div><div class="rw-name">${esc(D.monthNames[D.topMonth].charAt(0).toUpperCase()+D.monthNames[D.topMonth].slice(1))}</div><div class="rw-months">${D.months.map((v,k)=>`<div class="rw-m ${k===D.topMonth?"top":""}"><i style="--h:${Math.round(v/mx*100)}%;animation-delay:${0.2+k*0.05}s"></i><span>${esc(D.monthNames[k].slice(0,1).toUpperCase())}</span></div>`).join("")}</div>`}); }
+  if(best&&best!==top) slides.push({c:recFond(best),h:`<div class="rw-small">Ton coup de cœur</div><div class="rw-glass">${glassSVG(best,{pour:true})}</div><div class="rw-name">${esc(best.n)}</div><div class="rw-stars">${[1,2,3,4,5].map(k=>`<span class="${k<=S.ratings[best.id]?"on":""}" style="animation-delay:${0.5+k*0.1}s">${IC.star}</span>`).join("")}</div>`});
+  if(D.style){ const rv=tasteRadar(); slides.push({c:"#8A4AB8",h:`<div class="rw-small">Ton style</div><div class="rw-name">${esc(D.style)}</div>${rv?`<div class="rw-radar">${radarSVG(rv)}</div>`:""}`}); }
+  if(D.avgCost!=null&&D.priced>=2) slides.push({c:"#C8A020",h:`<div class="rw-small">Côté porte-monnaie</div><div class="rw-big money">${chf(D.avgCost)}</div><div class="rw-mid">le verre en moyenne</div><div class="rw-note">Au bar, compte plutôt entre 14 et 20 CHF. Ton bar à la maison est rentable.</div>`});
+  slides.push({c:col,end:1,h:`<div class="rw-small">C’était ton année</div><div class="rw-sum"><div><b>${D.count}</b><span>verres</span></div><div><b>${D.distinct}</b><span>recettes</span></div><div><b>${D.fams.length}</b><span>familles</span></div><div><b>${D.tro}</b><span>trophées</span></div></div>${top?`<div class="rw-note">Cocktail de l’année : <b>${esc(top.n)}</b></div>`:""}<div class="rw-actions"><button class="btn" data-a="rwsave">${IC.share}Enregistrer ma carte</button><button class="btn gray" data-a="rwclose">Terminer</button></div>`});
+  rwOuvre({slides,D});
+}
+// Les histoires, plein écran : année, trimestre (versions/v178.js) et mois (versions/v120.js)
+function rwOuvre(o){
+  RW=Object.assign({i:0,timer:null,paused:false},o);
   let el=document.getElementById("rewind"); if(!el){ el=document.createElement("div"); el.id="rewind"; document.body.appendChild(el); }
-  el.innerHTML=`<div class="rw-prog">${slides.map(()=>`<i><b></b></i>`).join("")}</div><button class="close-x rw-x" data-a="rwclose" aria-label="Fermer">${IC.x}</button><div class="rw-stage"></div><div class="rw-tap l"></div><div class="rw-tap r"></div>`;
-  el.classList.add("open");
-  el.querySelector(".rw-tap.l").onclick=()=>rwGo(-1); el.querySelector(".rw-tap.r").onclick=()=>rwGo(1);
+  el.innerHTML=`<div class="rw-prog">${RW.slides.map(()=>`<i><b></b></i>`).join("")}</div><button class="close-x rw-x" data-a="rwclose" aria-label="Fermer">${IC.x}</button><div class="rw-stage"></div><div class="rw-tap l"></div><div class="rw-tap r"></div>`;
+  el.className="fnd open"; el.querySelector(".rw-tap.l").onclick=()=>rwGo(-1); el.querySelector(".rw-tap.r").onclick=()=>rwGo(1);
   const st=el.querySelector(".rw-stage"); st.onpointerdown=()=>{ RW&&(RW.paused=true); }; st.onpointerup=()=>{ RW&&(RW.paused=false); };
   rwShow(0);
 }
 function rwShow(i){
   if(!RW) return; RW.i=i; const el=document.getElementById("rewind"), s=RW.slides[i]; el.classList.toggle("end",!!s.end);
-  el.style.setProperty("--a",s.c[0]); el.style.setProperty("--b",s.c[1]);
+  el.style.cssText=fondStyle(s.c);
   el.querySelectorAll(".rw-prog i").forEach((p,k)=>{ p.className=k<i?"done":k===i?"now":""; p.querySelector("b").style.width=k<i?"100%":"0%"; });
   const stg=el.querySelector(".rw-stage"); stg.innerHTML=`<div class="rw-slide">${s.h}</div>`;
   stg.querySelectorAll("[data-count]").forEach(n=>{ const v=+n.dataset.count, t0=performance.now(); const step=t=>{ const k=Math.min(1,(t-t0)/1100), e=1-Math.pow(1-k,3); n.textContent=Math.round(v*e); if(k<1) requestAnimationFrame(step); }; requestAnimationFrame(step); });
-  if(i===RW.slides.length-1||(s.h.includes("rw-big")&&i===0)) setTimeout(()=>{ if(!RW) return; const b=stg.getBoundingClientRect(); if(i===RW.slides.length-1||WOW()) confetti(b.left+b.width/2,b.top+b.height*0.35,s.c[0]); },500);
+  if(s.end) setTimeout(()=>{ if(!RW) return; const b=stg.getBoundingClientRect(); confetti(b.left+b.width/2,b.top+b.height*0.35,s.c); },500);
   cancelAnimationFrame(RW.timer); const dur=s.end?0:5200; let acc=0, last=performance.now();
   const bar=el.querySelectorAll(".rw-prog i b")[i];
   if(!dur){ bar.style.width="100%"; return; }
@@ -195,7 +191,6 @@ function tiltEnd(){ if(!TILT) return; const {h,drag,a}=TILT; TILT=null; if(!drag
   setTimeout(()=>h.classList.remove("tilt-back"),700); }
 document.addEventListener("pointerup",tiltEnd,{passive:true}); document.addEventListener("pointercancel",tiltEnd,{passive:true});
 document.addEventListener("click",e=>{ if(Date.now()-TILT_CLICK<250&&e.target.closest(".hg,.dg")){ e.stopPropagation(); e.preventDefault(); } },true);
-function applyWowClass(){ document.body.classList.toggle("wow",WOW()); }
 
 // ---------- Actions ----------
 Object.assign(ACT,{
@@ -206,9 +201,7 @@ Object.assign(ACT,{
   dish:(d)=>dishSheet(d.id),
   rewind:()=>openRewind(), rwclose:()=>rwClose(), rwsave:()=>rwSave(),
   setvol:(d)=>{ S.price=S.price||{}; S.price[d.id]=Object.assign({},S.price[d.id]||{},{v:+d.v}); changed(); },
-  setamb:()=>{ S.settings.ambiance=S.settings.ambiance===false; save(); applyAmbient(); changed(); },
   setmoment:(d)=>{ S.settings.moment=d.v; save(); applyAmbient(); HERO_LAST=null; changed(); },
-  setwow:()=>{ S.settings.wow=!WOW(); applyWowClass(); changed(); },
   setsplash:()=>{ S.settings.splash=S.settings.splash===false; changed(); }
 });
 const _made=ACT.made; ACT.made=(d,t)=>{ _made(d,t); clink(RMAP[d.id]); };

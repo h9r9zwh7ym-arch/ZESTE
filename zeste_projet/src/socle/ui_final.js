@@ -1,9 +1,7 @@
 // ================= VERSION FINALE =================
 const FX_LIST=[
- ["splash","Animation de lancement","Le verre qui se dessine et se remplit à l’ouverture"],
- ["sky","Ciel animé","Soleil, étoiles et poussières dorées qui bougent selon l’heure"],
- ["live","Verres vivants","Vagues, bulles qui montent et glaçons qui flottent"],
- ["stream","Jet de versement","Le cocktail coule dans le verre avant de le remplir"],
+ ["splash","Animation de lancement","Le zeste se déroule une demi-seconde à l’ouverture"],
+ ["live","Verre du Labo vivant","Vagues, bulles et glaçons qui flottent pendant que tu composes"],
  ["tilt","Verre inclinable","Fais pencher le verre du bout du doigt, le liquide reste à niveau"],
  ["clink","Trinquer","Deux verres qui trinquent quand tu indiques avoir préparé un cocktail"],
  ["confetti","Confettis et cœurs","Pour les coups de cœur, les favoris et les trophées"],
@@ -11,7 +9,7 @@ const FX_LIST=[
  ["reveal","Apparition au défilement","Les sections arrivent en douceur quand tu changes d’onglet"],
  ["pull","Tirer pour une surprise","Tire l’accueil vers le bas pour lancer la roulette"]
 ];
-const FX_PRESETS={complet:{},standard:{stream:false,tilt:false,clink:false,slide:false,pull:false},reduit:Object.fromEntries(FX_LIST.map(x=>[x[0],false]))};
+const FX_PRESETS={complet:{},standard:{tilt:false,clink:false,slide:false,pull:false},reduit:Object.fromEntries(FX_LIST.map(x=>[x[0],false]))};
 const REDUCED=matchMedia("(prefers-reduced-motion: reduce)");
 function FX(k){ if(REDUCED.matches) return false; const f=(S.settings&&S.settings.fx)||{}; return f[k]!==false; }
 function fxPreset(){ const f=S.settings.fx||{}; for(const [n,p] of Object.entries(FX_PRESETS)){ if(FX_LIST.every(([k])=>(f[k]!==false)===(p[k]!==false))) return n; } return "perso"; }
@@ -58,11 +56,11 @@ function fixState(){
   if(!Array.isArray(S.settings.nobasic)) S.settings.nobasic=[];
   let H=Array.isArray(S.settings.home)?S.settings.home.filter(x=>HOME_N[x[0]]):[];
   DEFAULT_HOME.forEach(d=>{ if(!H.some(x=>x[0]===d[0])) H.push(d.slice()); }); S.settings.home=H;
-  if(!S.settings.fx){ S.settings.fx={}; if(S.settings.wow===false) ["stream","tilt","clink","slide"].forEach(k=>S.settings.fx[k]=false); if(S.settings.splash===false) S.settings.fx.splash=false; }
+  if(!S.settings.fx){ S.settings.fx={}; if(S.settings.wow===false) ["tilt","clink","slide"].forEach(k=>S.settings.fx[k]=false); if(S.settings.splash===false) S.settings.fx.splash=false; }
   S.price=S.price||{};
 }
 function applyTheme(){ const t=S.settings.theme; if(t==="light"||t==="dark") document.documentElement.dataset.theme=t; else delete document.documentElement.dataset.theme; }
-function applyFx(){ document.body.classList.toggle("no-sky",!FX("sky")); document.body.classList.toggle("wow",FX("stream")||FX("tilt")); }
+function applyFx(){ document.body.classList.toggle("wow",FX("tilt")); }
 function homeChanged(){ save(); dirty.today=1; if(TAB==="today") renderView("today"); }
 
 // ---------- Paramètres ----------
@@ -161,7 +159,6 @@ Object.assign(ACT,{
   resetlearn:()=>{ const bak={mw:S.mw,mwN:S.mwN,skips:S.skips,opens:S.opens,heroLog:S.heroLog}; delete S.mw; delete S.mwN; delete S.skips; delete S.opens; delete S.heroLog; MODEL=null; changed(); toast("Apprentissage réinitialisé, tes notes sont conservées",{action:{label:"Annuler",fn:()=>{ Object.assign(S,bak); MODEL=null; changed(); }}}); },
   setmoment:(d)=>{ S.settings.moment=d.v; save(); applyAmbient(); HERO_LAST=null; changed(); if(SHEETS.length&&SHEETS[SHEETS.length-1].el.querySelector('[data-a="setmoment"][data-v]')&&SHEETS.length>1) closeSheet(); }
 });
-const _setamb=ACT.setamb; ACT.setamb=(d,t)=>{ _setamb(d,t); applyFx(); };
 const _fav=ACT.fav; ACT.fav=(d,t)=>{ const adding=!S.fav.includes(d.id); _fav(d,t); if(adding&&t){ const b=t.getBoundingClientRect(); hearts(b.left+b.width/2,b.top); } };
 const _rlagain=ACT.rlagain; ACT.rlagain=(d,t)=>{ if(RL&&RL.pick){ S.skips=S.skips||{}; const x=S.skips[RL.pick.id]||{n:0}; S.skips[RL.pick.id]={n:x.n+1,t:Date.now()}; save(); } _rlagain(d,t); };
 const _switchTab=switchTab;

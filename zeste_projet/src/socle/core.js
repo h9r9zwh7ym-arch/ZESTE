@@ -29,7 +29,7 @@ function buildRecipes(custom){
   (custom||[]).forEach(c=>RECS.push(Object.assign({},c,{mine:1,col:/^(#[0-9a-f]{6}|rgba?\([\d., ]+\))$/i.test(c.col||"")?c.col:labBlendCol(c.ing),ing:c.ing.map(i=>Object.assign({},i))}))); // sans couleur (vieille sauvegarde) : celle du mélange
   RMAP={}; RECS.forEach(r=>{RMAP[r.id]=r; r.v=(r.v||[]).slice();});
   RECS.forEach(r=>r.v.forEach(v=>{ if(RMAP[v] && !RMAP[v].v.includes(r.id)) RMAP[v].v.push(r.id); }));
-  AVGP=null; MODEL=null; STC={}; MEMO={}; THUMB={}; GFULL={}; RECS.forEach(r=>{ r.v=r.v.filter(v=>RMAP[v]); delete r._sh; delete r._p; delete r._m; delete r._fv; delete r._ik; delete r._bg; delete r._dn; r.base=baseOf(r.ing); });
+  AVGP=null; MODEL=null; STC={}; MEMO={}; RECS.forEach(r=>{ r.v=r.v.filter(v=>RMAP[v]); delete r._sh; delete r._p; delete r._m; delete r._fv; delete r._ik; delete r._bg; delete r._dn; r.base=baseOf(r.ing); });
   computeZones();
 }
 
@@ -516,24 +516,17 @@ function garnishSVG(r, sh, g){
   if(has(/bâton de cannelle|cannelle,/)&&!has(/bord/)) s+=`<path d="M${mid+4} ${Y+18}L${R+3} ${Y-10}" stroke="#8A4A1E" stroke-width="3" stroke-linecap="round"/><path d="M${mid+4} ${Y+18}L${R+3} ${Y-10}" stroke="#B8703A" stroke-width="1" stroke-linecap="round"/>`;
   return s;
 }
-let THUMB={};
-// Les dessins mis en cache gardent leurs identifiants SVG (dégradés, découpes) : chaque insertion reçoit des
-// identifiants neufs. Sinon, un même verre affiché sur deux écrans renvoie vers la découpe de l'écran masqué
-// (display:none) et s'affiche vide (1.37).
-function reidSVG(s){ const m=s.match(/id="(g\d+)[a-z]/); return m? s.split(m[1]).join("gz"+(++GID)+"_") : s; }
-function glassThumb(r){ return reidSVG(THUMB[r.id]||(THUMB[r.id]=glassSVG(r,{garnish:false}))); }
-let GFULL={};
-function glassSVG(r, opt={}){
-  if(r&&r.id&&RMAP[r.id]===r){ let plain=true; for(const k in opt){ plain=false; break; } if(plain) return reidSVG(GFULL[r.id]||(GFULL[r.id]=glassSVGRaw(r,opt))); }
-  return glassSVGRaw(r,opt); }
+// (2.0) Le verre du Bar partout (gvSVG, facade/dessins.js) ; avec opt.fill, le dessin d'avant : le verre du Labo, qui se remplit,
+// change de forme et fait des vagues (glassSVGRaw), et les images à partager.
+function glassSVG(r, opt={}){ return opt.fill==null? gvSVG(r,opt) : glassSVGRaw(r,opt); }
 function glassSVGRaw(r, opt={}){
-  if(typeof FX==="function"&&(opt.live||opt.stream)){ opt=Object.assign({},opt); if(!FX("live")) opt.live=0; if(!FX("stream")) opt.stream=0; }
+  if(typeof FX==="function"&&opt.live&&!FX("live")) opt=Object.assign({},opt,{live:0});
   const g=r.g||"rocks", col=r.col||"#D9A55A", id="g"+(++GID); let sh=GLASS_SHAPES[g]||GLASS_SHAPES.rocks;
   if(opt.fill!=null&&!sh.mug){ const f=Math.max(0,Math.min(1,opt.fill)); sh=Object.assign({},sh,{y:sh.bot-f*(sh.bot-(sh.rim[2]+1.8))}); }
   const light=mix(col,"#ffffff",.22), deep=mix(col,"#000000",.1);
   const fizz=r.ing&&r.ing.some(i=>ING[i.id]&&ING[i.id].fizz), cream=r.ing&&r.ing.some(i=>(i.id==="creme"&&i.r==="float"));
   const foam=r.ing&&r.ing.some(i=>i.id==="blanc_oeuf"||i.id==="oeuf")&&r.m!=="build";
-  const pour=(opt.pour||opt.live)?` class="${opt.pour?"pour ":""}${opt.live?"live ":""}${opt.stream?"streaming":""}"`:"";
+  const pour=(opt.pour||opt.live)?` class="${opt.pour?"pour ":""}${opt.live?"live":""}"`:"";
   let s=`<svg viewBox="0 0 64 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" overflow="visible" style="overflow:visible"${pour}><defs><linearGradient id="${id}l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${light}"/><stop offset="1" stop-color="${deep}"/></linearGradient>`;
   if(sh.mug){
     s+=`<linearGradient id="${id}c" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B8683A"/><stop offset=".45" stop-color="#E8A878"/><stop offset="1" stop-color="#9A5028"/></linearGradient><clipPath id="${id}m"><ellipse cx="30" cy="20.5" rx="16" ry="2.6"/></clipPath></defs>`;
@@ -545,7 +538,6 @@ function glassSVGRaw(r, opt={}){
   s+=`<clipPath id="${id}k"><path d="${sh.o}"/></clipPath></defs>`;
   if(sh.handle) s+=`<path d="${sh.handle}" fill="none" stroke="var(--glass-stroke)" stroke-width="1.6" stroke-linecap="round"/>`;
   s+=`<path d="${sh.o}" fill="var(--glass-fill)"/>`;
-  if(opt.stream){ const mx=(sh.rim[0]+sh.rim[1])/2+2; s+=`<path class="stream" d="M${mx} -42V${sh.y+6}" stroke="${light}" stroke-width="3.2" stroke-linecap="round" pathLength="100"/>`; }
   s+=`<g clip-path="url(#${id}k)"><g class="tiltfix"><g class="liq"${opt.smilFrom!=null?` transform="translate(0 ${opt.smilFrom.toFixed(1)})"`:""}>${opt.smilFrom!=null?`<animateTransform class="smil" attributeName="transform" type="translate" from="0 ${opt.smilFrom.toFixed(1)}" to="0 0" dur="${opt.smilDur||1.1}s" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.25 0.8 0.3 1"/>`:""}<rect x="-40" y="${sh.y}" width="144" height="110" fill="url(#${id}l)" opacity=".96"/>${opt.live?`<path class="wave" d="M-64 ${sh.y+0.6}${" q4 -1.4 8 0 t8 0".repeat(24)}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.3"/>`:`<rect x="-40" y="${sh.y}" width="144" height="1.3" fill="#fff" opacity=".5"/>`}<rect x="-40" y="${sh.y+1.3}" width="144" height="5" fill="#fff" opacity=".08"/>`;
   // couches : les ingrédients versés en surface flottent, les liqueurs très sucrées coulent au fond
   const main=r.ing?r.ing.filter(i=>i.r!=="float"&&i.r!=="rinse").reduce((a,i)=>a+mlOf(i),0):0, flo=r.ing?r.ing.filter(i=>i.r==="float"&&i.id!=="creme"&&ING[i.id]&&(mlOf(i)>=5||ING[i.id].cat==="bitters")):[];
@@ -580,13 +572,8 @@ function glassSVGRaw(r, opt={}){
   s+=`<g class="garn">${opt.garnish===false?"":garnishSVG(Object.assign({},r,{gar:GTXT}),sh,g)}</g>`;
   return s+`</svg>`;
 }
-function bottleSVG(id, level, big, shine){
-  const i=ING[id], col=colOf(id), k="b"+(++GID);
-  const lv= level==null?4:level, y=36-(lv/4)*21;
-  const shapeByCat={bitters:"M10 3H14V10Q17 12 17 16V36Q17 38 15 38H9Q7 38 7 36V16Q7 12 10 10Z",sirop:"M9 3H15V8Q19 10 19 15V36Q19 38 17 38H7Q5 38 5 36V15Q5 10 9 8Z",vin:"M10 2H14V11Q18 14 18 19V36Q18 38 16 38H8Q6 38 6 36V19Q6 14 10 11Z"};
-  const d=shapeByCat[i.cat]||"M9.5 2H14.5V9Q19 11.5 19 16V36Q19 38 17 38H7Q5 38 5 36V16Q5 11.5 9.5 9Z";
-  return `<svg viewBox="0 0 24 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><clipPath id="${k}"><path d="${d}"/></clipPath></defs><path d="${d}" fill="var(--glass-fill)"/><g clip-path="url(#${k})"><g class="bl" style="transform:translateY(${(y-15).toFixed(2)}px)"><rect x="0" y="15" width="24" height="40" fill="${col}" opacity=".92"/><rect x="0" y="15" width="24" height="1.2" fill="#fff" opacity=".45"/></g>${shine?`<g transform="translate(-14 0)"><animateTransform attributeName="transform" type="translate" values="-14 0;-14 0;34 0" keyTimes="0;0.82;1" dur="7s" begin="${shine}s" repeatCount="indefinite"/><rect x="0" y="-4" width="6" height="48" fill="#fff" opacity=".32" transform="skewX(-18)"/><rect x="7" y="-4" width="2" height="48" fill="#fff" opacity=".18" transform="skewX(-18)"/></g>`:""}</g><path d="${d}" fill="none" stroke="var(--glass-stroke)" stroke-width="1.2" stroke-linejoin="round"/><rect x="9.5" y="1" width="5" height="3" rx="1" fill="var(--label3)"/><rect x="7.2" y="17" width="1.4" height="14" rx=".7" fill="#fff" opacity=".4"/></svg>`;
-}
+// (2.0) la bouteille du Bar (facade/dessins.js), niveau de 0 à 4 ; pour le frais et l'épicerie, leur dessin
+function bottleSVG(id, level){ return dsSVG(id,(level==null?4:level)/4); }
 function radarSVG(vals, cmp, size=150){
   const n=8,c=size/2,R=size/2-24; const pt=(i,v)=>[c+Math.sin(i/n*2*Math.PI)*R*v, c-Math.cos(i/n*2*Math.PI)*R*v];
   const lvl=v=>v>=0.66?"marqué":v>=0.33?"moyen":"léger", desc=DIMS.map((d,i)=>d.toLowerCase()+" "+lvl(vals[i]||0)).join(", ");

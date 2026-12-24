@@ -3,7 +3,6 @@
 // Labo = créer et fabriquer ; Profil = moi (goûts, historique, trophées, récaps). Une information à un seul endroit.
 
 // ---------- Aujourd'hui : plus de récap ni d'achat (ils vivent dans le Profil et le Bar) ----------
-{ const _sg=HOME_SEC.suggest; HOME_SEC.suggest=(ctx)=>{ const h=_sg(ctx), i=h.indexOf('<div class="rw-in-foryou">'); return i<0?h:h.slice(0,i); }; }
 HOME_SEC.duo=({list})=>`<div class="duo one"><button class="duo-c" data-a="roulette"><div class="di">${IC.dice}</div><div class="grow"><div class="dt">Surprends-moi</div><div class="ds">${list.length?"Un cocktail au hasard parmi tes idées":"Un cocktail au hasard dans toute la carte"}</div></div>${IC.chev}</button></div>`;
 HOME_N.duo="Surprends-moi";
 // le titre dit déjà « Ce soir » : la carte ne répète pas « Pour ce soir »
@@ -61,15 +60,14 @@ vLabo=function(){ if(LT==="tech"||LT==="prep") LT="home";
 // ---------- Profil : les récaps (mois et année) réunis au même endroit ----------
 function recapCards(){
   const now=new Date(), y=now.getFullYear(), m=now.getMonth(), AM=availableMonths(), cur=AM.find(x=>x.y===y&&x.m===m), pY=m?y:y-1, pM=m?m-1:11, prev=AM.find(x=>x.y===pY&&x.m===pM), cards=[];
-  const card=(a,k,t,s,extra="")=>`<button class="rw-card month" data-a="${a}" ${extra}><div class="rw-bg"></div><div class="rw-in"><div class="rw-k">${IC.sparkle}${k}</div><div class="rw-t">${t}</div><div class="rw-s">${s}</div></div><div class="rw-play">${IC.play}</div></button>`;
-  if(cur&&cur.n>=3) cards.push(card("rwmonth","Ton mois en cours",`${MOIS[m].replace(/^./,c=>c.toUpperCase())}, jusqu’ici`,`${cur.n} cocktails depuis le 1er ${MOIS[m]}.`,`data-y="${y}" data-m="${m}"`));
-  else if(prev) cards.push(card("rwmonth","Récap du mois",`Ton mois de ${MOIS[pM]}`,`${prev.n} cocktail${prev.n>1?"s":""} préparé${prev.n>1?"s":""}.`,`data-y="${pY}" data-m="${pM}"`));
-  if(rewindEligible()) cards.push(`<button class="rw-card" data-a="rewind"><div class="rw-bg"></div><div class="rw-in"><div class="rw-k">${IC.sparkle}Zeste Rewind</div><div class="rw-t">Ton année en cocktails</div><div class="rw-s">Revis ton année et partage ta carte.</div></div><div class="rw-play">${IC.play}</div></button>`);
+  const card=(k,t,s,y,m)=>rwCarte({a:"rwmonth",attrs:`data-y="${y}" data-m="${m}"`,k,t,s,col:rwCol(rewindRange(...monthRange(y,m)).top)});
+  if(cur&&cur.n>=3) cards.push(card("Ton mois en cours",`${MOIS[m].replace(/^./,c=>c.toUpperCase())}, jusqu’ici`,`${cur.n} cocktails depuis le 1er ${MOIS[m]}.`,y,m));
+  else if(prev) cards.push(card("Récap du mois",`Ton mois de ${MOIS[pM]}`,`${prev.n} cocktail${prev.n>1?"s":""} préparé${prev.n>1?"s":""}.`,pY,pM));
+  if(rewindEligible()) cards.push(rwCarte({a:"rewind",k:"Zeste Rewind",t:"Ton année en cocktails",s:"Revis ton année et partage ta carte.",col:rwCol(rewindData().top)}));
   return cards.length? `<h2 class="sh">Tes récaps</h2>${cards.join('<div class="sp8"></div>')}` : "";
 }
 { const _vp=vProfil;
   vProfil=function(){ let h=_vp();
-    h=h.replace(/<div class="sp16"><\/div><button class="rw-card" data-a="rewind"[\s\S]*?<\/button>/,"");
     const rc=recapCards(), at=h.indexOf('<div class="sp24"></div><div class="group"><button class="row tap" data-a="settings"');
     return rc&&at>=0? h.slice(0,at)+rc+h.slice(at) : h; };
 }

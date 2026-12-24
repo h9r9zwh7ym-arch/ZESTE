@@ -6,13 +6,13 @@
 // 3. La carte « De saison » de l'accueil prend une teinte discrète de la saison.
 
 OCCASIONS.push(
- {id:"dryjan",n:"Dry January",ic:"glass-water",d:[1,1],lead:3,span:31,r:["nojito","gt_0","hugo_0","crodino_spritz","sureau_tonic","virgin_mule","espresso_tonic","most_chaud"],t:"Un mois sans alcool, pas sans plaisir.",c:["#9BE7C4","#2E9E6B","#0F3D2E"]},
- {id:"carnaval",n:"Carnaval",ic:"party-popper",d:"mardigras",lead:9,r:["kafi_luz","kafi_fertig","kafi_trasch","schumli_pflumli","hot_toddy","bombardino"],t:"Des cafés arrosés pour tenir au froid du cortège.",c:["#FFD166","#EF476F","#3A0CA3"]},
- {id:"stpatrick",n:"Saint-Patrick",ic:"leaf",d:[3,17],lead:6,r:["irish_coffee","tipperary","cameron_kick","baby_guinness","pickleback","snakebite"],t:"Whiskey irlandais et vert à l’honneur.",c:["#7BD389","#1E8E3E","#0B3D1E"]},
- {id:"musique",n:"Fête de la musique",ic:"sun",d:[6,21],lead:5,r:["aperol_spritz","hugo","mojito","paloma","moscow_mule","tinto_verano"],t:"Des verres frais à boire entre deux concerts.",c:["#FFE08A","#F28C28","#7A1F5C"]},
- {id:"oktoberfest",n:"Oktoberfest",ic:"pretzel",d:"oktoberfest",lead:4,span:16,r:["panache","michelada","picon_biere","snakebite","panache_0"],t:"Prosit ! La bière en cocktail.",c:["#F6D365","#4A90D9","#1B3A6B"]},
- {id:"beaujolais",n:"Beaujolais nouveau",ic:"wine",d:"beaujolais",lead:6,r:["cardinal","new_york_sour","kalimotxo","sangria","tinto_verano","vin_chaud"],t:"Le vin nouveau arrive : de quoi le mettre en cocktail.",c:["#C96BA8","#7B1E4A","#2A0A1C"]},
- {id:"escalade",n:"Escalade",ic:"chocolate",d:[12,11],lead:5,span:2,r:["vin_chaud","hot_toddy","kafi_luz","most_chaud","grog","bombardino"],t:"Autour de la marmite : du chaud pour fêter Genève.",c:["#F2C14E","#B5452B","#3B1410"]}
+ {id:"dryjan",n:"Dry January",ic:"glass-water",d:[1,1],lead:3,span:31,r:["nojito","gt_0","hugo_0","crodino_spritz","sureau_tonic","virgin_mule","espresso_tonic","most_chaud"],t:"Un mois sans alcool, pas sans plaisir.",c:"#2E9E6B"},
+ {id:"carnaval",n:"Carnaval",ic:"party-popper",d:"mardigras",lead:9,r:["kafi_luz","kafi_fertig","kafi_trasch","schumli_pflumli","hot_toddy","bombardino"],t:"Des cafés arrosés pour tenir au froid du cortège.",c:"#EF476F"},
+ {id:"stpatrick",n:"Saint-Patrick",ic:"leaf",d:[3,17],lead:6,r:["irish_coffee","tipperary","cameron_kick","baby_guinness","pickleback","snakebite"],t:"Whiskey irlandais et vert à l’honneur.",c:"#1E8E3E"},
+ {id:"musique",n:"Fête de la musique",ic:"sun",d:[6,21],lead:5,r:["aperol_spritz","hugo","mojito","paloma","moscow_mule","tinto_verano"],t:"Des verres frais à boire entre deux concerts.",c:"#F28C28"},
+ {id:"oktoberfest",n:"Oktoberfest",ic:"pretzel",d:"oktoberfest",lead:4,span:16,r:["panache","michelada","picon_biere","snakebite","panache_0"],t:"Prosit ! La bière en cocktail.",c:"#E8A92E"},
+ {id:"beaujolais",n:"Beaujolais nouveau",ic:"wine",d:"beaujolais",lead:6,r:["cardinal","new_york_sour","kalimotxo","sangria","tinto_verano","vin_chaud"],t:"Le vin nouveau arrive : de quoi le mettre en cocktail.",c:"#7B1E4A"},
+ {id:"escalade",n:"Escalade",ic:"chocolate",d:[12,11],lead:5,span:2,r:["vin_chaud","hot_toddy","kafi_luz","most_chaud","grog","bombardino"],t:"Autour de la marmite : du chaud pour fêter Genève.",c:"#B5452B"}
 );
 // Dates mobiles : Mardi gras = Pâques − 47 j ; Oktoberfest : 1er samedi après le 15 septembre ; Beaujolais : 3e jeudi de novembre
 { const _d=occDate;

@@ -31,7 +31,7 @@ const noOkDot=h=>h.replace('<span class="dot ok"></span>',"");   // (1.59) liste
 const statusDot=r=>status(r).ok? `<span class="dot ok"></span>` : "";
 function recRow(r, sub){
   const rt=S.ratings[r.id];
-  return `<button class="row tap" data-a="rec" data-id="${r.id}" style="--inset:70px"><div class="thumb">${glassThumb(r)}</div><div class="grow"><div class="t serif">${esc(r.n)}</div><div class="s">${esc(sub||ingList(r))}</div></div>${rt?starsSm(rt):""}${statusDot(r)}${IC.chev}</button>`;
+  return `<button class="row tap" data-a="rec" data-id="${r.id}" style="--inset:70px"><div class="thumb">${glassSVG(r)}</div><div class="grow"><div class="t serif">${esc(r.n)}</div><div class="s">${esc(sub||ingList(r))}</div></div>${rt?starsSm(rt):""}${statusDot(r)}${IC.chev}</button>`;
 }
 function adjCard(r){
   const a=(S.adj||{})[r.id]||{}, hasS=r.ing.some(i=>{const I=ING[i.id]; return I.cat==="sirop"||ADJ_SWEET.includes(i.id)||(I.cat==="liqueur"&&I.sug>=20&&i.id!==r.base);}), hasA=r.ing.some(i=>ADJ_ACID.includes(i.id)), hasF=r.ing.some(i=>ING[i.id].cat==="spirit");
@@ -58,10 +58,10 @@ function maskName(h,n){
   return out.replace(/(^|[.!?]\s+)ce cocktail/g,(m,a)=>a+"Ce cocktail");
 }
 function discoveryCard(){ const L=RECS.filter(r=>r.h&&!madeCount(r.id)); if(!L.length) return ""; const r=L[Math.floor(hrand("d"+daySeed())*L.length)];
-  return `<h2 class="sh">Le saviez-vous ?</h2><div class="disc" data-a="flip"><div class="disc-in"><div class="disc-f"><div class="disc-q">“</div><p>${esc(maskName(r.h,r.n))}</p><span class="disc-turn" role="img" aria-label="Découvrir lequel">${lu("rotate-ccw")}</span></div><div class="disc-b" style="--c:${r.col}"><div class="disc-g">${glassSVG(r)}</div><div class="disc-n">${esc(r.n)}</div><div class="disc-s">${status(r).ok?"Tu peux le faire maintenant":"Il te manque "+esc(status(r).miss.map(x=>lc(shortN(x))).join(", "))}</div><button class="btn small" data-a="rec" data-id="${r.id}">Voir la recette</button></div></div></div>`; }
-function tileLite(r){ return `<button class="tile lite" data-a="rec" data-id="${r.id}"><div class="tg" style="background:radial-gradient(circle at 50% 60%, ${r.col}40, transparent 70%)">${glassThumb(r)}</div><div class="tn">${esc(r.n)}</div><div class="ts">${esc(ingList(r))}</div></button>`; }
+  return `<h2 class="sh">Le saviez-vous ?</h2><div class="disc" data-a="flip"><div class="disc-in"><div class="disc-f"><div class="disc-q">“</div><p>${esc(maskName(r.h,r.n))}</p><span class="disc-turn" role="img" aria-label="Découvrir lequel">${lu("rotate-ccw")}</span></div><div class="disc-b fnd" style="${fondStyle(recFond(r))}"><div class="disc-g">${glassSVG(r)}</div><div class="disc-n">${esc(r.n)}</div><div class="disc-s">${status(r).ok?"Tu peux le faire maintenant":"Il te manque "+esc(status(r).miss.map(x=>lc(shortN(x))).join(", "))}</div><button class="btn small" data-a="rec" data-id="${r.id}">Voir la recette</button></div></div></div>`; }
+function tileLite(r){ return `<button class="tile lite fnd" data-a="rec" data-id="${r.id}" style="${fondStyle(recFond(r))}"><div class="tg">${glassSVG(r)}</div><div class="tn">${esc(r.n)}</div><div class="ts">${esc(ingList(r))}</div></button>`; }
 function tile(r, sub){
-  return `<button class="tile" data-a="rec" data-id="${r.id}">${hasTaste()&&!S.ratings[r.id]&&matchPct(r)>=65?`<span class="tmatch">${matchPct(r)} %</span>`:""}<div class="tg" style="background:radial-gradient(circle at 50% 60%, ${r.col}55, transparent 70%)">${glassSVG(r)}</div><div class="tn">${esc(r.n)}</div><div class="ts">${esc(sub||ingList(r))}</div></button>`;
+  return `<button class="tile fnd" data-a="rec" data-id="${r.id}" style="${fondStyle(recFond(r))}">${hasTaste()&&!S.ratings[r.id]&&matchPct(r)>=65?`<span class="tmatch">${matchPct(r)} %</span>`:""}<div class="tg">${glassSVG(r)}</div><div class="tn">${esc(r.n)}</div><div class="ts">${esc(sub||ingList(r))}</div></button>`;
 }
 function monthName(m){ return ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"][m-1]; }
 function dateLabel(){ const d=new Date(); const j=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"][d.getDay()]; return j+" "+d.getDate()+" "+monthName(d.getMonth()+1); }
@@ -87,9 +87,7 @@ function animateSegs(root){ (root||document).querySelectorAll(".seg").forEach(sg
   const prev=SEGPREV[key], place=b=>{ th.style.transform=`translateX(${b.offsetLeft-2}px)`; th.style.width=b.offsetWidth+"px"; };
   if(prev!=null&&bs[prev]&&bs[prev]!==on){ th.style.transition="none"; place(bs[prev]); void th.offsetWidth; th.style.transition=""; }
   place(on); SEGPREV[key]=bs.indexOf(on); }); }
-function moveTabInd(){ const on=document.querySelector(".tabbar button.on"), ind=document.querySelector(".tab-ind"); if(on&&ind){ ind.style.transform=`translateX(${on.offsetLeft+on.offsetWidth/2-28}px)`; } }
-function onScroll(){ this.classList.toggle("scrolled", this.scrollTop>34);
-  if(this.id==="v-today"){ const g=this.querySelector(".hero .hg"), y=this.scrollTop; if(g){ g.style.transform=y>0?`scale(${Math.max(0.7,1-y/650).toFixed(3)})`:""; g.style.opacity=y>0?Math.max(0.2,1-y/500):""; } const gl=this.querySelector(".hero .glow"); if(gl) gl.style.opacity=Math.max(0,0.55-y/600); } }
+function onScroll(){ this.classList.toggle("scrolled", this.scrollTop>34); }
 
 let HERO_LAST=null;
 // (vToday : remplacée plus loin, voir ui10.js)
@@ -362,8 +360,7 @@ function vProfil(){
   if(last.length) o+=`<h2 class="sh">Derniers verres</h2><div class="group">${last.map(h=>recRow(RMAP[h.id], rel(h.t))).join("")}</div>`;
   const got=S.tro||[];
   o+=trophyGrid();
-  o+=`${rewindEligible()?`<div class="sp16"></div><button class="rw-card" data-a="rewind" style="margin-top:8px"><div class="rw-bg"></div><div class="rw-in"><div class="rw-k">${IC.sparkle}Zeste Rewind</div><div class="rw-t">Ton année en cocktails</div><div class="rw-s">Revis ton année en quelques histoires, et partage ta carte.</div></div><div class="rw-play">${IC.play}</div></button>`:""}`;
-  o+=`<div class="sp24"></div><div class="group"><button class="row tap" data-a="settings" style="--inset:62px"><span class="set-ic" style="background:#8E8E93">${IC.gear}</span><div class="grow">Paramètres</div>${IC.chev}</button></div>`;
+  o+=`<div class="sp24"></div><div class="group"><button class="row tap" data-a="settings" style="--inset:62px"><span class="set-ic" style="background:var(--tint-bg)">${IC.gear}</span><div class="grow">Paramètres</div>${IC.chev}</button></div>`;
   return o+`<div class="sp24"></div></div>`;
 }
 
@@ -373,7 +370,7 @@ function guideHTML(){ let o="";
     // la régression (70 % de la prédiction) se répartit entre ton palais (profil) et tes styles (familles, alcools), selon ce qu'elle a appris
     const RW=ridgeOf(getModel()); if(RW){ const e=RW.W.map(w=>w*w), ep=e.slice(0,9).reduce((a,b)=>a+b,0), ec=e.slice(9).reduce((a,b)=>a+b,0), et=ep+ec||1;
       for(const k in mw) mw[k]=0.3*mw[k]/tot; mw.dims+=0.7*ep/et; mw.fam+=0.7*ec/et; tot=1; }
-    const L=[["knn","Tes coups de cœur","des cocktails proches de ceux que tu as aimés","#FF9F0A"],["ing","Tes ingrédients","les bouteilles et saveurs que tu aimes","#FF375F"],["fam","Tes styles","tes familles et alcools préférés","#5E5CE6"],["dims","Ton palais","amer, sucré, acide, fort…","#30B0C7"]].map(x=>x.concat([Math.round(mw[x[0]]/tot*100)]));
+    const L=[["knn","Tes coups de cœur","des cocktails proches de ceux que tu as aimés","var(--zest)"],["ing","Tes ingrédients","les bouteilles et saveurs que tu aimes","var(--label)"],["fam","Tes styles","tes familles et alcools préférés","var(--label2)"],["dims","Ton palais","amer, sucré, acide, fort…","color-mix(in srgb,var(--label) 24%,var(--bg2))"]].map(x=>x.concat([Math.round(mw[x[0]]/tot*100)]));
     const top=L.slice().sort((a,b)=>b[4]-a[4])[0], pl=(n,a,b)=>n+" "+(n>1?b:a);
     const src=[[rated().length,"note","notes"],[S.hist.length,"verre préparé","verres préparés"],[Object.keys(S.adj||{}).length,"recette ajustée","recettes ajustées"]].filter(x=>x[0]).map(([n,a,b])=>pl(n,a,b)).concat(S.quiz?["quiz de goût"]:[]);
     o+=`<div class="gh">Ce qui guide tes suggestions</div>
@@ -544,7 +541,7 @@ function paintBM(){
   const r=BM.r, st=bmSteps(), s=st[BM.i], n=st.length;
   let body=`<div class="bm-prog">${st.map((_,k)=>`<i class="${k<BM.i?"done":k===BM.i?"now":""}"></i>`).join("")}</div><div class="bm-count">Étape ${BM.i+1} sur ${n}</div>`;
   if(s.list){ body+=`<div class="bm-text">Sors ${esc(GLASSES[r.g])}${r.ice!=="none"||["shake","stir","mshake"].includes(r.m)?" et de la glace":""}, puis réunis :</div>${getAdj(r.id)?`<div class="bm-mine">${IC.sparkle}Ta version ajustée</div>`:""}<div class="bm-list">${BM.items.map((it,k)=>`<button class="bm-item ${BM.done[k]?"done":""}" data-a="bmck" data-k="${k}"><span class="ck">${BM.done[k]?IC.check.replace("<svg","<svg width='18' height='18'"):""}</span><span class="bq">${fmtQ(it,BM.mult)}</span><span class="bn">${esc(ING[it.id].n)}${it.r==="opt"?" (facultatif)":""}</span></button>`).join("")}</div>`; }
-  else if(s.end){ const rt=S.ratings[r.id]||0; body+=`<div style="text-align:center;margin-top:var(--z-s1)"><div style="height:200px;display:grid;place-items:center">${glassSVG(r,{pour:!BM.rate}).replace("<svg","<svg style='height:200px;width:auto'")}</div><div class="bm-text" style="font-family:var(--serif);font-size:calc(34rem / 17)">Santé !</div><p class="muted">Comment tu le trouves ?</p><div class="stars" style="justify-content:center">${[1,2,3,4,5].map(k=>`<button class="${k<=(BM.rate||rt)?"on":""}" data-a="bmrate" data-n="${k}" aria-label="${k} étoiles">${IC.star}</button>`).join("")}</div>${BM.rate?`<p class="muted" style="margin:18px 0 8px">Pour la prochaine fois, c’était…</p><div class="fb-chips">${[["s",-1,"Trop sucré"],["s",1,"Pas assez sucré"],["a",-1,"Trop acide"],["a",1,"Pas assez acide"],["f",-1,"Trop fort"],["f",1,"Trop léger"],["ok",0,"Parfait"]].map(([k,v,n])=>`<button class="chip ${BM.fb===k+v?"on":""}" data-a="bmfb" data-k="${k}" data-v="${v}">${n}</button>`).join("")}</div>`:""}</div>`; }
+  else if(s.end){ const rt=S.ratings[r.id]||0; body+=`<div style="text-align:center;margin-top:var(--z-s1)"><div class="rond fnd" style="${fondStyle(recFond(r))}">${glassSVG(r,{pour:!BM.rate})}</div><div class="bm-text" style="font-family:var(--serif);font-size:calc(34rem / 17)">Santé !</div><p class="muted">Comment tu le trouves ?</p><div class="stars" style="justify-content:center">${[1,2,3,4,5].map(k=>`<button class="${k<=(BM.rate||rt)?"on":""}" data-a="bmrate" data-n="${k}" aria-label="${k} étoiles">${IC.star}</button>`).join("")}</div>${BM.rate?`<p class="muted" style="margin:18px 0 8px">Pour la prochaine fois, c’était…</p><div class="fb-chips">${[["s",-1,"Trop sucré"],["s",1,"Pas assez sucré"],["a",-1,"Trop acide"],["a",1,"Pas assez acide"],["f",-1,"Trop fort"],["f",1,"Trop léger"],["ok",0,"Parfait"]].map(([k,v,n])=>`<button class="chip ${BM.fb===k+v?"on":""}" data-a="bmfb" data-k="${k}" data-v="${v}">${n}</button>`).join("")}</div>`:""}</div>`; }
   else { body+=`<div class="bm-text">${termify(esc(s.t))}</div>`; if(s.timer){ const C=2*Math.PI*96; const left=BM.tleft==null?s.timer:BM.tleft; body+=`<div class="timer"><svg viewBox="0 0 210 210"><circle cx="105" cy="105" r="96" fill="none" stroke="var(--fill)" stroke-width="10"/><circle id="tring" cx="105" cy="105" r="96" fill="none" stroke="var(--tint)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C*(left/s.timer)} ${C}"/></svg><div class="shk ${/remue/i.test(s.t)?"stir":""}">${/remue/i.test(s.t)?'<svg viewBox="0 0 24 24"><path d="M12 2v15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="12" cy="19.5" rx="3" ry="2.5" fill="currentColor"/></svg>':IC.shaker}</div><div class="tv" id="tval">${Math.ceil(left)}</div><div class="tl">secondes</div></div><div style="display:flex;justify-content:center"><button class="btn small sec" data-a="bmtimer" data-s="${s.timer}">${BM.timer?"Recommencer":"Lancer le minuteur"}</button></div>`; } }
   const dir=BM.dir||""; BM.dir="";
   $("#overlay").innerHTML=`<div class="ov-top"><button class="close-x" data-a="bmclose" aria-label="Fermer">${IC.x}</button><div class="ot">${esc(r.n)}</div><div class="stepper"><button data-a="bmmult" data-d="-1" aria-label="Moins">${IC.minus}</button><span>${BM.mult}</span><button data-a="bmmult" data-d="1" aria-label="Plus">${IC.plus}</button></div></div><div class="ov-body ${dir}">${body}</div><div class="ov-bottom">${BM.i>0?`<button class="btn gray" data-a="bmnav" data-d="-1" style="flex:0 0 34%">Retour</button>`:""}${s.end?`<button class="btn" data-a="bmfinish">Terminer</button>`:`<button class="btn" data-a="bmnav" data-d="1">${BM.i===0?"C’est prêt":"Suivant"}</button>`}</div>`;
@@ -565,13 +562,13 @@ function roulette(){
 }
 function paintRL(r,spinning){
   const st=status(r), m=metricsR(r);
-  $("#overlay").innerHTML=`<div class="ov-top"><button class="close-x" data-a="bmclose" aria-label="Fermer">${IC.x}</button><div class="ot">Surprends-moi</div><div style="width:32px"></div></div><div class="ov-body"><div class="roul ${spinning?"spin":""}"><button class="rg" ${spinning?"":`data-a="rlinfo" aria-label="Voir la recette"`}>${glassSVG(r).replace("<svg","<svg style='height:230px;width:auto'")}</button><button class="rn" ${spinning?"":`data-a="rlinfo"`}>${esc(r.n)}</button><div class="rs">${spinning?"":esc(reasons(r))}</div>${spinning?"":`<div class="rl-pills"><span class="pill">${esc(FAMILIES[r.fam])}</span><span class="pill">${m.abv<0.5?"Sans alcool":Math.round(m.abv)+" % d’alcool"}</span><span class="pill ${st.ok?"ok":""}">${st.ok?"Tu peux le faire":"Il manque "+esc(st.miss.map(x=>lc(shortN(x))).join(", "))}</span></div><div class="rl-ing">${esc(ingList(r))}</div><button class="link rl-more" data-a="rlinfo">Voir la recette ${IC.chev}</button>`}</div></div><div class="ov-bottom"><button class="btn gray" data-a="rlagain" style="flex:0 0 40%" ${spinning?"disabled":""}>Relancer</button><button class="btn" data-a="rlgo" ${spinning?"disabled":""}>Je le fais</button></div>`;
+  $("#overlay").innerHTML=`<div class="ov-top"><button class="close-x" data-a="bmclose" aria-label="Fermer">${IC.x}</button><div class="ot">Surprends-moi</div><div style="width:32px"></div></div><div class="ov-body"><div class="roul ${spinning?"spin":""}"><button class="rg rond fnd" style="${fondStyle(recFond(r))}" ${spinning?"":`data-a="rlinfo" aria-label="Voir la recette"`}>${glassSVG(r)}</button><button class="rn" ${spinning?"":`data-a="rlinfo"`}>${esc(r.n)}</button><div class="rs">${spinning?"":esc(reasons(r))}</div>${spinning?"":`<div class="rl-pills"><span class="pill">${esc(FAMILIES[r.fam])}</span><span class="pill">${m.abv<0.5?"Sans alcool":Math.round(m.abv)+" % d’alcool"}</span><span class="pill ${st.ok?"ok":""}">${st.ok?"Tu peux le faire":"Il manque "+esc(st.miss.map(x=>lc(shortN(x))).join(", "))}</span></div><div class="rl-ing">${esc(ingList(r))}</div><button class="link rl-more" data-a="rlinfo">Voir la recette ${IC.chev}</button>`}</div></div><div class="ov-bottom"><button class="btn gray" data-a="rlagain" style="flex:0 0 40%" ${spinning?"disabled":""}>Relancer</button><button class="btn" data-a="rlgo" ${spinning?"disabled":""}>Je le fais</button></div>`;
 }
 
 function spin(){
   const L=RL.L, w=L.map(r=>Math.max(.2,score(r)-1.5)), tot=w.reduce((a,b)=>a+b,0); let x=Math.random()*tot, pick=L[0];
   for(let k=0;k<L.length;k++){ x-=w[k]; if(x<=0){pick=L[k];break;} } RL.pick=pick;
-  let n=0; const steps=16; const tick=()=>{ if(!RL) return; if(n<steps){ paintRL(L[Math.floor(Math.random()*L.length)],true); n++; setTimeout(tick,50+n*n*1.6); } else { paintRL(pick,false); const g=document.querySelector(".roul .rg"); if(g) g.innerHTML=glassSVG(pick,{pour:true,stream:FX("stream")}).replace("<svg","<svg style='height:230px;width:auto'"); } }; tick();
+  let n=0; const steps=16; const tick=()=>{ if(!RL) return; if(n<steps){ paintRL(L[Math.floor(Math.random()*L.length)],true); n++; setTimeout(tick,50+n*n*1.6); } else { paintRL(pick,false); const g=document.querySelector(".roul .rg"); if(g) g.innerHTML=glassSVG(pick,{pour:true}); } }; tick();
 }
 
 
@@ -737,21 +734,21 @@ async function exportData(){
 // ================= ONGLETS & DÉMARRAGE =================
 function switchTab(t){
   const prev=TAB; TAB=t; document.querySelectorAll(".view").forEach(v=>{ v.classList.toggle("active",v.id==="v-"+t); if(v.id==="v-"+t && prev!==t){ const order=["today","cocktails","bar","labo","profil"], dir=order.indexOf(t)>order.indexOf(prev)?"from-r":"from-l"; v.classList.remove("enter","from-r","from-l"); void v.offsetWidth; v.classList.add("enter"); if(FX("slide")) v.classList.add(dir); } });
-  document.querySelectorAll(".tabbar button").forEach(b=>{ const on=b.dataset.t===t; b.classList.toggle("on",on); if(on&&prev!==t){ b.classList.remove("bounce"); void b.offsetWidth; b.classList.add("bounce"); } });
-  if(dirty[t]) renderView(t); else animateSegs($("#v-"+t)); requestAnimationFrame(moveTabInd);
+  document.querySelectorAll(".tabbar button").forEach(b=>{ const on=b.dataset.t===t; b.classList.toggle("on",on); if(on) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); if(on&&prev!==t){ b.classList.remove("bounce"); void b.offsetWidth; b.classList.add("bounce"); } });
+  if(dirty[t]) renderView(t); else animateSegs($("#v-"+t)); 
   if(t==="profil"&&prev!==t) document.querySelectorAll("#v-profil .stat b").forEach(el=>{ const v=+el.textContent; if(!v) return; const t0=performance.now(); const step=now=>{ const k=Math.min(1,(now-t0)/700), e=1-Math.pow(1-k,3); el.textContent=Math.round(v*e); if(k<1) requestAnimationFrame(step); }; el.textContent="0"; requestAnimationFrame(step); });
 }
 function init(){
   // l’astuce n’est pas un nom : on la déplace
   REC_RAW.forEach(r=>{ if(r[9]&&r[9].n){ r[9].tip=r[9].n; delete r[9].n; } });
   buildRecipes(S.custom);
-  const tabs=[["today","Aujourd’hui",IC.sparkle],["cocktails","Cocktails",IC.coupe],["bar","Bar",IC.bottle],["labo","Labo",IC.flask],["profil","Profil",IC.trophy]];
-  $(".tabbar").innerHTML=`<span class="tab-ind"></span>`+tabs.map(([k,n,ic])=>`<button data-t="${k}" class="${k===TAB?"on":""}">${ic}<span>${n}</span></button>`).join("");
+  const tabs=[["today","Aujourd’hui"],["cocktails","Cocktails"],["bar","Bar"],["labo","Labo"],["profil","Profil"]];
+  $(".tabbar").innerHTML=tabs.map(([k,n])=>`<button data-t="${k}" class="${k===TAB?"on":""}">${tabSVG(k)}<span>${n}</span></button>`).join("");
   $(".tabbar").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; if(b.dataset.t===TAB){ const v=$("#v-"+TAB); v.scrollTo({top:0,behavior:"smooth"}); } else switchTab(b.dataset.t); });
   document.querySelectorAll(".view").forEach(v=>v.addEventListener("scroll",onScroll,{passive:true}));
   switchTab("today");
   initRemote();
-  applyAmbient(); applyWowClass();
+  applyAmbient();
   const splashMs=FX("splash")?splash():0;
   if(!S.quiz && !S.quizSkip) setTimeout(()=>{ if(!S.quiz&&!S.quizSkip&&!QZ) openQuiz(); },splashMs+250);
 }

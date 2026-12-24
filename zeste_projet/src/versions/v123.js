@@ -9,12 +9,12 @@ function easterDate(y){
   return {month,day};
 }
 const OCCASIONS=[
- {id:"valentin",n:"Saint-Valentin",ic:"heart",d:[2,14],lead:9,r:["french75","kir_royal","clover_club","champagne_cocktail","pink_lady","bellini"],t:"De quoi trinquer à deux.",c:["#FF7A9E","#D6336C","#6A1B4D"]},
- {id:"paques",n:"Pâques",ic:"egg",d:"easter",lead:7,r:["bellini","hugo","aperol_spritz","mimosa","french75","rossini"],t:"Des cocktails frais pour le printemps.",c:["#FDEB9E","#8CD790","#4FA8D8"]},
- {id:"fetenat",n:"Fête nationale",ic:"square-plus",d:[8,1],lead:7,r:["kirsch_sour","chasselas_spritz","martini_alpes","mule_alpin","williams_tonic","alpine_sour"],t:"Des classiques bien suisses.",c:["#FF453A","#C8102E","#7A0C1E"]},
- {id:"halloween",n:"Halloween",ic:"pumpkin",d:[10,31],lead:8,r:["corpse_reviver","corpse_reviver1","black_russian","jungle_bird","zombie","blood_sand"],t:"Des cocktails sombres et mystérieux.",c:["#FFA23C","#C2410C","#1F0B2E"]},
- {id:"noel",n:"Noël",ic:"tree-pine",d:[12,25],lead:12,r:["vin_chaud","irish_coffee","hot_toddy","kafi_luz","eggnog","manhattan"],t:"Chaleur et épices pour les longues soirées.",c:["#E5484D","#2E7D4F","#123524"]},
- {id:"reveillon",n:"Réveillon",ic:"party-popper",d:[12,31],lead:6,r:["french75","champagne_cocktail","kir_royal","mimosa","old_cuban","sazerac"],t:"De quoi trinquer à la nouvelle année.",c:["#F5D67A","#C99A3A","#241A38"]}
+ {id:"valentin",n:"Saint-Valentin",ic:"heart",d:[2,14],lead:9,r:["french75","kir_royal","clover_club","champagne_cocktail","pink_lady","bellini"],t:"De quoi trinquer à deux.",c:"#D6336C"},
+ {id:"paques",n:"Pâques",ic:"egg",d:"easter",lead:7,r:["bellini","hugo","aperol_spritz","mimosa","french75","rossini"],t:"Des cocktails frais pour le printemps.",c:"#8CD790"},
+ {id:"fetenat",n:"Fête nationale",ic:"square-plus",d:[8,1],lead:7,r:["kirsch_sour","chasselas_spritz","martini_alpes","mule_alpin","williams_tonic","alpine_sour"],t:"Des classiques bien suisses.",c:"#C8102E"},
+ {id:"halloween",n:"Halloween",ic:"pumpkin",d:[10,31],lead:8,r:["corpse_reviver","corpse_reviver1","black_russian","jungle_bird","zombie","blood_sand"],t:"Des cocktails sombres et mystérieux.",c:"#C2410C"},
+ {id:"noel",n:"Noël",ic:"tree-pine",d:[12,25],lead:12,r:["vin_chaud","irish_coffee","hot_toddy","kafi_luz","eggnog","manhattan"],t:"Chaleur et épices pour les longues soirées.",c:"#2E7D4F"},
+ {id:"reveillon",n:"Réveillon",ic:"party-popper",d:[12,31],lead:6,r:["french75","champagne_cocktail","kir_royal","mimosa","old_cuban","sazerac"],t:"De quoi trinquer à la nouvelle année.",c:"#C99A3A"}
 ];
 function occDate(o,year){ if(o.d==="easter"){ const e=easterDate(year); return new Date(year,e.month-1,e.day); } return new Date(year,o.d[0]-1,o.d[1]); }
 function occNext(o){ const now=new Date(), midnight=new Date(now.getFullYear(),now.getMonth(),now.getDate()); let dt=occDate(o,now.getFullYear()); if(dt<midnight) dt=occDate(o,now.getFullYear()+1); return dt; }
@@ -31,7 +31,7 @@ HOME_N.occasion="Occasions à venir";
 HOME_SEC.occasion=()=>{
   const A=occActive(); if(!A.length) return "";
   const {o,days}=A[0], recs=occRecs(o), buy=[...new Set(recs.flatMap(r=>status(r).miss))].filter(id=>ING[id]&&!has(id));
-  return `<button class="rw-card occ" data-a="occasion" data-id="${o.id}" style="background:linear-gradient(125deg,${o.c[0]},${o.c[1]} 45%,${o.c[2]})"><div class="rw-bg"></div><div class="rw-in"><div class="rw-k">${lu(o.ic,"rw-ic")}${esc(o.n)}</div><div class="rw-t">${occDaysLabel(days)}</div><div class="rw-s">${esc(o.t)}${buy.length?" Il te manque "+buy.length+" ingrédient"+(buy.length>1?"s":"")+" : le temps de les acheter.":""}</div></div><div class="rw-play" style="color:${o.c[1]}">${IC.chev}</div></button>`;
+  return rwCarte({a:"occasion",attrs:`data-id="${o.id}"`,ic:lu(o.ic,"rw-ic"),k:esc(o.n),t:occDaysLabel(days),s:esc(o.t)+(buy.length?" Il te manque "+buy.length+" ingrédient"+(buy.length>1?"s":"")+" : le temps de les acheter.":""),col:o.c,va:IC.chev});
 };
 function occasionSheet(id){
   const o=OCCASIONS.find(x=>x.id===id); if(!o) return;

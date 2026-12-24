@@ -2,22 +2,27 @@
 // que l'écran est couvert (sans fondu), la vague disparaît ensuite ; un double toucher ne lance qu'une vague et qu'un
 // mode préparation ; en mouvement réduit, ouverture immédiate sans vague. Paysage : la scène du Labo reste sous la
 // barre de titre, et le mode préparation s'écarte de l'encoche (zone sûre latérale).
+// (2.0) l'écran ouvert ne clignote plus : il s'effaçait puis revenait 0,7 s après ; la vague a la couleur de la fiche. Le test part de la
+// fiche du Negroni, et plus de l'accueil, où la suggestion change avec la date et l'heure.
 const {chromium}=require('playwright'); const path=require('path');
 const APP='file://'+path.join(__dirname,'../../dist/zeste.html');
 const ST={v:1,t:1,quizSkip:1,settings:{fx:{splash:false},hintSwipe:1},stock:{gin:3,campari:2,vermouth_rouge:2,citron:1,sirop_sucre:1},ratings:{negroni:5},mix:{items:[{id:"gin",q:45},{id:"campari",q:30}],m:"stir",gar:[]}};
 (async()=>{ const b=await chromium.launch(); const fail=[]; const errs=[];
   const open=async opt=>{ const p=await b.newPage(Object.assign({viewport:{width:390,height:844}},opt||{})); p.on('pageerror',e=>errs.push(e.message)); await p.addInitScript(s=>localStorage.setItem("zeste.v1",s),JSON.stringify(ST)); await p.goto(APP); await p.waitForTimeout(1800); return p; };
   let p=await open();
-  await p.evaluate(()=>{ const bt=document.querySelector('#v-today .hero [data-a="barmode"]'); bt.click(); bt.click(); });
+  await p.evaluate(()=>recSheet("negroni")); await p.waitForTimeout(700);
+  await p.evaluate(()=>{ const ov=document.getElementById("overlay"), t0=performance.now(); window.__op=[]; const g=()=>{ if(ov.classList.contains("open")) __op.push(+getComputedStyle(ov).opacity); if(performance.now()-t0<2300) requestAnimationFrame(g); else window.__fin=1; }; g(); const bt=document.querySelector('.re [data-a="barmode"]'); bt.click(); bt.click(); });
   await p.waitForTimeout(150); const a=await p.evaluate(()=>({n:document.querySelectorAll('.wave-sweep').length, ov:document.getElementById('overlay').classList.contains('open'), col:(document.querySelector('.wave-sweep .ws-body')||{}).style?.background}));
   await p.waitForTimeout(600); const m=await p.evaluate(()=>({ov:document.getElementById('overlay').classList.contains('open'), anim:getComputedStyle(document.getElementById('overlay')).animationName, r:BM&&BM.r.id}));
   await p.waitForTimeout(800); const z=await p.evaluate(()=>({sweep:document.querySelectorAll('.wave-sweep').length, ov:document.getElementById('overlay').classList.contains('open')}));
-  if(a.n!==1||a.ov||!a.col) fail.push("début de la vague : "+JSON.stringify(a));
+  await p.waitForFunction(()=>window.__fin); const op=await p.evaluate(()=>({n:__op.length,min:Math.min(...__op),fiche:(()=>{ const d=document.createElement("i"); d.style.background=recFond(RMAP.negroni); return d.style.background; })()}));
+  if(op.n<10||op.min<1) fail.push("« Préparer » clignote : "+JSON.stringify(op));
+  if(a.n!==1||a.ov||a.col!==op.fiche) fail.push("début de la vague : "+JSON.stringify(a)+", couleur de la fiche "+op.fiche);
   if(!m.ov||m.anim!=="none"||m.r!=="negroni") fail.push("ouverture sous la vague : "+JSON.stringify(m));
   if(z.sweep||!z.ov) fail.push("fin de la vague : "+JSON.stringify(z));
   await p.close();
   p=await open({reducedMotion:"reduce"});
-  await p.evaluate(()=>document.querySelector('#v-today .hero [data-a="barmode"]').click()); await p.waitForTimeout(60);
+  await p.evaluate(()=>{ recSheet("negroni"); document.querySelector('.re [data-a="barmode"]').click(); }); await p.waitForTimeout(60);
   if(!await p.evaluate(()=>document.getElementById('overlay').classList.contains('open')&&!document.querySelector('.wave-sweep'))) fail.push("mouvement réduit : pas d’ouverture immédiate");
   await p.close();
   // paysage avec encoche

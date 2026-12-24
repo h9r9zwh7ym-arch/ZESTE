@@ -26,4 +26,4 @@ function textScale(){ const v=S&&S.settings&&S.settings.txt; if(v&&v!=="auto") r
 function applyTextScale(){ const de=document.documentElement; if(!de||!de.style||!de.classList) return; const k=textScale(); de.style.fontSize=(17*k).toFixed(2)+"px"; de.classList.toggle("txt-big",k>1.12); }
 const _applyTheme122=applyTheme; applyTheme=function(){ _applyTheme122(); applyTextScale(); };
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") applyTextScale(); });
-Object.assign(ACT,{ settxt:(d)=>{ S.settings.txt=d.v==="auto"?"auto":d.v; applyTextScale(); changed(); requestAnimationFrame(()=>{ try{ moveTabInd(); animateSegs(document); }catch(e){} }); } });
+Object.assign(ACT,{ settxt:(d)=>{ S.settings.txt=d.v==="auto"?"auto":d.v; applyTextScale(); changed(); requestAnimationFrame(()=>{ try{ animateSegs(document); }catch(e){} }); } });

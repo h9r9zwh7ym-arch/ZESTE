@@ -1,19 +1,17 @@
-// Barre d'onglets (1.36) : en mode mobile, l'écran qui arrive en glissant ne doit jamais élargir la page, et la
-// pastille doit rester centrée sous l'onglet actif (elle dérivait de 10 à 31 px vers la droite).
-const {chromium}=require('playwright'); const path=require('path');
-(async()=>{ const b=await chromium.launch(); const fail=[];
-  for(const w of [375,430]){ const p=await b.newPage({viewport:{width:w,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true}); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
-    await p.addInitScript(()=>localStorage.setItem("zeste.v1",JSON.stringify({v:1,t:1,quizSkip:1,settings:{fx:{splash:false}}})));
-    await p.goto('file://'+path.join(__dirname,'../../dist/zeste.html')); await p.waitForTimeout(2500);
-    for(const t of ["cocktails","bar","labo","profil","today"]){
-      const wid=await p.evaluate(t=>{ document.querySelector(`.tabbar button[data-t="${t}"]`).click(); return new Promise(r=>setTimeout(()=>r(innerWidth),120)); },t);
-      if(wid!==w) fail.push(`${w} px, onglet ${t} : la page s'élargit à ${wid} px pendant l'animation`);
-      await p.waitForTimeout(700);
-      const d=await p.evaluate(()=>{ const on=document.querySelector('.tabbar button.on').getBoundingClientRect(), ind=document.querySelector('.tab-ind').getBoundingClientRect(); return Math.round((ind.left+ind.width/2)-(on.left+on.width/2)); });
-      if(Math.abs(d)>1) fail.push(`${w} px, onglet ${t} : pastille décalée de ${d} px`);
-      // (1.60) colonnes égales ; pastille = colonne − 8 px ; libellé de 12 px entièrement dans sa colonne
-      const k=await p.evaluate(()=>{ const bs=[...document.querySelectorAll('.tabbar button')], on=document.querySelector('.tabbar button.on'), s=[...on.querySelectorAll('span')].pop(), g=document.createRange(); g.selectNodeContents(s); const l=g.getBoundingClientRect(), i=document.querySelector('.tab-ind').getBoundingClientRect(), c=on.getBoundingClientRect(); const ws=bs.map(b=>b.getBoundingClientRect().width); return {cw:c.width, cl:c.left, cr:c.right, iw:i.width, ll:l.left, lr:l.right, fs:parseFloat(getComputedStyle(s).fontSize), spread:Math.max(...ws)-Math.min(...ws), all:bs.map(b=>{ const s=[...b.querySelectorAll('span')].pop(), g=document.createRange(); g.selectNodeContents(s); const l=g.getBoundingClientRect(), c=b.getBoundingClientRect(); return l.left>=c.left&&l.right<=c.right; }).every(Boolean)}; });
-      if(k.spread>1||Math.abs(k.iw-(k.cw-8))>1||k.fs!==12||!k.all||k.ll<k.cl||k.lr>k.cr) fail.push(`${w} px, onglet ${t} : ${JSON.stringify(k)}`); }
-    if(errs.length) fail.push("erreurs JS : "+errs.join(" | ")); await p.close(); }
-  console.log(fail.length?"ÉCHEC barre d’onglets : "+fail.join(" ; "):"Barre d’onglets : la page ne s’élargit jamais pendant les transitions, la pastille reste centrée sous l’onglet actif, colonnes égales, pastille = colonne − 8 px, libellés de 12 px entiers.");
-  await b.close(); process.exit(fail.length?1:0); })();
+// Barre d'onglets. (1.36) en mode mobile, l'écran qui arrive en glissant n'élargit jamais la page. (2.0) barre blanche ou noire unie, sans flou ni
+// pastille : l'onglet actif a son icône pleine et la couleur du texte, les autres sont gris. Colonnes égales, cible de 44 px, libellés
+// entiers même sur un petit iPhone et en grand texte ; VoiceOver sait quel onglet est ouvert.
+const {depart}=require('../etats.js');
+require('../page.js')("Barre d’onglets", async({page,ok,eq})=>{
+  const mesure=()=>{ const T=document.querySelector(".tabbar"), s=getComputedStyle(T), encre=getComputedStyle(document.body).color; const B=[...T.querySelectorAll("button")].map(b=>{ const c=b.getBoundingClientRect(), t=[...b.querySelectorAll("span")].pop(), g=document.createRange(); g.selectNodeContents(t); const l=g.getBoundingClientRect(), i=b.querySelector("svg"), d=i&&i.querySelector("path,rect,circle");
+        return {t:b.dataset.t,on:b.classList.contains("on"),nom:t.textContent.replace(/\s+/g," "),w:c.width,h:c.height,px:parseFloat(getComputedStyle(t).fontSize),entier:l.left>=c.left-.5&&l.right<=c.right+.5,couleur:getComputedStyle(b).color,plein:!!d&&getComputedStyle(d).fill!=="none"&&getComputedStyle(d).fillOpacity!=="0",cur:b.getAttribute("aria-current")}; });
+      return {B,fond:s.backgroundColor,flou:s.backdropFilter||"none",page:getComputedStyle(document.body).backgroundColor,encre,pastille:!!T.querySelector(".tab-ind"),large:document.documentElement.scrollWidth>innerWidth}; };
+  await Promise.all([[320,"light",1.3],[375,"dark",1],[430,"light",1],[390,"dark",1.3]].map(async([w,theme,txt])=>{ const p=await page(Object.assign({},depart,{settings:Object.assign({},depart.settings,{txt})}),{w,colorScheme:theme,hasTouch:true,isMobile:true,deviceScaleFactor:2});
+    for(const t of ["cocktails","bar","labo","profil","today"]){ const iw=await p.evaluate(t=>{ document.querySelector(`.tabbar button[data-t="${t}"]`).click(); return new Promise(r=>setTimeout(()=>r(innerWidth),120)); },t); eq(iw,w,`${w} px, ${t} : la page s’élargit pendant l’animation`);
+      await p.waitForTimeout(500); const r=await p.evaluate(mesure), ou=`${w} px, texte ×${txt}, ${theme}, ${t}`, on=r.B.find(b=>b.on);
+      eq(r.B.map(b=>b.nom),["Aujourd’hui","Cocktails","Bar","Labo","Profil"],ou+" : onglets"); eq([r.fond,r.flou,r.pastille],[r.page,"none",false],ou+" : barre unie sans flou ni pastille");
+      ok(on&&on.t===t&&on.couleur===r.encre&&on.plein&&on.cur==="page",`${ou} : l’onglet actif ne se voit pas : ${JSON.stringify(on)}`); ok(r.B.every(b=>b.on||(b.couleur!==r.encre&&!b.plein&&!b.cur)),`${ou} : un autre onglet paraît actif`);
+      const ws=r.B.map(b=>b.w); ok(Math.max(...ws)-Math.min(...ws)<=1&&r.B.every(b=>b.h>=44&&b.px>=12&&b.entier),`${ou} : ${JSON.stringify(r.B.filter(b=>b.h<44||b.px<12||!b.entier))}`); }
+    await p.close(); }));
+  return "blanche ou noire unie, onglet actif plein et contrasté, libellés entiers à 320 px et en grand texte, page jamais élargie.";
+});

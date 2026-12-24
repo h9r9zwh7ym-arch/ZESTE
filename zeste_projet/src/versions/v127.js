@@ -1,7 +1,7 @@
 // ================= 1.29 : identité visuelle « le ruban » =================
 // Le logo de Zeste : un ruban d'écorce levé d'un geste, qui dessine un Z. Il se vrille à chaque angle et montre sa
 // face intérieure, couleur citron ; un liseré clair sous l'écorce rappelle l'épaisseur du zeste. Une seule source
-// sert à l'écran de lancement, aux réglages, à « À propos », à l'accueil du premier lancement et à la carte Rewind ;
+// sert à l'ouverture, aux réglages, à « À propos », à l'accueil du premier lancement et à la carte Rewind ;
 // assets/zeste-logo.svg et les icônes PNG en sont des rendus.
 const ZESTE_BRAND={leaf:"#1F5A3D",leafDeep:"#174731",zest:"#F5C518",cream:"#F7F1E3",ink:"#1F2A22"};
 const ZR={
@@ -20,18 +20,13 @@ function zesteMark(opt={}){
   const r=opt.round===false?0:22.4;
   return `<svg class="zmark ${cls}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"${a}><defs><linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#236846"/><stop offset="1" stop-color="${ZESTE_BRAND.leafDeep}"/></linearGradient></defs><rect width="100" height="100" rx="${r}" fill="url(#${id}b)"/><g transform="translate(50 50) scale(.82) translate(-50 -50)">${zesteRibbon(ZESTE_BRAND.cream,ZESTE_BRAND.zest)}</g></svg>`;
 }
-// Écran de lancement : sur le vert de la marque, la barre du haut se déroule, la diagonale se retourne,
-// la barre du bas se pose, puis le nom apparaît.
+// Ouverture (2.0) : le ruban seul se déroule sur le blanc ou le noir du thème, puis s'efface. Avant, 2,6 s d'attente à chaque
+// lancement ; maintenant 0,65 s, et l'app répond déjà dessous (#splash laisse passer le doigt).
 function splash(){
   if(matchMedia("(prefers-reduced-motion: reduce)").matches) return 0;
-  const el=document.createElement("div"); el.id="splash";
-  el.innerHTML=`<div class="sp-stage"><div class="sp-logo">${zesteMark({bare:true,cls:"sp-mark"})}</div><div class="sp-title">${"zeste".split("").map((ch,k)=>`<span style="animation-delay:${.72+k*.06}s">${ch}</span>`).join("")}</div><div class="sp-sub">Ton bar, tes cocktails</div></div>`;
-  document.body.appendChild(el);
-  let gone=false;
-  if(typeof SND!=="undefined") SND.jingleSplash(()=>!gone);
-  const T=2000;
-  const out=()=>{ if(gone) return; gone=true; el.classList.add("out"); HERO_LAST=null; dirty.today=1; if(TAB==="today") renderView("today"); setTimeout(()=>el.remove(),600); };
-  el.addEventListener("click",out); setTimeout(out,T); return T;
+  const el=document.createElement("div"), T=450; el.id="splash"; el.setAttribute("aria-hidden","true"); el.innerHTML=zesteMark({bare:true,bar:"currentColor",pith:false,cls:"sp-mark"});
+  document.body.appendChild(el); if(typeof SND!=="undefined") SND.jingleSplash(()=>el.isConnected);
+  setTimeout(()=>{ el.classList.add("out"); setTimeout(()=>el.remove(),200); },T); return T;
 }
 
 // ---------- Premier lancement : un vrai accueil avant le quiz ----------

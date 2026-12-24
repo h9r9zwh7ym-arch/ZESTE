@@ -39,7 +39,7 @@ function recPeek(id){ const r=RMAP[id]; if(!r) return;
   if(typeof SND!=="undefined"&&SND.pop) try{ SND.pop(1.2); }catch(_){}
   openSheet(()=>{ const st=status(r), m=metricsR(r);
     const ing=r.ing.filter(i=>i.r!=="rinse").map(it=>`<div class="pk-i ${!has(it.id)&&it.r!=="opt"?"miss":""}"><b>${termify(esc(fmtQ(it)))}</b><span>${esc(ING[it.id].n)}${it.r==="opt"?" (facultatif)":""}</span></div>`).join("");
-    return {title:"",body:`<div class="peek"><div class="pk-g">${glassSVG(r)}</div><h1>${esc(r.n)}</h1><div class="pk-s">${esc([METH[r.m],GNAME[r.g],Math.round(m.abv)>0?Math.round(m.abv)+" %":"sans alcool"].filter(Boolean).join(" · "))}</div>
+    return {title:"",body:`<div class="peek"><div class="pk-g rond fnd" style="${fondStyle(recFond(r))}">${glassSVG(r)}</div><h1>${esc(r.n)}</h1><div class="pk-s">${esc([METH[r.m],GNAME[r.g],Math.round(m.abv)>0?Math.round(m.abv)+" %":"sans alcool"].filter(Boolean).join(" · "))}</div>
       <div class="status ${st.ok?"ok":"no"}">${st.ok?IC.checkc+"<span>Tu as tout ce qu’il faut.</span>":IC.warn+`<span>Il te manque ${esc(st.miss.map(x=>lc(shortN(x))).join(", "))}.</span>`}</div><div class="card pk-list">${ing}</div></div>`,
       foot:`<button class="btn sec" data-a="peekopen" data-id="${id}">Voir la recette</button><button class="btn" data-a="barmode" data-id="${id}">${IC.play}Préparer</button>`}; },{short:true}); }
 Object.assign(ACT,{ peekopen:d=>{ closeAll(); setTimeout(()=>recSheet(d.id),60); } });

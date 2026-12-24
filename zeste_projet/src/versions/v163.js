@@ -21,7 +21,7 @@ function duelPairRandom(rnd){ const seen=new Set((S.duels||[]).flatMap(d=>[d.a,d
 // --- feuille « Affiner mon goût » : deux cocktails côte à côte, un toucher choisit (haptique comme une note), fin après 10 duels ou « Terminer » ---
 if(typeof HAPTIC!=="undefined") HAPTIC.add("duel");
 let DUEL_N=0, DUEL_P=null;
-function duelCard(r){ return `<button class="duel-c" data-a="duel" data-w="${r.id}" aria-label="${esc(r.n)}"><span class="duel-g">${glassSVG(r)}</span><b>${esc(r.n)}</b><span class="duel-s">${esc(r.base?shortN(r.base):(FAMILIES[r.fam]||{}).n||"")}</span></button>`; }
+function duelCard(r){ return `<button class="duel-c fnd" style="${fondStyle(recFond(r))}" data-a="duel" data-w="${r.id}" aria-label="${esc(r.n)}"><span class="duel-g">${glassSVG(r)}</span><b>${esc(r.n)}</b><span class="duel-s">${esc(r.base?shortN(r.base):(FAMILIES[r.fam]||{}).n||"")}</span></button>`; }
 function duelSheet(){ DUEL_N=0; DUEL_P=duelPair(); if(!DUEL_P) return;
   openSheet(()=>{ const P=DUEL_P; if(!P) return {title:"Affiner mon goût",body:""};
     return {title:"Affiner mon goût", right:`<button class="link" data-a="closesheet">Terminer</button>`, body:`<div class="duel">${duelCard(P[0])}${duelCard(P[1])}</div><div class="duel-dots" aria-hidden="true">${[...Array(10)].map((_,i)=>`<i class="${i<DUEL_N?"on":""}"></i>`).join("")}</div>`}; },{short:true}); }

@@ -21,15 +21,6 @@ if(S.settings&&S.settings.barView&&S.settings.barView!=="list") S.settings.barVi
 let BAR_MORE_OPEN=false;
 document.addEventListener("toggle",e=>{ if(e.target&&e.target.classList&&e.target.classList.contains("bar-more")) BAR_MORE_OPEN=e.target.open; },true);
 
-// ---------- Labo : un pictogramme pour les ingrédients frais (comme les décors), une bouteille pour les sirops ----------
-const ING_PICTO={citron:"lemon",citron_vert:"citrus",menthe:"mint",blanc_oeuf:"egg",oeuf:"egg",concombre:"cucumber",basilic:"leaf",cafe:"bean",espresso:"bean"};
-{ const _vc=vCompose;
-  vCompose=function(){ return _vc().replace(/(<button class="shelf[^"]*" data-a="mixpour" data-id="([\w]+)">)<span class="sh-ic" style="background:[^"]*"><\/span>/g,(m,open,id)=>{
-      if(ING[id]&&ING[id].cat==="sirop") return `${open}<span class="sh-b">${bottleSVG(id,4)}</span>`;
-      const ic=ING_PICTO[id]; if(!ic) return m;
-      return `${open}<span class="sh-pic" style="--pc-l:${picCol(mix(colOf(id),"#1F2A22",0.42),"#FFFDF8","#000000")};--pc-d:${picCol(mix(colOf(id),"#1F2A22",0.42),"#18211B","#FFFFFF")}">${lu(ic)}</span>`; }); };
-}
-
 // ---------- Paramètres : l'essentiel ; ce qui reste utile va dans « À propos » ----------
 { const strip=(fn,re)=>()=>fn().replace(re,"");
   SET_GROUPS.look[2]=strip(SET_GROUPS.look[2],/<div class="gf">Le ciel de l’accueil[^<]*<\/div>/);
@@ -59,13 +50,3 @@ function aboutBody(){
 Object.assign(ACT,{ about:()=>subSheet("À propos",aboutBody) });
 // réglages détaillés des animations : sans paragraphe d'introduction
 { const _fx=fxSheet; fxSheet=function(){ NEXT_SHEET_XFORM=o=>{ o.body=o.body.replace(/<p class="body"[^>]*>Active ou coupe[^<]*<\/p>/,""); return o; }; try{ return _fx(); } finally { NEXT_SHEET_XFORM=null; } }; }
-
-// ---------- Nuit : une vraie lune, quelques étoiles dans le ciel (plus derrière les cartes), plus d'étoile filante ----------
-const MOON_SVG=`<svg viewBox="0 0 40 40" aria-hidden="true"><defs><mask id="zmoon"><rect width="40" height="40" fill="#fff"/><circle cx="27" cy="14" r="13" fill="#000"/></mask></defs><circle cx="20" cy="20" r="14" fill="currentColor" mask="url(#zmoon)"/></svg>`;
-{ const _aa=applyAmbient;
-  applyAmbient=function(){ const r=_aa.apply(this,arguments); const a=document.getElementById("ambient");
-    if(a&&!a.dataset.v142){ a.dataset.v142="1";
-      const st=a.querySelector(".amb-stars"); if(st) st.innerHTML=[...Array(18)].map((_,k)=>{ const big=k%6===0; return `<i style="left:${(4+hrand("nx"+k)*92).toFixed(1)}%;top:${(1+hrand("ny"+k)*9.5).toFixed(1)}%;--s:${big?2.2:(0.9+hrand("ns"+k)*1.1).toFixed(1)}px;--o:${(0.45+hrand("no"+k)*0.5).toFixed(2)};animation-duration:${(4+hrand("nd"+k)*4).toFixed(1)}s;animation-delay:${(-hrand("nl"+k)*6).toFixed(1)}s"></i>`; }).join("");
-      if(!a.querySelector(".amb-moon")){ const m=document.createElement("div"); m.className="amb-moon"; m.innerHTML=MOON_SVG; a.appendChild(m); } }
-    return r; };
-}
