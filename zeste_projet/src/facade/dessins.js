@@ -266,7 +266,7 @@ function gvSVG(r){ const v=GV_FORMES[r.g]||GV_FORMES.rocks, c="gv"+(++BT_N), d=b
   if(v.anse) s+=`<path d="M${rx-1} ${ry+8}Q${rx+12} ${ry+8} ${rx+12} ${(ry+88)/2+2}Q${rx+12} 80 ${rx-1.5} 80" fill="none" stroke="${v.metal||"var(--fb-bord)"}" stroke-width="${v.metal?4:3}"/>`;
   if(v.metal){ if(r.ice!=="none") s+=`<g fill="#EFF8FD" stroke="#C4DCEA" stroke-width=".8"><rect x="-12" y="${ry-6}" width="10" height="10" rx="2" transform="rotate(-10 -7 ${ry})"/><rect x="0" y="${ry-7}" width="10" height="10" rx="2" transform="rotate(12 5 ${ry})"/></g>`;
     s+=`<path d="${d}" fill="${v.metal}"/><g clip-path="url(#${c})"><path d="${d}" fill="url(#zc)"/>${v.tiki?`<path d="M-8 40h6v5h-6zM3 40h6v5H3zM-7 58h14v3H-7zM-7 64h14v3H-7z" fill="#1D5A45"/>`:""}</g>`; }
-  else { s+=`<path d="${d}" fill="var(--fb-verre)"/>${pied?`<g fill="var(--fb-verre)">${pied}</g><g fill="url(#zc)" opacity=".55">${pied}</g><g class="bord">${pied}</g>`:""}<g clip-path="url(#${c})"><g class="liq"><rect x="-60" y="${v.y}" width="120" height="120" fill="${r.col}"/><rect x="-60" y="${v.y}" width="120" height="1.2" fill="#fff" opacity=".6"/></g><rect x="-60" y="${v.y}" width="120" height="${bas-v.y}" fill="url(#zp)"/>`;
+  else { s+=`<path d="${d}" fill="var(--fb-verre)"/>${pied?`<g fill="var(--fb-verre)">${pied}</g><g fill="url(#zc)" opacity=".55">${pied}</g><g class="bord">${pied}</g>`:""}<g clip-path="url(#${c})"><g class="tiltfix"><g class="liq"><rect x="-60" y="${v.y}" width="120" height="120" fill="${r.col}"/><rect x="-60" y="${v.y}" width="120" height="1.2" fill="#fff" opacity=".6"/><rect x="-60" y="${v.y}" width="120" height="${bas-v.y}" fill="url(#zp)"/></g></g>`;
     if(r.ice==="cubes") s+=[[-8,3,10,-9],[2,6,10,11],[-5,15,10,6]].filter(k=>v.y+k[1]+8<bas).map(k=>`<rect x="${k[0]}" y="${v.y+k[1]}" width="10" height="10" rx="2.2" transform="rotate(${k[3]} ${k[0]+5} ${v.y+k[1]+5})" fill="#fff" fill-opacity=".34" stroke="#fff" stroke-opacity=".75" stroke-width="1"/>`).join("");
     if(r.ice==="big") s+=`<rect x="-10" y="${v.y+3}" width="20" height="20" rx="3" transform="rotate(-6 0 ${v.y+12})" fill="#fff" fill-opacity=".32" stroke="#fff" stroke-opacity=".8" stroke-width="1.1"/>`;
     if(r.ice==="pilee") s+=[[-9,2],[-2,-1],[5,2],[-6,8],[2,7],[9,9],[-1,13]].map(([x,y])=>`<path d="M${x-3} ${v.y+y}l4 -3l4 3l-2 4l-5 .6z" fill="#fff" fill-opacity=".5"/>`).join("");
@@ -316,11 +316,21 @@ const dsSVG=(id,lv,o)=>BT_HABIT[id]?btSVG(id,lv,o):frSVG(id)||omSVG(id);
 
 // ---------- fonds : la couleur de la boisson, en clair (texte noir) et en sombre (texte blanc) ; une boisson pâle donne un gris neutre ----------
 const FOND_MEM={};
-function fondDe(col){ if(FOND_MEM[col]) return FOND_MEM[col]; const neutre={l:"#E4E4E8",d:"#26262A",pl:"#F1F1F3",pd:"#1B1B1E"}; let v;
-  if(/^#/.test(col)){ const n=parseInt(col.slice(1),16); v=[n>>16&255,n>>8&255,n&255]; } else { v=col.match(/[\d.]+/g).map(Number); if(v[3]!=null&&v[3]<.7) return FOND_MEM[col]=neutre; }
-  const [r,g,b]=v.map(x=>x/255), M=Math.max(r,g,b), m=Math.min(r,g,b), c=M-m, l=(M+m)/2, s=c?c/(1-Math.abs(2*l-1)):0, h0=!c?0:60*(M===r?((g-b)/c+6)%6:M===g?(b-r)/c+2:(r-g)/c+4), h=h0>335?(h0+13)%360:h0;   // un rouge éclairci tire vers le corail, pas vers le rose bonbon
-  if(l>.8||s<.14) return FOND_MEM[col]=neutre;
-  const borne=(x,a,z)=>Math.max(a,Math.min(z,x)), jaune=h>38&&h<75, brun=l<.2&&h<45, hsl=(S,L)=>{ S/=100; L/=100; const a=S*Math.min(L,1-L), f=k=>{ k=(k+h/30)%12; return Math.round(255*(L-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,"0"); }; return "#"+f(0)+f(8)+f(4); };
+// teinte (0 à 360), saturation et clarté (0 à 1), opacité
+function tsl(col){ let v; if(/^#/.test(col)){ const n=parseInt(col.slice(1),16); v=[n>>16&255,n>>8&255,n&255]; } else v=col.match(/[\d.]+/g).map(Number);
+  const [r,g,b]=v.map(x=>x/255), M=Math.max(r,g,b), m=Math.min(r,g,b), c=M-m, l=(M+m)/2; return [!c?0:60*(M===r?((g-b)/c+6)%6:M===g?(b-r)/c+2:(r-g)/c+4),c?c/(1-Math.abs(2*l-1)):0,l,v[3]==null?1:v[3]]; }
+const tslHex=(h,S,L)=>{ S/=100; L/=100; const a=S*Math.min(L,1-L), f=k=>{ k=(k+h/30)%12; return Math.round(255*(L-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,"0"); }; return "#"+f(0)+f(8)+f(4); };
+function fondDe(col){ if(FOND_MEM[col]) return FOND_MEM[col]; const neutre={l:"#E6E6E8",d:"#27272A",pl:"#F1F1F3",pd:"#1B1B1E"};
+  const [h0,s,l,o]=tsl(col), h=h0>335?(h0+13)%360:h0;   // un rouge éclairci tire vers le corail, pas vers le rose bonbon
+  if(l>.8||s<.14||o<.7) return FOND_MEM[col]=neutre;
+  const borne=(x,a,z)=>Math.max(a,Math.min(z,x)), jaune=h>38&&h<75, brun=l<.2&&h<45, hsl=(S,L)=>tslHex(h,S,L);
   return FOND_MEM[col]={ l:hsl(brun?34:borne(s*95,55,80),jaune?70:brun?74:77), d:hsl(brun?38:borne(s*80,40,64),brun?22:26), pl:hsl(brun?28:borne(s*100,55,86),89), pd:hsl(brun?30:borne(s*75,36,60),brun?15:18) }; }
 const fondStyle=col=>{ const f=fondDe(col); return `--fl:${f.l};--fd:${f.d};--fpl:${f.pl};--fpd:${f.pd}`; };   // lu par .fnd (facade.css)
+// Le fond d'un cocktail : sa couleur ; quand il est trop pâle pour en donner une, sa propre teinte si elle se voit (le violet de l'Aviation),
+// sinon celle de sa garniture, de son fruit ou de sa liqueur : un Daiquiri est vert citron, pas gris.
+const FOND_FRUIT=[[/concombre/i,"#5FA85A"],[/menthe|basilic|romarin/i,"#3E9A4F"],[/citron vert/i,"#6FB23E"],[/pamplemousse/i,"#F2836B"],[/orange/i,"#F58A1F"],[/ananas/i,"#E8B020"],[/citron/i,"#F2C81C"],[/cerise/i,"#C3102F"],[/framboise|fraise/i,"#D0305A"],[/mûre|cassis/i,"#7A2A5E"],[/p[êe]che|abricot/i,"#F2A05B"],[/olive/i,"#8FA83A"],[/pomme/i,"#C6402F"],[/poire/i,"#A9B83C"],[/violette/i,"#8E6BC0"],[/café|muscade|cannelle/i,"#A9713A"]], FOND_REC={};
+const fondFruit=t=>(FOND_FRUIT.find(f=>f[0].test(t))||[])[1];
+function recFond(r){ if(FOND_REC[r.id]&&FOND_REC[r.id][0]===r.col) return FOND_REC[r.id][1]; const gris=c=>fondDe(c).l===fondDe("#ffffff").l, [h,s]=tsl(r.col); let c=r.col;
+  if(gris(c)) c=s>.2&&(h<30||h>80)? tslHex(h,60,55) : fondFruit(r.gar||"")||r.ing.map(i=>ING[i.id].abv?0:fondFruit(ING[i.id].n)).find(Boolean)||r.ing.map(i=>colOf(i.id)).find(x=>x&&!gris(x))||c;
+  FOND_REC[r.id]=[r.col,c]; return c; }
 const btFond=(id,n)=>{ const b=btHabit(id,n); return b?b.liq:colOf(id); };

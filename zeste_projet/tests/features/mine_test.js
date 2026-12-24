@@ -19,7 +19,8 @@ const APP='file://'+path.join(__dirname,'../../dist/zeste.html');
   await p.evaluate(()=>{ S.custom=[{id:"c_1000",n:"Alpha",fam:"sour",m:"shake",g:"coupe",ing:[{id:"gin",q:50},{id:"citron",q:25},{id:"sirop_sucre",q:15}]}]; buildRecipes(S.custom); changed(); switchTab('profil'); }); await p.waitForTimeout(700);
   s=await sec(); if(!s||s.n!=="1"||s.names.join()!=="Alpha") fail.push("1 création : "+JSON.stringify(s));
   await p.click('#v-profil [data-a="rec"][data-id="c_1000"]'); await p.waitForTimeout(700);
-  const sh=await p.evaluate(()=>{ const e=document.querySelector('.sheet'); return e?e.textContent:""; }); if(!/Alpha/.test(sh)||!/Supprimer cette création/.test(sh)) fail.push("la ligne n’ouvre pas la fiche de la création");
+  await p.evaluate(()=>{ const b=document.querySelector('.sheet [data-a="recplus"]'); if(b) b.click(); }); await p.waitForTimeout(500);   // (2.0) « Supprimer » est dans « En savoir plus »
+  const sh=await p.evaluate(()=>{ const e=[...document.querySelectorAll('.sheet')].pop(); return e?e.textContent:""; }); if(!/Alpha/.test(sh)||!/Supprimer cette création/.test(sh)) fail.push("la ligne n’ouvre pas la fiche de la création");
   await p.evaluate(()=>closeAll()); await p.waitForTimeout(400);
   // 3) 5 créations, ordre et repli
   await p.evaluate(()=>{ const mk=(id,n)=>({id,n,fam:"sour",m:"shake",g:"coupe",ing:[{id:"gin",q:50},{id:"citron",q:25},{id:"sirop_sucre",q:15}]});
@@ -28,7 +29,7 @@ const APP='file://'+path.join(__dirname,'../../dist/zeste.html');
   await p.click('#v-profil [data-a="more"][data-k="mine"]'); await p.waitForTimeout(600);
   s=await sec(); if(!s||s.names.join()!=="Echo,Delta,Charlie,Bravo,Alpha"||s.more) fail.push("5 créations dépliées : "+JSON.stringify(s));
   // 4) suppression
-  await p.evaluate(()=>{ recSheet("c_4000"); }); await p.waitForTimeout(600);
+  await p.evaluate(()=>{ closeAll(); recSheet("c_4000"); recPlus("c_4000"); }); await p.waitForTimeout(800);
   await p.click('.sheet [data-a="delcustom"]'); await p.waitForTimeout(800);
   await p.evaluate(()=>{ closeAll(); switchTab('profil'); }); await p.waitForTimeout(600);
   s=await sec(); if(!s||s.n!=="4"||s.names.includes("Delta")) fail.push("après suppression : "+JSON.stringify(s));

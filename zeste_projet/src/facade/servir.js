@@ -27,7 +27,7 @@ function rcBt({b,ml}){ const t=rcAutres(b).length>1, h=`<span class="fb-d">${fbB
   return t?`<button class="fb-u" data-a="recuautre" data-u="${esc(b.u)}" aria-label="${esc(caveLabel(b))}, ${fmtMl(ml)}. Prendre une autre bouteille">${h}</button>`:`<div class="fb-u" data-u="${esc(b.u)}">${h}</div>`; }
 function recuHote(){ let e=document.getElementById("recu"); if(!e&&document.body){ e=document.createElement("section"); e.id="recu"; e.className="part"; e.setAttribute("aria-label","Verre noté"); e.innerHTML=`<div class="rc"></div><p class="fb-sr" role="status"></p>`; document.body.appendChild(e); } return e; }
 // av : le niveau de chaque bouteille avant le verre ; le liquide part de là et descend
-function recuPeint(av){ const e=RECU&&verreOf(RECU), H=recuHote(); if(!e||!H) return recuHide(); const c=RECU.k==="c", r=c&&RMAP[e.id], P=verreParts(RECU), n=c?e.m||1:e.ml, col=c?r.col:btFond(e.i,e.n), nom=c?r.n:e.n||caveType(e.i), qte=c?fbS(n,"verre"):fmtMl(n);
+function recuPeint(av){ const e=RECU&&verreOf(RECU), H=recuHote(); if(!e||!H) return recuHide(); const c=RECU.k==="c", r=c&&RMAP[e.id], P=verreParts(RECU), n=c?e.m||1:e.ml, col=c?recFond(r):btFond(e.i,e.n), nom=c?r.n:e.n||caveType(e.i), qte=c?fbS(n,"verre"):fmtMl(n);
   P.forEach(({b})=>{ if(av[b.u]!=null) FB.lv[b.u]=av[b.u]; }); FB.vus=[];
   const fin=P.map(p=>p.b).filter(b=>fbUrge(b.id,caveKeep(b))!=null).map(b=>caveLabel(b)+" : "+lc(fbFin(caveKeep(b))))[0], bt=(a,t,i,off)=>`<button class="rc-p" data-a="${a}" aria-label="${t}"${off?" disabled":""}>${i}</button>`;
   H.style.cssText=fondStyle(col); H.querySelector(".rc").innerHTML=`<div class="rc-t"><span class="rc-g">${c?gvSVG(r):fbVerre({id:e.i,n:e.n})}</span><div><h2>${esc(nom)}</h2><p>C’est noté</p></div></div>

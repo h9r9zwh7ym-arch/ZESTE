@@ -2161,6 +2161,106 @@ svg.phys .tiltfix.slosh .liq{animation:none!important}
 .fa-v{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(84rem / 17),1fr));row-gap:16px;padding:0 10px}
 .fa-v .fb-v{width:auto}
 #sq-res .fb-us+.fa-v{padding-top:18px}
+:is(.re,.replus) .sheet-head,:is(.re,.replus) .sheet-head.titled{height:54px;background:none;transition:background-color .15s}
+:is(.re,.replus) .sheet-head .st{margin-top:4px;font-size:calc(18rem / 17);letter-spacing:-.01em;opacity:0;transition:opacity .15s}
+:is(.re,.replus) .sheet-head .sr{top:7px}
+:is(.re,.replus) .sheet-head.titled.scrolled{background:var(--fo)}
+:is(.re,.replus) .sheet-head.scrolled .st{opacity:1}
+:is(.re,.replus) .sheet-body{margin-top:0}
+.re-h{padding:32px 0 14px;background:var(--fo)}
+.re-c{display:flex;padding:0 10px 0 20px}
+.re-t{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.re-t h2{font-size:min(calc(var(--f) * 1rem / 17),calc(var(--f) * 1vw / 3.9));line-height:1;font-weight:740;font-stretch:108%;letter-spacing:-.034em;overflow-wrap:break-word;-webkit-hyphens:manual;hyphens:manual;text-wrap:balance}
+.re-p{margin-top:10px;font-size:1rem;font-weight:500}
+.re-p p+p{margin-top:6px!important}
+.re-mq{font-weight:720}
+.re-k{display:inline-block;padding:3px 10px;border-radius:12px;background:var(--fb-tx);color:var(--fb-fond);font-size:calc(14rem / 17);font-weight:700}
+.re-g{flex:none;align-self:flex-end;width:calc(132rem / 17);height:calc(172rem / 17)}
+.re-g svg{width:100%;height:100%}
+.re-g .liq{animation:re-verse .75s cubic-bezier(.2,.8,.2,1) .16s backwards}
+.gv .tiltfix,.gv .tiltfix.slosh .liq{transform-box:fill-box;transform-origin:50% 0}
+@keyframes re-verse{from{transform:translateY(62px)}}
+.re-t .re-n{margin:auto 0 0 -4px;padding-top:12px}
+.re-ve{padding:12px 16px 0}
+.re-ve:empty{display:none}
+.re-ve .rc-n{width:max-content}
+.re-ve button{min-height:46px;padding:0 15px;border-radius:23px;font-size:calc(16rem / 17);font-weight:600}
+.re-ve button[aria-pressed=true]{background:var(--fb-tx);color:var(--fb-fond)}
+.re-i{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:18px 0;padding:16px 8px 0}
+.re-i>button{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center}
+.re-i>button:active .fb-d{transform:scale(1.06)}
+.re-i b{margin-top:8px;font-size:calc(18rem / 17);line-height:1.1;font-weight:740;font-stretch:92%;letter-spacing:-.01em}
+.re-i.pt b{font-size:calc(16.5rem / 17);font-stretch:78%}
+.re-i .fb-n{margin:2px 0 0;font-size:calc(13.5rem / 17);line-height:calc(15rem / 17);font-weight:600;font-stretch:84%}
+.re-i i{display:block;padding:0 4px;font-style:normal;font-size:calc(12.5rem / 17);line-height:calc(14rem / 17);font-weight:500;font-stretch:80%}
+.re-x{position:absolute;z-index:1;top:calc(var(--fb-bh) * .5);padding:2px 7px;border-radius:10px;background:var(--fb-tx);color:var(--fb-fond);font-size:calc(12.5rem / 17);line-height:16px;font-weight:700;font-stretch:85%}
+.re-i .om *,.re-vd .om *{fill:var(--fb-piste)}
+.re-s{margin:0;padding:8px 20px 4px;list-style:none;counter-reset:e;font-size:1rem;line-height:1.33;font-weight:500}
+.re-s .term{text-decoration-color:var(--fb-doux)}
+:is(.re,.replus) .fa-h{font-size:1rem;font-stretch:96%;letter-spacing:-.01em}
+.re-s li{counter-increment:e;display:flex;align-items:baseline;min-height:44px;padding:6px 0;cursor:pointer}
+.re-s li::before{content:counter(e);flex:none;width:28px;font-weight:740}
+.re-s li>span{flex:1;min-width:0}
+.re-s li.done{opacity:.45}
+.re-m{display:inline-block;padding:1px 9px;border-radius:11px;background:var(--fb-s1);font-size:calc(15rem / 17);font-weight:700;white-space:nowrap}
+.re-a{padding:6px 20px 8px 48px;font-size:calc(16rem / 17);line-height:1.4;font-weight:500;color:var(--fb-doux)}
+.re-a b{color:var(--fb-tx)}
+.re-v{padding:4px 12px 14px}
+.re-vb{flex:none;width:calc(112rem / 17);padding:0 5px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.re-vd{display:flex;justify-content:center;height:calc(90rem / 17)}
+.re-vd svg{height:100%;width:auto}
+.re-vb.loin .re-vd{opacity:.5}
+.re-vb b{margin-top:8px;font-size:calc(15rem / 17);line-height:1.15;font-weight:700;font-stretch:92%}
+.re-vb i{margin-top:3px;font-style:normal;font-size:calc(13rem / 17);line-height:calc(15rem / 17);font-weight:500;font-stretch:84%;color:var(--fb-doux)}
+.re-pl{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:64px;padding:8px 20px 14px;font-size:1rem;font-weight:700;text-align:left}
+.re-pl small{display:block;margin-top:1px;font-size:calc(14rem / 17);font-weight:500;color:var(--fb-doux)}
+.re .sheet-foot{display:flex;gap:8px}
+.re .sheet-foot>*{flex:1 1 0;min-height:54px;border-radius:27px;font-size:1rem;padding:0 10px}
+.re .sheet-foot .fb-ac{background:var(--fb-s1)}
+.re .sheet-foot .re-co{flex:0 0 54px;padding:0}
+.clink{z-index:85}
+.clink .ck-l,.clink .ck-r{top:20%}
+.clink .ck-drops i{top:calc(20% + 22px)}
+.clink::before{inset:auto;left:50%;top:calc(20% + 104px);width:min(340px,88vw);aspect-ratio:1;border-radius:50%;background:var(--fo);translate:-50% -50%;animation:ck-rond 1.8s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes ck-rond{0%{opacity:0;transform:scale(.5)}22%,80%{opacity:1;transform:none}100%{opacity:0;transform:scale(.94)}}
+.ck-l svg,.ck-r svg{filter:none}
+.clink .ck-txt{top:calc(20% + 158px);font-family:var(--fb-police);font-size:calc(40rem / 17);font-weight:760;font-stretch:108%;letter-spacing:-.035em;color:var(--fb-tx);text-shadow:none}
+@media (max-height:640px){.clink{display:none}}
+.rp-h{padding:30px 20px 10px;background:var(--fo)}
+.rp-h h2{padding-right:44px;font-size:calc(31rem / 17);line-height:1.04;font-weight:740;font-stretch:106%;letter-spacing:-.03em;overflow-wrap:break-word;text-wrap:balance}
+.rp-h p{padding-top:6px;font-weight:500}
+.rp-e{display:flex;margin:8px 0 0 -9px}
+.rp-e>*{position:relative;flex:none;width:48px;height:48px;display:grid;place-items:center;color:var(--fb-piste)}
+.rp-e>.on{color:var(--fb-tx)}
+.rp-e svg{width:30px;height:30px}
+.rp-e .pop svg{animation:rp-pop .34s cubic-bezier(.3,1.5,.5,1)}
+@keyframes rp-pop{from{transform:scale(.6)}}
+.rp-n{padding:16px 16px 0}
+.replus .rp-n .note{display:block;width:100%;min-height:92px;padding:14px 16px;border:0;border-radius:18px;background:var(--fb-s1);color:var(--fb-tx);font-family:var(--fb-police);font-size:1rem;line-height:1.4;resize:none}
+.replus .rp-n .note::placeholder{color:var(--fb-doux);opacity:1}
+.rp-a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:0 16px 0 20px}
+.rp-a>span:first-child{min-width:0;color:var(--fb-doux);font-size:calc(15rem / 17)}
+.rp-a b{display:block;color:var(--fb-tx);font-size:1rem;font-weight:700}
+.rp-a .rc-n{flex:none}
+.rp-d{padding:6px 20px 12px;font-size:1rem;line-height:1.4;font-weight:600}
+.rp-o{margin:0 16px 8px;padding:0 18px;min-height:46px;border-radius:23px;font-size:calc(16rem / 17)}
+.replus .rp-o{background:var(--fb-s1)}
+.rp-t{padding:0 20px 6px;font-size:1rem;line-height:1.48;font-weight:500;text-wrap:pretty}
+.rp-g{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;padding:8px 20px 4px 28px}
+.rp-g .radar{flex:none;width:calc(196rem / 17);height:auto;--tint:var(--fb-tx);--sep:var(--fb-piste);--label2:var(--fb-tx)}
+.rp-g .radar text{font-family:var(--fb-police);font-size:11.4px;font-weight:600}
+.rp-g p{flex:1 1 7em;font-size:calc(15rem / 17);line-height:1.35;color:var(--fb-doux)}
+.rp-i>div{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;padding:2px 20px;font-weight:500}
+.rp-i b{font-weight:740;white-space:nowrap}
+.rp-i small{display:block;font-size:calc(14rem / 17);color:var(--fb-doux)}
+.rp-b summary{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 20px;font-weight:600;list-style:none;cursor:pointer}
+.rp-b summary::-webkit-details-marker{display:none}
+.rp-b summary svg{transition:transform .2s}
+.rp-b[open] summary svg{transform:rotate(90deg)}
+.rp-b p{padding:0 20px 14px;font-size:calc(16rem / 17);line-height:1.45;color:var(--fb-doux);text-wrap:pretty}
+.replus .bt-r{padding-top:18px}
+@media (max-width:350px){.re-i{grid-template-columns:repeat(var(--c2),minmax(0,1fr))}}
+.txt-big .re-i{grid-template-columns:repeat(var(--c2),minmax(0,1fr))}
 #recu{position:fixed;z-index:90;left:8px;right:8px;bottom:calc(64px + env(safe-area-inset-bottom,0px));max-width:480px;margin:0 auto;padding:16px 0 14px;border-radius:30px;background:var(--fo);color:var(--fb-tx);font-family:var(--fb-police);line-height:1.3;box-shadow:0 0 0 6px var(--fb-fond);-webkit-user-select:none;user-select:none;transition:background-color .3s}
 #recu.on{animation:fb-monte .34s cubic-bezier(.2,.9,.3,1)}
 #recu.part{visibility:hidden;pointer-events:none;transform:translateY(40px);opacity:0;transition:transform .2s ease-in,opacity .2s,visibility 0s .2s}
@@ -2194,7 +2294,7 @@ body:not(.sheet-open):has(#v-bar.active) #toast{bottom:calc(132px + env(safe-are
 body:has(#recu.on) #toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 12px)}
 @media (orientation:landscape) and (max-height:540px),(min-width:1000px){#recu,body.sheet-open #recu{left:auto;right:12px;width:min(420px,calc(100% - 24px));bottom:calc(12px + env(safe-area-inset-bottom,0px))}
 body:not(.sheet-open):has(#v-bar.active) #toast{bottom:calc(20px + env(safe-area-inset-bottom,0px))}}
-@media (prefers-reduced-motion:reduce){.aj.neuf .fb-d,.aj.neuf .aj-b,#recu.on{animation:none}}
+@media (prefers-reduced-motion:reduce){.re-g .liq,.rp-e .pop svg,.aj.neuf .fb-d,.aj.neuf .aj-b,#recu.on{animation:none}}
 </style></head><body><div id="app"><div class="view" id="v-today"></div><div class="view" id="v-cocktails"></div><div class="view" id="v-bar"></div><div class="view" id="v-labo"></div><div class="view" id="v-profil"></div></div><nav class="tabbar" aria-label="Onglets"></nav><div id="sheets"></div><div id="overlay" role="dialog"></div><div id="toast" role="status" aria-live="polite"></div><script>const ING_RAW = [
 ["gin","Gin London Dry","spirit",42,0,0,"h2f1",{col:"#DDEBEE",tip:"Le style de base : genévrier marqué, sec, polyvalent. Tanqueray, Beefeater ou Bombay Sapphire se trouvent en grande surface et font parfaitement le job pour la plupart des recettes."}],
 ["vodka","Vodka","spirit",40,0,0,"",{col:"#E6EEF2",tip:"Neutre par définition : inutile de viser le haut de gamme pour les cocktails. Une vodka propre, sans arôme ajouté, suffit largement."}],
@@ -2958,7 +3058,7 @@ let RECS=[], RMAP={};
 function buildRecipes(custom){
 RECS = REC_RAW.map(([id,n,fam,m,g,ice,col,ing,gar,x])=>Object.assign({id,n,fam,m,g,ice,col,gar,
 ing:ing.map(([iid,q,u,r])=>({id:iid,q,u:u||"ml",r:r||""}))},x||{}));
-(custom||[]).forEach(c=>RECS.push(Object.assign({},c,{mine:1,ing:c.ing.map(i=>Object.assign({},i))})));
+(custom||[]).forEach(c=>RECS.push(Object.assign({},c,{mine:1,col:/^(#[0-9a-f]{6}|rgba?\([\d., ]+\))$/i.test(c.col||"")?c.col:labBlendCol(c.ing),ing:c.ing.map(i=>Object.assign({},i))})));
 RMAP={}; RECS.forEach(r=>{RMAP[r.id]=r; r.v=(r.v||[]).slice();});
 RECS.forEach(r=>r.v.forEach(v=>{ if(RMAP[v] && !RMAP[v].v.includes(r.id)) RMAP[v].v.push(r.id); }));
 AVGP=null; MODEL=null; STC={}; MEMO={}; THUMB={}; GFULL={}; RECS.forEach(r=>{ r.v=r.v.filter(v=>RMAP[v]); delete r._sh; delete r._p; delete r._m; delete r._fv; delete r._ik; delete r._bg; delete r._dn; r.base=baseOf(r.ing); });
@@ -3265,7 +3365,7 @@ if(S.settings.unit==="ml") return num(Math.round(q*2)/2)+" ml";
 return num(Math.round(q/10*100)/100)+" cl";
 }
 function fmtMl(ml){ return S.settings.unit==="ml"? Math.round(ml)+" ml" : num(Math.round(ml/10*10)/10)+" cl"; }
-function lc(n){ return /^(Suze|Pimm|Picon|Amer Picon|Jägermeister|Malibu|Passoã|Licor|Drambuie|Galliano|Cynar|Baileys|Southern|Tennessee|Campari|Aperol|Fernet|Lillet|Angostura|Peychaud|Bénédictine|Chartreuse|Rivella|Tabasco|Cointreau|Grand Marnier|Appenzeller|Williamine|Prosecco|Champagne|Old Tom)/.test(n)? n : n.charAt(0).toLowerCase()+n.slice(1); }
+function lc(n){ return /^(Suze|Pimm|Picon|Amer Picon|Jägermeister|Malibu|Passoã|Licor|Drambuie|Galliano|Cynar|Baileys|Southern|Tennessee|Campari|Aperol|Fernet|Lillet|Angostura|Peychaud|Bénédictine|Chartreuse|Rivella|Tabasco|Cointreau|Grand Marnier|Appenzeller|Williamine|Prosecco|Champagne|Old Tom|Crodino|Sanbitter|Elmer|IPA)/.test(n)? n : n.charAt(0).toLowerCase()+n.slice(1); }
 function ingList(r){ return r.ing.filter(i=>i.r!=="rinse"&&i.r!=="opt"&&!ING[i.id].basic&&(ING[i.id].abv>0||ING[i.id].cat==="sirop"||ING[i.id].cat==="soft")).slice(0,3).map(i=>shortN(i.id)).join(", "); }
 function shortN(id){ return ING[id].n.replace(/ \(.*\)/,""); }
 const FEM=/^(grenadine|vodka|tequila|cachaça|suze|chartreuse|bénédictine|liqueur|crème|grappa|williamine|bière|limonade|ginger beer|menthe|sauce|marmelade|purée|saumure|boisson|cerise|glace)/i;
@@ -7834,7 +7934,7 @@ if(menthe) s+=gar;
 if(v.anse) s+=`<path d="M${rx-1} ${ry+8}Q${rx+12} ${ry+8} ${rx+12} ${(ry+88)/2+2}Q${rx+12} 80 ${rx-1.5} 80" fill="none" stroke="${v.metal||"var(--fb-bord)"}" stroke-width="${v.metal?4:3}"/>`;
 if(v.metal){ if(r.ice!=="none") s+=`<g fill="#EFF8FD" stroke="#C4DCEA" stroke-width=".8"><rect x="-12" y="${ry-6}" width="10" height="10" rx="2" transform="rotate(-10 -7 ${ry})"/><rect x="0" y="${ry-7}" width="10" height="10" rx="2" transform="rotate(12 5 ${ry})"/></g>`;
 s+=`<path d="${d}" fill="${v.metal}"/><g clip-path="url(#${c})"><path d="${d}" fill="url(#zc)"/>${v.tiki?`<path d="M-8 40h6v5h-6zM3 40h6v5H3zM-7 58h14v3H-7zM-7 64h14v3H-7z" fill="#1D5A45"/>`:""}</g>`; }
-else { s+=`<path d="${d}" fill="var(--fb-verre)"/>${pied?`<g fill="var(--fb-verre)">${pied}</g><g fill="url(#zc)" opacity=".55">${pied}</g><g class="bord">${pied}</g>`:""}<g clip-path="url(#${c})"><g class="liq"><rect x="-60" y="${v.y}" width="120" height="120" fill="${r.col}"/><rect x="-60" y="${v.y}" width="120" height="1.2" fill="#fff" opacity=".6"/></g><rect x="-60" y="${v.y}" width="120" height="${bas-v.y}" fill="url(#zp)"/>`;
+else { s+=`<path d="${d}" fill="var(--fb-verre)"/>${pied?`<g fill="var(--fb-verre)">${pied}</g><g fill="url(#zc)" opacity=".55">${pied}</g><g class="bord">${pied}</g>`:""}<g clip-path="url(#${c})"><g class="tiltfix"><g class="liq"><rect x="-60" y="${v.y}" width="120" height="120" fill="${r.col}"/><rect x="-60" y="${v.y}" width="120" height="1.2" fill="#fff" opacity=".6"/><rect x="-60" y="${v.y}" width="120" height="${bas-v.y}" fill="url(#zp)"/></g></g>`;
 if(r.ice==="cubes") s+=[[-8,3,10,-9],[2,6,10,11],[-5,15,10,6]].filter(k=>v.y+k[1]+8<bas).map(k=>`<rect x="${k[0]}" y="${v.y+k[1]}" width="10" height="10" rx="2.2" transform="rotate(${k[3]} ${k[0]+5} ${v.y+k[1]+5})" fill="#fff" fill-opacity=".34" stroke="#fff" stroke-opacity=".75" stroke-width="1"/>`).join("");
 if(r.ice==="big") s+=`<rect x="-10" y="${v.y+3}" width="20" height="20" rx="3" transform="rotate(-6 0 ${v.y+12})" fill="#fff" fill-opacity=".32" stroke="#fff" stroke-opacity=".8" stroke-width="1.1"/>`;
 if(r.ice==="pilee") s+=[[-9,2],[-2,-1],[5,2],[-6,8],[2,7],[9,9],[-1,13]].map(([x,y])=>`<path d="M${x-3} ${v.y+y}l4 -3l4 3l-2 4l-5 .6z" fill="#fff" fill-opacity=".5"/>`).join("");
@@ -7879,13 +7979,20 @@ const FR_ALIAS={blanc_oeuf:"oeuf",sucre_poudre:"sucre",citron_vert_fr:"citron_ve
 function frSVG(id){ const f=FR_DESSIN[id]||FR_DESSIN[FR_ALIAS[id]]; return f? `<svg class="fr" viewBox="-22 0 44 102" aria-hidden="true">${f()}</svg>` : ""; }
 const dsSVG=(id,lv,o)=>BT_HABIT[id]?btSVG(id,lv,o):frSVG(id)||omSVG(id);
 const FOND_MEM={};
-function fondDe(col){ if(FOND_MEM[col]) return FOND_MEM[col]; const neutre={l:"#E4E4E8",d:"#26262A",pl:"#F1F1F3",pd:"#1B1B1E"}; let v;
-if(/^#/.test(col)){ const n=parseInt(col.slice(1),16); v=[n>>16&255,n>>8&255,n&255]; } else { v=col.match(/[\d.]+/g).map(Number); if(v[3]!=null&&v[3]<.7) return FOND_MEM[col]=neutre; }
-const [r,g,b]=v.map(x=>x/255), M=Math.max(r,g,b), m=Math.min(r,g,b), c=M-m, l=(M+m)/2, s=c?c/(1-Math.abs(2*l-1)):0, h0=!c?0:60*(M===r?((g-b)/c+6)%6:M===g?(b-r)/c+2:(r-g)/c+4), h=h0>335?(h0+13)%360:h0;
-if(l>.8||s<.14) return FOND_MEM[col]=neutre;
-const borne=(x,a,z)=>Math.max(a,Math.min(z,x)), jaune=h>38&&h<75, brun=l<.2&&h<45, hsl=(S,L)=>{ S/=100; L/=100; const a=S*Math.min(L,1-L), f=k=>{ k=(k+h/30)%12; return Math.round(255*(L-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,"0"); }; return "#"+f(0)+f(8)+f(4); };
+function tsl(col){ let v; if(/^#/.test(col)){ const n=parseInt(col.slice(1),16); v=[n>>16&255,n>>8&255,n&255]; } else v=col.match(/[\d.]+/g).map(Number);
+const [r,g,b]=v.map(x=>x/255), M=Math.max(r,g,b), m=Math.min(r,g,b), c=M-m, l=(M+m)/2; return [!c?0:60*(M===r?((g-b)/c+6)%6:M===g?(b-r)/c+2:(r-g)/c+4),c?c/(1-Math.abs(2*l-1)):0,l,v[3]==null?1:v[3]]; }
+const tslHex=(h,S,L)=>{ S/=100; L/=100; const a=S*Math.min(L,1-L), f=k=>{ k=(k+h/30)%12; return Math.round(255*(L-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,"0"); }; return "#"+f(0)+f(8)+f(4); };
+function fondDe(col){ if(FOND_MEM[col]) return FOND_MEM[col]; const neutre={l:"#E6E6E8",d:"#27272A",pl:"#F1F1F3",pd:"#1B1B1E"};
+const [h0,s,l,o]=tsl(col), h=h0>335?(h0+13)%360:h0;
+if(l>.8||s<.14||o<.7) return FOND_MEM[col]=neutre;
+const borne=(x,a,z)=>Math.max(a,Math.min(z,x)), jaune=h>38&&h<75, brun=l<.2&&h<45, hsl=(S,L)=>tslHex(h,S,L);
 return FOND_MEM[col]={ l:hsl(brun?34:borne(s*95,55,80),jaune?70:brun?74:77), d:hsl(brun?38:borne(s*80,40,64),brun?22:26), pl:hsl(brun?28:borne(s*100,55,86),89), pd:hsl(brun?30:borne(s*75,36,60),brun?15:18) }; }
 const fondStyle=col=>{ const f=fondDe(col); return `--fl:${f.l};--fd:${f.d};--fpl:${f.pl};--fpd:${f.pd}`; };
+const FOND_FRUIT=[[/concombre/i,"#5FA85A"],[/menthe|basilic|romarin/i,"#3E9A4F"],[/citron vert/i,"#6FB23E"],[/pamplemousse/i,"#F2836B"],[/orange/i,"#F58A1F"],[/ananas/i,"#E8B020"],[/citron/i,"#F2C81C"],[/cerise/i,"#C3102F"],[/framboise|fraise/i,"#D0305A"],[/mûre|cassis/i,"#7A2A5E"],[/p[êe]che|abricot/i,"#F2A05B"],[/olive/i,"#8FA83A"],[/pomme/i,"#C6402F"],[/poire/i,"#A9B83C"],[/violette/i,"#8E6BC0"],[/café|muscade|cannelle/i,"#A9713A"]], FOND_REC={};
+const fondFruit=t=>(FOND_FRUIT.find(f=>f[0].test(t))||[])[1];
+function recFond(r){ if(FOND_REC[r.id]&&FOND_REC[r.id][0]===r.col) return FOND_REC[r.id][1]; const gris=c=>fondDe(c).l===fondDe("#ffffff").l, [h,s]=tsl(r.col); let c=r.col;
+if(gris(c)) c=s>.2&&(h<30||h>80)? tslHex(h,60,55) : fondFruit(r.gar||"")||r.ing.map(i=>ING[i.id].abv?0:fondFruit(ING[i.id].n)).find(Boolean)||r.ing.map(i=>colOf(i.id)).find(x=>x&&!gris(x))||c;
+FOND_REC[r.id]=[r.col,c]; return c; }
 const btFond=(id,n)=>{ const b=btHabit(id,n); return b?b.liq:colOf(id); };
 const FB={sel:[],u:{},idee:"",neuf:"",lv:{},vus:[],n:null,t:0};
 const FB_CATS=["spirit","amaro","vin","liqueur","bitters","sirop","soft","jus","frais"];
@@ -8140,7 +8247,7 @@ const rcAutres=b=>caveOf(b.id).filter(x=>x.q>0||x===b);
 function rcBt({b,ml}){ const t=rcAutres(b).length>1, h=`<span class="fb-d">${fbBt(b)}</span><span class="rc-m">−${fmtMl(ml)}</span><span class="fb-n">${esc(caveLabel(b))}${t?RC_CH:""}</span><i>${esc(fbCourt(b))}</i>`;
 return t?`<button class="fb-u" data-a="recuautre" data-u="${esc(b.u)}" aria-label="${esc(caveLabel(b))}, ${fmtMl(ml)}. Prendre une autre bouteille">${h}</button>`:`<div class="fb-u" data-u="${esc(b.u)}">${h}</div>`; }
 function recuHote(){ let e=document.getElementById("recu"); if(!e&&document.body){ e=document.createElement("section"); e.id="recu"; e.className="part"; e.setAttribute("aria-label","Verre noté"); e.innerHTML=`<div class="rc"></div><p class="fb-sr" role="status"></p>`; document.body.appendChild(e); } return e; }
-function recuPeint(av){ const e=RECU&&verreOf(RECU), H=recuHote(); if(!e||!H) return recuHide(); const c=RECU.k==="c", r=c&&RMAP[e.id], P=verreParts(RECU), n=c?e.m||1:e.ml, col=c?r.col:btFond(e.i,e.n), nom=c?r.n:e.n||caveType(e.i), qte=c?fbS(n,"verre"):fmtMl(n);
+function recuPeint(av){ const e=RECU&&verreOf(RECU), H=recuHote(); if(!e||!H) return recuHide(); const c=RECU.k==="c", r=c&&RMAP[e.id], P=verreParts(RECU), n=c?e.m||1:e.ml, col=c?recFond(r):btFond(e.i,e.n), nom=c?r.n:e.n||caveType(e.i), qte=c?fbS(n,"verre"):fmtMl(n);
 P.forEach(({b})=>{ if(av[b.u]!=null) FB.lv[b.u]=av[b.u]; }); FB.vus=[];
 const fin=P.map(p=>p.b).filter(b=>fbUrge(b.id,caveKeep(b))!=null).map(b=>caveLabel(b)+" : "+lc(fbFin(caveKeep(b))))[0], bt=(a,t,i,off)=>`<button class="rc-p" data-a="${a}" aria-label="${t}"${off?" disabled":""}>${i}</button>`;
 H.style.cssText=fondStyle(col); H.querySelector(".rc").innerHTML=`<div class="rc-t"><span class="rc-g">${c?gvSVG(r):fbVerre({id:e.i,n:e.n})}</span><div><h2>${esc(nom)}</h2><p>C’est noté</p></div></div>
@@ -8163,6 +8270,70 @@ recuautre:d=>recuFait(()=>{ const b=caveBy(d.u), L=rcAutres(b); verreSwap(RECU,L
 verreundo:()=>{ const r=RECU; recuHide("Verre retiré"); verreUndo(r); }
 });
 ["servc","servs","recuplus","recumoins","recuautre"].forEach(k=>HAPTIC.add(k));
+const reMin=id=>lc(caveType(id));
+const reLe=id=>{ const n=reMin(id); return /^clous/.test(n)?"les "+n:/^[aeiouyéèêàâîïôœ]/i.test(n)?"l’"+n:(FEM.test(n)?"la ":"le ")+n; };
+const reDu=id=>{ const a=reLe(id); return a.startsWith("le ")?"du "+a.slice(3):a.startsWith("les ")?"des "+a.slice(4):"de "+a; };
+const RE_EQ={sucre_poudre:"sirop_sucre",sucre:"sirop_sucre"}, RE_LIBRE={opt:1,rinse:1};
+const reTous=r=>r.ing.filter(i=>i.id!=="eau").map(i=>Object.assign({},i,{id:RE_EQ[i.id]||i.id})), reNeed=r=>reTous(r).filter(i=>!RE_LIBRE[i.r]);
+function reEcart(r,v){ const A=reNeed(r), B=reNeed(v), ids=l=>new Set(l.map(i=>i.id)), a=ids(reTous(r)), b=ids(reTous(v)), moins=[...ids(A)].filter(i=>!b.has(i)), plus=[...ids(B)].filter(i=>!a.has(i)), M=l=>joinFr(l.map(reMin));
+const doses=B.some(i=>!A.some(x=>x.id===i.id&&Math.abs(mlOf(x)-mlOf(i))<.5));
+const t=plus.length===1&&moins.length===1? reMin(plus[0])+" au lieu "+reDu(moins[0]) : plus.length&&!moins.length? "avec "+joinFr(plus.map(reDu))+" en plus" : plus.length? M(plus)+" à la place"
+: moins.length? "sans "+moins.map(reMin).join(" ni ") : doses||!v.gar||v.gar===r.gar? "autres doses" : "décor : "+lc(v.gar);
+return {t,plus:plus.length?plus:[B[0].id],k:plus.length+moins.length}; }
+function reVar(r){ const F=ficheDe(r.id), vus=new Set([r.id]), out=[], add=(v,max)=>{ if(!v||vus.has(v.id)||(v.cr&&!r.cr)) return; const e=reEcart(r,v); if(e.k>max) return; vus.add(v.id); out.push(Object.assign({v,ok:status(v).ok},e)); };
+RECS.forEach(v=>{ if(ficheDe(v.id)===F) add(v,99); }); (r.v||[]).forEach(i=>add(RMAP[i],3));
+return out.sort((a,b)=>b.ok-a.ok||a.k-b.k||fbConnu(a.v)-fbConnu(b.v)); }
+const reVas=r=>reVar(r).map(x=>`<button class="re-vb${x.ok?"":" loin"}" data-a="rec" data-id="${x.v.id}"><span class="re-vd">${x.plus.slice(0,2).map(i=>reBt(has(i)?i:"",i)).join("")}</span><b>${esc(x.v.n)}</b><i>${esc(x.t)}</i></button>`).join("");
+function reBt(k,id){ if(!k) return omSVG(id); const b=caveHas(k)&&caveActive(k); return b?btSVG(k,b.q/b.v,{n:b.n}):dsSVG(k,1); }
+function reEcartDose(it){ return it.orig!=null&&Math.abs(it.q-it.orig)>.01?(it.q>it.orig?"+":"−")+fmtQ({id:it.id,q:Math.abs(it.q-it.orig),u:it.u},1):""; }
+function reIng(it,mult,st){ const id=it.id, libre=it.r==="opt"||it.r==="rinse", la=has(id), sub=!la&&!libre&&st.subs[id], manque=!la&&!sub&&!libre, q=fmtQ(it,mult), nom=caveType(sub||id);
+const i=[sub?"au lieu "+reDu(id):"",{opt:"facultatif",top:"pour compléter",float:"à la fin",rinse:"pour rincer"}[it.r]||"",reEcartDose(it)].filter(Boolean).join(", ");
+return `<button data-a="ing" data-id="${id}" aria-label="${esc([q,nom,i,manque?"il t’en manque":""].filter(Boolean).join(", "))}"><span class="fb-d">${reBt(la?id:sub||"",id)}</span>${manque?`<span class="re-x">manque</span>`:""}<b>${esc(q)}</b><span class="fb-n">${esc(nom)}</span>${i?`<i>${esc(i)}</i>`:""}</button>`; }
+const RE_COL=n=>n<7?[n,n<5?n:3]:n<9?[4,4]:[5,n>9?4:3];
+const RE_COEUR=on=>`<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4C5.4 15.6 2.8 12.4 2.8 8.9A4.9 4.9 0 0 1 12 6.6A4.9 4.9 0 0 1 21.2 8.9C21.2 12.4 18.6 15.6 12 20.4Z" fill="${on?"currentColor":"none"}" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/></svg>`;
+const reTitre=sh=>{ const t=sh.el.querySelector(".sheet-head .st"); if(t) t.setAttribute("aria-hidden","true"); };
+const reItems=(r,sh)=>sh._ver==="mine"?adjItems(r):r.ing;
+function reVerre(r){ const f=GV_FORMES[r.g]||GV_FORMES.rocks, y=Math.max(0,f.s[1]-(/menthe|basilic/i.test(r.gar||"")?19:12)); return gvSVG(r).replace('viewBox="-32 0 64 90"',`viewBox="-29 ${y} 62 ${90-y}" preserveAspectRatio="xMidYMax meet"`); }
+function reTaille(n){ const L=Math.max(...n.split(/[\s-]+/).map(x=>x.length)); return Math.max(25,Math.min(44,Math.floor(n.length>22?33:n.length>15?37:44),Math.floor(400/L))); }
+function reSous(r,sh){ const m=sh._ver==="mine"?calc(adjItems(r),r.m,r.ice):metricsR(r), st=status(r), X=st.miss.filter(i=>!st.subs[i]);
+return `<p>${m.abv<.5?"Sans alcool":Math.round(m.abv)+" % d’alcool dans le verre"}</p>${r.cr?`<p class="re-k">Création à tester</p>`:r.mine?`<p class="re-k">Ta création</p>`:""}${X.length?`<p class="re-mq">Il manque ${X.length<3?joinFr(X.map(reLe)):X.length+" ingrédients"}</p>`:""}`; }
+function reNb(r,sh){ const n=sh._mult, b=(d,t,i,off)=>`<button class="rc-p" data-a="mult" data-d="${d}" aria-label="${t}"${off?" disabled":""}>${i}</button>`;
+return `<span class="rc-n">${b(-1,"Un verre de moins",RC_MOINS,n<2)}<b aria-live="polite">${fbS(n,"verre")}</b>${b(1,"Un verre de plus",RC_PLUS,n>7)}</span>`; }
+const reVer=(r,sh)=>getAdj(r.id)?`<span class="rc-n">${[["mine","Ta version"],["orig","Originale"]].map(([k,t])=>`<button data-a="ver" data-v="${k}" aria-pressed="${sh._ver===k}">${t}</button>`).join("")}</span>`:"";
+const reIngs=(r,sh)=>{ const st=status(r), o=r.ing, L=reItems(r,sh); return o.map(i=>reIng(L.find(x=>x.id===i.id&&x.r===i.r)||i,sh._mult,st)).join(""); };
+function reEtapes(r){ const vus=new Set(); return buildSteps(r).map(s=>`<li data-a="stepck"><span>${termify(esc(s.t)).replace(/<span class="term"[^>]*data-k="([^"]+)"[^>]*>([^<]*)<\/span>/g,(m,k,t)=>{ if(vus.has(k)) return t; vus.add(k); return m; })}${s.timer?` <b class="re-m">${s.timer<60?s.timer+" s":s.timer/60+" min"}</b>`:""}</span></li>`).join(""); }
+const rePied=id=>{ const f=S.fav.includes(id); return `<button class="fb-ac re-co" data-a="fav" data-id="${id}" aria-label="Favori" aria-pressed="${f}">${RE_COEUR(f)}</button><button class="fb-ac" data-a="made" data-id="${id}">Je me sers</button><button class="fb-go" data-a="barmode" data-id="${id}">Préparer</button>`; };
+recSheet=function(id){ const r=RMAP[id]; if(!r) return; S.opens=S.opens||{}; S.opens[id]=(S.opens[id]||0)+1; save();
+const e={_mult:S.settings.glasses||1,_ver:getAdj(id)?"mine":"orig"}, [c,c2]=RE_COL(r.ing.length); const aj=()=>JSON.stringify(getAdj(id)||0); let adj=aj();
+const sh=feuille(()=>{ const V=reVas(r); return {title:r.n,foot:rePied(id),body:`<div class="re-h"><div class="re-c"><div class="re-t"><h2 style="--f:${reTaille(r.n)}">${esc(r.n)}</h2><div class="re-p">${reSous(r,e)}</div><div class="re-n">${reNb(r,e)}</div></div><div class="re-g dg" data-a="jiggle">${reVerre(r)}</div></div><div class="re-n re-ve">${reVer(r,e)}</div><h3 class="fb-sr">Ingrédients</h3><div class="re-i${c>4?" pt":""}" style="--c:${c};--c2:${c2}">${reIngs(r,e)}</div></div>
+<h3 class="fb-sr">Préparation</h3><ol class="re-s">${reEtapes(r)}</ol>${r.tip?`<p class="re-a"><b>Astuce</b> ${esc(r.tip)}</p>`:""}${V?`<h3 class="fa-h">Change une bouteille, change de cocktail</h3><div class="fb-vs re-v">${V}</div>`:""}<button class="re-pl" data-a="recplus" data-id="${id}"><span>En savoir plus<small>Ta note, ta version, histoire, goût</small></span>${FB_VA}</button>`}; },
+el=>{ if(!RMAP[id]){ setTimeout(()=>{ if(SHEETS[SHEETS.length-1]===sh) closeSheet(); },0); return; }
+const a=aj(), q=(s,h)=>{ const x=el.querySelector(s); if(x&&x.dataset.h!==h){ x.innerHTML=h; x.dataset.h=h; } }; if(a!==adj){ adj=a; sh._ver=getAdj(id)?"mine":"orig"; }
+q(".re-p",reSous(r,sh)); q(".re-t .re-n",reNb(r,sh)); q(".re-ve",reVer(r,sh)); q(".re-i",reIngs(r,sh)); q(".re-v",reVas(r)); q(".sheet-foot",rePied(id)); },"re");
+sh.el.classList.add("fnd"); sh.el.style.cssText+=";"+fondStyle(recFond(r)); sh.el.setAttribute("aria-label",r.n); reTitre(sh); Object.assign(sh,e,{recId:id,setMult:d=>{ sh._mult=Math.max(1,Math.min(8,sh._mult+d)); paintSheet(sh); },setVer:v=>{ sh._ver=v; paintSheet(sh); }}); return sh; };
+const RE_AXE={s:["Sucre","Bien moins sucré","Un peu moins sucré","Un peu plus sucré","Bien plus sucré","Moins sucré","Plus sucré"],a:["Acidité","Bien moins acide","Un peu moins acide","Un peu plus acide","Bien plus acide","Moins acide","Plus acide"],f:["Force","Bien plus léger","Un peu plus léger","Un peu plus fort","Bien plus fort","Plus léger","Plus fort"]};
+const rpEtoiles=r=>{ const n=S.ratings[r.id]||0, p=popOn("rate"+r.id); return [1,2,3,4,5].map(k=>`<button class="${k<=n?"on":""}${p&&k<=n?" pop":""}" data-a="rate" data-id="${r.id}" data-n="${k}" aria-label="${fbS(k,"étoile")}" aria-pressed="${k<=n}">${IC.star}</button>`).join(""); };
+function rpVersion(r){ const A=(S.adj||{})[r.id]||{}, h=adjCard(r), D=getAdj(r.id)?adjItems(r).filter(i=>i.orig!=null&&Math.abs(i.q-i.orig)>.01):[];
+const L=["s","a","f"].filter(k=>h.includes(`data-k="${k}"`)).map(k=>{ const v=A[k]||0, T=RE_AXE[k], b=(d,i)=>`<button class="rc-p" data-a="adj" data-id="${r.id}" data-k="${k}" data-v="${v+d}" aria-label="${T[d<0?5:6]}"${Math.abs(v+d)>2?" disabled":""}>${i}</button>`;
+return `<div class="rp-a"><span><b>${T[0]}</b> <span aria-live="polite">${v?T[v<0?v+3:v+2]:"Comme l’original"}</span></span><span class="rc-n">${b(-1,RC_MOINS)}${b(1,RC_PLUS)}</span></div>`; }).join("");
+return L&&`<h3 class="fa-h">Ta version</h3>${L}${D.length?`<p class="rp-d">${D.map(i=>`${esc(caveType(i.id))} ${fmtQ(i,1)} au lieu de ${fmtQ({id:i.id,q:i.orig,u:i.u},1)}`).join("<br>")}</p><button class="fb-ac rp-o" data-a="adjreset" data-id="${r.id}">Revenir à l’original</button>`:""}`; }
+function rpChiffres(r){ const I=adjItems(r), c=hasPrices()?costOf(I,1):null, n=madeCount(r.id), sans=c&&c.miss.length?joinFr(c.miss.map(reLe)):"";
+return [["Quantité",fmtMl(calc(I,r.m,r.ice).vol)],c&&c.tot>.01&&["Coût"+(sans?`<small>sans compter ${esc(sans)}</small>`:""),chf(c.tot)],hasTaste()&&["Pour toi",matchPct(r)+" %"],n&&["Déjà fait",n+" fois"]].filter(Boolean).map(([a,b])=>`<div><span>${a}</span> <b>${b}</b></div>`).join(""); }
+const rpRaison=r=>reasons(r).replace(/^\s*\.?\s*$/,"");
+function recPlus(id){ if(!RMAP[id]) return;
+const sh=feuille(()=>{ const r=RMAP[id], T=[...new Set(r.ing.map(i=>i.id))].filter(x=>ING[x].tip&&["spirit","liqueur","amaro","vin","bitters"].includes(ING[x].cat)), H=(t,b)=>b?`<h3 class="fa-h">${t}</h3>${b}`:"";
+return {title:r.n,body:`<div class="rp-h"><h2>${esc(r.n)}</h2><p>${esc([FAMILIES[r.fam],r.c&&"classique",r.s&&"suisse",inSeason(r)&&"de saison"].filter(Boolean).join(", "))}</p><div class="rp-e" role="group" aria-label="Ta note">${rpEtoiles(r)}</div></div>
+<div class="rp-n"><textarea class="note" data-note="${id}" placeholder="Tes remarques" aria-label="Tes remarques">${esc(S.notes[id]||"")}</textarea></div><div class="rp-v">${rpVersion(r)}</div>${H("Histoire",r.h&&`<p class="rp-t">${esc(r.h)}</p>`)}${H("Goût",`<div class="rp-g">${radarSVG(profileR(r))}<p>${esc(rpRaison(r))}</p></div>`)}<h3 class="fa-h">En chiffres</h3><div class="rp-i">${rpChiffres(r)}</div>${H("Quelle bouteille choisir",T.map(x=>`<details class="rp-b"><summary>${esc(ING[x].n)}${FB_VA}</summary><p>${esc(ING[x].tip)}</p></details>`).join(""))}
+<div class="bt-r"><button data-a="tolab" data-id="${id}">Modifier dans le labo${FB_VA}</button><button data-a="sharecard" data-id="${id}">Partager en image${FB_VA}</button>${r.mine?`<button class="rouge" data-a="delcustom" data-id="${id}">Supprimer cette création</button>`:""}</div>`}; },
+el=>{ const r=RMAP[id]; if(!r) return; const q=(s,h)=>{ const x=el.querySelector(s); if(x&&x.dataset.h!==h){ x.innerHTML=h; x.dataset.h=h; } }; q(".rp-e",rpEtoiles(r)); q(".rp-v",rpVersion(r)); q(".rp-i",rpChiffres(r)); },"replus");
+const r=RMAP[id]; sh.el.classList.add("fnd"); sh.el.style.cssText+=";"+fondStyle(recFond(r)); sh.el.setAttribute("aria-label",r.n+", en savoir plus"); reTitre(sh); return sh; }
+Object.assign(ACT,{ recplus:d=>{ recPlus(d.id); } });
+let RE_PREP=null;
+{ const g=ACT.barmode; ACT.barmode=function(d){ const f=[...SHEETS].reverse().find(s=>s.recId===d.id&&s._mult); RE_PREP=f?{id:d.id,m:f._mult,o:f._ver==="orig"&&!!getAdj(d.id)}:null; return g.apply(this,arguments); }; }
+{ const g=barMode; barMode=function(id){ const p=RE_PREP; RE_PREP=null; g(id); if(!BM||!p||p.id!==id) return; BM.mult=p.m; if(p.o){ BM.items=RMAP[id].ing; BM.orig=1; } paintBM(); }; }
+{ const _ga=getAdj; getAdj=function(id){ return BM&&BM.orig&&BM.r.id===id?null:_ga(id); }; }
+clink=function(r){ if(!FX("clink")||SHEETS.length) return; const el=document.createElement("div"); el.className="clink fnd"; el.setAttribute("aria-hidden","true"); el.style.cssText=fondStyle(recFond(r));
+el.innerHTML=`<div class="ck-l">${gvSVG(r)}</div><div class="ck-r">${gvSVG(r)}</div><div class="ck-drops">${[...Array(12)].map((_,k)=>`<i style="--a:${k*30}deg;--c:${r.col}"></i>`).join("")}</div><div class="ck-txt">Santé !</div>`; document.body.appendChild(el); setTimeout(()=>el.remove(),1900); };
 const FX_LIST=[
 ["splash","Animation de lancement","Le verre qui se dessine et se remplit à l’ouverture"],
 ["sky","Ciel animé","Soleil, étoiles et poussières dorées qui bougent selon l’heure"],

@@ -14,11 +14,11 @@ const AUDIT=()=>{ const P=s=>{ const m=s.match(/rgba?\(([^)]+)\)/); if(!m) retur
     const a=L(fg),b=L(bg), ratio=(Math.max(a,b)+0.05)/(Math.min(a,b)+0.05), px=parseFloat(cs.fontSize), bold=+cs.fontWeight>=700, large=px>=24||(px>=18.66&&bold), need=large?3:4.5;
     if(ratio<need){ const k=(el.className&&el.className.baseVal===undefined?el.className:el.tagName)+"|"+cs.color; if(seen.has(k)) return; seen.add(k); out.push(ratio.toFixed(2)+" < "+need+" | "+px+"px | ."+String(el.className).slice(0,28)+" | "+cs.color+" | « "+txt.slice(0,40)+" »"); } });
   return out; };
-const {depart,etats}=require('./etats.js');
+const {depart,etats,pose}=require('./etats.js');
 (async()=>{ const b=await chromium.launch(); let n=0;
   const lignes=await Promise.all(["light","dark"].map(async scheme=>{ const p=await b.newPage({viewport:{width:390,height:844},colorScheme:scheme}), out=[];
     await p.addInitScript(s=>localStorage.setItem("zeste.v1",JSON.stringify(s)),depart);
     await p.goto("file://"+path.resolve(__dirname,"..","dist","zeste.html")); await p.waitForTimeout(2500);
-    for(const [nom,f] of etats){ await p.evaluate(f); await p.waitForTimeout(1600); const r=await p.evaluate(AUDIT); n+=r.length; out.push("== "+scheme+" / "+nom+" : "+r.length+" problème(s)",...r.map(x=>"  "+x)); }
+    for(const [nom,f] of etats){ await p.evaluate(f); await pose(p); const r=await p.evaluate(AUDIT); n+=r.length; out.push("== "+scheme+" / "+nom+" : "+r.length+" problème(s)",...r.map(x=>"  "+x)); }
     await p.close(); return out; }));
   console.log(lignes.flat().join("\n")); console.log(n?`Contraste : ${n} problème(s)`:`Contraste : ${etats.length*2} vues, aucun problème`); await b.close(); process.exit(n?1:0); })();

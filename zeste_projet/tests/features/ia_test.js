@@ -44,9 +44,9 @@ const {chromium}=require('playwright'); const path=require('path');
   await q(()=>closeAll()); await p.waitForTimeout(400);
   // Fiche recette : ingrédients, préparation, puis ton avis ; la garniture n'est pas répétée
   await q(()=>recSheet("negroni")); await p.waitForTimeout(700);
-  const rs=await q(()=>{ const hs=[...document.querySelectorAll('.sheet h2.sh')].map(h=>h.childNodes[0].textContent.trim()); const txt=document.querySelector('.sheet').textContent; return {hs, gar:(txt.match(/demi-rondelle d’orange/g)||[]).length}; });
+  const rs=await q(()=>{ const hs=[...document.querySelectorAll('.sheet h3')].map(h=>h.childNodes[0].textContent.trim()); const txt=document.querySelector('.sheet').textContent; recPlus("negroni"); return {hs, gar:(txt.match(/demi-rondelle d’orange/g)||[]).length, avis:/étoile/.test(document.querySelector('.sheet').innerHTML), plus:!!document.querySelector('.sheet.replus [data-a="rate"]')&&!!document.querySelector('.sheet.replus textarea.note')}; });
   const ix=k=>rs.hs.indexOf(k);
-  if(!(ix("Ingrédients")<ix("Préparation")&&ix("Préparation")<ix("Ton avis"))||ix("Ma note perso")>=0||rs.gar!==1) fail.push('fiche recette : '+JSON.stringify(rs));
+  if(!(ix("Ingrédients")===0&&ix("Préparation")===1)||rs.gar!==1||rs.avis||!rs.plus) fail.push('fiche recette : '+JSON.stringify(rs));
   if(errs.length) fail.push('erreurs JS : '+errs.join(' | '));
   console.log(fail.length?'ÉCHEC organisation : '+fail.join(' ; '):'Organisation : un rôle par onglet, sans alcool en filtre, Bar en une vue où chaque niveau se voit, Labo Composer/Fait maison, récaps au Profil, explication des suggestions dans À propos, fiche recette dans l’ordre d’usage.');
   await b.close(); process.exit(fail.length?1:0); })();

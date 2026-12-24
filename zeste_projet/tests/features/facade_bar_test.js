@@ -12,6 +12,7 @@ const BAR=()=>{ const now=Date.now(); return bar([["gin",525],["gin",294,{n:"Hen
   ["tonic",1],["cola",0],["orange",1]]); };
 // l'écran est en place : on attend la fin de son animation d'entrée, quelle que soit la charge de la machine
 const calme=p=>p.waitForFunction(()=>document.getElementById("v-bar").getAnimations({subtree:true}).every(a=>a.playState!=="running"),null,{timeout:4000});
+const ouvre=async(p,id)=>{ await p.evaluate(id=>fbSel(id),id); await calme(p); };   // le panneau est posé, même sur un ordinateur chargé
 const go=async p=>{ await p.evaluate(()=>switchTab("bar")); await p.waitForTimeout(450); await calme(p); };
 const top=(p,s)=>p.evaluate(s=>{ const e=document.querySelector(s); return e&&e.getBoundingClientRect().top; },s);
 const T=s=>String(s||"").replace(/\s+/g," ").trim();
@@ -133,7 +134,7 @@ require('../page.js')("Écran Bar",async({page,ok,eq})=>{
     await Promise.all([[320,568,1],[390,844,1.3],[320,568,1.3],[430,932,1]].map(async([w,h,txt])=>{
       const S0=bar([["gin",500,{n:X}],["gin",300,{n:L.slice(0,40)}],["vodka",300,{n:L.slice(0,40)}],["campari",500],["vermouth_rouge",500,{o:Date.now()-26*D}],["appenzeller",300],["st_germain",300],["tonic",1]]); const p=await page(S0,{w,h}); if(txt!==1) await p.evaluate(k=>{ document.documentElement.style.fontSize=17*k+"px"; document.documentElement.classList.add("txt-big"); },txt); await go(p);
       const m=n=>p.evaluate(()=>{ const V=document.querySelector('#v-bar'), W=V.clientWidth, bad=[]; V.querySelectorAll('.fb-b,.fb-h,.fb-co,.fb-co>*,.fb-t').forEach(e=>{ const r=e.getBoundingClientRect(); if(r.width&&(r.left<-1||r.right>W+1)) bad.push(e.className); }); return [V.scrollWidth<=W,[...new Set(bad)],!!window.__piege,!!V.querySelector('img')]; }).then(a=>eq(a,[true,[],false,false],`${w} px, texte × ${txt}, ${n}`));
-      await m("au repos"); await p.evaluate(()=>fbSel("gin")); await p.waitForTimeout(400); await m("pile ouverte"); await p.evaluate(()=>fbSel("campari")); await p.waitForTimeout(300); await m("deux bouteilles"); await p.close(); })); }
+      await m("au repos"); await ouvre(p,"gin"); await m("pile ouverte"); await ouvre(p,"campari"); await m("deux bouteilles"); await p.close(); })); }
   },
   async()=>{
   { const p=await page({stock:{}}); await go(p); const v=await p.evaluate(()=>({t:document.querySelector('#v-bar').textContent, b:document.querySelectorAll('#v-bar [data-a="addsheet"]').length})); ok(/vide/i.test(v.t)&&v.b>=1&&!/avec tes/.test(v.t),"bar vide : "+T(v.t));
@@ -141,7 +142,7 @@ require('../page.js')("Écran Bar",async({page,ok,eq})=>{
   // paysage : la grille à gauche, le panneau à droite, sans se couvrir
   },
   async()=>{
-  { const p=await page(BAR(),{w:844,h:390}); await go(p); await p.evaluate(()=>fbSel("gin")); await p.waitForTimeout(500);
+  { const p=await page(BAR(),{w:844,h:390}); await go(p); await ouvre(p,"gin");
     const a=await p.evaluate(()=>{ const V=document.querySelector('#v-bar'), g=document.querySelector('#v-bar .fb-g').getBoundingClientRect(), c=document.querySelector('#v-bar .fb-co').getBoundingClientRect(); return {over:V.scrollWidth>V.clientWidth, cote:g.right<=c.left+1, bas:c.bottom<=innerHeight+1, w:c.width}; }); ok(!a.over&&a.cote&&a.bas&&a.w>=260,"paysage : "+JSON.stringify(a)); await p.close(); }
   // ce que l'œil a trouvé : aplat jaune d'un nom sur deux lignes, bouteille sans cocktail possible, bouteille vide, panneau plus haut que l'écran, titre coupé en paysage
   },
@@ -153,11 +154,11 @@ require('../page.js')("Écran Bar",async({page,ok,eq})=>{
     await p.evaluate(()=>{ fbClear(); fbSel("cognac"); }); await p.waitForTimeout(400); eq(await p.evaluate(()=>document.querySelectorAll('#v-bar .fb-b.non').length),0,"une bouteille vide ne grise pas les autres"); await p.close(); }
   },
   async()=>{
-  await Promise.all([[320,568,1],[320,568,1.3],[390,664,1.3]].map(async([w,h,k])=>{ const p=await page(BAR(),{w,h}); if(k>1) await p.evaluate(k=>{ document.documentElement.style.fontSize=17*k+"px"; document.documentElement.classList.add("txt-big"); },k); await go(p); await p.evaluate(()=>fbSel("gin")); await p.waitForTimeout(700);
+  await Promise.all([[320,568,1],[320,568,1.3],[390,664,1.3]].map(async([w,h,k])=>{ const p=await page(BAR(),{w,h}); if(k>1) await p.evaluate(k=>{ document.documentElement.style.fontSize=17*k+"px"; document.documentElement.classList.add("txt-big"); },k); await go(p); await ouvre(p,"gin");
     const a=await p.evaluate(()=>{ const c=document.querySelector('#v-bar .fb-co'), r=c.getBoundingClientRect(), x=c.querySelector('[data-a="fbclear"]').getBoundingClientRect(), t=document.querySelector('.tabbar').getBoundingClientRect(); return [r.top>=0,x.top>=0,r.bottom<=t.top+1,c.scrollHeight<=c.clientHeight+1||getComputedStyle(c).overflowY==="auto"]; }); eq(a,[true,true,true,true],`${w}×${h}, texte × ${k} : le panneau tient à l’écran, ou défile`); await p.close(); }));
   },
   async()=>{
-  await Promise.all([[844,390,"campari"],[844,390,"gin"],[667,375,"gin"],[1180,820,"campari"],[1024,1366,"gin"]].map(async([w,h,id])=>{ const p=await page(BAR(),{w,h}); await go(p); await p.evaluate(id=>fbSel(id),id); await p.waitForTimeout(600);
+  await Promise.all([[844,390,"campari"],[844,390,"gin"],[667,375,"gin"],[1180,820,"campari"],[1024,1366,"gin"]].map(async([w,h,id])=>{ const p=await page(BAR(),{w,h}); await go(p); await ouvre(p,id);
     const a=await p.evaluate(()=>{ const H=document.querySelector('#v-bar .fb-h'), h=H.getBoundingClientRect(), c=document.querySelector('#v-bar .fb-co').getBoundingClientRect(), b=document.querySelector('#v-bar .fb-cb svg, #v-bar .fb-u svg').getBoundingClientRect(), O=getComputedStyle(document.querySelector('#v-bar .fb-co')).overflowY; return {titre:getComputedStyle(H).visibility==="hidden"||h.bottom<=c.top+1, h:c.top>=0&&c.bottom<=innerHeight+1, goulot:O==="visible"||b.top>=c.top}; }); eq(a,{titre:true,h:true,goulot:true},`${w}×${h}, ${id} : panneau entier, titre et bouteille pas coupés`); await p.close(); }));
   // aucun nom de l'app n'est coupé sous une bouteille, ni en 390 ni en 320
   },

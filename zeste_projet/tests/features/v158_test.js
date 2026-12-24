@@ -1,4 +1,4 @@
-// 1.58 : « Ta version » (− et + de 44×44 tactiles aux extrémités, piste pleine largeur de 44 px tactiles — 28 px visibles depuis 1.59 —, hauteur de ligne fixe, bornes),
+// 1.58, adapté en 2.0 : « Ta version » (− et + de 44×44, valeur en mots, hauteur de ligne fixe, bornes),
 // pictos de l'étagère ≥ 3:1 dans les deux thèmes, plus de pastille de dose (bordure d'accent gardée, aussi en sombre),
 // carte découverte sans consigne (icône de rotation avec nom accessible, action inchangée), à 375 et 390 px.
 const {chromium}=require('playwright'); const path=require('path');
@@ -9,17 +9,16 @@ const LUM=`window.__lum=c=>{ const m=c.match(/[\\d.]+/g).map(Number), f=v=>{ v/=
     const p=await b.newPage({viewport:{width:w,height:w===375?667:844},colorScheme:sc,hasTouch:true,isMobile:true}); p.on('pageerror',e=>errs.push(e.message));
     await p.addInitScript(()=>{ if(/[?&]r=1/.test(location.search)) return; localStorage.setItem("zeste.v1",JSON.stringify({v:1,t:1,quizSkip:1,settings:{fx:{splash:false},hintSwipe:1},stock:{gin:3,rhum_blanc:2,citron_vert:1,citron:1,menthe:1,blanc_oeuf:1,sirop_sucre:1},adj:{daiquiri:{s:-2,a:0,f:1}}})); });
     await p.addInitScript(LUM); await p.goto(APP); await p.waitForTimeout(2500); const q=(f,a)=>p.evaluate(f,a);
-    // « Ta version »
-    await q(()=>recSheet('daiquiri')); await p.waitForTimeout(800);
-    const A=await q(()=>[...document.querySelectorAll('.sheet .card.adj .adj-row')].map(r=>{ const R0=e=>e.getBoundingClientRect(), R=e=>{ const b=R0(e), a=getComputedStyle(e,'::after'), n=v=>Math.min(0,parseFloat(v)||0); return a.content!=='none'&&a.position==='absolute'?{width:b.width-n(a.left)-n(a.right),height:b.height-n(a.top)-n(a.bottom),top:b.top,bottom:b.bottom}:b; }, st=[...r.querySelectorAll('.adj-step')], tr=r.querySelector('.adj-track'), d=r.querySelector('.adj-dots'), l=r.querySelector('.adj-l');
-      return {h:Math.round(R(r).height), steps:st.map(s=>Math.round(R(s).width)+"x"+Math.round(R(s).height)), dis:st.map(s=>s.disabled), v:st.map(s=>s.dataset.v), lab:st.map(s=>s.getAttribute('aria-label')), trackH:Math.round(R(tr.querySelector('button')).height), full:Math.round(R(d).width)>=Math.round(R(r).width)-1, below:R(d).top>=R(l).bottom-1}; }));
+    // « Ta version », dans « En savoir plus » (2.0) : le nom du réglage, ce qu'il vaut en mots, − et + de 44 px, bornes
+    await q(()=>recPlus('daiquiri')); await p.waitForTimeout(800);
+    const A=await q(()=>[...document.querySelectorAll('.sheet.replus .rp-a')].map(r=>{ const R=e=>e.getBoundingClientRect(), st=[...r.querySelectorAll('[data-a="adj"]')]; return {h:Math.round(R(r).height), petit:st.some(s=>R(s).width<43.5||R(s).height<43.5), dis:st.map(s=>s.disabled), v:st.map(s=>s.dataset.v), lab:st.map(s=>s.getAttribute('aria-label')), dit:r.textContent.replace(/\s+/g," ").trim()}; }));
     if(A.length!==3) fail.push(k+' : '+A.length+' réglages');
-    for(const r of A){ if(r.steps.join()!=="44x44,44x44"||r.trackH<44||!r.full||!r.below||!r.lab.every(Boolean)) fail.push(k+' piste : '+JSON.stringify(r)); }
+    for(const r of A) if(r.petit||r.dis.length!==2||!r.lab.every(Boolean)) fail.push(k+' réglage : '+JSON.stringify(r));
     if(new Set(A.map(r=>r.h)).size!==1) fail.push(k+' hauteurs de ligne différentes : '+A.map(r=>r.h));
-    if(!(A[0]&&A[0].dis[0]===true&&A[0].dis[1]===false&&A[0].v[1]==="-1")) fail.push(k+' bornes Sucre : '+JSON.stringify(A[0]));
-    await p.tap('.sheet .card.adj .adj-row:nth-child(1) .adj-step:last-child'); await p.waitForTimeout(500);
+    if(!(A[0]&&A[0].dis[0]===true&&A[0].dis[1]===false&&A[0].v[1]==="-1"&&/Bien moins sucré/.test(A[0].dit))) fail.push(k+' bornes Sucre : '+JSON.stringify(A[0]));
+    await p.tap('.sheet.replus [data-a="adj"][data-k="s"][aria-label="Plus sucré"]'); await p.waitForTimeout(500);
     if(await q(()=>S.adj.daiquiri.s!==-1)) fail.push(k+' le + ne règle pas Sucre');
-    await p.tap('.sheet .card.adj .adj-row:nth-child(3) .adj-step:first-child'); await p.waitForTimeout(500);
+    await p.tap('.sheet.replus [data-a="adj"][data-k="f"][aria-label="Plus léger"]'); await p.waitForTimeout(500);
     if(await q(()=>S.adj.daiquiri.f!==0)) fail.push(k+' le − ne règle pas Force');
     // Labo
     await q(()=>{ closeAll(); S.mix=Object.assign(S.mix,{m:"shake",g:"coupe",gUser:1,ice:"none",gar:[],items:[{id:"rhum_blanc",q:60},{id:"citron_vert",q:30}]}); LT="compose"; switchTab("labo"); dirty.labo=1; renderView("labo"); }); await p.waitForTimeout(800);

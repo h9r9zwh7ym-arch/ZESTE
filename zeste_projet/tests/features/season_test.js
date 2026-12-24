@@ -29,8 +29,8 @@ const APP='file://'+path.join(__dirname,'../../dist/zeste.html');
     if(C.x.join()!=="season") fail.push("filtre non activé : "+C.x.join());
     if(!C.ids.length||C.ids.some(id=>!C.want.includes(id))||C.want.some(id=>!C.ids.includes(id))) fail.push("liste filtrée ≠ inSeason : "+C.ids.join()+" / "+C.want.join()); }
   // badge dans la fiche
-  const B=await p.evaluate(()=>{ const yes=RECS.find(r=>inSeason(r)), no=RECS.find(r=>!inSeason(r)); const g=id=>{ recSheet(id); const s=[...document.querySelectorAll('.sheet')].pop(); const v=!!s.querySelector('.tags .badge.season'); closeAll(); return v; }; return {yes:g(yes.id), no:g(no.id)}; });
+  const B=await p.evaluate(()=>{ const yes=RECS.find(r=>inSeason(r)), no=RECS.find(r=>!inSeason(r)); const g=id=>{ recPlus(id); const s=[...document.querySelectorAll('.sheet')].pop(); const v=/de saison/.test(s.querySelector('.rp-h p').textContent); closeAll(); return v; }; return {yes:g(yes.id), no:g(no.id)}; });
   if(!B.yes||B.no) fail.push("badge de saison : "+JSON.stringify(B));
   if(errs.length) fail.push("erreurs : "+errs.join(" | "));
-  console.log(fail.length? "De saison : "+fail.length+" échec(s)\n  "+fail.join("\n  ") : "De saison : sélection du mois, fruits frais et chaud en hiver ; filtre exact depuis Cocktails > Filtres ; badge dans la fiche ; teinte de la saison sur l’accueil.");
+  console.log(fail.length? "De saison : "+fail.length+" échec(s)\n  "+fail.join("\n  ") : "De saison : sélection du mois, fruits frais et chaud en hiver ; filtre exact depuis Cocktails > Filtres ; « de saison » dans la fiche ; teinte de la saison sur l’accueil.");
   await b.close(); process.exit(fail.length?1:0); })();

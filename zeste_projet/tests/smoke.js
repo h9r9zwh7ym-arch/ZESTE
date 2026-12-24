@@ -19,7 +19,7 @@ const {chromium}=require('playwright'),path=require('path');
       await p.goto('file://'+path.resolve(__dirname,'..','dist','zeste.html'));await p.waitForTimeout(3500);if(await p.getByText('Passer').count()){await p.getByText('Passer').first().click();await p.waitForTimeout(800);}
       await p.evaluate(id=>ACT.rec({id}),id);await p.waitForTimeout(900);
       await p.screenshot({path:path.join(out,id+'.png'),fullPage:false});
-      const txt=await p.evaluate(()=>{const s=[...document.querySelectorAll('.ing-line,.steps li')].map(e=>e.innerText.replace(/\n/g,' '));return s.join('\n');});
+      const txt=await p.evaluate(()=>{const s=[...document.querySelectorAll('.re-i>*,.re-s li')].map(e=>e.innerText.replace(/\n/g,' '));return s.join('\n');});
       console.log('--- '+id+'\n'+txt);
   } }
   console.log(res.length?res.join('\n'):'Toutes les fiches s’ouvrent sans erreur ('+(await p.evaluate(()=>RECS.length))+' recettes).');

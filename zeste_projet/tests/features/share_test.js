@@ -26,9 +26,9 @@ const APP='file://'+path.join(__dirname,'../../dist/zeste.html');
   await p.evaluate(()=>{ S.settings.unit="ml"; }); const ml=await p.evaluate(()=>recCardSVG("negroni")); if(!/\d ml</.test(ml)) fail.push("unité ml non suivie");
   await p.evaluate(()=>{ S.settings.unit="cl"; });
   // lien dans la fiche, puis repli « appui long » (pas de partage ni d'enregistrement en Chromium sans écran)
-  await p.evaluate(()=>recSheet("negroni")); await p.waitForTimeout(800);
+  await p.evaluate(()=>recPlus("negroni")); await p.waitForTimeout(800);   // (2.0) dans « En savoir plus »
   const link=p.locator('.sheet [data-a="sharecard"][data-id="negroni"]'); if(!await link.count()) fail.push("bouton « Partager en image » absent de la fiche");
-  else { await link.scrollIntoViewIfNeeded(); await link.click(); await p.waitForTimeout(1500);
+  else { await link.scrollIntoViewIfNeeded(); await link.click(); await p.waitForFunction(()=>{ const i=document.querySelector('.sheet:last-of-type img.card-img'); return i&&i.complete&&i.naturalWidth; },null,{timeout:9000}).catch(()=>{});
     const im=await p.evaluate(()=>{ const i=document.querySelector('.sheet:last-of-type img.card-img'); return i&&i.complete&&i.naturalWidth; }); if(im!==1080) fail.push("repli appui long : image absente ("+im+")"); }
   if(errs.length) fail.push("erreurs : "+errs.join(" | "));
   console.log(fail.length? "Carte à partager : "+fail.length+" échec(s)\n  "+fail.join("\n  ") : "Carte à partager : PNG 1080 × 1350 pour une recette notée, une sans alcool et une création ; nom, doses (cl et ml), étoiles, « Ma création » ; lien dans la fiche ; image pour appui long en dernier recours.");

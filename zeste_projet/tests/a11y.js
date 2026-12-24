@@ -11,9 +11,9 @@ const AUDIT=()=>{ const out={sansNom:{},petites:{}}; const name=el=>(el.getAttri
     if((zw<43.5||zh<43.5)&&el.tagName!=="INPUT"&&!el.closest(".ing-line,.row")){ const kk=k+" "+Math.round(zw)+"×"+Math.round(zh); out.petites[kk]=(out.petites[kk]||0)+1; } });
   const svgs=[...document.querySelectorAll("svg")].filter(s=>{ const r=s.getBoundingClientRect(); return r.width>=40&&r.top<innerHeight&&!s.closest("[aria-hidden=true],button,[data-a]")&&!s.getAttribute("aria-label")&&s.getAttribute("role")!=="img"&&s.getAttribute("aria-hidden")!=="true"; }).length;
   out.dessinsSansDescription=svgs; return out; };
-const {depart,etats}=require('./etats.js');
+const {depart,etats,pose}=require('./etats.js');
 (async()=>{ const b=await chromium.launch(), p=await b.newPage({viewport:{width:390,height:844}}); let n=0;
   await p.addInitScript(s=>localStorage.setItem("zeste.v1",JSON.stringify(s)),depart);
   await p.goto("file://"+path.resolve(__dirname,"..","dist","zeste.html")); await p.waitForTimeout(2500);
-  for(const [nom,f] of etats){ await p.evaluate(f); await p.waitForTimeout(1200); const r=await p.evaluate(AUDIT); n+=Object.keys(r.sansNom).length+r.dessinsSansDescription+(nom.startsWith("bar")?Object.keys(r.petites).length:0); console.log("== "+nom+" "+JSON.stringify(r)); }
+  for(const [nom,f] of etats){ await p.evaluate(f); await pose(p); const r=await p.evaluate(AUDIT); n+=Object.keys(r.sansNom).length+r.dessinsSansDescription+(nom.startsWith("bar")?Object.keys(r.petites).length:0); console.log("== "+nom+" "+JSON.stringify(r)); }
   console.log(n?`VoiceOver : ${n} problème(s)`:`VoiceOver : ${etats.length} vues sans élément muet`); await b.close(); process.exit(n?1:0); })();

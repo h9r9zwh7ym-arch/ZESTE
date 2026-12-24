@@ -39,9 +39,12 @@ const open=async(b,opt={})=>{ const p=await b.newPage(Object.assign({viewport:{w
   if(await p.evaluate(()=>document.querySelector('.mini-glass').classList.contains('show'))) fail.push("mini-verre visible hors du Labo");
   // 4) inclinaison du verre de la fiche
   await p.evaluate(()=>recSheet('negroni')); await p.waitForTimeout(900);
-  const g=await p.evaluate(()=>{ const r=[...document.querySelectorAll('.sheet .dg')].pop().getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2}; });
-  await p.mouse.move(g.x,g.y); await p.mouse.down(); for(let i=1;i<=8;i++){ await p.mouse.move(g.x+i*14,g.y+2); await p.waitForTimeout(16); } await p.mouse.up(); await p.waitForTimeout(120);
-  if(!await p.evaluate(()=>{ const s=[...document.querySelectorAll('.sheet .dg svg.live')].pop(); return !!s&&s.classList.contains('phys'); })) fail.push("inclinaison dans la fiche : pas d’onde");
+  const g=await p.evaluate(()=>{ const r=[...document.querySelectorAll('.sheet .re-g')].pop().getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2}; });
+  await p.mouse.move(g.x,g.y); await p.mouse.down(); for(let i=1;i<=8;i++){ await p.mouse.move(g.x-i*14,g.y+2); await p.waitForTimeout(16); }
+  // penché : le verre tourne, le liquide tourne d'autant dans l'autre sens autour du milieu de sa surface, donc reste à niveau
+  const I=await p.evaluate(()=>{ const v=[...document.querySelectorAll('.sheet .re-g')].pop(), l=v.querySelector('.tiltfix'); return {v:parseFloat(v.style.rotate), l:l&&parseFloat((l.style.transform.match(/-?[\d.]+/)||[])[0])}; });
+  if(!(Math.abs(I.v)>10&&Math.abs(I.v+I.l)<.01)) fail.push("inclinaison dans la fiche : "+JSON.stringify(I));
+  await p.mouse.up(); await p.waitForTimeout(120); const J=await p.evaluate(()=>{ const v=[...document.querySelectorAll('.sheet .re-g')].pop(); return {droit:!v.style.rotate, onde:v.querySelector('.tiltfix').classList.contains("slosh")&&getComputedStyle(v.querySelector('.liq')).animationName==="slosh"}; }); if(!J.droit||!J.onde) fail.push("verre lâché : "+JSON.stringify(J));
   errs=errs.concat(p._errs); await p.close();
   // 5) mouvement réduit, puis « Liquide vivant » coupé : rien ne bouge
   for(const [n,opt] of [["mouvement réduit",{reducedMotion:"reduce"}],["Liquide vivant coupé",{state:ST.replace('"fx":{"splash":false}','"fx":{"splash":false,"live":false}')}]]){

@@ -26,7 +26,7 @@ let RECS=[], RMAP={};
 function buildRecipes(custom){
   RECS = REC_RAW.map(([id,n,fam,m,g,ice,col,ing,gar,x])=>Object.assign({id,n,fam,m,g,ice,col,gar,
     ing:ing.map(([iid,q,u,r])=>({id:iid,q,u:u||"ml",r:r||""}))},x||{}));
-  (custom||[]).forEach(c=>RECS.push(Object.assign({},c,{mine:1,ing:c.ing.map(i=>Object.assign({},i))})));
+  (custom||[]).forEach(c=>RECS.push(Object.assign({},c,{mine:1,col:/^(#[0-9a-f]{6}|rgba?\([\d., ]+\))$/i.test(c.col||"")?c.col:labBlendCol(c.ing),ing:c.ing.map(i=>Object.assign({},i))}))); // sans couleur (vieille sauvegarde) : celle du mélange
   RMAP={}; RECS.forEach(r=>{RMAP[r.id]=r; r.v=(r.v||[]).slice();});
   RECS.forEach(r=>r.v.forEach(v=>{ if(RMAP[v] && !RMAP[v].v.includes(r.id)) RMAP[v].v.push(r.id); }));
   AVGP=null; MODEL=null; STC={}; MEMO={}; THUMB={}; GFULL={}; RECS.forEach(r=>{ r.v=r.v.filter(v=>RMAP[v]); delete r._sh; delete r._p; delete r._m; delete r._fv; delete r._ik; delete r._bg; delete r._dn; r.base=baseOf(r.ing); });
@@ -358,7 +358,7 @@ function fmtQ(it, mult=1){
   return num(Math.round(q/10*100)/100)+" cl";
 }
 function fmtMl(ml){ return S.settings.unit==="ml"? Math.round(ml)+" ml" : num(Math.round(ml/10*10)/10)+" cl"; }
-function lc(n){ return /^(Suze|Pimm|Picon|Amer Picon|Jägermeister|Malibu|Passoã|Licor|Drambuie|Galliano|Cynar|Baileys|Southern|Tennessee|Campari|Aperol|Fernet|Lillet|Angostura|Peychaud|Bénédictine|Chartreuse|Rivella|Tabasco|Cointreau|Grand Marnier|Appenzeller|Williamine|Prosecco|Champagne|Old Tom)/.test(n)? n : n.charAt(0).toLowerCase()+n.slice(1); }
+function lc(n){ return /^(Suze|Pimm|Picon|Amer Picon|Jägermeister|Malibu|Passoã|Licor|Drambuie|Galliano|Cynar|Baileys|Southern|Tennessee|Campari|Aperol|Fernet|Lillet|Angostura|Peychaud|Bénédictine|Chartreuse|Rivella|Tabasco|Cointreau|Grand Marnier|Appenzeller|Williamine|Prosecco|Champagne|Old Tom|Crodino|Sanbitter|Elmer|IPA)/.test(n)? n : n.charAt(0).toLowerCase()+n.slice(1); }
 function ingList(r){ return r.ing.filter(i=>i.r!=="rinse"&&i.r!=="opt"&&!ING[i.id].basic&&(ING[i.id].abv>0||ING[i.id].cat==="sirop"||ING[i.id].cat==="soft")).slice(0,3).map(i=>shortN(i.id)).join(", "); }
 function shortN(id){ return ING[id].n.replace(/ \(.*\)/,""); }
 

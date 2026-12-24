@@ -3,7 +3,7 @@
 const {chromium}=require('playwright');
 let NREC=0;
 (async()=>{ const b=await chromium.launch(); const out=[];
-for(const prof of ["vide","riche"]){
+await Promise.all(["vide","riche"].map(async prof=>{   // (2.0) les deux profils en même temps
  const p=await b.newPage({viewport:{width:390,height:844}}); const errs=[]; p.on('pageerror',e=>errs.push(e.message)); p.on('console',m=>{ if(m.type()==='error') errs.push('console: '+m.text()); });
  await p.addInitScript(prof=>{ if(prof==="vide"){ localStorage.setItem("zeste.v1",JSON.stringify({v:1,t:1,quizSkip:1,settings:{fx:{splash:false},hintSwipe:1}})); return; }
    const now=Date.now(), H=[]; ["negroni","mojito","daiquiri","gin_tonic","margarita","old_fashioned","aperol_spritz"].forEach((id,k)=>{ for(let j=0;j<3;j++) H.push({id,t:now-(k*5+j)*36e5}); });
@@ -14,10 +14,12 @@ for(const prof of ["vide","riche"]){
  const scan=async where=>{ const t=await p.evaluate(()=>document.body.innerText); const m=t.match(/.{0,30}\b(NaN|undefined|null|\[object [A-Za-z]+\]|Infinity)\b.{0,30}/g); if(m) out.push(prof+" "+where+" : "+[...new Set(m)].slice(0,3).join(" | ")); };
  for(const t of ["today","cocktails","bar","labo","profil"]){ await p.evaluate(t=>switchTab(t),t); await p.waitForTimeout(500); await scan(t); }
  const ids=await p.evaluate(()=>RECS.map(r=>r.id)); NREC=ids.length;
- for(const id of ids){ await p.evaluate(id=>{ closeAll(); recSheet(id); },id); await p.waitForTimeout(60); await scan("fiche "+id); }
+ // (2.0) chaque fiche et son « En savoir plus », à l'écran le temps d'une image ; on lit la feuille du dessus, les onglets derrière ont déjà été lus
+ out.push(...(await p.evaluate(async ids=>{ const bad=[], im=()=>new Promise(r=>requestAnimationFrame(r)), lit=w=>{ const m=SHEETS[SHEETS.length-1].el.innerText.match(/.{0,30}\b(NaN|undefined|null|\[object [A-Za-z]+\]|Infinity)\b.{0,30}/g); if(m) bad.push(w+" : "+[...new Set(m)].slice(0,3).join(" | ")); };
+   for(const id of ids){ closeAll(); recSheet(id); await im(); lit("fiche "+id); recPlus(id); await im(); lit("en savoir plus "+id); } return bad; },ids)).map(x=>prof+" "+x));
  await p.evaluate(()=>closeAll()); await p.waitForTimeout(300);
  // feuilles et écrans secondaires
  for(const f of ["addSheet()","homeSheet()","typeof openSettings==='function'&&openSettings()","typeof bacDetailSheet==='function'&&bacDetailSheet()","ACT.alltro&&ACT.alltro()","typeof openBM==='function'&&openBM('negroni')"]){ try{ await p.evaluate(f=>{ closeAll(); eval(f); },f); await p.waitForTimeout(400); await scan(f); }catch(e){ out.push(prof+" "+f+" : "+e.message.slice(0,80)); } }
  if(errs.length) out.push(prof+" erreurs JS : "+[...new Set(errs)].slice(0,5).join(" | "));
- await p.close(); }
-console.log(out.length? "Textes affichés : "+out.length+" problème(s)\n  "+out.join("\n  ") : "Textes affichés : aucun NaN, undefined ni erreur JS sur les 5 onglets, les "+NREC+" fiches et les feuilles, profil vide et profil riche."); await b.close(); process.exit(out.length?1:0); })();
+ await p.close(); }));
+console.log(out.length? "Textes affichés : "+out.length+" problème(s)\n  "+out.join("\n  ") : "Textes affichés : aucun NaN, undefined ni erreur JS sur les 5 onglets, les "+NREC+" fiches, leur « En savoir plus » et les feuilles, profil vide et profil riche."); await b.close(); process.exit(out.length?1:0); })();
