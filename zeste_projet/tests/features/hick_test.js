@@ -1,5 +1,5 @@
 // 1.37 (loi de Hick, harmonisation) : budgets de choix par écran avec un utilisateur réaliste, listes repliées qui se
-// déplient, jauge du bar en un seul bouton de 44 px, réglages en groupes avec Retour, trophées en résumé, verres jamais
+// déplient, réglette du bar de 44 px (2.0), réglages en groupes avec Retour, trophées en résumé, verres jamais
 // vides (identifiants SVG uniques), carrousels aimantés sur la marge, plus aucun texte sous 12 px.
 const {chromium}=require('playwright'); const path=require('path');
 (async()=>{ const b=await chromium.launch(); const fail=[]; const errs=[];
@@ -15,7 +15,7 @@ const {chromium}=require('playwright'); const path=require('path');
   const top='.sheet:last-of-type .sheet-body';
   const budget=async(n,sel,max)=>{ const c=await choices(sel); if(c<0||c>max) fail.push(`${n} : ${c} choix (budget ${max})`); return c; };
   const res={};
-  for(const t of ["today","bar","labo","profil"]){ await p.evaluate(t=>switchTab(t),t); await p.waitForTimeout(900); res[t]=await budget(t,'#v-'+t,{today:36,bar:45,labo:58,profil:32}[t]+(t==="today"&&await p.evaluate(()=>typeof quarterCard==="function"&&!!quarterCard())?1:0)); } // (1.74) carte « Tes 3 mois » : +1 choix, 10 jours par trimestre
+  for(const t of ["today","bar","labo","profil"]){ await p.evaluate(t=>switchTab(t),t); await p.waitForTimeout(900); res[t]=await budget(t,'#v-'+t,{today:36,bar:24,labo:58,profil:32}[t]+(t==="today"&&await p.evaluate(()=>typeof quarterCard==="function"&&!!quarterCard())?1:0)); } // (1.74) carte « Tes 3 mois » : +1 choix, 10 jours par trimestre
   // (1.43) accueil 32 → 36 : depuis que l'eau gazeuse est un basique (1.42), le carrousel « Sans alcool » (4 cartes + « Tout voir »)
   // apparaît pour ce profil l'après-midi ; à la même heure, la 1.41 comptait 30 choix et la 1.43 en compte 35.
   // Profil : trophées en résumé (6 au plus) puis la collection complète en feuille ; listes de 3 qui se déplient
@@ -25,13 +25,13 @@ const {chromium}=require('playwright'); const path=require('path');
   await p.click('#v-profil [data-a="alltro"]'); await p.waitForTimeout(700);
   const all=await p.evaluate(()=>document.querySelectorAll('.sheet .trophies .trophy').length); if(all<20) fail.push('« Tous les trophées » : '+all+' trophées');
   await p.evaluate(()=>closeAll()); await p.waitForTimeout(500);
-  // Bar : la jauge est un seul bouton d'au moins 44 × 44, le niveau se choisit en grand et s'applique
-  await p.evaluate(()=>switchTab("bar")); await p.waitForTimeout(700);
-  const g=await p.evaluate(()=>{ const e=document.querySelector('#v-bar .lvl.one'), r=e.getBoundingClientRect(); return {w:r.width,h:r.height,old:document.querySelectorAll('#v-bar .lvl button').length,id:e.dataset.id}; });
-  if(g.w<44||g.h<44) fail.push(`bar : jauge de ${g.w}×${g.h} px`); if(g.old) fail.push('bar : petits boutons de niveau encore présents');
-  await p.click('#v-bar .lvl.one'); await p.waitForTimeout(600); await p.click('.sheet [data-a="lvlset"][data-l="1"]'); await p.waitForTimeout(600);
-  const lv=await p.evaluate(id=>[S.stock[id],(document.querySelector(`#sr-${id} .lvl.one .lvl-txt`)||{}).textContent===LVLN[1]?1:0,SHEETS.length],g.id);
-  if(lv[0]!==1||lv[1]!==1||lv[2]!==0) fail.push('bar : choix du niveau non appliqué '+JSON.stringify(lv));
+  // Bar (2.0) : la réglette du niveau est assez grande pour le doigt et s'applique tout de suite, sans feuille en plus
+  await p.evaluate(()=>switchTab("bar")); await p.waitForTimeout(700); await p.click('#v-bar .fb-b[data-id="gin"]'); await p.waitForTimeout(500);
+  const g=await p.evaluate(()=>{ const r=document.querySelector('#v-bar .fb-l').getBoundingClientRect(); return {w:r.width,h:r.height}; });
+  if(g.w<150||g.h<44) fail.push(`bar : réglette de ${g.w}×${g.h} px`);
+  await p.fill('#v-bar .fb-l input','180'); await p.waitForTimeout(400);
+  const lv=await p.evaluate(()=>[S.stock.gin,caveOf("gin")[0].q,SHEETS.length]); if(lv.join()!=="1,180,0") fail.push('bar : niveau non appliqué '+JSON.stringify(lv));
+  res.panneau=await budget('bar, panneau ouvert','#v-bar .fb-co',14); await p.evaluate(()=>fbClear()); await p.waitForTimeout(400);
   // Fiche ingrédient : 5 recettes puis « Voir les N autres »
   await p.evaluate(()=>ingSheet("gin")); await p.waitForTimeout(700);
   // (1.71) on compte le groupe « Utilisé dans » seulement : « À une bouteille près » (3 lignes au plus) est une autre section
@@ -65,5 +65,5 @@ const {chromium}=require('playwright'); const path=require('path');
   const tiny=await p.evaluate(()=>{ let n=[]; for(const t of ["today","bar","labo","profil"]){ switchTab(t); document.querySelectorAll('#v-'+t+' *').forEach(e=>{ if(!e.getClientRects().length) return; if(![...e.childNodes].some(x=>x.nodeType===3&&x.data.trim())) return; const f=parseFloat(getComputedStyle(e).fontSize); if(f<12&&!e.closest('svg:not(.radar)')) n.push(t+":"+e.className+":"+f); }); } switchTab("today"); document.querySelectorAll(".tabbar span").forEach(e=>{ const f=parseFloat(getComputedStyle(e).fontSize); if(f<12) n.push("onglets:"+e.textContent+":"+f); }); return n.slice(0,4); });
   if(tiny.length) fail.push('texte sous 12 px : '+tiny.join(", "));
   if(errs.length) fail.push('erreurs JS : '+errs.join(' | '));
-  console.log(fail.length?'ÉCHEC loi de Hick : '+fail.join(' ; '):`Loi de Hick : accueil ${res.today}, bar ${res.bar}, labo ${res.labo}, profil ${res.profil}, réglages ${res.reglages} choix ; listes repliées qui se déplient, jauge de 44 px, réglages en groupes avec Retour, verres jamais vides, carrousels sur la marge.`);
+  console.log(fail.length?'ÉCHEC loi de Hick : '+fail.join(' ; '):`Loi de Hick : accueil ${res.today}, bar ${res.bar} (panneau ${res.panneau}), labo ${res.labo}, profil ${res.profil}, réglages ${res.reglages} choix ; listes repliées qui se déplient, réglette du bar de 44 px, réglages en groupes avec Retour, verres jamais vides, carrousels sur la marge.`);
   await b.close(); process.exit(fail.length?1:0); })();

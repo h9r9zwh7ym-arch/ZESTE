@@ -1,5 +1,5 @@
 // 1.39 (hiérarchie visuelle) : trois niveaux par écran. Profil : peu de sections, l'historique dans « Ton carnet », récaps en lignes ;
-// Bar : catégories en en-têtes de liste ; Labo : ingrédients d'abord, réglages du service en sous-titres, classiques sous le verre vide.
+// Bar (2.0) : un titre, sans sections ; Labo : ingrédients d'abord, réglages du service en sous-titres, classiques sous le verre vide.
 const {chromium}=require('playwright'); const path=require('path');
 (async()=>{ const b=await chromium.launch(); const fail=[]; const errs=[];
   const p=await b.newPage({viewport:{width:390,height:844}}); p.on('pageerror',e=>errs.push(e.message));
@@ -18,9 +18,10 @@ const {chromium}=require('playwright'); const path=require('path');
   await q(()=>{ carnetSheet("hist"); }); await p.waitForTimeout(400);
   if(await q(()=>document.querySelectorAll('.sheet .row.tap').length)<10) fail.push('carnet : historique incomplet'); await q(()=>closeAll()); await p.waitForTimeout(300);
   await q(()=>switchTab("bar")); await p.waitForTimeout(600);
-  const bar=await q(()=>{ const v=document.querySelector('#v-bar'); return {h2:[...v.querySelectorAll('h2.sh')].map(h=>h.textContent.trim()), cats:v.querySelectorAll('.cat-h').length, basicsRow:!!v.querySelector('.bar-more [data-a="basics"]')}; });
-  if(bar.h2.some(t=>/Spiritueux|Liqueurs|Additionnel/.test(t))||bar.cats<3||!bar.basicsRow) fail.push('bar : '+JSON.stringify(bar));
-  await p.click('#v-bar [data-a="gofaisables"]'); await p.waitForTimeout(600);
+  // (2.0) bar : un seul titre, pas de sections ; les bouteilles se suivent par famille, les softs à la fin
+  const bar=await q(()=>{ const v=document.querySelector('#v-bar'), c=[...v.querySelectorAll('.fb-b[data-a="fbsel"]')].map(b=>ING[b.dataset.id].cat); return {h1:v.querySelectorAll('h1').length, h2:v.querySelectorAll('h2').length, groupes:c.filter((x,i)=>x!==c[i-1]).length, cats:new Set(c).size, fin:c[c.length-1]}; });
+  if(bar.h1!==1||bar.h2||bar.groupes!==bar.cats||bar.cats<3||bar.fin!=="soft") fail.push('bar : '+JSON.stringify(bar));
+  await q(()=>switchTab("cocktails")); await p.waitForTimeout(600); await p.click('#v-cocktails [data-a="cmain"][data-v="ok"]'); await p.waitForTimeout(600);
   if(await q(()=>TAB!=="cocktails"||CF.main!=="ok")) fail.push('« cocktails faisables » ne mène pas à la liste');
   await q(()=>{ S.mix={m:"shake",items:[]}; LT="compose"; switchTab("labo"); dirty.labo=1; renderView("labo"); }); await p.waitForTimeout(600);
   const lab=await q(()=>{ const v=document.querySelector('#v-labo'), h=v.innerHTML; return {nums:v.querySelectorAll('.lab-n').length, classics:h.indexOf("lab-classics")>-1&&h.indexOf("lab-classics")<h.indexOf("Les ingrédients"), order:h.indexOf("Les ingrédients")<h.indexOf("Le service"), subs:[...v.querySelectorAll('.lab-sub')].map(e=>e.childNodes[0].textContent.trim())}; });
@@ -30,5 +31,5 @@ const {chromium}=require('playwright'); const path=require('path');
   await q(()=>switchTab("today")); await p.waitForTimeout(500);
   if(await q(()=>{ const d=document.querySelector('#v-today .dishes'); return d&&d.getBoundingClientRect().height>130; })) fail.push('accueil : accords mets sur plus d’une rangée');
   if(errs.length) fail.push('erreurs JS : '+errs.join(' | '));
-  console.log(fail.length?'ÉCHEC hiérarchie : '+fail.join(' ; '):`Hiérarchie : profil en ${pr.h2.length} sections (${pr.H} px), carnet et récaps en lignes ; bar en en-têtes de liste ; labo ingrédients d’abord, service en sous-réglages ; accords mets sur une rangée.`);
+  console.log(fail.length?'ÉCHEC hiérarchie : '+fail.join(' ; '):`Hiérarchie : profil en ${pr.h2.length} sections (${pr.H} px), carnet et récaps en lignes ; bar en un titre, bouteilles rangées par famille ; labo ingrédients d’abord, service en sous-réglages ; accords mets sur une rangée.`);
   await b.close(); process.exit(fail.length?1:0); })();

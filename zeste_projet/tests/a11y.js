@@ -11,9 +11,9 @@ const AUDIT=()=>{ const out={sansNom:{},petites:{}}; const name=el=>(el.getAttri
     if((zw<43.5||zh<43.5)&&el.tagName!=="INPUT"&&!el.closest(".ing-line,.row")){ const kk=k+" "+Math.round(zw)+"×"+Math.round(zh); out.petites[kk]=(out.petites[kk]||0)+1; } });
   const svgs=[...document.querySelectorAll("svg")].filter(s=>{ const r=s.getBoundingClientRect(); return r.width>=40&&r.top<innerHeight&&!s.closest("[aria-hidden=true],button,[data-a]")&&!s.getAttribute("aria-label")&&s.getAttribute("role")!=="img"&&s.getAttribute("aria-hidden")!=="true"; }).length;
   out.dessinsSansDescription=svgs; return out; };
-(async()=>{ const b=await chromium.launch(), p=await b.newPage({viewport:{width:390,height:844}});
-  await p.addInitScript(()=>{ localStorage.setItem("zeste.v1",JSON.stringify({v:1,t:1,quizSkip:1,settings:{unit:"cl",fx:{splash:false}},stock:{gin:4,campari:3,vermouth_rouge:2,bourbon:3,tonic:1},ratings:{negroni:5,mojito:2,daiquiri:4}})); });
+const {depart,etats}=require('./etats.js');
+(async()=>{ const b=await chromium.launch(), p=await b.newPage({viewport:{width:390,height:844}}); let n=0;
+  await p.addInitScript(s=>localStorage.setItem("zeste.v1",JSON.stringify(s)),depart);
   await p.goto("file://"+path.resolve(__dirname,"..","dist","zeste.html")); await p.waitForTimeout(2500);
-  for(const t of ["today","cocktails","bar","labo","profil","fiche"]){ if(t==="fiche") await p.evaluate(()=>recSheet("negroni")); else await p.evaluate(t=>switchTab(t),t); await p.waitForTimeout(1500);
-    console.log("== "+t+" "+JSON.stringify(await p.evaluate(AUDIT))); }
-  await b.close(); })();
+  for(const [nom,f] of etats){ await p.evaluate(f); await p.waitForTimeout(1200); const r=await p.evaluate(AUDIT); n+=Object.keys(r.sansNom).length+r.dessinsSansDescription+(nom.startsWith("bar")?Object.keys(r.petites).length:0); console.log("== "+nom+" "+JSON.stringify(r)); }
+  console.log(n?`VoiceOver : ${n} problème(s)`:`VoiceOver : ${etats.length} vues sans élément muet`); await b.close(); process.exit(n?1:0); })();

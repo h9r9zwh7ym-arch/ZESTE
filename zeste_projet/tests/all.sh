@@ -18,8 +18,8 @@ echo "— recettes";     O=$(node tests/recaudit.js) || { echo "$O"; echo "Éche
 echo "— prédiction";   node tests/m3.js | tail -3; node tests/m5.js | tail -1; SEED=1 node tests/m6.js
 echo "— score du Labo"; for G in 1 2; do O=$(SEED=$G node tests/m9.js) || { echo "$O"; echo "Échec : m9 (graine $G)"; exit 1; }; echo "$O" | tail -1; done; O=$(SEED=1 node tests/m10.js) || { echo "$O"; echo "Échec : m10 (conseils du Labo)"; exit 1; }; echo "$O" | tail -1
 echo "— Chromium";     node tests/smoke.js | tail -2
-echo "— contraste";    node tests/contrast.js | grep -c "0 problème" | sed 's/$/ vues sans problème de contraste sur 12/'
-echo "— VoiceOver";    node tests/a11y.js | grep -c '"sansNom":{}' | sed 's/$/ vues sans élément muet sur 6/'
+echo "— contraste";    O=$(node tests/contrast.js) || { echo "$O"; echo "Échec : tests/contrast.js"; exit 1; }; echo "$O" | tail -1
+echo "— VoiceOver";    O=$(node tests/a11y.js) || { echo "$O"; echo "Échec : tests/a11y.js"; exit 1; }; echo "$O" | tail -1
 if command -v WebKitWebDriver >/dev/null 2>&1; then echo "— WebKit"; node tests/webkit.js | tail -1; else echo "— WebKit : non installé, test sauté"; fi
 echo "— fonctionnalités"; for t in tests/features/*.js; do O=$(node "$t" 2>&1) || { echo "$O"; echo "Échec : $t"; exit 1; }; echo "$O" | head -1; done
 echo "— fuzz";         F=$($PY tests/fuzz.py | tr -d '\n '); echo "$F"

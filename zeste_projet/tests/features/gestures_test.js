@@ -1,5 +1,5 @@
-// 1.78 : gestes et « Annuler ». Glisser sur le niveau d'une bouteille le change (sans ouvrir la feuille, sans « Finie ») ;
-// un simple toucher ouvre toujours la feuille des niveaux. Appui long sur un cocktail : aperçu, sans ouvrir la fiche ;
+// 1.78 : gestes et « Annuler ». (2.0) Glisser sur la réglette du niveau le change du même déplacement ;
+// un simple toucher ne change rien. Appui long sur un cocktail : aperçu, sans ouvrir la fiche ;
 // « Voir la recette » ouvre la fiche. « Annuler » remet : une note retirée, un ingrédient du Labo, une création, une
 // préparation, une boisson de l'alcoolémie.
 const {chromium}=require('playwright'); const path=require('path');
@@ -10,15 +10,15 @@ const APP='file://'+path.join(__dirname,'../../dist/zeste.html');
     mix:{items:[{id:"gin",q:30},{id:"campari",q:30}],m:"stir",t:"sec",gar:[]},custom:[{id:"c_7000",n:"Essai",fam:"sour",m:"shake",g:"coupe",ing:[{id:"gin",q:50},{id:"citron",q:25},{id:"sirop_sucre",q:15}]}],
     preps:[],drinks:[{id:"d1",t:Date.now()-36e5,ml:330,abv:5}]})); });
   await p.goto(APP); await p.waitForTimeout(2200);
-  // 1) niveau au glissé : gin Pleine → ½ (−2 crans de 30 px)
-  await p.evaluate(()=>switchTab('bar')); await p.waitForTimeout(800);
-  const g=await p.evaluate(()=>{ const r=document.querySelector('#v-bar .lvl.one[data-id="gin"]').getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2}; });
-  await p.mouse.move(g.x,g.y); await p.mouse.down(); for(let i=1;i<=10;i++){ await p.mouse.move(g.x-i*6.5,g.y+1); await p.waitForTimeout(16); } await p.mouse.up(); await p.waitForTimeout(500);
-  let R=await p.evaluate(()=>({v:S.stock.gin, sheets:SHEETS.length, finie:!!document.querySelector('#sr-gin.sw')}));
-  if(R.v!==2||R.sheets||R.finie) fail.push("glissé sur le niveau : "+JSON.stringify(R));
-  await p.click('#v-bar .lvl.one[data-id="campari"]'); await p.waitForTimeout(600);
-  if(!await p.evaluate(()=>SHEETS.length===1&&!!document.querySelector('.sheet [data-a="lvlset"]'))) fail.push("un toucher sur le niveau n’ouvre plus la feuille");
-  await p.evaluate(()=>closeAll()); await p.waitForTimeout(400);
+  // 1) (2.0) niveau au glissé sur la réglette du panneau : le déplacement compte, pas l'endroit touché ; un simple toucher ne change rien
+  await p.evaluate(()=>switchTab('bar')); await p.waitForTimeout(800); await p.click('#v-bar .fb-b[data-id="gin"]'); await p.waitForTimeout(600);
+  const g=await p.evaluate(()=>{ const r=document.querySelector('#v-bar .fb-l').getBoundingClientRect(); return {x:r.left+r.width*.7,y:r.top+r.height/2,w:r.width,q:caveOf("gin")[0].q}; });
+  await p.mouse.move(g.x,g.y); await p.mouse.down(); for(let i=1;i<=10;i++){ await p.mouse.move(g.x-i*g.w/20,g.y+1); await p.waitForTimeout(16); } await p.mouse.up(); await p.waitForTimeout(500);
+  let R=await p.evaluate(()=>({q:caveOf("gin")[0].q, v:S.stock.gin, sheets:SHEETS.length}));
+  if(g.q!==700||R.q!==350||R.v!==2||R.sheets) fail.push("glissé sur le niveau : "+g.q+" → "+JSON.stringify(R));
+  await p.mouse.click(g.x,g.y); await p.waitForTimeout(400);
+  R=await p.evaluate(()=>({q:caveOf("gin")[0].q, sheets:SHEETS.length})); if(R.q!==350||R.sheets) fail.push("un simple toucher change le niveau : "+JSON.stringify(R));
+  await p.evaluate(()=>fbClear()); await p.waitForTimeout(400);
   // 2) appui long sur une ligne de cocktail (faisables)
   await p.evaluate(()=>{ CF.main="";CF.x=[];CF.q=""; switchTab('cocktails'); }); await p.waitForTimeout(800);
   const t=await p.evaluate(()=>{ const e=document.querySelector('#v-cocktails [data-a="rec"][data-id="negroni"]')||document.querySelector('#v-cocktails [data-a="rec"]'); e.scrollIntoView({block:'center'}); const r=e.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2,id:e.dataset.id}; });
@@ -39,5 +39,5 @@ const APP='file://'+path.join(__dirname,'../../dist/zeste.html');
   await undo("préparation",()=>ACT.delprep({pid:"p1"}),()=>S.preps.length===1);
   await undo("boisson",()=>ACT.bacrm({id:"d1"}),()=>(S.drinks||[]).some(d=>d.id==="d1"));
   if(errs.length) fail.push("erreurs : "+errs.join(" | "));
-  console.log(fail.length? "Gestes : "+fail.length+" échec(s)\n  "+fail.join("\n  ") : "Gestes : niveau au glissé (sans feuille ni « Finie »), toucher qui ouvre toujours la feuille, aperçu à l’appui long puis fiche, « Annuler » pour la note, l’ingrédient du Labo, la création, la préparation et la boisson.");
+  console.log(fail.length? "Gestes : "+fail.length+" échec(s)\n  "+fail.join("\n  ") : "Gestes : niveau au glissé, simple toucher sans effet, aperçu à l’appui long puis fiche, « Annuler » pour la note, l’ingrédient du Labo, la création, la préparation et la boisson.");
   await b.close(); process.exit(fail.length?1:0); })();

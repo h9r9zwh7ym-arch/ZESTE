@@ -1,6 +1,6 @@
-// 1.71 : « Mon bar » — ligne « À finir » (prosecco ouvert depuis 2 jours, vermouth en fin de vie ; pas pour un vermouth
-// ouvert d'hier), carte « Le meilleur achat » = 1er de bottleRecs, « N cocktails » exact sous chaque bouteille,
-// date d'ouverture enregistrée pour un vermouth entamé, fiche bouteille enrichie, feuille « À finir » sans doublon.
+// 1.71, revu en 2.0 — « Mon bar » dit vrai : pastille des bouteilles à finir (prosecco ouvert depuis 2 jours, vermouth en fin de vie ;
+// pas pour un vermouth ouvert d'hier), cocktails de chaque bouteille au complet et sans doublon, meilleur achat en tête des idées,
+// date d'ouverture enregistrée pour un vermouth entamé, fiche bouteille enrichie.
 const {chromium}=require('playwright'); const path=require('path');
 const APP='file://'+path.join(__dirname,'../../dist/zeste.html');
 (async()=>{ const b=await chromium.launch(); const fail=[]; const errs=[];
@@ -10,30 +10,28 @@ const APP='file://'+path.join(__dirname,'../../dist/zeste.html');
     opened:{prosecco:n-2*D,vermouth_rouge:n-25*D,vermouth_dry:n-1*D}})); });
   await p.goto(APP); await p.waitForTimeout(2200);
   await p.evaluate(()=>switchTab('bar')); await p.waitForTimeout(900);
-  const R=await p.evaluate(()=>{ const T=e=>e&&e.textContent.replace(/[\u00a0\u202f]/g," "); const fin=document.querySelector('#v-bar .fin-line'), card=document.querySelector('#v-bar .buy-card'), br=bottleRecs()[0];
-    const counts={}; RECS.forEach(r=>{ if(!status(r).ok) return; new Set(r.ing.filter(i=>i.r!=="opt"&&i.r!=="rinse").map(i=>i.id)).forEach(id=>counts[id]=(counts[id]||0)+1); });
-    const rows=[...document.querySelectorAll('#v-bar .bar-row')].map(r=>{ const id=r.id.slice(3), s=r.querySelector('.bar-n'); return [id,s?T(s):""]; });
-    return {fin:T(fin), toF:toFinish().map(x=>x[0]), card:T(card), brN:br&&shortN(br.id), brC:br&&br.rs.length,
-      bad:rows.filter(([id,t])=>{ const n=counts[id]||0, m=t.match(/^(\d+) cocktails?/); return n?!(m&&+m[1]===n):!!m; }).map(x=>x.join(":")), nrows:rows.length,
-      foldBuy:!!document.querySelector('#v-bar details.bar-more [data-a="buysheet"]'), vdry:(rows.find(r=>r[0]==="vermouth_dry")||[])[1]}; });
-  if(!R.fin||!/À finir : Prosecco, encore 1 jour \(\+1\)/.test(R.fin)) fail.push("ligne « À finir » : "+R.fin);
+  // (2.0) les bouteilles à finir portent leur nombre de jours ; toucher une bouteille liste exactement les cocktails faisables avec, un par fiche
+  const R=await p.evaluate(()=>{ const T=e=>e&&e.textContent.replace(/\s+/g," ").trim(), B=[...document.querySelectorAll('#v-bar .fb-b[data-a="fbsel"]')], ids=B.map(b=>b.dataset.id), bad=[];
+    const j=B.filter(b=>b.querySelector('.fb-j')).map(b=>b.dataset.id+" "+T(b.querySelector('.fb-j')));
+    ids.forEach(id=>{ FB.sel=[]; fbSel(id); const vu=[...document.querySelectorAll('#v-bar .fb-co .fb-v[data-a="rec"]:not(.loin)')].map(v=>v.dataset.id), av=RECS.filter(r=>status(r).ok&&r.ing.some(i=>i.id===id&&i.r!=="opt")), n=new Set(av.map(r=>ficheDe(r.id))).size;
+      if(vu.length!==n||new Set(vu.map(ficheDe)).size!==n||!vu.every(x=>av.some(r=>r.id===x))) bad.push(id+" "+vu.length+"/"+n); });
+    const ide=[...document.querySelectorAll('#v-bar .fb-b[data-a="fbidee"]')].map(b=>[b.dataset.id,+T(b.querySelector('.fb-plus')).slice(1)]), max=Math.max(...bottleRecs().map(b=>fbGagne(b.id).length)); fbClear();
+    return {j, toF:toFinish().map(x=>x[0]), bad, n:ids.length, ide, max}; });
+  if(R.j.sort().join()!=="prosecco 1 j,vermouth_rouge 5 j") fail.push("pastilles « à finir » : "+R.j.join());
   if(R.toF.join()!=="prosecco,vermouth_rouge") fail.push("bouteilles à finir : "+R.toF.join());
-  if(/encore/.test(R.vdry||"")) fail.push("vermouth dry ouvert d’hier signalé à finir");
-  if(!R.card||!R.card.includes(R.brN+" : +"+R.brC+" cocktail")) fail.push("carte meilleur achat ≠ bottleRecs : "+R.card+" / "+R.brN+" +"+R.brC);
-  if(R.foldBuy) fail.push("« Achats malins » encore dans le repli");
-  if(R.bad.length||!R.nrows) fail.push("comptes faux : "+R.bad.join(", "));
+  if(R.bad.length||R.n<9) fail.push("cocktails par bouteille faux : "+R.bad.join(", "));
+  if(!R.ide.length||R.ide[0][1]!==R.max) fail.push("meilleur achat : "+JSON.stringify(R.ide)+", le mieux est +"+R.max);
   // date d'ouverture : lillet plein → ¾
   await p.evaluate(()=>ACT.setlvl({id:"lillet",l:"3"})); await p.waitForTimeout(300);
   const op=await p.evaluate(()=>{ const t=(S.opened||{}).lillet; return t&&Date.now()-t<6e4; }); if(!op) fail.push("ouverture du Lillet non enregistrée");
   await p.evaluate(()=>ACT.refill({id:"lillet"})); await p.waitForTimeout(300);
   if(await p.evaluate(()=>!!(S.opened||{}).lillet)) fail.push("Lillet rachetée : date d’ouverture non effacée");
-  // feuille « À finir »
-  await p.evaluate(()=>switchTab('bar')); await p.waitForTimeout(500);
-  await p.click('#v-bar .fin-line'); await p.waitForTimeout(700);
-  const F=await p.evaluate(()=>{ const s=[...document.querySelectorAll('.sheet')].pop(); const ids=[...s.querySelectorAll('[data-a="rec"]')].map(e=>e.dataset.id); return {ids, hs:[...s.querySelectorAll('.gh')].map(h=>h.textContent.replace(/[\u00a0\u202f]/g," ")), ok:ids.every(id=>status(RMAP[id]).ok)}; });
-  if(F.hs.length!==2||!/Prosecco · encore 1 jour/.test(F.hs[0])) fail.push("feuille À finir : "+F.hs.join(" | "));
-  if(new Set(F.ids).size!==F.ids.length||!F.ok||!F.ids.length) fail.push("feuille À finir : cocktails "+F.ids.join());
-  await p.evaluate(()=>closeAll()); await p.waitForTimeout(400);
+  // panneau d'une bouteille à finir : le délai, et des cocktails faisables sans doublon
+  await p.evaluate(()=>{ switchTab('bar'); fbSel("prosecco"); }); await p.waitForTimeout(700);
+  const F=await p.evaluate(()=>{ const c=document.querySelector('#v-bar .fb-co'), ids=[...c.querySelectorAll('[data-a="rec"]')].map(e=>e.dataset.id); return {ids, t:c.querySelector('.fb-fin')&&c.querySelector('.fb-fin').textContent, ok:ids.every(id=>status(RMAP[id]).ok)}; });
+  if(!/À finir d’ici demain/.test(F.t||"")) fail.push("panneau du prosecco : "+F.t);
+  if(new Set(F.ids).size!==F.ids.length||!F.ok||!F.ids.length) fail.push("panneau du prosecco : cocktails "+F.ids.join());
+  await p.evaluate(()=>fbClear()); await p.waitForTimeout(400);
   // fiche bouteille
   await p.evaluate(()=>ingSheet('campari')); await p.waitForTimeout(700);
   const I=await p.evaluate(()=>{ const s=[...document.querySelectorAll('.sheet')].pop(), st0=s.querySelector('.ing-stats'), st=st0&&{textContent:st0.textContent.replace(/[\u00a0\u202f]/g," ")}; const ok=RECS.filter(r=>status(r).ok&&r.ing.some(i=>i.id==="campari"&&i.r!=="opt")).length;
@@ -45,5 +43,5 @@ const APP='file://'+path.join(__dirname,'../../dist/zeste.html');
   await p.evaluate(()=>ingSheet('vermouth_rouge')); await p.waitForTimeout(600);
   if(!await p.evaluate(()=>/Ouverte : encore 5 jours \(se garde 30 jours/.test([...document.querySelectorAll('.sheet')].pop().textContent.replace(/[\u00a0\u202f]/g," ")))) fail.push("fiche vermouth : durée d’ouverture absente");
   if(errs.length) fail.push("erreurs : "+errs.join(" | "));
-  console.log(fail.length? "Mon bar : "+fail.length+" échec(s)\n  "+fail.join("\n  ") : "Mon bar : « À finir » (bulles tout de suite, vermouth en fin de vie), meilleur achat = bottleRecs, compte de cocktails exact par bouteille, date d’ouverture suivie, fiche enrichie, feuille sans doublon.");
+  console.log(fail.length? "Mon bar : "+fail.length+" échec(s)\n  "+fail.join("\n  ") : "Mon bar : pastilles « à finir » (bulles tout de suite, vermouth en fin de vie), cocktails de chaque bouteille exacts et sans doublon, meilleur achat en tête, date d’ouverture suivie, fiche enrichie.");
   await b.close(); process.exit(fail.length?1:0); })();

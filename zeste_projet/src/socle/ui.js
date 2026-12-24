@@ -458,7 +458,7 @@ function ingSheet(id){
   openSheet(()=>{ const i=ING[id], v=S.stock[id], hv=has(id); const uses=RECS.filter(r=>r.ing.some(x=>x.id===id));
     const unlock=RECS.filter(r=>{ const s=status(r); return s.miss.length===1&&s.miss[0]===id; }).sort((a,b)=>predict(b)-predict(a));
     let b=`<div style="text-align:center;padding:0 20px"><div style="height:110px;display:grid;place-items:center">${tracked(id)?bottleSVG(id,v==null?4:v).replace("<svg","<svg style='height:110px;width:auto'"):`<div class="badge" style="font-size:calc(14rem / 17);height:30px;padding:0 var(--z-s2)">${CATS[i.cat].n}</div>`}</div><h1 style="font-family:var(--serif);font-size:calc(28rem / 17);margin:var(--z-s1) 0 4px">${esc(i.n)}</h1><div class="muted" style="font-size:calc(15rem / 17)">${CATS[i.cat].n}${i.abv?", "+num(i.abv)+" %":""}${i.basic?", toujours disponible":""}</div></div>`;
-    if(i.basic) b+=`<div class="card" style="margin-top:18px;font-size:calc(15rem / 17)">Contenu additionnel : il est considéré comme toujours disponible. Tu peux changer ça dans les réglages du profil.<div class="sp8"></div><button class="btn small sec" data-a="basics">Gérer les basiques</button></div>`;
+    if(i.basic) b+=`<div class="card" style="margin-top:18px;font-size:calc(15rem / 17)">Zeste le compte comme toujours chez toi. Tu peux changer ça ici, ou dans Paramètres.<div class="sp8"></div><button class="btn small sec" data-a="basics">Gérer les basiques</button></div>`;
     if(!i.basic){
       if(tracked(id)){ b+=`<div class="gh">Niveau dans ton bar</div><div class="card"><div class="lvl-big">${[0,1,2,3,4].map(l=>`<button class="${v===l?"on":""}" data-a="setlvl" data-id="${id}" data-l="${l}">${bottleSVG(id,l)}${LVLN[l]}</button>`).join("")}</div></div>`;
         if(v===undefined) b+=`<div class="gf">Pas encore dans ton bar : choisis un niveau pour l’ajouter.</div>`; }
@@ -490,7 +490,7 @@ function addSheet(){
   const sh=openSheet(()=>({title:"Ajouter au bar",body:`<label class="search">${IC.search}<input id="aq" type="search" enterkeyhint="search" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Rechercher un ingrédient" value="${esc(qq)}" autocomplete="off"></label><div id="aq-res">${results()}</div>`,right:`<button class="link" data-a="closesheet" style="font-weight:600">OK</button>`,after:el=>{ const inp=el.querySelector("#aq"); inp.oninput=()=>{ qq=inp.value; const res=el.querySelector("#aq-res"); if(res){ res.innerHTML=results(); animateSegs(res); } }; }}));
 }
 function basicsSheet(){
-  openSheet(()=>({title:"Contenu additionnel",body:`<p class="body" style="margin-bottom:var(--z-s2)">Ces ingrédients sont considérés comme toujours disponibles. Désactive ceux que tu n’as jamais sous la main.</p><div class="group">${BASICS.filter(id=>ING[id]&&!ING[id].al).map(id=>`<div class="row"><div class="grow"><div class="t">${esc(ING[id].n)}</div></div><button class="switch ${has(id)?"on":""}" data-a="nobasic" data-id="${id}" aria-label="${esc(ING[id].n)}"></button></div>`).join("")}</div>`}));
+  openSheet(()=>({title:"Toujours chez toi",body:`<p class="body" style="margin-bottom:var(--z-s2)">Zeste compte ces ingrédients sans te les demander. Coupe ceux que tu n’as jamais sous la main.</p><div class="group">${BASICS.filter(id=>ING[id]&&!ING[id].al).map(id=>`<div class="row"><div class="grow"><div class="t">${esc(ING[id].n)}</div></div><button class="switch ${has(id)?"on":""}" data-a="nobasic" data-id="${id}" aria-label="${esc(ING[id].n)}"></button></div>`).join("")}</div>`}));
 }
 let PS="spirit";
 function pickIngSheet(cb){

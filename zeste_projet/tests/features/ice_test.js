@@ -1,7 +1,7 @@
 // 1.41 (glace du labo, bar lisible) : la glace se choisit juste sous le verre et y tombe ; en verre automatique,
 // des glaçons ne restent jamais dans une coupe et un versement n'est plus refusé tant qu'un verre du style peut tout
-// contenir ; aucun message « ça déborde » ne reste affiché quand ce n'est plus vrai ; le bar : une ligne par bouteille,
-// plus de bascule Liste/Étagère dans la page (bouton en haut à droite).
+// contenir ; aucun message « ça déborde » ne reste affiché quand ce n'est plus vrai ; le bar (2.0) : une place
+// par alcool, sans bascule Liste/Étagère.
 const {chromium}=require('playwright'); const path=require('path');
 (async()=>{ const b=await chromium.launch(); const fail=[]; const errs=[];
   const p=await b.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true}); p.on('pageerror',e=>errs.push(e.message));
@@ -25,10 +25,10 @@ const {chromium}=require('playwright'); const path=require('path');
   await q(()=>ACT.mixice({v:"none"})); await p.waitForTimeout(200);
   const stale=await q(()=>({fits:labFits(S.mix.items), shown:document.getElementById('toast').classList.contains('show')&&/déborde/.test(document.getElementById('toast').textContent)}));
   if(stale.fits&&stale.shown) fail.push('message « ça déborde » resté affiché');
-  // bar : une ligne par bouteille, une seule vue (1.42 : plus d'étagère)
+  // bar (2.0) : une place par alcool, nommée, une seule vue
   await p.tap('.tabbar button[data-t="bar"]'); await p.waitForTimeout(900);
-  const bar=await q(()=>{ const v=document.querySelector('#v-bar'), rows=[...v.querySelectorAll('.bar-row')]; return {seg:v.querySelectorAll('.content .seg[data-k="barview"]').length, toggle:!!v.querySelector('[data-a="barview"]'), rows:rows.length, maxH:Math.max(...rows.map(r=>r.getBoundingClientRect().height)), lvl:rows.filter(r=>r.querySelector('.lvl-txt')).length}; });
-  if(bar.seg||bar.toggle||!bar.rows||bar.maxH>64||bar.lvl!==bar.rows) fail.push('bar : '+JSON.stringify(bar));
+  const bar=await q(()=>{ const v=document.querySelector('#v-bar'), B=[...v.querySelectorAll('.fb-b[data-a="fbsel"]')]; return {toggle:!!v.querySelector('[data-a="barview"],[data-k="barview"]'), ids:B.map(b=>b.dataset.id).sort().join(), noms:B.filter(b=>b.querySelector('.fb-n').textContent.trim()&&b.querySelector('svg')).length}; });
+  if(bar.toggle||bar.ids!=="campari,gin,rhum_blanc,tonic,vermouth_rouge"||bar.noms!==5) fail.push('bar : '+JSON.stringify(bar));
   if(errs.length) fail.push('erreurs JS : '+errs.join(' | '));
-  console.log(fail.length?'ÉCHEC glace et bar : '+fail.join(' ; '):'Glace et bar : la glace se choisit sous le verre et y tombe, le verre automatique s’adapte, plus de versement refusé ni de message périmé ; bar en une ligne par bouteille, une seule vue.');
+  console.log(fail.length?'ÉCHEC glace et bar : '+fail.join(' ; '):'Glace et bar : la glace se choisit sous le verre et y tombe, le verre automatique s’adapte, plus de versement refusé ni de message périmé ; bar en une place par alcool, une seule vue.');
   await b.close(); process.exit(fail.length?1:0); })();

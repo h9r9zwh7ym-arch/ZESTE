@@ -11,3 +11,115 @@
 .fr .fum{fill:none;stroke:var(--fb-doux);stroke-width:1.6;stroke-linecap:round}
 .om *{fill:var(--fb-ombre)}
 .niv{transition:transform .5s cubic-bezier(.3,.9,.3,1)}
+
+/* ---------- le Bar (facade/bar.js) : fond nu, six places par rangée, un panneau à la couleur de la bouteille touchée ---------- */
+:root{--fb-voile:rgba(0,0,0,.09);--fb-piste:rgba(0,0,0,.14)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fb-voile:rgba(255,255,255,.15);--fb-piste:rgba(255,255,255,.22)}}
+:root[data-theme="dark"]{--fb-voile:rgba(255,255,255,.15);--fb-piste:rgba(255,255,255,.22)}
+#v-bar{background:var(--fb-fond);color:var(--fb-tx);font-family:var(--fb-police);padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}
+.fb{--fb-bh:calc(90rem / 17);min-height:100%;max-width:720px;margin:0 auto;display:flex;flex-direction:column;line-height:1.3;-webkit-user-select:none;user-select:none}
+.fb h1,.fb h2,.fb p{margin:0}
+.fb-h{display:flex;align-items:flex-start;gap:12px;padding:18px 16px 14px 20px}
+.fb-h>div{flex:1;min-width:0}
+.fb-h h1{font-size:2rem;line-height:1.02;font-weight:720;font-stretch:108%;letter-spacing:-.027em}
+.fb-h p{margin-top:4px;font-size:calc(16rem / 17);font-weight:500;color:var(--fb-doux)}
+.fb-plusb{flex:none;width:46px;height:46px;border-radius:50%;background:var(--fb-s1);display:grid;place-items:center}
+.fb-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(calc(57rem / 17),15.5%),1fr));padding:0 10px;row-gap:16px}
+.fb-g.frais{margin-top:16px}
+.fb-b{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center}
+.fb-d{position:relative;display:block;flex:none;height:var(--fb-bh);width:calc(var(--fb-bh) * .431);transform-origin:50% 100%;transition:transform .3s cubic-bezier(.3,1.5,.5,1),opacity .2s}
+.fb-d>span{display:block;width:100%;height:100%;transform-origin:50% 100%}
+.fb-d svg{width:100%;height:100%}
+.fb-d.n2>span,.fb-d.n3>span{position:absolute;inset:0}
+.fb-d.n2>.av{transform:translateX(-15%)}
+.fb-d.n2>.k1{transform:translateX(25%) scale(.92)}
+.fb-d.n3>.k1{transform:translateX(31%) scale(.92)}
+.fb-d.n3>.k2{transform:translateX(-31%) scale(.92)}
+.fb-t{display:flex;flex-direction:column;align-items:center;width:100%;min-height:calc(27rem / 17);margin-top:7px;padding:0 1px;text-align:center;font-size:calc(12.5rem / 17);line-height:calc(13.5rem / 17);font-weight:600;font-stretch:80%}
+.fb-n{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto;max-width:calc(100% + 8px);margin:-1px -4px 0;padding:1px 4px;border-radius:6px}
+.fb-t i,.fb-u i,.fb-v i{display:block;font-style:normal;font-weight:500}
+.fb-t i{color:var(--fb-doux)}
+.fb-b.vide .fb-n{color:var(--fb-doux)}
+.fb-b:active .fb-d{transform:scale(1.05)}
+.fb-b[aria-pressed=true] .fb-d{transform:scale(1.14)}
+.fb-b[aria-pressed=true] .fb-n,.fb-u[aria-pressed=true] .fb-n{background:var(--fb-jaune);color:#000}
+.fb-b.non .fb-d{opacity:.2}
+.fb-b.non .fb-j{visibility:hidden}
+.fb-b.non .fb-n{color:var(--fb-doux);font-weight:500}
+.fb-j{position:absolute;z-index:1;top:2px;left:calc(50% + 7px);height:18px;padding:0 6px;border-radius:9px;background:var(--fb-alerte);color:var(--fb-sur-alerte);font-size:calc(12rem / 17);line-height:18px;font-weight:700;font-stretch:80%;white-space:nowrap}
+.fb-plus{position:absolute;top:calc(var(--fb-bh) * .6);left:0;right:0;text-align:center;font-size:calc(15rem / 17);line-height:1.2;font-weight:700;color:var(--fb-doux)}
+/* le bas : un seul bouton au repos, sinon le panneau. Il colle au bas de l'écran et laisse passer le doigt autour. */
+.fb-bas{position:sticky;bottom:0;z-index:5;margin-top:auto;padding-top:22px;display:flex;flex-direction:column;justify-content:flex-end;pointer-events:none;transition:min-height .3s cubic-bezier(.3,.7,.4,1)}
+.fb-bas>*{pointer-events:auto}
+.fb-bas::after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;height:35px;background:var(--fb-fond)}
+.fb-re{margin:0 8px 8px}
+.fb-go{width:100%;min-height:54px;border-radius:27px;background:var(--fb-jaune);color:#000;font-size:1rem;font-weight:700}
+.fb-go:active{transform:scale(.985)}
+.fb-co{position:relative;margin:0 8px 8px;border-radius:30px;background:var(--fo);transition:background-color .3s}
+.fb-co.neuf{animation:fb-monte .34s cubic-bezier(.2,.9,.3,1)}
+.fb-co.part{animation:fb-part .17s ease-in forwards;pointer-events:none}
+.fb-co.haut{overflow-y:auto;overscroll-behavior:contain}
+.fb-co.haut .fb-cb svg{height:calc(104rem / 17);width:calc(45rem / 17)}
+@keyframes fb-monte{from{transform:translateY(56px);opacity:0}}
+@keyframes fb-part{to{transform:translateY(56px);opacity:0}}
+.fb-ct{display:flex;min-height:calc(122rem / 17);padding:18px 8px 10px 0}
+.fb-cb{position:relative;flex:none;width:calc(104rem / 17)}
+.fb-cb svg{position:absolute;bottom:0;left:calc(22rem / 17);height:calc(158rem / 17);width:calc(68rem / 17)}
+.fb-cb.n2 svg{height:calc(136rem / 17);width:calc(59rem / 17);left:calc(6rem / 17)}
+.fb-cb.n2>span+span svg{left:calc(42rem / 17)}
+.fb-cb.n3 svg{height:calc(118rem / 17);width:calc(51rem / 17);left:0}
+.fb-cb.n3>span+span svg{left:calc(27rem / 17)}
+.fb-cb.n3>span+span+span svg{left:calc(54rem / 17)}
+.fb-ci{flex:1;min-width:0}
+.fb-ci h2{font-size:calc(27rem / 17);line-height:1.04;font-weight:720;font-stretch:108%;letter-spacing:-.022em;overflow-wrap:anywhere}
+.fb-ci h2 button{letter-spacing:inherit;text-align:left;min-height:44px;margin:-8px 0}
+.fb-va{display:inline-block;margin-left:9px;opacity:.6}
+.fb-tx,.fb-ty,.fb-fin{font-size:calc(16rem / 17);font-weight:500}
+.fb-ci .fb-ty,.fb-ci .fb-tx{margin-top:3px}
+.fb-ty+.fb-tx{margin-top:0!important}
+.fb-fin{font-weight:700}
+.fb-x{flex:none;width:44px;height:44px;margin-top:-8px;display:grid;place-items:center}
+.fb-l{position:relative;height:44px;margin-right:12px;touch-action:pan-y;cursor:pointer}
+.fb-l input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+.fb-l i{position:absolute;left:0;right:0;top:16px;height:12px;border-radius:6px;background:var(--fb-piste)}
+.fb-l i::before{content:"";position:absolute;inset:0 auto 0 0;width:max(12px,var(--q));border-radius:6px;background:var(--fb-tx)}
+.fb-l i::after{content:"";position:absolute;top:-7px;left:clamp(0px,calc(var(--q) - 13px),calc(100% - 26px));width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.35);transition:transform .15s}
+.fb-l.tenu i::after{transform:scale(1.16)}
+.fb-l input:focus-visible+i{outline:3px solid currentColor;outline-offset:9px}
+#v-bar.tire .niv{transition:none}
+.fb-vs,.fb-us{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+.fb-vs::-webkit-scrollbar,.fb-us::-webkit-scrollbar{display:none}
+.fb-vs{padding:6px 10px 16px}
+.fb-v{flex:none;width:calc(84rem / 17);display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.fb-v svg{height:calc(88rem / 17);width:calc(62.6rem / 17);transition:transform .15s}
+.fb-v:active svg{transform:scale(.94)}
+.fb-v.loin svg{opacity:.5}
+.fb-v>span,.fb-u .fb-n{font-size:calc(13rem / 17);line-height:calc(14rem / 17);font-weight:600;font-stretch:80%;text-align:center;overflow-wrap:anywhere}
+.fb-v>span{margin-top:6px;padding:0 3px}
+.fb-v i,.fb-u i{font-size:calc(12.5rem / 17);line-height:calc(14rem / 17);font-stretch:80%;text-align:center;padding:0 3px}
+.fb-ct.pile{min-height:0;padding:18px 8px 6px 22px}
+.fb-us{gap:4px;padding:6px 14px 0}
+.fb-u{position:relative;flex:none;width:calc(82rem / 17);display:flex;flex-direction:column;align-items:center}
+.fb-u .fb-d{height:calc(100rem / 17);width:calc(43.1rem / 17)}
+.fb-u .fb-n{max-width:100%;margin:5px 0 0}
+.fb-us.ecarte .fb-u{animation:fb-ecarte .44s cubic-bezier(.25,1.2,.4,1) backwards}
+@keyframes fb-ecarte{from{transform:translateX(calc(var(--i) * -76px))}}
+.fb-us+.fb-l{margin:2px 24px 0}
+.fb-as{display:flex;flex-wrap:wrap;gap:8px;padding:2px 14px 14px}
+.fb-ac{flex:1 1 auto;min-height:46px;padding:0 16px;border-radius:23px;background:var(--fb-voile);font-size:calc(16rem / 17);font-weight:700;display:grid;place-items:center;text-align:center;cursor:pointer}
+.fb-rien{padding:4px 22px 6px;font-size:calc(16rem / 17);font-weight:500}
+.fb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.fb.nu .fb-h{padding-top:max(18px,12vh)}
+.fb.nu .fb-h h1{margin-bottom:8px}
+@media (min-width:600px){.fb-g{grid-template-columns:repeat(auto-fill,minmax(calc(68rem / 17),1fr))}}
+/* paysage et grands écrans : les bouteilles à gauche, le titre et le panneau dans une colonne à droite ; toucher ne déplace rien */
+@media (orientation:landscape) and (max-height:540px),(min-width:1000px){
+  #v-bar{padding-bottom:env(safe-area-inset-bottom,0px)}
+  .fb{max-width:1240px;display:grid;grid-template-columns:minmax(0,1fr) 336px;align-content:start}
+  .fb-g{grid-column:1;padding-top:14px}
+  .fb-h{grid-column:2;grid-row:1 / 9;align-self:start;position:sticky;top:0}
+  .fb-bas{grid-column:2;grid-row:1 / 9;align-self:end;margin-top:0}
+  .fb-bas::after{content:none}
+}
+@media (orientation:landscape) and (max-height:540px){.fb-bas{padding-top:6px}.fb:has(.fb-co:not(.part)) .fb-h{visibility:hidden}}
+@media (min-width:1000px) and (min-height:541px){.fb-bas{align-self:start;top:calc(84rem / 17);bottom:auto;padding-top:34px}}

@@ -29,12 +29,12 @@ const {chromium}=require('playwright'),path=require('path');
   const order=await p.evaluate(()=>{ const row=document.querySelector('#bac-card .bac-row'); return row?[...row.children].map(c=>c.className):null; });
   if(!order || !/bac-add/.test(order[0]||'')) out.push('3) Le bouton + n’est pas le premier élément de la bulle (ordre observé : '+JSON.stringify(order)+').');
 
-  // 4) (1.42 : l'étagère est retirée) les softs affichent un statut clair dans la liste, même avec un ancien réglage « étagère »
+  // 4) (2.0) un soft est là ou fini, et ça se lit sans l'ouvrir
   await p.evaluate(()=>{ closeAll(); S.stock={gin:4,tonic:1,sucre:1}; S.settings.barView='shelf'; switchTab('bar'); dirty.bar=1; renderView('bar'); });
   await p.waitForTimeout(300);
-  const softTag=await p.evaluate(()=>{ const r=document.getElementById('sr-tonic'); return r&&r.querySelector('.lvl-txt')&&r.querySelector('.lvl-txt').textContent; });
-  if(await p.evaluate(()=>!!document.querySelector('.b2-row,.b2-b'))) out.push('4) L’étagère est encore affichée.');
-  if(softTag!=='En stock') out.push('4) Le statut du soft ("tonic") n’est pas clair (obtenu : '+softTag+').');
+  const soft=()=>p.evaluate(()=>{ const b=document.querySelector('#v-bar .fb-b[data-id="tonic"]'); return b&&[b.classList.contains('vide'),b.textContent.replace(/\s+/g,' ').trim(),b.getAttribute('aria-label')].join(' | '); });
+  const la=await soft(); await p.evaluate(()=>{ S.stock.tonic=0; STC={}; MEMO={}; renderView('bar'); }); const fini=await soft();
+  if(la!=='false | Tonic | Tonic'||!/^true \| Tonicfini \| Tonic, il n’y en a plus$/.test(fini)) out.push('4) Le statut du soft ("tonic") n’est pas clair (obtenu : '+la+' ; '+fini+').');
 
   // 5) trophées à paliers : présents dans le profil, avec le bon libellé de palier
   await p.evaluate(()=>{ closeAll(); S.hist=Array.from({length:12},(_,i)=>({id:'negroni',t:Date.now()-i*36e5})); checkTrophies(); switchTab('profil'); dirty.profil=1; renderView('profil'); });

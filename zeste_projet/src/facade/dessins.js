@@ -318,9 +318,9 @@ const dsSVG=(id,lv,o)=>BT_HABIT[id]?btSVG(id,lv,o):frSVG(id)||omSVG(id);
 const FOND_MEM={};
 function fondDe(col){ if(FOND_MEM[col]) return FOND_MEM[col]; const neutre={l:"#E4E4E8",d:"#26262A",pl:"#F1F1F3",pd:"#1B1B1E"}; let v;
   if(/^#/.test(col)){ const n=parseInt(col.slice(1),16); v=[n>>16&255,n>>8&255,n&255]; } else { v=col.match(/[\d.]+/g).map(Number); if(v[3]!=null&&v[3]<.7) return FOND_MEM[col]=neutre; }
-  const [r,g,b]=v.map(x=>x/255), M=Math.max(r,g,b), m=Math.min(r,g,b), c=M-m, l=(M+m)/2, s=c?c/(1-Math.abs(2*l-1)):0, h=!c?0:60*(M===r?((g-b)/c+6)%6:M===g?(b-r)/c+2:(r-g)/c+4);
+  const [r,g,b]=v.map(x=>x/255), M=Math.max(r,g,b), m=Math.min(r,g,b), c=M-m, l=(M+m)/2, s=c?c/(1-Math.abs(2*l-1)):0, h0=!c?0:60*(M===r?((g-b)/c+6)%6:M===g?(b-r)/c+2:(r-g)/c+4), h=h0>335?(h0+13)%360:h0;   // un rouge éclairci tire vers le corail, pas vers le rose bonbon
   if(l>.8||s<.14) return FOND_MEM[col]=neutre;
   const borne=(x,a,z)=>Math.max(a,Math.min(z,x)), jaune=h>38&&h<75, brun=l<.2&&h<45, hsl=(S,L)=>{ S/=100; L/=100; const a=S*Math.min(L,1-L), f=k=>{ k=(k+h/30)%12; return Math.round(255*(L-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,"0"); }; return "#"+f(0)+f(8)+f(4); };
-  return FOND_MEM[col]={ l:hsl(brun?34:borne(s*105,62,90),jaune?70:brun?74:76), d:hsl(brun?38:borne(s*85,42,70),brun?22:27), pl:hsl(brun?28:borne(s*100,55,86),89), pd:hsl(brun?30:borne(s*75,36,60),brun?15:18) }; }
+  return FOND_MEM[col]={ l:hsl(brun?34:borne(s*95,55,80),jaune?70:brun?74:77), d:hsl(brun?38:borne(s*80,40,64),brun?22:26), pl:hsl(brun?28:borne(s*100,55,86),89), pd:hsl(brun?30:borne(s*75,36,60),brun?15:18) }; }
 const fondStyle=col=>{ const f=fondDe(col); return `--fl:${f.l};--fd:${f.d};--fpl:${f.pl};--fpd:${f.pd}`; };   // lu par .fnd (facade.css)
 const btFond=(id,n)=>{ const b=btHabit(id,n); return b?b.liq:colOf(id); };

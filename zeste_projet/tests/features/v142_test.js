@@ -1,5 +1,5 @@
-// 1.42 (bar épuré, glace réaliste, pictos du labo, Paramètres et À propos, nuit soignée) : le bar s'ouvre sur « faisables »
-// seulement, sans étagère, avec basiques et achats malins dans une section repliée ; l'eau gazeuse est un basique ; le gros
+// 1.42 (bar épuré, glace réaliste, pictos du labo, Paramètres et À propos, nuit soignée) : le bar (revu en 2.0) sans étagère,
+// les basiques réglables dans Paramètres ; l'eau gazeuse est un basique ; le gros
 // glaçon est un vrai bloc (sphère dans un verre à pied), la pilée un amas d'éclats tenu dans le verre ; les ingrédients
 // frais ont un pictogramme ; Paramètres sans textes inutiles, À propos complet ; la nuit : une lune, peu d'étoiles, en haut.
 const {chromium}=require('playwright'); const path=require('path');
@@ -10,21 +10,15 @@ const APP='file://'+path.join(__dirname,'../../dist/zeste.html');
   await p.goto(APP); await p.waitForTimeout(2800); const q=(f,a)=>p.evaluate(f,a);
   // ---------- bar ----------
   await q(()=>switchTab("bar")); await p.waitForTimeout(900);
-  const bar=await q(()=>{ const v=document.querySelector('#v-bar'), d=v.querySelector('details.bar-more'), txt=v.textContent;
-    return {view:S.settings.barView, shelf:!!v.querySelector('[data-a="barview"],.b2-row,.b2-b'), opened:/bouteilles? ouvertes?/i.test(txt), heads:v.querySelectorAll('.bar-head .bh').length,
-      faisables:!!v.querySelector('.bar-head [data-a="gofaisables"]'), more:!!d, closed:d&&!d.open, inMore:d?[...d.querySelectorAll('[data-a]')].map(x=>x.dataset.a):[],
-      addBtn:!!v.querySelector('.content .btn-row [data-a="addsheet"]'), lastBtn:(()=>{ const all=[...v.querySelectorAll('.content button')]; return all.length?all[all.length-1].dataset.a:""; })(), gazBasic:BASICS.includes("eau_gazeuse")&&has("eau_gazeuse"), gazListed:!!document.getElementById('sr-eau_gazeuse'), gazBuy:bottleRecs().some(x=>x.id==="eau_gazeuse"), buyCard:!!v.querySelector('.buy-card[data-a="buysheet"]')}; });
+  // (2.0) ni étagère ni bascule, l'eau gazeuse est un basique (ni bouteille ni idée d'achat), les basiques se règlent dans Paramètres › Bar et recettes
+  const bar=await q(()=>{ const v=document.querySelector('#v-bar'); return {view:S.settings.barView, shelf:!!v.querySelector('[data-a="barview"],.b2-row,.b2-b'), h1:v.querySelector('h1').textContent, n:fbFaisables().length, gazBasic:BASICS.includes("eau_gazeuse")&&has("eau_gazeuse"), gazListed:!!v.querySelector('.fb-b[data-id="eau_gazeuse"]'), gazBuy:bottleRecs().some(x=>x.id==="eau_gazeuse")}; });
   if(bar.view!=="list"||bar.shelf) fail.push('bar : l’étagère existe encore '+JSON.stringify(bar));
-  if(bar.opened||bar.heads!==1||!bar.faisables) fail.push('bar : en-tête '+JSON.stringify(bar));
-  if(!bar.more||!bar.closed||!bar.inMore.includes("basics")||bar.inMore.includes("buysheet")||!bar.buyCard||bar.addBtn) fail.push('bar : section repliée '+JSON.stringify(bar));
+  if(parseInt(bar.h1)!==bar.n) fail.push('bar : titre '+JSON.stringify(bar));
   if(!bar.gazBasic||bar.gazListed||bar.gazBuy) fail.push('eau gazeuse : '+JSON.stringify(bar));
-  await p.click('#v-bar details.bar-more>summary'); await p.waitForTimeout(400);
-  await p.click('#v-bar .bar-more [data-a="basics"]'); await p.waitForTimeout(500);
-  if(!await q(()=>SHEETS.length&&/eau gazeuse/i.test(document.querySelector('.sheet:last-of-type').textContent))) fail.push('basiques : feuille absente ou sans eau gazeuse');
-  await q(()=>closeAll()); await p.waitForTimeout(400);
-  if(!await q(()=>document.querySelector('#v-bar details.bar-more').open)) fail.push('la section repliée se referme après un aller-retour');
-  await p.click('#v-bar .buy-card[data-a="buysheet"]'); await p.waitForTimeout(500); // (1.71) sortie du repli
-  if(!await q(()=>document.querySelectorAll('.sheet .row.tap[data-a="ing"]').length)) fail.push('Achats malins : feuille vide'); await q(()=>closeAll()); await p.waitForTimeout(300);
+  await q(()=>{ settingsSheet(); ACT.setgroup({g:"bar"}); }); await p.waitForTimeout(600); await p.click('.sheet:last-of-type [data-a="basics"]'); await p.waitForTimeout(600);
+  if(!await q(()=>SHEETS.length===3&&/eau gazeuse/i.test(document.querySelector('.sheet:last-of-type').textContent))) fail.push('basiques : feuille absente ou sans eau gazeuse');
+  await p.click('.sheet:last-of-type [data-a="nobasic"][data-id="citron"]'); await p.waitForTimeout(400); if(await q(()=>has("citron")||fbFaisables().some(r=>r.ing.some(i=>i.id==="citron"&&i.r!=="opt")))) fail.push('basiques : « pas de citron » sans effet sur les cocktails');
+  await q(()=>{ S.settings.nobasic=[]; changed(); closeAll(); }); await p.waitForTimeout(500);
   // ---------- glace ----------
   const ice=await q(()=>{ const host=document.createElement('div'); host.style.cssText="position:fixed;left:0;top:0;width:200px;height:260px"; document.body.appendChild(host); const out={big:{},crush:{}};
     for(const g of ["rocks","highball","coupe","martini"]){ host.innerHTML=glassSVG(Object.assign({},RMAP.negroni,{id:"_t42b"+g,g,ice:"big"}),{}); const e=host.querySelector('.ice .cube.big');
@@ -65,5 +59,5 @@ const APP='file://'+path.join(__dirname,'../../dist/zeste.html');
   await q(()=>{ S.settings.moment="aprem"; applyAmbient(); }); await p.waitForTimeout(1700);
   if(await q(()=>+getComputedStyle(document.querySelector('#ambient .amb-moon')).opacity>0.05)) fail.push('la lune reste affichée l’après-midi');
   if(errs.length) fail.push('erreurs JS : '+[...new Set(errs)].join(' | '));
-  console.log(fail.length?'ÉCHEC 1.42 : '+fail.join(' ; '):`1.42 : bar ouvert sur « faisables » sans étagère, basiques (eau gazeuse comprise) et achats malins repliés en bas ; gros glaçon en bloc (${ice.big.rocks.ratio} de la largeur du tumbler) et en sphère dans les verres à pied, pilée en ${ice.crush.rocks.n} éclats tenus dans le verre ; pictos pour citron, citron vert, menthe, blanc d’œuf ; Paramètres à ${set.choices} choix sans textes inutiles, À propos complet ; nuit : ${night.stars} étoiles en haut, une lune, plus d’étoile filante.`);
+  console.log(fail.length?'ÉCHEC 1.42 : '+fail.join(' ; '):`1.42 : bar sans étagère, basiques (eau gazeuse comprise) réglables dans Paramètres ; gros glaçon en bloc (${ice.big.rocks.ratio} de la largeur du tumbler) et en sphère dans les verres à pied, pilée en ${ice.crush.rocks.n} éclats tenus dans le verre ; pictos pour citron, citron vert, menthe, blanc d’œuf ; Paramètres à ${set.choices} choix sans textes inutiles, À propos complet ; nuit : ${night.stars} étoiles en haut, une lune, plus d’étoile filante.`);
   await b.close(); process.exit(fail.length?1:0); })();

@@ -12,7 +12,8 @@ const VOULU={
   "ACT.mixadd1@v164.js":"labPour joue le son de versement","ACT.mixfix@v164.js":"labPour joue le son de versement",
   "ACT.mixpour@v164.js":"labPour joue le son de versement","ACT.mixfit@v164.js":"son rétabli par v174",
   "ACT.mixice@v141.js":"joue lui-même le son de la glace","ACT.setfx@ui_final.js":"joue lui-même le son (1.70)",
-  "ACT.advdo@v117.js":"son rétabli par v174","ACT.mapfs@v117.js":"openMapFS joue le souffle","ACT.mapclose@v117.js":"son rétabli par v174"
+  "ACT.advdo@v117.js":"son rétabli par v174","ACT.mapfs@v117.js":"openMapFS joue le souffle","ACT.mapclose@v117.js":"son rétabli par v174",
+  "vBar@bar.js":"2.0 : nouvel écran Bar, dessiné d'un bloc ; les retouches de l'ancien (v137 à v175) n'ont plus d'objet"
 };
 const ts=require('typescript'),fs=require('fs');
 const FULL={}, order=require('../tools/ordre.js')().map(p=>{ const b=p.split('/').pop(); FULL[b]=p; return b; }); // (1.84) noms de fichiers ; chemin réel dans src/ via FULL (ordre de src/ORDRE)

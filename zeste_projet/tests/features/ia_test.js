@@ -21,12 +21,10 @@ const {chromium}=require('playwright'); const path=require('path');
   const dup=await q(()=>[...document.querySelectorAll('.sheet [data-g="fam"]')].map(b=>b.dataset.k).filter(k=>["bulles","chaud","shot","na"].includes(k)));
   if(dup.length) fail.push('filtres : familles en double '+dup.join(","));
   await q(()=>{ ACT.resetf(); closeAll(); }); await p.waitForTimeout(400);
-  // Bar : une seule vue (1.42) ; « Presque vides » en ligne qui ouvre la liste
+  // Bar (2.0) : une seule vue ; ce qui baisse se voit sur la bouteille elle-même, sans liste à part
   await q(()=>switchTab("bar")); await p.waitForTimeout(600);
-  const bar=await q(()=>({seg:document.querySelectorAll('#v-bar [data-a="barview"]').length, low:!!document.querySelector('#v-bar [data-a="lowsheet"]'), tip:/Astuce/.test(document.querySelector('#v-bar').textContent)}));
-  if(bar.seg||!bar.low||bar.tip) fail.push('bar : '+JSON.stringify(bar));
-  await p.click('#v-bar [data-a="lowsheet"]'); await p.waitForTimeout(500);
-  if(!await q(()=>document.querySelectorAll('.sheet .low-row').length)) fail.push('bar : « Presque vides » vide'); await q(()=>closeAll()); await p.waitForTimeout(400);
+  const bar=await q(()=>({seg:document.querySelectorAll('#v-bar [data-a="barview"]').length, y:["gin","campari","vermouth_rouge"].map(id=>+document.querySelector(`#v-bar .fb-b[data-id="${id}"] .niv`).style.transform.match(/([\d.]+)px/)[1]), tip:/Astuce/.test(document.querySelector('#v-bar').textContent)}));
+  if(bar.seg||!(bar.y[0]<bar.y[1]&&bar.y[1]<bar.y[2])||bar.tip) fail.push('bar : '+JSON.stringify(bar));
   // Labo : Composer | Fait maison (préparations en cours et recettes réunies), défis sous l'atelier
   await q(()=>switchTab("labo")); await p.waitForTimeout(600);
   const lab=await q(()=>{ const v=document.querySelector('#v-labo'), h=v.innerHTML; return {seg:[...v.querySelectorAll('[data-a="lt"]')].map(b=>b.textContent), chalAfter:h.indexOf("Défis de la semaine")>h.indexOf("lab-stage")}; });
@@ -50,5 +48,5 @@ const {chromium}=require('playwright'); const path=require('path');
   const ix=k=>rs.hs.indexOf(k);
   if(!(ix("Ingrédients")<ix("Préparation")&&ix("Préparation")<ix("Ton avis"))||ix("Ma note perso")>=0||rs.gar!==1) fail.push('fiche recette : '+JSON.stringify(rs));
   if(errs.length) fail.push('erreurs JS : '+errs.join(' | '));
-  console.log(fail.length?'ÉCHEC organisation : '+fail.join(' ; '):'Organisation : un rôle par onglet, sans alcool en filtre, Bar en une vue + Presque vides, Labo Composer/Fait maison, récaps au Profil, explication des suggestions dans À propos, fiche recette dans l’ordre d’usage.');
+  console.log(fail.length?'ÉCHEC organisation : '+fail.join(' ; '):'Organisation : un rôle par onglet, sans alcool en filtre, Bar en une vue où chaque niveau se voit, Labo Composer/Fait maison, récaps au Profil, explication des suggestions dans À propos, fiche recette dans l’ordre d’usage.');
   await b.close(); process.exit(fail.length?1:0); })();
