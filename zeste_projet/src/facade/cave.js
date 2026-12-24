@@ -1,0 +1,81 @@
+// ================= ZESTE 2.0, façade : la cave =================
+// Plusieurs bouteilles par alcool, chacune avec ce qu'il lui reste. S.bottles = [{u,id,n,v,q,o,b,l,p}] :
+//   u identifiant, id alcool, n nom donné (« Hendrick’s », ou vide), v contenance et q reste (ml),
+//   o ouverte le, b achetée le, l servie en dernier le (ms, 0 si jamais), p prix.
+// S.stock (0 à 4), lu par tout le moteur, en est déduit. Le code neuf passe par les fonctions cave…, qui le recalculent aussitôt.
+// S'il diffère au moment d'enregistrer, c'est qu'un ancien écran vient de l'écrire : c'est lui qui a raison, les bouteilles suivent.
+let CAVE_HOLD=0, CAVE_N=0, CAVE_T=0;
+const caveHas=id=>!!ING[id]&&tracked(id)&&!ING[id].basic;       // jus, sodas, frais et basiques restent « j'en ai / je n'en ai plus »
+const caveR=x=>Math.round(x*10)/10, caveCap=id=>((S.price||{})[id]||{}).v||DEFVOL[ING[id].cat]||700;
+const caveNow=()=>CAVE_T=Math.max(Date.now(),CAVE_T+1);          // toujours croissant : deux verres dans la même milliseconde gardent leur ordre
+
+function caveOf(id){ return (S.bottles||[]).filter(b=>b.id===id); }
+function caveBy(u){ return (S.bottles||[]).find(b=>b.u===u); }
+function caveSum(id){ return caveR(caveOf(id).reduce((a,b)=>a+b.q,0)); }
+// La bouteille en cours : la dernière servie, sinon la plus entamée
+function caveActive(id){ return caveOrder(id)[0]||null; }
+function caveOrder(id,u){ return caveOf(id).filter(b=>b.q>0).sort((a,b)=>(b.u===u)-(a.u===u)||b.l-a.l||a.q/a.v-b.q/b.v); }
+// 0 vide, 1 à 3 entamée, 4 au moins une pleine contenance ; undefined si l'alcool n'est pas dans le bar
+function caveLevel(id){ const L=caveOf(id); if(!L.length) return undefined;
+  const s=caveSum(id), ref=Math.max(...L.map(b=>b.v)); return s<=0?0:s>=ref?4:Math.min(3,Math.max(1,Math.round(4*s/ref))); }
+
+// Nom affiché : celui donné par la personne, sinon le type en court
+const CAVE_COURT={gin:"Gin",tequila:"Tequila",scotch:"Scotch",islay:"Scotch tourbé",rye:"Rye",irish:"Whiskey irlandais",tennessee:"Tennessee",champagne:"Champagne",maraschino:"Marasquin",
+  appenzeller:"Appenzeller",orange_bitters:"Bitter orange",peychaud:"Peychaud’s",sirop_passion:"Sirop de passion",allspice:"Pimento dram",cordial_camomille:"Cordial camomille",pimms:"Pimm’s"};
+const caveType=id=>CAVE_COURT[id]||shortN(id);
+const caveLabel=b=>b.n||caveType(b.id);
+
+// ---------- S.stock et S.opened, déduits ----------
+function caveDerive(id){ const l=caveLevel(id); if(S.stock[id]!==l){ STC={}; MEMO={}; } if(l===undefined) delete S.stock[id]; else S.stock[id]=l;
+  if(!KEEP[id]&&!PERISH[id]) return; S.opened=S.opened||{};
+  const o=caveOf(id).filter(b=>b.o&&b.q>0&&b.q<b.v).map(b=>b.o); if(o.length) S.opened[id]=Math.min(...o); else delete S.opened[id]; }
+// un ancien écran a écrit S.stock[id] : on aligne les bouteilles sur ce niveau
+function caveAlign(id){ const l=S.stock[id], now=Date.now(), t=(S.opened||{})[id];
+  if(l===undefined){ S.bottles=S.bottles.filter(b=>b.id!==id); return; }
+  if(!caveOf(id).length){ const v=caveCap(id); S.bottles.push(caveNew(id,{q:v*l/4,o:l<4&&l>0?t||0:0,b:(S.stockT||{})[id]||0})); return; }
+  const L=caveOrder(id).concat(caveOf(id).filter(b=>b.q<=0)), ref=Math.max(...L.map(b=>b.v));
+  if(l===4){ const fill=b=>{ b.q=b.v; b.o=0; b.b=now; }; fill(L[0]); if(caveSum(id)<ref) fill(L.find(b=>b.v===ref)); return; }
+  let left=ref*l/4; L.forEach(b=>{ const q=caveR(Math.min(b.v,left)); left-=q; if(q<b.v&&q>0&&!b.o) b.o=t||now; b.q=q; }); }
+function caveSync(){ if(!Array.isArray(S.bottles)) S.bottles=[]; if(CAVE_HOLD) return;
+  const ids=new Set(S.bottles.map(b=>b.id)); for(const id in S.stock) if(caveHas(id)) ids.add(id);
+  ids.forEach(id=>{ if(S.stock[id]!==caveLevel(id)) caveAlign(id);
+    const t=(S.opened||{})[id], a=t&&caveActive(id); if(a&&a.q<a.v&&!a.o) a.o=t;      // date posée par un ancien écran
+    caveDerive(id); }); }
+
+// ---------- gestes ----------
+function caveNew(id,o){ o=o||{}; const v=o.v||caveCap(id);
+  return {u:"b"+Date.now().toString(36)+(CAVE_N++).toString(36),id,n:String(o.n||"").slice(0,40),v,q:o.q==null?v:caveR(Math.max(0,Math.min(v,o.q))),o:o.o||0,b:o.b||0,l:0,p:o.p||((S.price||{})[id]||{}).p||0}; }
+function caveAdd(id,o){ const b=caveNew(id,Object.assign({b:Date.now()},o)); S.bottles.push(b); markBought(id); caveDerive(id); return b; }
+function caveSet(u,ml){ const b=caveBy(u); if(!b) return; b.q=caveR(Math.max(0,Math.min(b.v,ml))); if(b.q>=b.v) b.o=0; else if(!b.o) b.o=Date.now(); caveFini(b); caveDerive(b.id); }
+// Sert ml : la bouteille u si elle est donnée, sinon celle en cours ; la suivante du même type complète. Rend ce qui a été pris, par bouteille.
+function caveTake(id,ml,u){ const out=[]; let left=ml;
+  for(const b of caveOrder(id,u)){ const t=caveR(Math.min(b.q,left)); if(t<=0) break; if(!b.o) b.o=Date.now(); b.q=caveR(b.q-t); b.l=caveNow(); left-=t; out.push([b.u,t]); caveFini(b); }
+  caveDerive(id); return out; }
+function caveGive(x){ (x||[]).forEach(([u,ml])=>{ const b=caveBy(u); if(!b) return; b.q=caveR(Math.min(b.v,b.q+ml)); if(b.q>=b.v) b.o=0; caveDerive(b.id); }); }
+function caveDel(u){ const k=S.bottles.findIndex(b=>b.u===u); if(k<0) return null; const b=S.bottles.splice(k,1)[0]; caveDerive(b.id); return Object.assign({_k:k},b); }
+function cavePut(b){ if(!b||caveBy(b.u)) return; const k=b._k==null?S.bottles.length:b._k; delete b._k; S.bottles.splice(Math.min(k,S.bottles.length),0,b); caveDerive(b.id); }
+// trophée « Pas une bulle de perdue » : une bouteille pétillante finie à temps
+function caveFini(b){ if(b.q<=0&&PERISH[b.id]&&b.o&&(Date.now()-b.o)/864e5<=PERISH[b.id][1]+1) S.bubbleSaved=1; }
+
+// ---------- combien de verres il reste ----------
+// Un verre : la dose moyenne de cet alcool dans les recettes. Trop peu de recettes pour un spiritueux (scotch tourbé) : un verre sec.
+const CAVE_SEC={spirit:40,liqueur:40,amaro:40,vin:100,bitters:1.6,sirop:20};
+let CAVE_DOSE={};
+function caveDose(id){ if(CAVE_DOSE[id]) return CAVE_DOSE[id]; const d=[]; RECS.forEach(r=>r.ing.forEach(i=>{ if(i.id===id&&i.r!=="opt"){ const m=mlOf(i); if(m>0) d.push(m); } }));
+  const sec=CAVE_SEC[ING[id].cat]||45, avg=d.length?d.reduce((a,b)=>a+b,0)/d.length:0; return CAVE_DOSE[id]= !avg||(ING[id].cat==="spirit"&&d.length<3&&avg<sec)? sec : avg; }
+function caveGlasses(ml,id){ return Math.floor(ml/caveDose(id)+1e-6); }
+{ const _br=buildRecipes; buildRecipes=function(){ CAVE_DOSE={}; return _br.apply(this,arguments); }; }
+glassesLeft=function(id){ return caveGlasses(caveSum(id),id); };
+// jours restants d'une bouteille ouverte qui s'abîme ; pour un alcool, celle qui presse le plus (une neuve à côté ne la cache pas)
+function caveKeep(b){ return KEEP[b.id]&&b.o&&b.q>0&&b.q<b.v? KEEP[b.id]-Math.floor((Date.now()-b.o)/864e5) : null; }
+keepLeft=function(id){ const d=caveOf(id).map(caveKeep).filter(x=>x!=null); return d.length?Math.min(...d):null; };
+// prix : celui de la bouteille en cours, sinon d'une autre du même type, sinon le prix enregistré pour l'alcool
+{ const _up=unitPrice; unitPrice=function(id){ const L=caveOf(id).filter(b=>b.p>0), a=caveActive(id), b=L.find(x=>a&&x.u===a.u)||L[0]; return b? b.p/b.v : _up(id); }; }
+
+// ---------- enregistrement, réparation, sauvegardes ----------
+function caveHeal(list){ const seen=new Set(), num=x=>typeof x==="number"&&isFinite(x), date=x=>num(x)&&x>0&&x<Date.now()+864e5?x:0;
+  return (Array.isArray(list)?list:[]).filter(b=>b&&typeof b==="object"&&caveHas(b.id)).slice(0,400).map(b=>{ const f=caveNew(b.id,{v:num(b.v)&&b.v>=50&&b.v<=5000?b.v:0,n:typeof b.n==="string"?b.n:"",q:num(b.q)?b.q:0,o:date(b.o),b:date(b.b)});
+    if(typeof b.u==="string"&&b.u&&!seen.has(b.u)) f.u=b.u; seen.add(f.u); f.l=date(b.l); f.p=num(b.p)&&b.p>=0&&b.p<1e5?b.p:0; return f; }); }
+{ const _sv=save; save=function(){ caveSync(); return _sv.apply(this,arguments); }; }
+{ const _fs=fixState; fixState=function(){ const r=_fs.apply(this,arguments); S.bottles=caveHeal(S.bottles); caveSync(); return r; }; }
+{ const _sb=sanitizeBackup; sanitizeBackup=function(d){ const out=_sb(d); if(out&&Array.isArray(d.bottles)) out.bottles=caveHeal(d.bottles); return out; }; }
