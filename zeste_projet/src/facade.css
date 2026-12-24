@@ -1,0 +1,13 @@
+/* ================= ZESTE 2.0 : la façade. Blanc pur ou noir pur, une couleur seulement quand on touche. =================
+   Variables --fb-* : couleurs neutres. .fnd : fond à la couleur d'une boisson, posé par fondStyle() (--fl clair, --fd sombre, --fpl et --fpd pâles). */
+:root{--fb-fond:#fff;--fb-tx:#000;--fb-doux:#66666C;--fb-s1:#F1F1F3;--fb-s2:#E6E6E9;--fb-jaune:#FFD63A;--fb-alerte:#C91B2D;--fb-sur-alerte:#fff;--fb-verre:rgba(110,116,128,.13);--fb-bord:rgba(0,0,0,.2);--fb-ombre:#ECECEF;--fb-police:ZesteUI,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fb-fond:#000;--fb-tx:#fff;--fb-doux:#9C9CA3;--fb-s1:#1B1B1E;--fb-s2:#2A2A2E;--fb-alerte:#FF4A5C;--fb-sur-alerte:#000;--fb-verre:rgba(255,255,255,.13);--fb-bord:rgba(255,255,255,.26);--fb-ombre:#1E1E21}}
+:root[data-theme="dark"]{--fb-fond:#000;--fb-tx:#fff;--fb-doux:#9C9CA3;--fb-s1:#1B1B1E;--fb-s2:#2A2A2E;--fb-alerte:#FF4A5C;--fb-sur-alerte:#000;--fb-verre:rgba(255,255,255,.13);--fb-bord:rgba(255,255,255,.26);--fb-ombre:#1E1E21}
+.fnd{--fo:var(--fl);--fp:var(--fpl)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fnd{--fo:var(--fd);--fp:var(--fpd)}}
+:root[data-theme="dark"] .fnd{--fo:var(--fd);--fp:var(--fpd)}
+.bt,.gv,.fr,.om{display:block;overflow:visible}
+.bt .bord,.gv .bord,.fr .bord{fill:none;stroke:var(--fb-bord);stroke-width:.8;stroke-linejoin:round}
+.fr .fum{fill:none;stroke:var(--fb-doux);stroke-width:1.6;stroke-linecap:round}
+.om *{fill:var(--fb-ombre)}
+.niv{transition:transform .5s cubic-bezier(.3,.9,.3,1)}
