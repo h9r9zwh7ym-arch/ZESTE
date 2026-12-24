@@ -18,7 +18,7 @@ require('../page.js')("Cave",async({page,ok,eq})=>{
     eq(await p.evaluate(()=>{ const [a,h]=caveOf("gin"); caveSet(a.u,40); return caveTake("gin",60).map(([u,m])=>[u===a.u?"a":u===h.u?"h":u,m]); }),[["a",40],["h",20]],"la bouteille entamée d’abord, la suivante complète");
     eq(await p.evaluate(()=>{ const [a,h]=caveOf("gin"); return [a.q,h.q,S.stock.gin]; }),[0,680,3],"niveaux après avoir servi");
     eq(await p.evaluate(()=>{ const [a,h]=caveOf("gin"); caveGive([[a.u,40],[h.u,20]]); return [a.q,h.q,S.stock.gin]; }),[40,700,4],"rendre remet exactement");
-    eq(await p.evaluate(()=>{ const [a,h]=caveOf("gin"); caveTake("gin",30,h.u); caveGive([[h.u,30]]); return caveActive("gin").u===h.u; }),true,"la dernière bouteille utilisée reste la bouteille en cours");
+    eq(await p.evaluate(()=>{ const [a,h]=caveOf("gin"); const x=caveTake("gin",30,h.u), t=caveActive("gin").u===h.u; caveGive(x); return [t,caveActive("gin").u===a.u]; }),[true,true],"la dernière servie est la bouteille en cours ; annuler rend sa place à l’autre");
     eq(await p.evaluate(()=>{ const r=caveTake("gin",5000), s=caveSum("gin"); return [r.reduce((a,x)=>a+x[1],0),s,S.stock.gin,has("gin")]; }),[740,0,0,false],"jamais de niveau négatif");
     eq(await p.evaluate(()=>{ const [a,h]=caveOf("gin"); caveGive([[a.u,9999],["disparue",50]]); return [a.q,h.q]; }),[700,0],"rendre ne dépasse pas la contenance et ignore une bouteille retirée");
     eq(await p.evaluate(()=>{ const [a,h]=caveOf("gin"); const x=caveDel(h.u); const n=caveOf("gin").length; cavePut(x); const m=caveOf("gin").length; caveDel(a.u); caveDel(h.u); return [n,m,S.stock.gin===undefined,inBar("gin")]; }),[1,2,true,false],"retirer, remettre, tout retirer"); await p.close(); }

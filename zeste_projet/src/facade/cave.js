@@ -49,9 +49,11 @@ function caveAdd(id,o){ const b=caveNew(id,Object.assign({b:Date.now()},o)); S.b
 function caveSet(u,ml){ const b=caveBy(u); if(!b) return; b.q=caveR(Math.max(0,Math.min(b.v,ml))); if(b.q>=b.v) b.o=0; else if(!b.o) b.o=Date.now(); caveFini(b); caveDerive(b.id); }
 // Sert ml : la bouteille u si elle est donnée, sinon celle en cours ; la suivante du même type complète. Rend ce qui a été pris, par bouteille.
 function caveTake(id,ml,u){ const out=[]; let left=ml;
-  for(const b of caveOrder(id,u)){ const t=caveR(Math.min(b.q,left)); if(t<=0) break; if(!b.o) b.o=Date.now(); b.q=caveR(b.q-t); b.l=caveNow(); left-=t; out.push([b.u,t]); caveFini(b); }
+  for(const b of caveOrder(id,u)){ const t=caveR(Math.min(b.q,left)); if(t<=0) break; if(!b.o) b.o=Date.now(); b.q=caveR(b.q-t); const l=b.l; b.l=caveNow(); CAVE_AV[b.u]=[b.l,l]; left-=t; out.push([b.u,t]); caveFini(b); }
   caveDerive(id); return out; }
-function caveGive(x){ (x||[]).forEach(([u,ml])=>{ const b=caveBy(u); if(!b) return; b.q=caveR(Math.min(b.v,b.q+ml)); if(b.q>=b.v) b.o=0; caveDerive(b.id); }); }
+const CAVE_AV={};   // date de service d'avant le dernier verre : l'annuler rend aussi sa place à la bouteille en cours
+const caveX=x=>Array.isArray(x)?x.filter(y=>Array.isArray(y)&&typeof y[0]==="string"&&y[1]>0&&isFinite(y[1])):[];
+function caveGive(x){ caveX(x).forEach(([u,ml])=>{ const b=caveBy(u); if(!b) return; b.q=caveR(Math.min(b.v,b.q+ml)); if(b.q>=b.v) b.o=0; const a=CAVE_AV[u]; if(a&&a[0]===b.l) b.l=a[1]; caveDerive(b.id); }); }
 function caveDel(u){ const k=S.bottles.findIndex(b=>b.u===u); if(k<0) return null; const b=S.bottles.splice(k,1)[0]; caveDerive(b.id); return Object.assign({_k:k},b); }
 function cavePut(b){ if(!b||caveBy(b.u)) return; const k=b._k==null?S.bottles.length:b._k; delete b._k; S.bottles.splice(Math.min(k,S.bottles.length),0,b); caveDerive(b.id); }
 // trophée « Pas une bulle de perdue » : une bouteille pétillante finie à temps

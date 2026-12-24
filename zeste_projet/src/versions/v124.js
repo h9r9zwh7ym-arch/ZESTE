@@ -96,7 +96,7 @@ Object.assign(ACT,{
   bacdeg:(d)=>{ const sh=SHEETS[SHEETS.length-1]; if(!sh||!sh.bacGet) return; const {abv}=sh.bacGet(); sh.bacSet(Math.max(0.5,Math.min(80,Math.round((abv+ +d.d)*10)/10)),null); },
   bacml:(d)=>{ const sh=SHEETS[SHEETS.length-1]; if(!sh||!sh.bacGet) return; const {ml}=sh.bacGet(); sh.bacSet(null,Math.max(30,ml+ +d.d)); },
   bacconfirm:()=>{ const sh=SHEETS[SHEETS.length-1]; if(!sh||!sh.bacGet) return; const {abv,ml}=sh.bacGet();
-    S.drinks=(S.drinks||[]).filter(x=>x.t>Date.now()-30*36e5); S.drinks.push({id:"bd"+Date.now(),abv,ml,t:Date.now()});
+    S.drinks=(S.drinks||[]).filter(x=>x.i||x.t>Date.now()-30*36e5); /* (2.0) les verres secs restent au journal */ S.drinks.push({id:"bd"+Date.now(),abv,ml,t:Date.now()});
     closeSheet(); changed(); toast("Boisson ajoutée"); },
   bacrm:(d)=>{ S.drinks=(S.drinks||[]).filter(x=>x.id!==d.id); changed(); refreshSheets(); }
 });
