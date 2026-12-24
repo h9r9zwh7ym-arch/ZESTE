@@ -116,6 +116,31 @@ Un interrupteur dans Réglages, Mon bar : « Idées d'achat ». Coupé : plus de
 
 Celle de la maquette : un écran, à la couleur du verre, le nom en grand, les doses sous les bouteilles, les étapes. En bas, toujours à portée : cœur, « Je me sers », « Préparer ». Le nombre de verres se règle au-dessus des doses. « Change une bouteille, change de cocktail » donne les variantes utiles. « En savoir plus » ouvre le reste de l'ancienne fiche : note, remarques, ta version, histoire, profil de goût, coût, partage.
 
+## Ce soir, simplifié
+
+Demandé en cours de route (24 décembre) : « Enlève les propositions de repas, et les petites cartes qu'on retourne. Fait vraiment simple et moderne. »
+
+- **Un seul geste : faire glisser des affiches.** Chaque affiche est une fiche recette vue de loin : la couleur de la boisson, le nom, ce qu'il y a dedans, le verre, la raison, « Préparer ». Toucher l'affiche ouvre la fiche. Le bord de la suivante dépasse : pas de points ni de flèches.
+- **Cinq cocktails au plus**, faisables maintenant, un par fiche (jamais deux variantes), jamais une création à tester. La dernière carte mène à tous les autres.
+- **Une fête proche** (la règle des dates ne change pas) et **le trimestre écoulé** sont des affiches parmi les autres, pas des blocs en plus.
+- **En haut** : le titre, le taux d'alcoolémie tant qu'il n'est pas nul, et le dé « Surprends-moi ». **Une ligne au plus** sous le titre : la note d'un verre récent, sinon une préparation maison qui périme.
+- **Rien de faisable** : les affiches montrent ce à quoi il ne manque qu'une chose, et laquelle. **Bar vide** : une affiche qui invite à ajouter une bouteille. **Le matin** : pas de cocktail (décision de la 1.27), une affiche calme.
+- **Disparaissent** : À table et ses fiches, Le saviez-vous et sa carte, De saison, le carrousel Sans alcool (il reste un filtre des Cocktails), l'ordre des sections dans les réglages, le trophée des repas. L'histoire des cocktails reste dans « En savoir plus ».
+- **L'écran tient sans défiler** sur un iPhone, SE compris, au texte normal.
+
+## Le Labo, simplifié
+
+Demandé au même moment : « Modifie aussi le labo si tu trouve pertinent. »
+
+- **Le Labo marche comme le Bar.** Les bouteilles en grille ; toucher verse une dose, garder le doigt dessus verse en continu. Un panneau monte du bas, à la couleur du mélange : le verre se remplit au niveau réel, un mot dit où on en est, chaque dose a son − et son +, toucher le nombre permet de l'écrire.
+- **Un seul conseil à la fois**, celui qui améliore le plus le mélange (règles du moteur inchangées) ; le toucher l'applique.
+- **Le service est automatique.** Une ligne le résume (« Tumbler, gros glaçon, zeste d'orange ») ; la toucher ouvre verre, glace, décor, méthode.
+- **« Servir »** garde le shaker, le verre qui se remplit et la note qui monte ; le tableau de sous-notes disparaît de cet écran.
+- **Derrière le mot** (« Excellent ») : l'analyse complète, les sous-notes, le goût, ce à quoi le mélange ressemble, avec quoi l'accorder, le texte pour une IA.
+- **Au repos** : la grille, « Pars d'un cocktail » et une ligne vers les défis de la semaine, qui gardent leurs trophées.
+- **Un seul style de verre dans toute l'app** : le Labo prend les verres du Bar, au bon niveau.
+- **Fait maison** ne change que d'habit.
+
 ## Le reste de l'app pendant les travaux
 
 Mon choix : les autres onglets passent tout de suite au noir et blanc et à la même police, sans changer de structure, pour que l'ensemble se tienne. Deux corrections annoncées dans l'audit en font partie : l'animation d'accueil ne fait plus attendre, et « Préparer » ne clignote plus.

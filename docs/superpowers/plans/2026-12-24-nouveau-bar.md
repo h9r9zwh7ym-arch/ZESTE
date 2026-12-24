@@ -117,7 +117,25 @@ La page « Au magasin » est annulée (décision du propriétaire, 24 décembre)
 - [ ] Test : à « Préparer », l'opacité de l'écran ne redescend jamais pendant 1,5 s ; à l'ouverture, le Bar répond à une touche en moins de 700 ms ; contraste des 12 vues ; `wave_test` ne dépend plus de la date.
 - [ ] Échec, écriture, réussite, commit.
 
-### Task 9 : Vérifier et livrer à l'essai
+### Task 9 : Ce soir, simplifié
+
+**Files:** Create `src/facade/accueil.js`, `tests/features/accueil_test.js`. Modify `src/ORDRE`, `src/facade.css`, `src/style.css`, `src/socle/{ui,ui10,ui_final,core,trophies,sound}.js`, `src/versions/{v118,v120,v123,v124,v125,v126,v137,v138,v160,v177,v178,v181}.js`, `src/donnees/data_food.js` (supprimé), les tests qui lisaient l'ancien accueil.
+
+**Interfaces:** Consumes `tonight()`, `reasons(r)`, `fbFaisables()`, `fbTri(L)`, `ficheDe(id)`, `gvSVG(r,o)`, `fondStyle(col)`, `recFond(r)`, `reTaille(n)`, `occActive()`, `occRecs(o)`, `pendingRatings()`, `bacState()`. Produces `vToday()`, `acListe()` (les recettes des affiches, dans l'ordre).
+
+- [ ] Test `accueil_test.js` : plus de repas ni de carte à retourner, nulle part (écran, actions, réglages, trophées) ; l'accueil tient sans défiler en 390 × 844 et 375 × 667 ; 1 à 5 cocktails faisables, un par fiche, sans création à tester ; le bord de l'affiche suivante se voit ; toucher ouvre la fiche, « Préparer » lance la préparation ; la place de la main ne bouge pas quand l'écran se rafraîchit ; bar vide, rien de faisable, matin, note en attente, alcoolémie, fête ; une ancienne sauvegarde (sections, repas, trophée) s'ouvre sans erreur.
+- [ ] Échec, écriture, réussite, captures dans les deux thèmes, commit.
+
+### Task 10 : Le Labo, simplifié
+
+**Files:** Create `src/facade/labo.js`, `tests/features/labo_test.js`. Modify `src/ORDRE`, `src/facade/dessins.js` (`gvSVG` accepte `o.niv`), `src/facade.css`, `src/style.css`, `src/socle/{labo2,chal}.js`, les modules qui retouchaient `vCompose` et `openServe`, les tests du Labo.
+
+**Interfaces:** Consumes `analyze()`, `labScore(A)`, `labGrade(s)`, `labGlass()`, `labVol()`, `labAvail()`, `labPour(id,want)`, `labMethodTip()`, `ACT.{mixq,mixqedit,mixfix,mixfit,mm,mixglass,mixice,mixgar,mixsave,mixserve,mixclear,tolab}`. Produces `vCompose()`, `gvSVG(r,{niv:0..1})`.
+
+- [ ] Test `labo_test.js` : au repos, la grille et rien d'autre à régler ; toucher verse la dose du moteur et le verre monte au niveau calculé ; garder le doigt dessus verse en continu puis s'arrête au bord ; − et +, nombre au clavier ; un seul conseil, et l'appliquer ne fait jamais baisser la note ; le service se résume en une ligne et se règle dans sa feuille ; « Servir » montre la note du moteur ; l'analyse est derrière le mot ; vider s'annule ; les défis comptent toujours pour les trophées ; paysage et gros texte.
+- [ ] Échec, écriture, réussite, captures dans les deux thèmes, commit.
+
+### Task 11 : Vérifier et livrer à l'essai
 
 - [ ] `APP_VERSION` 2.0 et `CACHE`, `HANDOFF.md` (une entrée, avec ce qui remplace « garder le design »), `CARTE.md`.
 - [ ] `sh tests/all.sh` complet, WebKit si possible, parcours et captures iPhone clair, sombre, grand texte, paysage, mouvement réduit.
