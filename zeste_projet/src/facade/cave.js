@@ -21,7 +21,7 @@ function caveLevel(id){ const L=caveOf(id); if(!L.length) return undefined;
   const s=caveSum(id), ref=Math.max(...L.map(b=>b.v)); return s<=0?0:s>=ref?4:Math.min(3,Math.max(1,Math.round(4*s/ref))); }
 
 // Nom affiché : celui donné par la personne, sinon le type en court
-const CAVE_COURT={gin:"Gin",tequila:"Tequila",scotch:"Scotch",islay:"Scotch tourbé",rye:"Rye",irish:"Whiskey irlandais",tennessee:"Tennessee",champagne:"Champagne",maraschino:"Marasquin",
+const CAVE_COURT={pamplemousse:"Pamplemousse",soda_pamplemousse:"Soda pamplemousse",passion_puree:"Fruit de la passion",gin:"Gin",tequila:"Tequila",scotch:"Scotch",islay:"Scotch tourbé",rye:"Rye",irish:"Whiskey irlandais",tennessee:"Tennessee",champagne:"Champagne",maraschino:"Marasquin",
   appenzeller:"Appenzeller",orange_bitters:"Bitter orange",peychaud:"Peychaud’s",sirop_passion:"Sirop de passion",allspice:"Pimento dram",cordial_camomille:"Cordial camomille",pimms:"Pimm’s"};
 const caveType=id=>CAVE_COURT[id]||shortN(id);
 const caveLabel=b=>b.n||caveType(b.id);

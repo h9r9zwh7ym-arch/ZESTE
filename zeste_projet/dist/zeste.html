@@ -1993,7 +1993,7 @@ svg.phys .tiltfix.slosh .liq{animation:none!important}
 .fb-d.n3>.k1{transform:translateX(31%) scale(.92)}
 .fb-d.n3>.k2{transform:translateX(-31%) scale(.92)}
 .fb-t{display:flex;flex-direction:column;align-items:center;width:100%;min-height:calc(27rem / 17);margin-top:7px;padding:0 1px;text-align:center;font-size:calc(12.5rem / 17);line-height:calc(13.5rem / 17);font-weight:600;font-stretch:80%}
-.fb-n{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto;max-width:calc(100% + 8px);margin:-1px -4px 0;padding:1px 4px;border-radius:6px}
+.fb-n{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto;max-width:calc(100% + 8px);margin:-1px -4px 0;padding:1px 4px;border-radius:6px}
 .fb-t i,.fb-u i,.fb-v i{display:block;font-style:normal;font-weight:500}
 .fb-t i{color:var(--fb-doux)}
 .fb-b.vide .fb-n{color:var(--fb-doux)}
@@ -7480,7 +7480,7 @@ function caveActive(id){ return caveOrder(id)[0]||null; }
 function caveOrder(id,u){ return caveOf(id).filter(b=>b.q>0).sort((a,b)=>(b.u===u)-(a.u===u)||b.l-a.l||a.q/a.v-b.q/b.v); }
 function caveLevel(id){ const L=caveOf(id); if(!L.length) return undefined;
 const s=caveSum(id), ref=Math.max(...L.map(b=>b.v)); return s<=0?0:s>=ref?4:Math.min(3,Math.max(1,Math.round(4*s/ref))); }
-const CAVE_COURT={gin:"Gin",tequila:"Tequila",scotch:"Scotch",islay:"Scotch tourbé",rye:"Rye",irish:"Whiskey irlandais",tennessee:"Tennessee",champagne:"Champagne",maraschino:"Marasquin",
+const CAVE_COURT={pamplemousse:"Pamplemousse",soda_pamplemousse:"Soda pamplemousse",passion_puree:"Fruit de la passion",gin:"Gin",tequila:"Tequila",scotch:"Scotch",islay:"Scotch tourbé",rye:"Rye",irish:"Whiskey irlandais",tennessee:"Tennessee",champagne:"Champagne",maraschino:"Marasquin",
 appenzeller:"Appenzeller",orange_bitters:"Bitter orange",peychaud:"Peychaud’s",sirop_passion:"Sirop de passion",allspice:"Pimento dram",cordial_camomille:"Cordial camomille",pimms:"Pimm’s"};
 const caveType=id=>CAVE_COURT[id]||shortN(id);
 const caveLabel=b=>b.n||caveType(b.id);
@@ -7904,6 +7904,7 @@ const fbTous=ids=>RECS.filter(r=>status(r).ok&&ids.every(id=>fbDans(r,id)));
 function fbAvec(ids){ return fbTri(fbTous(ids)); }
 const fbIng=L=>new Set(L.flatMap(r=>r.ing.filter(i=>i.r!=="opt").map(i=>i.id)));
 const idees=()=>S.settings.ideas!==false;
+function ideesRegle(on){ S.settings.ideas=on; MEMO={}; changed(); }
 function fbGagne(id){ const b=bottleRecs().find(x=>x.id===id), F=new Set(fbFaisables().map(r=>ficheDe(r.id))); return b?fbTri(b.rs.filter(r=>!r.cr&&!F.has(ficheDe(r.id)))):[]; }
 function fbIdees(){ return idees()? memo("fbIdees",()=>bottleRecs().filter(b=>S.stock[b.id]===undefined&&!ING[b.id].basic).map(b=>({id:b.id,n:fbGagne(b.id).length})).filter(b=>b.n>0).sort((a,b)=>b.n-a.n)) : []; }
 const fbS=(n,m)=>n+" "+m+(n>1?"s":"");
@@ -7942,7 +7943,7 @@ const fbRien=h=>h?fbVs(h):`<p class="fb-rien">Aucun cocktail avec pour l’insta
 const fbTete=(d,h,n)=>`<div class="fb-ct"><div class="fb-cb n${n||1}">${d}</div><div class="fb-ci">${h}</div>${FB_X}</div>`;
 function fbPanneau(){ const sel=FB.sel;
 if(FB.idee){ const id=FB.idee, L=fbGagne(id);
-return {col:btFond(id,""),html:fbTete(`<span>${omSVG(id)}</span>`,`<h2>${esc(caveType(id))}</h2><p class="fb-tx">${fbS(L.length,"cocktail")} de plus avec</p>`)+fbVs(L.map(r=>fbV(r)).join(""))+`<div class="fb-as">${fbAc("fbjai",id,"Je l’ai")}</div>`}; }
+return {col:btFond(id,""),html:fbTete(`<span>${omSVG(id)}</span>`,`<h2>${esc(caveType(id))}</h2><p class="fb-tx">${fbS(L.length,"cocktail")} de plus avec</p>`)+fbVs(L.map(r=>fbV(r)).join(""))+`<div class="fb-as">${fbAc("fbjai",id,"Je l’ai")}${fbAc("fbidoff",id,"Masquer les idées")}</div>`}; }
 if(!sel.length) return null;
 const id=sel[sel.length-1];
 if(sel.length>1){ const L=fbAvec(sel), D=sel.slice(-3);
@@ -8011,11 +8012,13 @@ fbrachat:d=>{ const b=fbLa(d.id); if(b) btRachat(b.u); },
 fbsoft:d=>ACT.toggle({id:d.id}),
 fbretire:d=>{ const id=d.id, b=caveHas(id)&&fbLa(id), v=S.stock[id]; if(b) return btRetire(b.u); delete S.stock[id]; FB.sel=[]; changed();
 toast(caveType(id)+" retiré du bar",{action:{label:"Annuler",fn:()=>{ S.stock[id]=v; changed(); }}}); },
+setideas:()=>ideesRegle(!idees()),
+fbidoff:()=>{ FB.idee=""; ideesRegle(false); toast("Idées d’achat masquées. Tu les retrouves dans Paramètres.",{action:{label:"Annuler",fn:()=>ideesRegle(true)}}); },
 fbjai:d=>{ const id=d.id, b=caveHas(id)?caveAdd(id):null; if(!b){ S.stock[id]=1; markBought(id); } FB.idee=""; FB.sel=[id]; FB.neuf=""; changed(); fbMontre(id);
 toast(caveType(id)+" : dans ton bar",{action:{label:"Annuler",fn:()=>{ if(b) caveDel(b.u); else delete S.stock[id]; FB.sel=[]; changed(); }}}); }
 });
 ["fbsec","fbrachat","fbsoft","fbjai"].forEach(k=>HAPTIC.add(k));
-{ const g=SET_GROUPS.bar, corps=g[2]; g[2]=()=>{ const L=BASICS.filter(id=>ING[id]&&!ING[id].al); return corps()+`<div class="gh">Ton bar</div><div class="group">${srow("home","Toujours chez toi",`<span class="val">${L.filter(has).length} sur ${L.length}</span>`,"basics")}</div>`; }; }
+{ const g=SET_GROUPS.bar, corps=g[2]; g[2]=()=>{ const L=BASICS.filter(id=>ING[id]&&!ING[id].al); return corps()+`<div class="gh">Ton bar</div><div class="group">${srow("reco","Idées d’achat",sw(idees(),"setideas","Idées d’achat"))}${srow("home","Toujours chez toi",`<span class="val">${L.filter(has).length} sur ${L.length}</span>`,"basics")}</div>`; }; }
 const FA_X=FB_X.replace('data-a="fbclear"','data-a="closesheet"');
 function feuille(render,maj,cls){ const sh=openSheet(()=>Object.assign({right:FA_X},render())); sh.el.classList.add("fa"); if(cls) sh.el.classList.add(cls); sh.maj=maj; return sh; }
 { const _ps=paintSheet; paintSheet=function(sh){ if(sh&&sh.maj&&sh.painted) try{ return sh.maj(sh.el); }catch(e){ sh.maj=null; rethrow(e); } return _ps.apply(this,arguments); }; }

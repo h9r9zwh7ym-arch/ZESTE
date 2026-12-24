@@ -159,6 +159,11 @@ require('../page.js')("Écran Bar",async({page,ok,eq})=>{
   async()=>{
   await Promise.all([[844,390,"campari"],[844,390,"gin"],[667,375,"gin"],[1180,820,"campari"],[1024,1366,"gin"]].map(async([w,h,id])=>{ const p=await page(BAR(),{w,h}); await go(p); await p.evaluate(id=>fbSel(id),id); await p.waitForTimeout(600);
     const a=await p.evaluate(()=>{ const H=document.querySelector('#v-bar .fb-h'), h=H.getBoundingClientRect(), c=document.querySelector('#v-bar .fb-co').getBoundingClientRect(), b=document.querySelector('#v-bar .fb-cb svg, #v-bar .fb-u svg').getBoundingClientRect(), O=getComputedStyle(document.querySelector('#v-bar .fb-co')).overflowY; return {titre:getComputedStyle(H).visibility==="hidden"||h.bottom<=c.top+1, h:c.top>=0&&c.bottom<=innerHeight+1, goulot:O==="visible"||b.top>=c.top}; }); eq(a,{titre:true,h:true,goulot:true},`${w}×${h}, ${id} : panneau entier, titre et bouteille pas coupés`); await p.close(); }));
+  // aucun nom de l'app n'est coupé sous une bouteille, ni en 390 ni en 320
+  },
+  async()=>{
+  await Promise.all([[390,844],[320,568]].map(async([w,h])=>{ const p=await page(BAR(),{w,h}); await go(p); await p.waitForTimeout(400);
+    eq(await p.evaluate(()=>{ const G=document.querySelector('#v-bar .fb-b').parentElement, out=[]; for(const id of Object.keys(ING)){ if(BASICS.includes(id)) continue; const t=document.createElement("div"); t.innerHTML=fbB("x",id,{d:"",t:caveType(id),lab:""}); const e=t.firstChild; G.append(e); const n=e.querySelector(".fb-n"); if(n.scrollHeight>n.clientHeight+2) out.push(caveType(id)); e.remove(); } return out; }),[],w+" px : noms coupés sous une bouteille"); await p.close(); }));
   // mouvement réduit : les nombres sont justes tout de suite
   },
   async()=>{

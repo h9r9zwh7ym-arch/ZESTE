@@ -30,6 +30,7 @@ const fbIng=L=>new Set(L.flatMap(r=>r.ing.filter(i=>i.r!=="opt").map(i=>i.id)));
 
 // ---------- idées d'achat ----------
 const idees=()=>S.settings.ideas!==false;
+function ideesRegle(on){ S.settings.ideas=on; MEMO={}; changed(); }
 // les cocktails de plus que le titre compterait avec cette bouteille
 function fbGagne(id){ const b=bottleRecs().find(x=>x.id===id), F=new Set(fbFaisables().map(r=>ficheDe(r.id))); return b?fbTri(b.rs.filter(r=>!r.cr&&!F.has(ficheDe(r.id)))):[]; }
 function fbIdees(){ return idees()? memo("fbIdees",()=>bottleRecs().filter(b=>S.stock[b.id]===undefined&&!ING[b.id].basic).map(b=>({id:b.id,n:fbGagne(b.id).length})).filter(b=>b.n>0).sort((a,b)=>b.n-a.n)) : []; }   // à gain égal, l'ordre de bottleRecs
@@ -79,7 +80,7 @@ const fbRien=h=>h?fbVs(h):`<p class="fb-rien">Aucun cocktail avec pour l’insta
 const fbTete=(d,h,n)=>`<div class="fb-ct"><div class="fb-cb n${n||1}">${d}</div><div class="fb-ci">${h}</div>${FB_X}</div>`;
 function fbPanneau(){ const sel=FB.sel;
   if(FB.idee){ const id=FB.idee, L=fbGagne(id);
-    return {col:btFond(id,""),html:fbTete(`<span>${omSVG(id)}</span>`,`<h2>${esc(caveType(id))}</h2><p class="fb-tx">${fbS(L.length,"cocktail")} de plus avec</p>`)+fbVs(L.map(r=>fbV(r)).join(""))+`<div class="fb-as">${fbAc("fbjai",id,"Je l’ai")}</div>`}; }
+    return {col:btFond(id,""),html:fbTete(`<span>${omSVG(id)}</span>`,`<h2>${esc(caveType(id))}</h2><p class="fb-tx">${fbS(L.length,"cocktail")} de plus avec</p>`)+fbVs(L.map(r=>fbV(r)).join(""))+`<div class="fb-as">${fbAc("fbjai",id,"Je l’ai")}${fbAc("fbidoff",id,"Masquer les idées")}</div>`}; }
   if(!sel.length) return null;
   const id=sel[sel.length-1];
   if(sel.length>1){ const L=fbAvec(sel), D=sel.slice(-3);
@@ -165,10 +166,12 @@ Object.assign(ACT,{
   // retire la bouteille vide choisie, ou le soft
   fbretire:d=>{ const id=d.id, b=caveHas(id)&&fbLa(id), v=S.stock[id]; if(b) return btRetire(b.u); delete S.stock[id]; FB.sel=[]; changed();
     toast(caveType(id)+" retiré du bar",{action:{label:"Annuler",fn:()=>{ S.stock[id]=v; changed(); }}}); },
+  setideas:()=>ideesRegle(!idees()),
+  fbidoff:()=>{ FB.idee=""; ideesRegle(false); toast("Idées d’achat masquées. Tu les retrouves dans Paramètres.",{action:{label:"Annuler",fn:()=>ideesRegle(true)}}); },
   // une idée d'achat déjà chez toi
   fbjai:d=>{ const id=d.id, b=caveHas(id)?caveAdd(id):null; if(!b){ S.stock[id]=1; markBought(id); } FB.idee=""; FB.sel=[id]; FB.neuf=""; changed(); fbMontre(id);
     toast(caveType(id)+" : dans ton bar",{action:{label:"Annuler",fn:()=>{ if(b) caveDel(b.u); else delete S.stock[id]; FB.sel=[]; changed(); }}}); }
 });
 ["fbsec","fbrachat","fbsoft","fbjai"].forEach(k=>HAPTIC.add(k));
-// les basiques (citron, sucre, œuf…) n'ont pas de bouteille : ils se règlent avec le bar, dans Paramètres
-{ const g=SET_GROUPS.bar, corps=g[2]; g[2]=()=>{ const L=BASICS.filter(id=>ING[id]&&!ING[id].al); return corps()+`<div class="gh">Ton bar</div><div class="group">${srow("home","Toujours chez toi",`<span class="val">${L.filter(has).length} sur ${L.length}</span>`,"basics")}</div>`; }; }
+// les basiques (citron, sucre, œuf…) n'ont pas de bouteille : ils se règlent avec le bar, dans Paramètres, comme les idées d'achat
+{ const g=SET_GROUPS.bar, corps=g[2]; g[2]=()=>{ const L=BASICS.filter(id=>ING[id]&&!ING[id].al); return corps()+`<div class="gh">Ton bar</div><div class="group">${srow("reco","Idées d’achat",sw(idees(),"setideas","Idées d’achat"))}${srow("home","Toujours chez toi",`<span class="val">${L.filter(has).length} sur ${L.length}</span>`,"basics")}</div>`; }; }
