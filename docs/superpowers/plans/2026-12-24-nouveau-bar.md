@@ -27,7 +27,7 @@
 2. Un verre noté alors qu'il reste trop peu : jamais de niveau négatif, le verre est noté quand même, l'annulation rend exactement ce qui a été pris. (Task 2)
 3. Annuler après avoir corrigé le niveau à la main, ou après avoir retiré la bouteille : pas de dépassement de contenance, pas d'erreur. (Task 2)
 4. Nom de bouteille long ou contenant du HTML, texte « Très grand », écran de 320 px : rien ne déborde ni ne s'exécute. (Tasks 4 et 5)
-5. Un bar de 60 bouteilles, dont douze du même alcool : défilement fluide, rangées de six, réponse du magasin correcte. (Tasks 4 et 6)
+5. Un bar de 60 bouteilles, dont douze du même alcool : défilement fluide, rangées de six, pile lisible. (Task 4)
 
 ---
 
@@ -82,20 +82,23 @@ Le reçu est une carte posée en bas, sans fond bloquant : elle part quand on to
 
 ### Task 5 : Ajouter, la fiche d'une bouteille, « Je me sers »
 
-**Files:** Modify `src/facade/bar.js`, `src/facade/journal.js`, `src/facade.css` ; Test `tests/features/ajout_test.js`.
+**Files:** Create `src/facade/ajout.js` ; Modify `src/facade/{cave,bar,journal}.js`, `src/facade.css`, `src/donnees/marques.js` ; Test `tests/features/ajout_test.js`.
 
-**Interfaces — Produces:** `addSheet()` (remplace), `btSheet(u)`, `servirSheet()`.
+**Interfaces — Produces:** `addSheet()` (remplace), `persoSheet(nom?,u?)`, `btSheet(u)`, `servirSheet()` ; `Bottle` gagne `a` (degré) et `g` (goûts).
 
 - [ ] Test : « + » → taper « hendri » → une touche → `S.bottles` +1, nom « Hendrick’s », type gin, pleine ; champ jamais recréé pendant la frappe ; un deuxième gin s'ajoute de la même façon ; softs et frais basculent ; lien vers les basiques ; fiche : renommer, 35/50/70/75/100 cl (le reste est borné), prix repris par `costOf`, « J'en ai racheté une », « Retirer » avec Annuler, lien vers `ingSheet` ; « Je me sers » → un verre → noté en deux touches depuis le Bar, reçu visible ; les plus fréquents d'abord.
+- [ ] Bouteille personnalisée : « Ajouter « … » moi-même » toujours au bout de la recherche ; alcool, nom, contenance (35 à 100 cl ou nombre), degré (0 à 96), goûts (3 au plus parmi 8) ; degré de la bouteille compté dans l'alcoolémie (verre sec et cocktail) ; `a` et `g` réparés au démarrage et gardés dans une sauvegarde ; marques vérifiées préremplies, les autres « environ ».
 - [ ] Échec, écriture, réussite, commit.
 
-### Task 6 : Au magasin et les idées d'achat
+### Task 6 : Les idées d'achat désactivables
 
-**Files:** Create `src/facade/magasin.js`, `tests/features/magasin_test.js` ; Modify `src/versions/v137.js` (réglage dans « Mon bar »), `src/facade/bar.js`.
+La page « Au magasin » est annulée (décision du propriétaire, 24 décembre).
 
-**Interfaces — Produces:** `magasinSheet()`, `verdict(id): {k:"acheter"|"bientot"|"ok"|"absent", t:string, n:number}`, `idees(): boolean`.
+**Files:** Modify `src/facade/bar.js`, `src/facade/ajout.js` ; Test `tests/features/idees_test.js`.
 
-- [ ] Test : gin à 19 verres dans deux bouteilles → « Pas besoin, encore 19 verres dans 2 bouteilles » ; 1 verre → « Rachète, il reste 1 verre » ; vide → « Rachète, c’est vide » ; jamais eu → « Tu n’en as pas » (et « +N » si les idées sont actives) ; seuils 2 et 4 ; taper « whisky » donne bourbon, scotch, rye, irlandais ; « Racheté » : vide → pleine, entamée → neuve à côté ; réglage coupé → plus aucun « +N » dans le Bar, l'ajout ni le magasin ; réglage conservé au rechargement et dans une sauvegarde.
+**Interfaces — Produces:** `idees(): boolean` (`S.settings.ideas!==false`), interrupteur dans Réglages, « Mon bar ».
+
+- [ ] Test : réglage coupé → plus aucun « +N » dans le Bar ni dans l'ajout ; le « +N » d'une silhouette est exactement ce que le titre du Bar gagne quand on pose la bouteille ; réglage conservé au rechargement et dans une sauvegarde ; coupable aussi depuis le panneau d'une silhouette.
 - [ ] Échec, écriture, réussite, commit.
 
 ### Task 7 : La fiche recette

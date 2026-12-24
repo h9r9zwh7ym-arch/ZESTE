@@ -6,7 +6,7 @@ Conception approuvée le 24 décembre 2026 (« direction A c'est super, tes idé
 
 L'app est jugée « brouillon », « pas intuitive », « faite en vitesse à l'IA », avec « une avalanche d'infos ». Le moteur (recettes, doses, calculs) est bon ; c'est l'affichage qui empile soixante versions. On refait donc la façade écran par écran, en commençant par le Bar, « presque la plus importante » section.
 
-Ce qui doit être vrai à la fin : on ouvre le Bar, on voit tout ce qu'on a et où ça en est, on touche une bouteille, on voit quoi en faire ; on se sert, la bouteille descend toute seule ; au magasin, on sait en trois secondes s'il faut racheter.
+Ce qui doit être vrai à la fin : on ouvre le Bar, on voit tout ce qu'on a et où ça en est (donc ce qu'il faut racheter), on touche une bouteille, on voit quoi en faire ; on se sert, la bouteille descend toute seule.
 
 ## Ce que le propriétaire a décidé
 
@@ -21,6 +21,8 @@ Ce qui doit être vrai à la fin : on ouvre le Bar, on voit tout ce qu'on a et o
 9. À garder tel quel : les fiches cocktails qui prennent la couleur du verre, et le reste de la maquette.
 10. Les favoris viendront plus tard (le cœur actuel reste).
 11. Les bouteilles d'un même alcool se rangent sous une seule et se déplient quand on la touche (demandé pendant les travaux, le 24 décembre).
+12. Pas de page « Au magasin » : « je verrais moi même qu'est ce qui est vide ou non » (le 24 décembre, annule le point 3 sous cette forme ; le Bar montre l'état de chaque bouteille).
+13. Pouvoir ajouter une bouteille que l'app ne connaît pas : l'alcool, le nom, la contenance, le degré et quelques profils aromatiques, « pas une monstre liste indigeste ». Bouteilles à prévoir d'office : les gins Larusée, Gordon's et Bombay, les whiskys tourbés d'Écosse (Caol Ila, Talisker, Lagavulin), des rhums comme Bacardi et Havana Club.
 
 ## Buts, non-buts, à éviter
 
@@ -63,7 +65,7 @@ Pour l'affichage : un module neuf par écran, dans `src/facade/`, au lieu d'une 
 
 **Toucher une bouteille** : un panneau monte, à la couleur du liquide. Il montre la bouteille en grand, « Encore 12 verres », une réglette pour corriger le niveau, puis les verres possibles : d'abord « Sec », puis les cocktails faisables. S'il y a plusieurs bouteilles de cet alcool, elles s'écartent côte à côte dans le panneau, chacune avec son nom et son niveau : en toucher une la choisit pour la réglette et pour le prochain verre. Les bouteilles qui ne vont pas avec s'effacent. Toucher une deuxième bouteille de la grille croise les deux (« Gin + Campari »).
 
-**Au repos**, deux boutons en bas : « Je me sers » et « Au magasin ».
+**Au repos**, un seul bouton en bas : « Je me sers ».
 
 ## Je me sers
 
@@ -94,15 +96,21 @@ Dessin en grand, nom, contenance (35, 50, 70, 75, 100 cl), ce qu'il reste, prix,
 
 Une recherche et une grille. On tape « gin » ou une marque courante (« Hendrick's ») : une touche, la bouteille pleine arrive dans le Bar. On peut ajouter un deuxième gin de la même façon. Les plus utiles d'abord, avec « +5 » si les idées d'achat sont actives. La liste de marques est à moi : seulement des correspondances sûres (Hendrick's est un gin, Lagavulin un scotch tourbé).
 
-## Au magasin
+## Une bouteille que l'app ne connaît pas
 
-Un écran fait pour être lu debout, d'une main. Une recherche : « gin » répond « Pas besoin, encore 19 verres dans 2 bouteilles » ou « Rachète, il reste 1 verre ». Dessous, tout le bar classé par urgence : **À racheter** (vide ou moins de 2 verres), **Bientôt** (2 à 4 verres), **Tu as ce qu'il faut**. « Racheté » remet la bouteille à plein, ou en pose une neuve à côté s'il en restait.
+Au bout de la recherche, toujours : « Ajouter « … » moi-même ». Un seul écran, dans l'ordre où on lit une étiquette :
 
-Un verre, ici, c'est la dose moyenne de cet alcool dans les recettes (calcul déjà en place).
+1. **L'alcool** : les plus courants en bouteilles à toucher, les autres dans une liste.
+2. **Le nom.**
+3. **La contenance** : 35, 50, 70, 75 ou 100 cl, ou un nombre.
+4. **Le degré**, prérempli avec celui de l'alcool.
+5. **Le goût** : trois au plus parmi huit (agrumes, fruité, floral, herbacé, épicé, boisé, fumé, doux).
+
+Le degré sert à l'estimation d'alcoolémie de cette bouteille. Les goûts s'affichent là où on choisit entre deux bouteilles du même alcool. La même fiche permet de corriger une bouteille connue. Pour une bouteille connue, le degré et les goûts ne sont préremplis que s'ils ont été vérifiés à la source ; sinon l'app écrit « environ 40 % ».
 
 ## Idées d'achat désactivables
 
-Un interrupteur dans Réglages, Mon bar : « Idées d'achat ». Coupé : plus de silhouettes « +5 » dans le Bar, plus de « +5 » dans l'ajout, plus d'idées au magasin. On peut aussi le couper depuis le panneau qui s'ouvre en touchant une de ces silhouettes.
+Un interrupteur dans Réglages, Mon bar : « Idées d'achat ». Coupé : plus de silhouettes « +5 » dans le Bar, plus de « +5 » dans l'ajout. On peut aussi le couper depuis le panneau qui s'ouvre en touchant une de ces silhouettes.
 
 ## La fiche recette
 
@@ -114,7 +122,7 @@ Mon choix : les autres onglets passent tout de suite au noir et blanc et à la m
 
 ## Données
 
-`S.bottles = [{u, id, n, v, q, o, b, l, p}]` : identifiant, type, nom, contenance et reste en ml, dates d'ouverture, d'achat et de dernier usage, prix.
+`S.bottles = [{u, id, n, v, q, o, b, l, p, a, g}]` : identifiant, type, nom, contenance et reste en ml, dates d'ouverture, d'achat et de dernier usage, prix, degré, goûts.
 
 - Au premier lancement, chaque niveau existant devient une bouteille : ½ de gin en 70 cl donne 35 cl. Contenances et prix déjà saisis sont repris.
 - `S.stock[type]` reste écrit, calculé depuis les bouteilles. Si un ancien écran l'écrit directement, les bouteilles s'alignent.
@@ -127,4 +135,4 @@ Le budget d'actions du Bar comptait des réglages. Ici chaque bouteille est un o
 
 ## Vérification
 
-Tests d'abord pour la cave, la déduction, l'annulation, la migration et les verdicts du magasin ; puis parcours complets dans Chromium et WebKit, contraste dans les deux thèmes, VoiceOver, mouvement réduit, petit et grand écran, et toute la suite existante. Ce qui n'aura pas été essayé sur un vrai iPhone sera dit.
+Tests d'abord pour la cave, la déduction, l'annulation, et la migration ; puis parcours complets dans Chromium et WebKit, contraste dans les deux thèmes, VoiceOver, mouvement réduit, petit et grand écran, et toute la suite existante. Ce qui n'aura pas été essayé sur un vrai iPhone sera dit.
