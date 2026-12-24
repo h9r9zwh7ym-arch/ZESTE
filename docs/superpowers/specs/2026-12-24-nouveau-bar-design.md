@@ -1,0 +1,123 @@
+# Zeste, nouvelle façade, étape 1 : le Bar, l'ajout et la recette
+
+Conception approuvée le 24 décembre 2026 (« direction A c'est super, tes idées sont bien »), avec les ajouts du propriétaire ci-dessous.
+
+## Pourquoi
+
+L'app est jugée « brouillon », « pas intuitive », « faite en vitesse à l'IA », avec « une avalanche d'infos ». Le moteur (recettes, doses, calculs) est bon ; c'est l'affichage qui empile soixante versions. On refait donc la façade écran par écran, en commençant par le Bar, « presque la plus importante » section.
+
+Ce qui doit être vrai à la fin : on ouvre le Bar, on voit tout ce qu'on a et où ça en est, on touche une bouteille, on voit quoi en faire ; on se sert, la bouteille descend toute seule ; au magasin, on sait en trois secondes s'il faut racheter.
+
+## Ce que le propriétaire a décidé
+
+1. Direction A : refaire la façade, garder les recettes, les calculs et les données.
+2. Plusieurs bouteilles du même alcool (« plusieurs variantes de gin, plusieurs rhums ou whiskys »), chacune avec son niveau.
+3. Au magasin, Zeste dit s'il faut racheter tel ou tel alcool.
+4. Noter vite ce qu'on boit (« un gin tonic ou un verre de whisky ») : l'app calcule ce que ça a consommé et fait descendre la bouteille.
+5. Toujours pouvoir corriger le niveau d'une bouteille à la main.
+6. Pouvoir désactiver les « +3 », « +4 » (cocktails débloqués par un achat).
+7. Couleurs : base noir et blanc selon le thème, gris clair ou foncé possible, look premium. Ni bleu clair ni bleu marine.
+8. Pas de lumière dessinée sur le fond noir (« un peu cheap »), pas d'étagère en métal : « un look moderne, vraiment ».
+9. À garder tel quel : les fiches cocktails qui prennent la couleur du verre, et le reste de la maquette.
+10. Les favoris viendront plus tard (le cœur actuel reste).
+
+## Buts, non-buts, à éviter
+
+- **Buts** : les points 2 à 9 dans la vraie app, avec les données existantes reprises sans perte.
+- **Hors de cette étape** : regrouper les variantes dans l'onglet Cocktails (étape 2, à faire valider), Ce soir (étape 3), Labo et Profil (étape 4), un écran de favoris.
+- **Ce qui serait un échec** : perdre un bar enregistré ; une dose inventée ; une étape de confirmation à chaque verre noté ; un Bar qui redevient une liste de réglages ; des cartes grises toutes pareilles.
+
+## Contraintes
+
+- iPhone, Safari, un seul fichier HTML, tout reste sur l'appareil.
+- Véracité : aucune recette ni dose modifiée. Les 33 créations restent « à tester » et ne comptent pas dans les totaux du Bar.
+- Règles du projet : cibles de 44 px, contraste 4,5:1, rien sous 12 px, 45 actions visibles au plus dans le Bar (règle réexaminée plus bas), VoiceOver, mouvement réduit.
+- Ne pas remplacer l'app en service ni `main` sans accord explicite : livraison en version d'essai séparée.
+
+## Approches envisagées
+
+| | Principe | Coût |
+|---|---|---|
+| **1. Une cave à côté du stock (retenue)** | Les bouteilles vivent dans `S.bottles`. `S.stock`, lu à 65 endroits, devient un résultat calculé (0 à 4) à partir d'elles. | Une passerelle à tester dans les deux sens. |
+| 2. Remplacer `S.stock` partout | Plus pur. | 65 endroits à réécrire dans des écrans qui seront refaits de toute façon ; les anciennes sauvegardes ne se relisent plus. |
+| 3. Un faux ingrédient par bouteille (gin 2, gin 3) | Rapide. | Fausse les recettes, les suggestions et les totaux. |
+
+L'approche 1 est mon choix : le moteur ne bouge pas, une sauvegarde passe de l'ancienne version à la nouvelle et inversement.
+
+Pour l'affichage : un module neuf par écran, dans `src/facade/`, au lieu d'une couche de plus. L'ancienne fiche recette reste accessible derrière « En savoir plus », donc aucune fonction ne disparaît.
+
+## Le Bar
+
+**Fond.** Blanc pur ou noir pur, rien d'autre : pas d'étagère, pas de dégradé, pas de cadre. Les bouteilles sont posées dessus comme des produits, six par rangée, le nom dessous. La couleur n'arrive que quand on touche.
+
+**En tête.** « 55 cocktails », « avec tes 28 bouteilles », et un bouton + pour ajouter.
+
+**Une bouteille** montre son niveau réel, son nom (ou son type), et une pastille rouge « 1 j » si elle doit être finie vite. Deux gins sont deux objets côte à côte : « Hendrick's » avec « Gin » en gris dessous. Une bouteille vide devient une silhouette grise marquée « vide ». Les idées d'achat sont les mêmes silhouettes, marquées « +5 ».
+
+**Toucher une bouteille** : un panneau monte, à la couleur du liquide. Il montre la bouteille en grand, « Encore 12 verres », une réglette pour corriger le niveau, puis les verres possibles : d'abord « Sec », puis les cocktails faisables. Les bouteilles qui ne vont pas avec s'effacent. Toucher une deuxième bouteille croise les deux (« Gin + Campari »). Toucher un autre gin remplace le premier.
+
+**Au repos**, deux boutons en bas : « Je me sers » et « Au magasin ».
+
+## Je me sers
+
+- Depuis le Bar : « Je me sers », puis le verre. Les plus fréquents d'abord, puis les bouteilles à boire sèches, puis tout le reste par la recherche. Deux touches.
+- Depuis une bouteille : « Sec ». Deux touches.
+- Depuis une recette : « Je me sers ». À la fin du pas à pas : automatique.
+
+Aucune confirmation. Le verre est noté tout de suite, un reçu apparaît : ce qui a été pris dans quelle bouteille, ce qu'il en reste, − et + pour le nombre de verres (ou les centilitres d'un verre sec), changer de bouteille s'il y en a plusieurs, Annuler. L'annulation remet exactement ce qui avait été pris.
+
+Règles, qui sont mes choix :
+
+- Dose prise : celle de la recette affichée (ta version si elle existe), multipliée par le nombre de verres. Les ingrédients facultatifs et le rinçage du verre ne comptent pas.
+- Bouteille prise : la dernière utilisée de ce type, sinon la plus entamée. Si elle ne suffit pas, la suivante du même type complète.
+- Ingrédient manquant remplacé : la dose part de la bouteille de remplacement que l'app proposait déjà.
+- Jus, sodas et produits frais restent « j'en ai / je n'en ai plus ».
+- Verre sec : 4 cl pour un spiritueux ou une liqueur, 6 cl pour un vermouth ou un porto, 10 cl pour un vin ou des bulles. La dernière dose choisie est retenue pour chaque alcool. Il entre aussi dans l'estimation d'alcoolémie.
+- Une bouteille fragile (prosecco, vermouth…) prend sa date d'ouverture au premier verre.
+
+## Corriger à la main
+
+La réglette du panneau et celle de la fiche bouteille règlent le niveau librement, au centilitre près, jusqu'à zéro. Vider une bouteille propose « Annuler ».
+
+## La fiche d'une bouteille
+
+Dessin en grand, nom, contenance (35, 50, 70, 75, 100 cl), ce qu'il reste, prix, « J'en ai racheté une », « Retirer ». Un lien mène à tout ce que l'app sait de cet alcool (conseils, recettes).
+
+## Ajouter
+
+Une recherche et une grille. On tape « gin » ou une marque courante (« Hendrick's ») : une touche, la bouteille pleine arrive dans le Bar. On peut ajouter un deuxième gin de la même façon. Les plus utiles d'abord, avec « +5 » si les idées d'achat sont actives. La liste de marques est à moi : seulement des correspondances sûres (Hendrick's est un gin, Lagavulin un scotch tourbé).
+
+## Au magasin
+
+Un écran fait pour être lu debout, d'une main. Une recherche : « gin » répond « Pas besoin, encore 19 verres dans 2 bouteilles » ou « Rachète, il reste 1 verre ». Dessous, tout le bar classé par urgence : **À racheter** (vide ou moins de 2 verres), **Bientôt** (2 à 4 verres), **Tu as ce qu'il faut**. « Racheté » remet la bouteille à plein, ou en pose une neuve à côté s'il en restait.
+
+Un verre, ici, c'est la dose moyenne de cet alcool dans les recettes (calcul déjà en place).
+
+## Idées d'achat désactivables
+
+Un interrupteur dans Réglages, Mon bar : « Idées d'achat ». Coupé : plus de silhouettes « +5 » dans le Bar, plus de « +5 » dans l'ajout, plus d'idées au magasin. On peut aussi le couper depuis le panneau qui s'ouvre en touchant une de ces silhouettes.
+
+## La fiche recette
+
+Celle de la maquette : un écran, à la couleur du verre, le nom en grand, les doses sous les bouteilles, les étapes. En bas, toujours à portée : cœur, « Je me sers », « Préparer ». Le nombre de verres se règle au-dessus des doses. « Change une bouteille, change de cocktail » donne les variantes utiles. « En savoir plus » ouvre le reste de l'ancienne fiche : note, remarques, ta version, histoire, profil de goût, coût, partage.
+
+## Le reste de l'app pendant les travaux
+
+Mon choix : les autres onglets passent tout de suite au noir et blanc et à la même police, sans changer de structure, pour que l'ensemble se tienne. Deux corrections annoncées dans l'audit en font partie : l'animation d'accueil ne fait plus attendre, et « Préparer » ne clignote plus.
+
+## Données
+
+`S.bottles = [{u, id, n, v, q, o, b, l, p}]` : identifiant, type, nom, contenance et reste en ml, dates d'ouverture, d'achat et de dernier usage, prix.
+
+- Au premier lancement, chaque niveau existant devient une bouteille : ½ de gin en 70 cl donne 35 cl. Contenances et prix déjà saisis sont repris.
+- `S.stock[type]` reste écrit, calculé depuis les bouteilles. Si un ancien écran l'écrit directement, les bouteilles s'alignent.
+- Une entrée d'historique garde ce qu'elle a pris (`x`), pour l'annulation. Un verre sec va dans `S.drinks`, comme les boissons déjà ajoutées à la main.
+- Réparation au démarrage et nettoyage des sauvegardes connaissent ces champs.
+
+## Règle des 45 actions
+
+Le budget d'actions du Bar comptait des réglages. Ici chaque bouteille est un objet, pas une option : le test comptera les commandes (boutons hors bouteilles et verres), avec un budget de 12, et vérifiera que les bouteilles tiennent par rangées de six.
+
+## Vérification
+
+Tests d'abord pour la cave, la déduction, l'annulation, la migration et les verdicts du magasin ; puis parcours complets dans Chromium et WebKit, contraste dans les deux thèmes, VoiceOver, mouvement réduit, petit et grand écran, et toute la suite existante. Ce qui n'aura pas été essayé sur un vrai iPhone sera dit.
