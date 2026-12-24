@@ -1,9 +1,4 @@
 // ================= ZESTE 1.59 : lot A→G (rendu) =================
-// A5 — « Le saviez-vous ? » : la carte prend la hauteur de la face affichée (plus de vide sous la citation)
-function discFit(root){ (root||document).querySelectorAll(".disc").forEach(d=>{ const inn=d.querySelector(".disc-in"), f=d.querySelector(d.classList.contains("flipped")?".disc-b":".disc-f"); if(inn&&f&&f.offsetHeight) inn.style.height=f.offsetHeight+"px"; }); }
-{ const _rv=renderView; renderView=function(t){ const r=_rv.apply(this,arguments); if(t==="today") requestAnimationFrame(()=>discFit(document.getElementById("v-today"))); return r; };
-  const _fl=ACT.flip; ACT.flip=function(d,t){ const r=_fl.apply(this,arguments); const c=t&&t.closest(".disc"); if(c) discFit(c.parentNode); return r; };
-  if(typeof addEventListener==="function") addEventListener("resize",()=>discFit()); if(typeof document!=="undefined"&&document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>discFit()); }
 // F18 — Profil : titre, phrase et radar viennent tous du vecteur de goût final du modèle (getModel().DIR : notes, quiz, « Ta version »).
 // Avant : titre = DIR, phrase = écart des notes à 2,5 (tasteVector().dir), radar = profil absolu des cocktails aimés → contradictions.
 function tasteAxes(){ const M=getModel(); if(!M||M.n<2) return null; const D=M.DIR, mx=Math.max(...D.map(Math.abs)); if(!(mx>0.005)) return null;

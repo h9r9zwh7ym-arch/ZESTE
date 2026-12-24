@@ -1,4 +1,4 @@
-// Test ad hoc : simule chaque occasion à J-2 puis au jour J, vérifie la section d'accueil, la feuille, et le lendemain (disparition).
+// Test ad hoc : simule chaque occasion à J-2 puis au jour J, vérifie l'affiche de l'accueil (2.0), la feuille, et le lendemain (disparition).
 // (1.73) une occasion qui dure (span) reste « En ce moment » jusqu'à son dernier jour et disparaît le lendemain ; si une autre
 // occasion plus proche passe devant à l'accueil (Réveillon avant Dry January), l'occasion doit rester dans la liste active ;
 // dates mobiles vérifiées sur 5 ans (Mardi gras, Oktoberfest, Beaujolais nouveau).
@@ -22,8 +22,8 @@ const {chromium}=require('playwright'),path=require('path');
         const A=occActive(); const hit=A.find(x=>x.o.id===o.id);
         if(!hit) out.push(o.id+' : pas actif à J-2 (lead='+o.lead+')');
         dirty.today=1; if(TAB==='today') renderView('today');
-        const html=HOME_SEC.occasion();
-        if(!html || !html.includes(A[0].o.n)) out.push(o.id+' : section accueil vide ou incorrecte à J-2');
+        const html=acFete();
+        if(!html || !html.includes(A[0].o.n)) out.push(o.id+' : affiche d’accueil vide ou incorrecte à J-2');
         if(A[0].o.id!==o.id && !(A[0].days<=hit.days)) out.push(o.id+' : passe derrière une occasion plus lointaine');
         ACT.occasion({id:o.id});
         const bodies=document.querySelectorAll('.sheet .sheet-body'), sheetBody=bodies[bodies.length-1];

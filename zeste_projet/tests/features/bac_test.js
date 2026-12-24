@@ -1,4 +1,4 @@
-// Vérifie la bulle de taux d'alcoolémie : apparition après un cocktail, demande du poids, prise en compte
+// Vérifie l'alcoolémie estimée (2.0 : une pastille près du titre) : apparition après un cocktail, demande du poids, prise en compte
 // d'une boisson ajoutée manuellement, décroissance dans le temps, disparition à zéro, et cohérence numérique.
 const {chromium}=require('playwright'),path=require('path');
 (async()=>{
@@ -10,19 +10,19 @@ const {chromium}=require('playwright'),path=require('path');
   const out=[];
 
   // 1) sans historique : rien ne doit s'afficher
-  const r0=await p.evaluate(()=>{ switchTab('today'); return document.getElementById('bac-card')||document.querySelector('.bac-setup'); });
+  const r0=await p.evaluate(()=>{ switchTab('today'); return document.querySelector('#v-today .ac-b,#v-today .ac-l'); });
   if(r0) out.push('Étape 1 : une bulle apparaît sans aucun verre bu, ne devrait pas.');
 
   // 2) prépare un cocktail sans avoir renseigné le poids -> invite discrète à renseigner le poids
-  await p.evaluate(()=>{ logMade('negroni'); dirty.today=1; renderView('today'); });
+  await p.evaluate(()=>{ logMade('negroni'); S.ratings.negroni=4; dirty.today=1; renderView('today'); });   // noté : la question sur le verre passe avant
   await p.waitForTimeout(200);
-  const hasSetup=await p.evaluate(()=>!!document.querySelector('.bac-setup'));
+  const hasSetup=await p.evaluate(()=>{ const l=document.querySelector('#v-today .ac-l'); return !!l&&/alcoolémie/.test(l.textContent)&&!document.querySelector('#v-today .ac-b'); });
   if(!hasSetup) out.push('Étape 2 : après un cocktail sans poids renseigné, l’invite à renseigner le poids n’apparaît pas.');
 
   // 3) renseigne le poids -> la bulle affiche un vrai taux
   await p.evaluate(()=>{ S.settings.weightKg=75; S.settings.sex='h'; changed(); });
   await p.waitForTimeout(200);
-  const v1=await p.evaluate(()=>{ const el=document.querySelector('.bac-v'); return el&&el.textContent; });
+  const v1=await p.evaluate(()=>{ const el=document.querySelector('#v-today .ac-b'); return el&&el.textContent; });
   if(!v1||!/‰/.test(v1)) out.push('Étape 3 : le taux ne s’affiche pas après avoir renseigné le poids (« '+v1+' »).');
 
   // 4) le calcul est cohérent avec la formule attendue (négroni : environ 25 % vol, 90 ml -> ~17.7 g d'alcool)
@@ -46,7 +46,7 @@ const {chromium}=require('playwright'),path=require('path');
     globalThis.Date=class extends OrigDate{ constructor(...a){ if(a.length===0) return new OrigDate(base); return new OrigDate(...a); } static now(){ return base; } };
   });
   const st3=await p.evaluate(()=>{ dirty.today=1; renderView('today'); return bacState(); });
-  const cardGone=await p.evaluate(()=>!document.getElementById('bac-card'));
+  const cardGone=await p.evaluate(()=>!document.querySelector('#v-today .ac-b'));
   if(st3.active) out.push('Étape 6 : le taux estimé est encore actif 8h plus tard, ne devrait plus l’être.');
   if(!cardGone) out.push('Étape 6 : la bulle est toujours affichée après retour à zéro.');
 

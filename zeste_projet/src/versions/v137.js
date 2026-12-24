@@ -101,9 +101,6 @@ Object.assign(ACT,{
     paintSheet(sh); return sh; };
 }
 
-// ---------- Accueil : huit idées dans le carrousel (le reste : « Tout voir ») ----------
-{ const _sg=HOME_SEC.suggest; HOME_SEC.suggest=(ctx)=>_sg(Object.assign({},ctx,{list:ctx.list.slice(0,9)})); }
-
 // ---------- Paramètres : « Toi » sur place, le reste en groupes (une feuille chacun, avec Retour) ----------
 function subSheet(title,body,foot){ openSheet(()=>({title,left:`<button class="link back-link" data-a="closesheet">${IC.chev.replace('class="chev"','class="chev back"')}Paramètres</button>`,right:"",body:body()}),{child:true}); }
 const SET_GROUPS={
@@ -115,7 +112,7 @@ const SET_GROUPS={
     <div class="gh">Animations</div><div class="group">${srow("anim","Niveau","")}<div class="row set-sub">${sseg("fxp",fxPreset(),[["complet","Complet"],["standard","Standard"],["reduit","Réduit"]],"setfxp")}</div>${srow("anim","Réglages détaillés",`<span class="val">${PN[fxPreset()]}</span>`,"fxsheet")}</div>${REDUCED.matches?`<div class="gf">Ton iPhone demande de réduire les animations : Zeste s’y conforme.</div>`:""}`; },
     ()=>S.settings.sound===false?"Sons coupés":({complet:"Complet",standard:"Standard",reduit:"Réduit",perso:"Personnalisé"})[fxPreset()]],
   reco:["Suggestions","reco",()=>{ const s=S.settings;
-    return `<div class="group">${srow("reco","Style","")}<div class="row set-sub">${sseg("explore",String(s.explore),[["0","Valeurs sûres"],["1","Équilibré"],["2","Aventurier"]],"setexplore")}</div>${srow("ctx","Selon le moment",sw(s.ctx!==false,"setctx","Suggestions selon le moment"))}${srow("na","Inclure le sans alcool",sw(!!s.na,"setna","Inclure le sans alcool"))}${srow("star","Rappels « Alors, ce … ? »",sw(s.remind!==false,"setremind","Rappels de note"))}${srow("quiz","Inclure les créations à tester",sw(s.untested!==false,"setuntested","Inclure les créations à tester"))}</div><div class="gf">${["Valeurs sûres : surtout des cocktails proches de ce que tu aimes déjà.","Équilibré : tes favoris, avec une découverte de temps en temps.","Aventurier : davantage de découvertes hors de tes habitudes."][s.explore]}</div><div class="sp16"></div><div class="group">${srow("brain","Réinitialiser l’apprentissage","","resetlearn")}</div>`; },
+    return `<div class="group">${srow("reco","Style","")}<div class="row set-sub">${sseg("explore",String(s.explore),[["0","Valeurs sûres"],["1","Équilibré"],["2","Aventurier"]],"setexplore")}</div>${srow("ctx","Selon le moment",sw(s.ctx!==false,"setctx","Suggestions selon le moment"))}${srow("na","Inclure le sans alcool",sw(!!s.na,"setna","Inclure le sans alcool"))}${srow("star","Rappels « Alors, ce … ? »",sw(s.remind!==false,"setremind","Rappels de note"))}${srow("quiz","Inclure les créations à tester",sw(s.untested===true,"setuntested","Inclure les créations à tester"))}</div><div class="gf">${["Valeurs sûres : surtout des cocktails proches de ce que tu aimes déjà.","Équilibré : tes favoris, avec une découverte de temps en temps.","Aventurier : davantage de découvertes hors de tes habitudes."][s.explore]}</div><div class="sp16"></div><div class="group">${srow("brain","Réinitialiser l’apprentissage","","resetlearn")}</div>`; },
     ()=>["Valeurs sûres","Équilibré","Aventurier"][S.settings.explore]||""],
   bar:["Bar et recettes","unit",()=>{ const s=S.settings;
     return `<div class="group">${srow("unit","Unités","")}<div class="row set-sub">${sseg("unit",s.unit,[["cl","Centilitres"],["ml","Millilitres"]],"unit2")}</div>${srow("money","Devise","")}<div class="row set-sub">${sseg("cur",s.cur||"CHF",[["CHF","Franc suisse"],["EUR","Euro"]],"setcur")}</div>${srow("unit","Verres par défaut","")}<div class="row set-sub">${sseg("glasses",String(s.glasses||1),[["1","1 verre"],["2","2 verres"],["4","4 verres"]],"setglasses")}</div>${srow("clock","Écran allumé en préparation",sw(s.wake!==false,"setwake","Écran allumé en préparation"))}</div>`; },
@@ -126,9 +123,9 @@ const SET_GROUPS={
 Object.assign(ACT,{ setgroup:(d)=>{ const g=SET_GROUPS[d.g]; if(g) subSheet(g[0],g[2]); } });
 { const _ss=settingsSheet;
   settingsSheet=function(){ _ss(); const sh=SHEETS[SHEETS.length-1]; if(!sh) return; const r0=sh.render;
-    sh.render=()=>{ const o=r0(), b=o.body, cut=b.indexOf('<div class="gh">Apparence</div>'), ab=b.indexOf('<div class="gh">À propos</div>'); if(cut<0||ab<0) return o;
-      const rows=[["look"],["snd"],["reco"],["bar"]].map(([k])=>{ const g=SET_GROUPS[k]; return srow(g[1],g[0],`<span class="val">${esc(g[3]())}</span>`,"setgroup",`data-g="${k}"`); }).join("")+srow("home","Accueil",`<span class="val">${S.settings.home.filter(x=>x[1]).length} sections</span>`,"homeedit");
-      o.body=b.slice(0,cut)+`<div class="gh">Préférences</div><div class="group">${rows}</div><div class="gh">Données</div><div class="group">${srow("up","Données et sauvegarde",`<span class="val${zBackupAge().due?" due":""}">${esc(zBackupAge().t)}</span>`,"setgroup",'data-g="data"')}</div>`+b.slice(ab);
+    sh.render=()=>{ const o=r0(), b=o.body, ab=b.indexOf('<div class="gh">À propos</div>'); if(ab<0) return o;
+      const rows=[["look"],["snd"],["reco"],["bar"]].map(([k])=>{ const g=SET_GROUPS[k]; return srow(g[1],g[0],`<span class="val">${esc(g[3]())}</span>`,"setgroup",`data-g="${k}"`); }).join("");
+      o.body=b.slice(0,ab)+`<div class="gh">Préférences</div><div class="group">${rows}</div><div class="gh">Données</div><div class="group">${srow("up","Données et sauvegarde",`<span class="val${zBackupAge().due?" due":""}">${esc(zBackupAge().t)}</span>`,"setgroup",'data-g="data"')}</div>`+b.slice(ab);
       return o; };
     paintSheet(sh); };
 }

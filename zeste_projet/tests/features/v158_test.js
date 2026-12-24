@@ -1,6 +1,5 @@
 // 1.58, adapté en 2.0 : « Ta version » (− et + de 44×44, valeur en mots, hauteur de ligne fixe, bornes),
-// pictos de l'étagère ≥ 3:1 dans les deux thèmes, plus de pastille de dose (bordure d'accent gardée, aussi en sombre),
-// carte découverte sans consigne (icône de rotation avec nom accessible, action inchangée), à 375 et 390 px.
+// pictos de l'étagère ≥ 3:1 dans les deux thèmes, plus de pastille de dose (bordure d'accent gardée, aussi en sombre), à 375 et 390 px.
 const {chromium}=require('playwright'); const path=require('path');
 const APP='file://'+path.join(__dirname,'../../dist/zeste.html');
 const LUM=`window.__lum=c=>{ const m=c.match(/[\\d.]+/g).map(Number), f=v=>{ v/=255; return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4); }; return .2126*f(m[0])+.7152*f(m[1])+.0722*f(m[2]); }; window.__ratio=(a,b)=>{ const x=__lum(a), y=__lum(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); };`;
@@ -26,17 +25,7 @@ const LUM=`window.__lum=c=>{ const m=c.match(/[\\d.]+/g).map(Number), f=v=>{ v/=
     if(!L.pics.length||L.pics.some(x=>+x.split(":")[1]<3)) fail.push(k+' pictos : '+L.pics.join(" "));
     if(L.shq) fail.push(k+' pastille de dose encore là');
     if(!/inset/.test(L.ring)) fail.push(k+' tuile choisie sans bordure d’accent : '+L.ring);
-    // carte découverte
-    await q(()=>{ switchTab("today"); }); await p.waitForTimeout(800);
-    const D=await q(()=>{ const d=document.querySelector('#v-today .disc'); if(!d) return null; const t=d.querySelector('.disc-turn'); return {hint:!!d.querySelector('.disc-hint'), txt:/Touche pour/.test(d.textContent), label:t&&t.getAttribute('aria-label'), w:t&&Math.round(t.getBoundingClientRect().width), act:d.dataset.a}; });
-    if(D&&(D.hint||D.txt||!D.label||D.w!==16||D.act!=="flip")) fail.push(k+' carte découverte : '+JSON.stringify(D));
-    if(D){ await q(()=>document.querySelector('#v-today .disc').scrollIntoView({block:"center"}));
-      // la carte joue son apparition (opacité, translation) quand elle entre à l'écran : selon la longueur de l'accueil du jour, c'est
-      // au scrollIntoView ; Playwright ne tape pas correctement une cible en mouvement → attendre la fin de l'apparition
-      await q(async()=>{ const d=document.querySelector('#v-today .disc'); for(let i=0;i<40;i++){ const c=getComputedStyle(d); if(+c.opacity>=0.99&&(c.transform==="none"||/^matrix\(1, 0, 0, 1, 0, 0\)$/.test(c.transform))) return; await new Promise(z=>setTimeout(z,100)); } });
-      await p.tap('#v-today .disc'); await p.waitForTimeout(700);
-      if(!await q(()=>document.querySelector('#v-today .disc').classList.contains('flip')||/flip/.test(document.querySelector('#v-today .disc').className))) fail.push(k+' la carte ne se retourne plus'); }
     await p.close(); }
   if(errs.length) fail.push('erreurs JS : '+[...new Set(errs)].join(' | '));
-  console.log(fail.length?'ÉCHEC 1.58 : '+fail.join(' ; '):'1.58 : « Ta version » en piste pleine largeur avec − et + de 44×44 (bornes, réglage), pictos de l’étagère ≥ 3:1 en clair et en sombre, plus de pastille de dose (bordure d’accent gardée), carte découverte sans consigne avec icône nommée ; 375 et 390 px.');
+  console.log(fail.length?'ÉCHEC 1.58 : '+fail.join(' ; '):'1.58 : « Ta version » en piste pleine largeur avec − et + de 44×44 (bornes, réglage), pictos de l’étagère ≥ 3:1 en clair et en sombre, plus de pastille de dose (bordure d’accent gardée) ; 375 et 390 px.');
   await b.close(); process.exit(fail.length?1:0); })();

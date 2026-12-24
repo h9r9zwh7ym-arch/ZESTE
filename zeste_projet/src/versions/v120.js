@@ -23,7 +23,7 @@ function sanitizeBackup(d){
   if(Array.isArray(d.custom)) out.custom=d.custom.filter(r=>r&&typeof r.id==="string"&&typeof r.n==="string"&&Array.isArray(r.ing)&&r.ing.every(i=>i&&ING[i.id]&&num(i.q)));
   if(isObj(d.settings)) out.settings=Object.assign({},out.settings,d.settings);
   // champs simples conservés tels quels s'ils ont le bon type
-  ["quiz","adj","notes","price","stockT","opened","opens","mw","skips","chal","dishes","troT","rt","mix","tierSeen"].forEach(k=>{ if(isObj(d[k])) out[k]=d[k]; });
+  ["quiz","adj","notes","price","stockT","opened","opens","mw","skips","chal","troT","rt","mix","tierSeen"].forEach(k=>{ if(isObj(d[k])) out[k]=d[k]; });
   ["tro","preps","citiesSeen","linSeen","drinks","heroLog"].forEach(k=>{ if(Array.isArray(d[k])) out[k]=d[k]; });
   ["quizSkip","roul","labBest","labServes","mwN","prepCount","bmDone","chalHard"].forEach(k=>{ if(num(d[k])||typeof d[k]==="boolean") out[k]=d[k]; });
   return out;
@@ -56,7 +56,7 @@ document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==
 // Rappel de note désactivable
 const _pending=pendingRatings; pendingRatings=function(){ return S.settings.remind===false?[]:_pending(); };
 // Créations suisses non testées : incluses ou non dans les suggestions
-const _tonightRaw=tonightRaw; tonightRaw=function(){ const L=_tonightRaw(); return S.settings.untested===false? L.filter(r=>!r.cr) : L; };
+const _tonightRaw=tonightRaw; tonightRaw=function(){ const L=_tonightRaw(); return S.settings.untested===true? L : L.filter(r=>!r.cr); };
 // Nombre de verres par défaut dans les fiches
 const _recSheet=recSheet; recSheet=function(id){ const sh=_recSheet(id); return sh; };
 (function(){ const f=ACT.mult; })();
@@ -132,7 +132,6 @@ function openMonthRewind(y,m){
 }
 // quels récaps proposer, d'après les vraies dates enregistrées
 function availableMonths(){ const set=new Map(); S.hist.forEach(h=>{ if(!RMAP[h.id]) return; const d=new Date(h.t), k=d.getFullYear()*12+d.getMonth(); set.set(k,(set.get(k)||0)+1); }); return [...set.entries()].sort((a,b)=>b[0]-a[0]).map(([k,n])=>({y:Math.floor(k/12),m:k%12,n})); }
-delete HOME_N.rewind; HOME_SEC.rewind=()=>""; { const i=DEFAULT_HOME.findIndex(x=>x[0]==="rewind"); if(i>=0) DEFAULT_HOME.splice(i,1); }
 Object.assign(ACT,{ rwmonth:(d)=>openMonthRewind(+d.y,+d.m) });
 
 // ---------- 6. Labo : le décor ne compte plus dans la note ----------

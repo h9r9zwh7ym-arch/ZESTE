@@ -631,21 +631,6 @@ function costOf(items, mult=1){
 function chf(x){ const c=(S.settings&&S.settings.cur)||"CHF"; return (c==="CHF"?(Math.round(x*20)/20):Math.round(x*100)/100).toFixed(2).replace(".",",")+" "+(c==="EUR"?"€":"CHF"); }
 function barValue(){ let v=0; Object.entries(S.stock).forEach(([id,l])=>{ const p=(S.price||{})[id]; if(p&&p.p&&tracked(id)&&l>0) v+=p.p*l/4; }); return v; }
 
-// ================= ACCORDS METS ET COCKTAILS =================
-function pairFeatures(r){ const p=profileR(r), av=avgProfile(), m=metricsR(r);
-  const fz=r.ing.some(i=>ING[i.id].fizz)?1:0;
-  return {sweet:p[0]-av[0],acid:p[1]-av[1],bitter:p[2]-av[2],strong:p[3]-av[3],fruity:p[4]-av[4],herbal:p[5]-av[5],spicy:p[6]-av[6],woody:p[7]-av[7],cream:(p[8]||0)-0.15,fizz:fz-0.35,light:m.abv<10?1:0}; }
-function dishPicks(d){
-  const out=RECS.filter(r=>!r.mine).map(r=>{ const f=pairFeatures(r); let s=0, best=null, bv=0;
-    for(const k in d.want){ const v=d.want[k]*(f[k]||0); s+=v*2.2; if(v>bv){bv=v;best=k;} }
-    const pk=d.picks.indexOf(r.id); if(pk>=0) s+=3-pk*0.25;
-    if(d.base.includes(baseGroup(r))) s+=0.4;
-    if(status(r).ok) s+=0.7; s+=(predict(r)-3)*0.35; if(r.na&&!S.settings.na) s-=1.2;
-    let why=best?PAIR_WHY[best]:PAIR_WHY.light;
-    return {r,s,why}; }).sort((a,b)=>b.s-a.s);
-  const res=[]; for(const x of out){ if(res.length>=7) break; if(res.some(y=>cos(fvec(y.r),fvec(x.r))>0.97)) continue; res.push(x); } return res;
-}
-
 // ================= MOMENT DE LA JOURNÉE =================
 const MOMENTS={matin:{n:"Ce matin",k:"Bonne matinée"},aprem:{n:"Cet après-midi",k:"Bel après-midi"},apero:{n:"L’heure de l’apéro",k:"C’est l’heure dorée"},soir:{n:"Ce soir",k:"Belle soirée"},nuit:{n:"Tard dans la nuit",k:"Pour les noctambules"}};
 // Plages horaires explicites, sur l’heure locale de l’appareil (Date#getHours)

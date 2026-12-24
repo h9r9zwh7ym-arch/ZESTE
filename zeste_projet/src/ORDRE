@@ -10,7 +10,6 @@ donnees/data_lab.js
 donnees/data_more.js
 donnees/data_more2.js
 donnees/data_na.js
-donnees/data_food.js
 donnees/data_final.js
 donnees/data_118.js
 donnees/data_world.js
@@ -34,7 +33,6 @@ versions/v120.js
 versions/v122.js
 versions/v123.js
 versions/v124.js
-versions/v125.js
 versions/v127.js
 versions/v137.js
 versions/v138.js
@@ -78,7 +76,6 @@ versions/v177.js
 versions/v178.js
 versions/v179.js
 versions/v180.js
-versions/v181.js
 versions/v182.js
 versions/v183.js
 versions/v184.js
@@ -95,6 +92,7 @@ facade/bar.js
 facade/ajout.js
 facade/servir.js
 facade/recette.js
+facade/accueil.js
 # — fin du socle : réglages, réparation des données, démarrage
 socle/ui_final.js
 # — après le démarrage : remplacements tardifs (v126, v130) et enveloppes qui doivent les suivre

@@ -2,15 +2,13 @@
 
 _Générée par `tools/carte.js` à partir des sources (ne pas modifier à la main)._
 
-92 fichiers, chargés dans l’ordre de `src/ORDRE`. Chaque version ajoute un module qui enveloppe des fonctions existantes (`const _f=f; f=function(){ … _f() … }`) : pour comprendre un écran, suivre sa chaîne ci-dessous, de haut en bas.
+90 fichiers, chargés dans l’ordre de `src/ORDRE`. Chaque version ajoute un module qui enveloppe des fonctions existantes (`const _f=f; f=function(){ … _f() … }`) : pour comprendre un écran, suivre sa chaîne ci-dessous, de haut en bas.
 
 ## Écrans
 
-### Aujourd’hui (`vToday`) — 3 étapes
+### Aujourd’hui (`vToday`) — 1 étape
 
-1. `socle/ui10.js` déclare — V10
-2. `versions/v124.js` enveloppe — ALCOOLÉMIE (indicative)
-3. `versions/v138.js` enveloppe — ZESTE 1.38 : chaque chose à sa place
+1. `facade/accueil.js` déclare — ZESTE 2.0, façade : l'accueil
 
 ### Cocktails (`vCocktails`) — 1 étape
 
@@ -84,19 +82,18 @@ _Générée par `tools/carte.js` à partir des sources (ne pas modifier à la ma
 2. `versions/v137.js` enveloppe — ZESTE 1.37 : moins de choix à la fois, hiérarchie, harmonisation
 3. `versions/v175.js` enveloppe — ZESTE 1.71 : « Mon bar » plus utile
 
-### Réglages (`settingsSheet`) — 5 étapes
+### Réglages (`settingsSheet`) — 4 étapes
 
-1. `versions/v124.js` remplace — ALCOOLÉMIE (indicative)
+1. `versions/v124.js` déclare — ALCOOLÉMIE (indicative)
 2. `versions/v137.js` enveloppe — ZESTE 1.37 : moins de choix à la fois, hiérarchie, harmonisation
 3. `versions/v142.js` enveloppe — ZESTE 1.42 : bar épuré, pictos du labo, Paramètres et À propos, nuit soignée
 4. `versions/v158.js` enveloppe — ZESTE 1.56 (C) : Paramètres — « Sexe » sur une ligne
-5. `socle/ui_final.js` déclare — VERSION FINALE
 
 ## Fonctions enveloppées le plus souvent
 
 | Fonction | Étapes | Modules |
 |---|---|---|
-| `renderView` | 10 | ui.js → v140.js → v141.js → v143.js → v150.js → v160.js → v179.js → v187.js → bar.js → v130.js |
+| `renderView` | 10 | ui.js → v140.js → v141.js → v143.js → v150.js → v179.js → v187.js → bar.js → accueil.js → v130.js |
 | `openServe` | 6 | labo2.js → chal.js → sound.js → v117.js → v167.js → v130.js |
 | `trainSet` | 5 | core.js → v120.js → v163.js → v163.js → v171.js |
 | `reasons` | 5 | core.js → v118.js → v161.js (remplace) → v163.js → v174.js |
@@ -122,32 +119,30 @@ _Générée par `tools/carte.js` à partir des sources (ne pas modifier à la ma
 | `donnees/data_more.js` | 194 | ---------- EXTENSION DE LA BASE ---------- |  |
 | `donnees/data_more2.js` | 59 | ---------- EXTENSION 2 : bouteilles de grande surface ---------- |  |
 | `donnees/data_na.js` | 47 | ---------- SANS ALCOOL ---------- |  |
-| `donnees/data_food.js` | 18 | ---------- ACCORDS METS ET COCKTAILS ---------- |  |
 | `donnees/data_final.js` | 33 | ---------- EXTENSION FINALE ---------- |  |
 | `donnees/data_118.js` | 19 | ---------- Recettes 1.18 ---------- |  |
 | `donnees/data_world.js` | 3 | Contours des continents : Natural Earth (domaine public), projection équirectangulaire sim |  |
 | `donnees/data_iba.js` | 39 | ---- v1.21 : alignement sur les recettes officielles de l’IBA (iba-world.com, relevé d’aoû |  |
 | `donnees/data_softs.js` | 21 | ---------- SOFTS COURANTS EN SUISSE (1.55) ---------- |  |
 | `donnees/data_drinks.js` | 54 | ---------- NOUVELLES BOISSONS (1.68) : tonics aromatisés, softs, sans alcool, alcools ---- |  |
-| `socle/core.js` | 654 | MOTEUR |  |
+| `socle/core.js` | 639 | MOTEUR |  |
 | `socle/icons.js` | 112 | 1.30 : système d'icônes |  |
-| `socle/ui.js` | 755 | ÉTAT & SAUVEGARDE |  |
-| `socle/ui10.js` | 211 | V10 |  ; actions : homeedit, made, bmfinish |
+| `socle/ui.js` | 734 | ÉTAT & SAUVEGARDE |  |
+| `socle/ui10.js` | 148 | V10 |  ; actions : rewind, made, bmfinish |
 | `socle/labo2.js` | 208 | LABO V2 : le jeu du barman |  ; actions : mixtype, mixserve, mixq, mixadd1, mixfix, mixadd, mixrm, tolab |
-| `socle/trophies.js` | 85 | TROPHÉES : niveaux, médailles et célébrations |  ; actions : trophy, dish |
+| `socle/trophies.js` | 83 | TROPHÉES : niveaux, médailles et célébrations |  ; actions : trophy |
 | `socle/explore.js` | 129 | EXPLORER : monde, lignées, radar, étagère |  ; actions : cmode2 |
 | `socle/chal.js` | 65 | DÉFIS DU LABO | ~vCompose, ~openServe ; actions : chal |
-| `socle/sound.js` | 115 | SONS 2.0 (synthétisés, aucun fichier) | ~openSheet, ~confetti, ~paintRL, ~showTrophy, ~rwShow, ~openServe ; actions : setsound, setfx, homeon, stepck, bmck, toggle, addtoggle, refill |
+| `socle/sound.js` | 115 | SONS 2.0 (synthétisés, aucun fichier) | ~openSheet, ~confetti, ~paintRL, ~showTrophy, ~rwShow, ~openServe ; actions : setsound, setfx, stepck, bmck, toggle, addtoggle, refill, lvl |
 | `versions/v117.js` | 114 | ZESTE 1.17 | ~filtered, ~nFilters, ~openServe, ~vCompose ; actions : svgoal, mapfs, famgo, resetf |
-| `versions/v118.js` | 51 | ZESTE 1.18 | ~reasons, ~logMade ; actions : lvl, setlvl, refill, toggle |
-| `versions/v120.js` | 194 | ZESTE 1.20 | ~barMode, ~closeOverlay, ~pendingRatings, ~tonightRaw, ~recSheet, ~mfSelect, ~medal, ~trophySheet, ~labScore, ~labSummary ; actions : rwmonth, rate, bmfinish, lineage, cmode2, city, lvl, setlvl |
+| `versions/v118.js` | 46 | ZESTE 1.18 | ~reasons, ~logMade ; actions : lvl, setlvl, refill, toggle |
+| `versions/v120.js` | 193 | ZESTE 1.20 | ~barMode, ~closeOverlay, ~pendingRatings, ~tonightRaw, ~recSheet, ~mfSelect, ~medal, ~trophySheet, ~labScore, ~labSummary ; actions : rwmonth, rate, bmfinish, lineage, cmode2, city, lvl, setlvl |
 | `versions/v122.js` | 30 | 1.22 | ~applyTheme ; actions : settxt |
-| `versions/v123.js` | 46 | OCCASIONS |  ; actions : occasion |
-| `versions/v124.js` | 127 | ALCOOLÉMIE (indicative) | ~vToday, !settingsSheet ; actions : bacdetail, setsex |
-| `versions/v125.js` | 11 | 1.27 : accueil du matin (l'étagère a été retirée en 1.42) |  |
+| `versions/v123.js` | 39 | OCCASIONS |  ; actions : occasion |
+| `versions/v124.js` | 92 | ALCOOLÉMIE (indicative) |  ; actions : bacdetail, setsex |
 | `versions/v127.js` | 45 | 1.29 : identité visuelle « le ruban » | ~openQuiz, ~paintQuiz ; actions : qzintro |
-| `versions/v137.js` | 135 | ZESTE 1.37 : moins de choix à la fois, hiérarchie, harmonisation | ~vProfil, ~patchStock, ~vBar, ~segChips, ~vCompose, ~ingSheet, ~settingsSheet, !trophyGrid, !lvlCtl ; actions : more, alltro, lvlpick, setgroup |
-| `versions/v138.js` | 77 | ZESTE 1.38 : chaque chose à sa place | ~vToday, ~cocktailsResults, ~filterSheet, ~vBar, ~vProfil, !vLabo ; actions : nafilter, lowsheet |
+| `versions/v137.js` | 132 | ZESTE 1.37 : moins de choix à la fois, hiérarchie, harmonisation | ~vProfil, ~patchStock, ~vBar, ~segChips, ~vCompose, ~ingSheet, ~settingsSheet, !trophyGrid, !lvlCtl ; actions : more, alltro, lvlpick, setgroup |
+| `versions/v138.js` | 70 | ZESTE 1.38 : chaque chose à sa place | ~cocktailsResults, ~filterSheet, ~vBar, ~vProfil, !vLabo ; actions : nafilter, lowsheet |
 | `versions/v139.js` | 82 | ZESTE 1.39 : hiérarchie visuelle | ~vProfil, ~trophySummary, ~vBar, ~vCompose ; actions : carnet, gofaisables, famgo |
 | `versions/v140.js` | 94 | ZESTE 1.40 : hiérarchie « app pro », typographie unique, animations signées | ~vBar, ~vProfil, ~vCompose, ~openSheet, ~recSheet, ~renderView, ~switchTab, ~revealIn, ~updateBarStats ; actions : buysheet |
 | `versions/v141.js` | 50 | ZESTE 1.41 : glace naturelle dans le labo, bar plus simple à lire | ~labGlass, ~labTry, ~vCompose, ~renderView, !stockRow ; actions : mixice |
@@ -167,7 +162,7 @@ _Générée par `tools/carte.js` à partir des sources (ne pas modifier à la ma
 | `versions/v157.js` | 6 | ZESTE 1.56 (B) : accent réservé, profil de goût, ambiance, réglages de version | ~init, ~recPolish |
 | `versions/v158.js` | 7 | ZESTE 1.56 (C) : Paramètres — « Sexe » sur une ligne | ~settingsSheet |
 | `versions/v159.js` | 16 | ZESTE 1.58 : décisions de l'audit 1.57 | ~recPolish, ~vCompose |
-| `versions/v160.js` | 28 | ZESTE 1.59 : lot A→G (rendu) | ~renderView, ~labGlass, !tasteSentence, !focalTaste ; actions : flip |
+| `versions/v160.js` | 23 | ZESTE 1.59 : lot A→G (rendu) | ~labGlass, !tasteSentence, !focalTaste |
 | `versions/v161.js` | 98 | ZESTE 1.59 (G) : moteur de recommandation, réglé par simulation (tests/m6.js, tests/m7.js, | ~bottleRecsRaw, ~lowView, !predict, !matchPct, !tonightRaw, !roulette, !reasons |
 | `versions/v162.js` | 19 | ZESTE 1.60 (A) : finitions, rendu seulement | ~radarView, ~treeView, !radarResults ; actions : radpreset, radmine |
 | `versions/v163.js` | 120 | ZESTE 1.60 (B) : intelligence — duels de goût, signaux implicites, recherche en langage co | ~trainSet, ~vProfil, ~healState, ~sanitizeBackup, ~spin, ~filtered, ~cocktailsResults, ~aboutBody, ~reasons ; actions : duels, barmode, bmclose, nlrm |
@@ -184,11 +179,10 @@ _Générée par `tools/carte.js` à partir des sources (ne pas modifier à la ma
 | `versions/v174.js` | 19 | ZESTE 1.70 : corrections de l'audit — enveloppes perdues | ~tonightRaw, ~reasons ; actions : mixfit, advdo, mapclose |
 | `versions/v175.js` | 78 | ZESTE 1.71 : « Mon bar » plus utile | ~vBar, ~stockRow, ~ingSheet ; actions : finsheet |
 | `versions/v176.js` | 49 | ZESTE 1.72 : carte recette à partager | ~recSheet ; actions : sharecard |
-| `versions/v177.js` | 51 | ZESTE 1.73 : saisons et événements | ~occDate, ~occActive, ~occDaysLabel, ~filtered, ~recSheet |
-| `versions/v178.js` | 45 | ZESTE 1.74 : Rewind des 3 mois | ~recapRows ; actions : rwquarter |
+| `versions/v177.js` | 49 | ZESTE 1.73 : saisons et événements | ~occDate, ~occActive, ~occDaysLabel, ~filtered, ~recSheet |
+| `versions/v178.js` | 41 | ZESTE 1.74 : Rewind des 3 mois | ~recapRows ; actions : rwquarter |
 | `versions/v179.js` | 102 | ZESTE 1.75 : liquide vivant, mini-verre du Labo, morphing du verre | ~labGlassSVG, ~renderView, ~switchTab ; actions : minigo, mixserve, mixglass |
 | `versions/v180.js` | 37 | ZESTE 1.76 : alcoolémie juste | ~recSheet, ~logMade, ~bacEventsRaw ; actions : made, bmfinish |
-| `versions/v181.js` | 23 | ZESTE 1.77 : accueil plus court |  ; actions : hometab |
 | `versions/v182.js` | 56 | ZESTE 1.78 : gestes et « Annuler » cohérent |  ; actions : peekopen, rate, mixrm, delcustom, delprep, bacrm |
 | `versions/v183.js` | 54 | ZESTE 1.79 : les vrais verres | ~buildRecipes, ~glassSVGRaw |
 | `versions/v184.js` | 23 | ZESTE 1.80 : ambiance « bar tamisé » le soir | ~applyTheme ; actions : setwarm |
@@ -204,7 +198,8 @@ _Générée par `tools/carte.js` à partir des sources (ne pas modifier à la ma
 | `facade/ajout.js` | 123 | ZESTE 2.0, façade : ajouter une bouteille, celle que Zeste ne connaît pas, et la fiche d'u | ~paintSheet, !addSheet, !quickAdd |
 | `facade/servir.js` | 54 | ZESTE 2.0, façade : « Je me sers » et le reçu | ~openSheet ; actions : fbsers |
 | `facade/recette.js` | 90 | ZESTE 2.0, façade : la fiche recette | ~barMode, ~getAdj, !recSheet, !clink ; actions : recplus, barmode |
-| `socle/ui_final.js` | 172 | VERSION FINALE | ~switchTab ; actions : setglasses, fav, rlagain, tab |
+| `facade/accueil.js` | 68 | ZESTE 2.0, façade : l'accueil | ~renderView |
+| `socle/ui_final.js` | 156 | VERSION FINALE | ~switchTab ; actions : setglasses, fav, rlagain, tab |
 | `versions/v126.js` | 79 | TROPHÉES À PALIERS (1.27) et grille unifiée (1.28) | ~trophySheet, !checkTrophies, !trophyGrid ; actions : tiertrophy |
 | `versions/v130.js` | 62 | 1.31 : mises à jour (repris d'ASCEN) | ~renderView, ~paintSheet, ~openServe ; actions : retryview |
 | `versions/v186.js` | 11 | ZESTE 1.83 : format paysage et grands écrans |  |

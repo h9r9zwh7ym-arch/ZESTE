@@ -83,19 +83,19 @@ const SND=(()=>{
 })();
 (function(){
   const W=(k,f)=>{ const g=ACT[k]; if(!g) return; ACT[k]=(d,t)=>{ const r=g(d,t); try{ f(d||{},t); }catch(e){} return r; }; };
-  ["tab","lt","cmain","cmode2","tf","tsort","bf","as","barview","unit","unit2","setcur","setexplore","settheme","setfxp","homemv","qznav","bmnav","mapzoom","radpreset","radmine","filters","ver","mult","bmmult","mm","mixtype","mixglass","mixglassauto","showall","region","mapreg","lineage","cmode","setmoment","famgo","nafilter"].forEach(k=>W(k,()=>SND.tap()));
+  ["tab","lt","cmain","cmode2","tf","tsort","bf","as","barview","unit","unit2","setcur","setexplore","settheme","setfxp","qznav","bmnav","mapzoom","radpreset","radmine","filters","ver","mult","bmmult","mm","mixtype","mixglass","mixglassauto","showall","region","mapreg","lineage","cmode","setmoment","famgo","nafilter"].forEach(k=>W(k,()=>SND.tap()));
   ["setna","setctx","setsplash","nobasic"].forEach(k=>W(k,()=>SND.toggle(true)));
-  W("setfx",(d)=>SND.toggle(FX(d.k))); W("homeon",(d)=>SND.toggle(!!(S.settings.home.find(x=>x[0]===d.k)||[])[1]));
+  W("setfx",(d)=>SND.toggle(FX(d.k)));
   W("stepck",(d,t)=>t&&t.classList.contains("done")?SND.check():SND.uncheck()); W("bmck",()=>SND.check());
   W("toggle",(d)=>d.id&&has(d.id)?SND.check():SND.remove()); W("addtoggle",(d)=>d.id&&has(d.id)?SND.check():SND.remove()); W("refill",()=>SND.pour(0.45));
   W("lvl",(d)=>SND.level(+(d.n??d.l??d.v??2))); W("setlvl",(d)=>SND.level(+(d.n??d.l??d.v??2)));
   ["rmstock","mixrm","delcustom","delprep","adjreset"].forEach(k=>W(k,()=>SND.remove()));
   W("fav",(d)=>S.fav.includes(d.id)?SND.pop(1.2):SND.remove());
-  ["mixgar","dish","city","qzpick","svgoal","labgoal","term","trophy","chal","rlinfo","maprec"].forEach(k=>W(k,()=>SND.pop()));
+  ["mixgar","city","qzpick","svgoal","labgoal","term","trophy","chal","rlinfo","maprec"].forEach(k=>W(k,()=>SND.pop()));
   ["rate","remind","bmrate"].forEach(k=>W(k,(d)=>SND.star(+d.n||3)));
   W("mixpour",()=>SND.pour(0.55)); W("mixfit",()=>SND.pour(0.4)); W("mixice",(d)=>d.v==="none"?SND.tap():SND.ice()); W("mixfix",()=>SND.pour(0.4)); W("mixadd1",()=>SND.pour(0.4)); W("advdo",()=>SND.pop(1.3));
   W("made",()=>setTimeout(()=>SND.clink(),FX("clink")?520:0)); W("bmfinish",()=>setTimeout(()=>SND.clink(),120)); W("rlgo",()=>SND.clink());
-  W("jiggle",()=>SND.clink()); W("flip",()=>SND.flip()); W("mapfs",()=>SND.whoosh()); W("mapclose",()=>SND.whoosh(false)); W("adj",(d)=>SND.detent((+d.v+2)/4));
+  W("jiggle",()=>SND.clink()); W("mapfs",()=>SND.whoosh()); W("mapclose",()=>SND.whoosh(false)); W("adj",(d)=>SND.detent((+d.v+2)/4));
   const _os=openSheet; openSheet=function(r,o){ const s=_os(r,o); SND.sheet(); return s; };
   const _cf=confetti; confetti=function(x,y,c){ _cf(x,y,c); if(FX("confetti")) SND.sparkle(); };
   const _p=paintRL; paintRL=function(r,spinning){ _p(r,spinning); spinning?SND.spin():SND.ding(); };

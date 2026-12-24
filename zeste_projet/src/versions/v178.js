@@ -31,10 +31,6 @@ function openQuarterRewind(y,q){
 Object.assign(ACT,{ rwquarter:d=>openQuarterRewind(+d.y,+d.q) });
 // Accueil, sous la suggestion du soir (les récaps du mois vivent au Profil depuis la 1.38 ; celui-ci n'est là que 10 jours) :
 // du 1er au 10 du mois qui suit un trimestre
-function quarterCard(){ const now=new Date(); if(now.getMonth()%3!==0||now.getDate()>10) return ""; const {y,q}=lastQuarter(now); if(!quarterEligible(y,q)) return "";
-    const n=quarterCount(y,q);
-    return `<div class="sp16"></div>`+rwCarte({a:"rwquarter",attrs:`data-y="${y}" data-q="${q}"`,k:"Tes 3 mois",t:`${esc(TRIM[q].replace(/^./,c=>c.toUpperCase()))} ${y}`,s:`${n} cocktails préparés. Revis ton trimestre et partage ta carte.`,col:rwCol(quarterData(y,q).top)}); }
-{ const _sg=HOME_SEC.suggest; HOME_SEC.suggest=(ctx)=>{ const h=_sg(ctx); return h+quarterCard(); }; }
 // Profil > Tes récaps : le dernier trimestre écoulé, sinon le trimestre en cours (au moins 3 verres)
 { const _rr=recapRows;
   recapRows=function(){ const h=_rr(), now=new Date(), cq={y:now.getFullYear(),q:Math.floor(now.getMonth()/3)}, lq=lastQuarter(now);

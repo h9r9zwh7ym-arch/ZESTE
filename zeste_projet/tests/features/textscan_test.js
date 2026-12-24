@@ -19,7 +19,7 @@ await Promise.all(["vide","riche"].map(async prof=>{   // (2.0) les deux profils
    for(const id of ids){ closeAll(); recSheet(id); await im(); lit("fiche "+id); recPlus(id); await im(); lit("en savoir plus "+id); } return bad; },ids)).map(x=>prof+" "+x));
  await p.evaluate(()=>closeAll()); await p.waitForTimeout(300);
  // feuilles et écrans secondaires
- for(const f of ["addSheet()","homeSheet()","typeof openSettings==='function'&&openSettings()","typeof bacDetailSheet==='function'&&bacDetailSheet()","ACT.alltro&&ACT.alltro()","typeof openBM==='function'&&openBM('negroni')"]){ try{ await p.evaluate(f=>{ closeAll(); eval(f); },f); await p.waitForTimeout(400); await scan(f); }catch(e){ out.push(prof+" "+f+" : "+e.message.slice(0,80)); } }
+ for(const f of ["addSheet()","settingsSheet()",...["look","snd","reco","bar","data"].map(g=>`ACT.setgroup({g:"${g}"})`),"bacDetailSheet()","ACT.alltro()","barMode('negroni')"]){ try{ await p.evaluate(f=>{ closeAll(); eval(f); },f); await p.waitForTimeout(400); await scan(f); }catch(e){ out.push(prof+" "+f+" : "+e.message.slice(0,80)); } }
  if(errs.length) out.push(prof+" erreurs JS : "+[...new Set(errs)].slice(0,5).join(" | "));
  await p.close(); }));
 console.log(out.length? "Textes affichés : "+out.length+" problème(s)\n  "+out.join("\n  ") : "Textes affichés : aucun NaN, undefined ni erreur JS sur les 5 onglets, les "+NREC+" fiches, leur « En savoir plus » et les feuilles, profil vide et profil riche."); await b.close(); process.exit(out.length?1:0); })();

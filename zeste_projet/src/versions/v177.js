@@ -44,7 +44,5 @@ XF.push(["season","De saison"]);
       o.body=o.body.replace(/(<div class="tags">[\s\S]*?)(<\/div>)/,`$1<span class="badge season">De saison</span>$2`); return o; };
     paintSheet(sh); return ret; };
 }
-// teinte de la saison sur la carte de l'accueil
 function seasonKey(mo){ mo=mo||new Date().getMonth()+1; return [12,1,2].includes(mo)?"hiver":[3,4,5].includes(mo)?"printemps":[6,7,8].includes(mo)?"ete":"automne"; }
-{ const _s=HOME_SEC.season; HOME_SEC.season=()=>_s().replace('<div class="card season">',`<div class="card season s-${seasonKey()}">`); }
 // (1.74) pas de « Tout voir » ici : l'accueil est à son budget de choix (loi de Hick, 36) ; le filtre est dans Cocktails > Filtres

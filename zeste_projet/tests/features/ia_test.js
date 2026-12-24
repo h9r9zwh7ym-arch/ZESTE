@@ -9,7 +9,7 @@ const {chromium}=require('playwright'); const path=require('path');
   await p.goto('file://'+path.join(__dirname,'../../dist/zeste.html')); await p.waitForTimeout(3000);
   const q=(f,a)=>p.evaluate(f,a);
   // Aujourd'hui : ce qu'on boit maintenant, pas de récap ni d'achat (Profil et Bar)
-  const t=await q(()=>({rw:document.querySelectorAll('#v-today [data-a="rwmonth"],#v-today [data-a="rewind"]').length, buy:document.querySelectorAll('#v-today .duo [data-a="ing"]').length, surprise:!!document.querySelector('#v-today [data-a="roulette"]')}));
+  const t=await q(()=>({rw:document.querySelectorAll('#v-today [data-a="rwmonth"],#v-today [data-a="rewind"]').length, buy:document.querySelectorAll('#v-today [data-a="ing"],#v-today [data-a="fbidee"]').length, surprise:!!document.querySelector('#v-today [data-a="roulette"]')}));
   if(t.rw||t.buy||!t.surprise) fail.push('accueil : '+JSON.stringify(t));
   // Cocktails : « Sans alcool » est un filtre, pas une puce à part ; une famille n'apparaît pas deux fois dans les filtres
   await q(()=>switchTab("cocktails")); await p.waitForTimeout(600);

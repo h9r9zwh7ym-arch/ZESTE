@@ -2,13 +2,6 @@
 // Un rôle par onglet : Aujourd'hui = que boire maintenant ; Cocktails = chercher ; Bar = ce que j'ai ;
 // Labo = créer et fabriquer ; Profil = moi (goûts, historique, trophées, récaps). Une information à un seul endroit.
 
-// ---------- Aujourd'hui : plus de récap ni d'achat (ils vivent dans le Profil et le Bar) ----------
-HOME_SEC.duo=({list})=>`<div class="duo one"><button class="duo-c" data-a="roulette"><div class="di">${IC.dice}</div><div class="grow"><div class="dt">Surprends-moi</div><div class="ds">${list.length?"Un cocktail au hasard parmi tes idées":"Un cocktail au hasard dans toute la carte"}</div></div>${IC.chev}</button></div>`;
-HOME_N.duo="Surprends-moi";
-// le titre dit déjà « Ce soir » : la carte ne répète pas « Pour ce soir »
-{ const _vt=vToday; vToday=function(){ const h=_vt(); const t=(h.match(/<h1 class="lt">([^<]*)<\/h1>/)||[])[1], k=(h.match(/<div class="kick">([^<]*)<\/div>/)||[])[1];
-    return t&&k&&norm(k).includes(norm(t))? h.replace(`<div class="kick">${k}</div>`,"") : h; }; }
-
 // ---------- Cocktails : « Sans alcool » est un filtre (plus de « 0 % » à part), une famille n'apparaît plus deux fois ----------
 const FAM_AS_TYPE={bulles:"spritz",chaud:"chaud",shot:"shot",na:"sans"};
 function naToType(){ if(CF.main==="na"){ CF.main=""; CF.type=(CF.type||[]).filter(x=>x!=="sans").concat(["sans"]); } }

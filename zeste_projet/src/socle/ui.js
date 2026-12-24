@@ -44,27 +44,11 @@ function termify(html){ let out=html; TERMS.forEach(([k,re])=>{ let done=false; 
 function pendingRatings(){ const now=Date.now(), sn=S.snooze||{}, seen=new Set(), out=[];
   for(let k=S.hist.length-1;k>=0;k--){ const h=S.hist[k]; if(now-h.t>6*864e5) break; if(seen.has(h.id)||!RMAP[h.id]||S.ratings[h.id]) continue; seen.add(h.id); if(sn[h.id]&&sn[h.id]>h.t) continue; out.push(h); }
   return out; }
-function remindCard(){ const P=pendingRatings(); if(!P.length) return ""; const h=P[0], r=RMAP[h.id];
-  return `<div class="remind"><div class="rm-in"><div class="rm-g">${glassSVG(r)}</div><div class="grow"><div class="rm-k">${rel(h.t)==="Aujourd’hui"?"Tout à l’heure":rel(h.t)}${P.length>1?` <span class="rm-n">+${P.length-1}</span>`:""}</div><div class="rm-t">Alors, ce ${esc(r.n)} ?</div><div class="stars">${[1,2,3,4,5].map(n=>`<button data-a="remind" data-id="${r.id}" data-n="${n}" aria-label="${n} étoiles">${IC.star}</button>`).join("")}</div></div><button class="rm-x" data-a="snooze" data-id="${r.id}" aria-label="Plus tard">${IC.x}</button></div><div class="rm-done">${IC.checkc}<span>Merci, c’est noté</span></div></div>`; }
-// Masque le nom du cocktail dans son histoire (carte « Le saviez-vous ? ») en gardant une phrase correcte :
-// « du Negroni » devient « de ce cocktail », « le Negroni » « ce cocktail », « au Negroni » « à ce cocktail »…
-function maskName(h,n){
-  const N=n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"), C=s=>s.charAt(0).toUpperCase()+s.slice(1);
-  const rules=[[/\b(du|Du)\s+/,"de ce cocktail"],[/\b(au|Au)\s+/,"à ce cocktail"],[/\b(des|Des)\s+/,"de ces cocktails"],[/\b(le|Le|la|La|les|Les|un|Un|une|Une)\s+/,"ce cocktail"],[/\b([dD])[’']\s*/,"de ce cocktail"],[/\b([lL])[’']\s*/,"ce cocktail"]];
-  // nom de personne (« Camillo Negroni ») : on garde l'initiale plutôt que « Camillo ce cocktail »
-  let out=h.replace(new RegExp("([A-ZÀ-Ý][a-zà-ÿ]+)\\s+"+N+"\\b","g"),(m,w)=>/^(Le|La|Les|Du|Au|Un|Une|Des|En|À|Et|Mais|Ce|Son|Sa|Ses)$/.test(w)?m:w+" "+n.charAt(0)+".");
-  rules.forEach(([pre,rep])=>{ out=out.replace(new RegExp(pre.source+N,"g"),(m,w)=>/^[A-Z]/.test(w)?C(rep):rep); });
-  out=out.replace(new RegExp(N,"g"),"ce cocktail");
-  return out.replace(/(^|[.!?]\s+)ce cocktail/g,(m,a)=>a+"Ce cocktail");
-}
-function discoveryCard(){ const L=RECS.filter(r=>r.h&&!madeCount(r.id)); if(!L.length) return ""; const r=L[Math.floor(hrand("d"+daySeed())*L.length)];
-  return `<h2 class="sh">Le saviez-vous ?</h2><div class="disc" data-a="flip"><div class="disc-in"><div class="disc-f"><div class="disc-q">“</div><p>${esc(maskName(r.h,r.n))}</p><span class="disc-turn" role="img" aria-label="Découvrir lequel">${lu("rotate-ccw")}</span></div><div class="disc-b fnd" style="${fondStyle(recFond(r))}"><div class="disc-g">${glassSVG(r)}</div><div class="disc-n">${esc(r.n)}</div><div class="disc-s">${status(r).ok?"Tu peux le faire maintenant":"Il te manque "+esc(status(r).miss.map(x=>lc(shortN(x))).join(", "))}</div><button class="btn small" data-a="rec" data-id="${r.id}">Voir la recette</button></div></div></div>`; }
 function tileLite(r){ return `<button class="tile lite fnd" data-a="rec" data-id="${r.id}" style="${fondStyle(recFond(r))}"><div class="tg">${glassSVG(r)}</div><div class="tn">${esc(r.n)}</div><div class="ts">${esc(ingList(r))}</div></button>`; }
 function tile(r, sub){
   return `<button class="tile fnd" data-a="rec" data-id="${r.id}" style="${fondStyle(recFond(r))}">${hasTaste()&&!S.ratings[r.id]&&matchPct(r)>=65?`<span class="tmatch">${matchPct(r)} %</span>`:""}<div class="tg">${glassSVG(r)}</div><div class="tn">${esc(r.n)}</div><div class="ts">${esc(sub||ingList(r))}</div></button>`;
 }
 function monthName(m){ return ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"][m-1]; }
-function dateLabel(){ const d=new Date(); const j=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"][d.getDay()]; return j+" "+d.getDate()+" "+monthName(d.getMonth()+1); }
 function rel(t){ const d0=new Date(); d0.setHours(0,0,0,0); const d=Math.floor((d0.getTime()-new Date(t).setHours(0,0,0,0))/864e5); if(d<=0) return "Aujourd’hui"; if(d===1) return "Hier"; if(d<7) return "Il y a "+d+" jours"; const x=new Date(t); return x.getDate()+" "+monthName(x.getMonth()+1); }
 function barCount(){ return Object.keys(S.stock).filter(id=>ING[id]&&!ING[id].basic&&tracked(id)&&S.stock[id]>0).length; }
 function makeable(){ return RECS.filter(r=>status(r).ok).length; }
@@ -89,8 +73,7 @@ function animateSegs(root){ (root||document).querySelectorAll(".seg").forEach(sg
   place(on); SEGPREV[key]=bs.indexOf(on); }); }
 function onScroll(){ this.classList.toggle("scrolled", this.scrollTop>34); }
 
-let HERO_LAST=null;
-// (vToday : remplacée plus loin, voir ui10.js)
+// (vToday : facade/accueil.js)
 let CF={q:"",main:"",fam:[],base:[],x:[],mode:"list",sort:"score",all:0};
 const XF=[["swiss","Suisses"],["new","Jamais faits"],["mine","Mes créations"],["crea","Créations à tester"],["classic","Grands classiques"]];
 function nFilters(){ return CF.fam.length+CF.base.length+CF.x.length+(CF.sort==="az"?1:0); }
@@ -687,7 +670,7 @@ const ACT={
     else { QZ.a[q.id]=d.v; paintQuiz(); setTimeout(()=>{ if(QZ&&QUIZ[QZ.i]===q){ QZ.i++; QZ.dir="fwd"; paintQuiz(); } },320); } },
   qznav:(d)=>{ QZ.i=Math.max(0,QZ.i+(+d.d)); QZ.dir=+d.d>0?"fwd":"back"; paintQuiz(); },
   qzskip:()=>{ if(!S.quiz){ S.quizSkip=1; save(); } QZ=null; closeOverlay(); },
-  qzdone:()=>{ QZ=null; closeOverlay(); HERO_LAST=null; changed(); },
+  qzdone:()=>{ QZ=null; closeOverlay(); changed(); },
   quiz:()=>{ closeAll(); openQuiz(); },
   remind:(d,t)=>{ const n=+d.n, id=d.id; learnFrom(id,n); S.ratings[id]=n; S.rt=S.rt||{}; S.rt[id]=Date.now(); POP={k:"rem"+id,t:Date.now()}; const card=t.closest(".remind"); if(n===5){ const b=t.getBoundingClientRect(); confetti(b.left+b.width/2,b.top,RMAP[id].col); }
     if(card){ card.querySelectorAll(".stars [data-n]").forEach(b=>b.classList.toggle("on",+b.dataset.n<=n)); card.classList.add("done"); setTimeout(()=>{ changed(); },900); } else changed(); },
@@ -701,14 +684,10 @@ const ACT={
   nafilter:()=>{ CF.main="na"; dirty.cocktails=1; switchTab("cocktails"); },
   setna:()=>{ S.settings.na=!S.settings.na; changed(); },
   stepck:(d,t)=>{ const li=t.closest("li"); if(li) li.classList.toggle("done"); },
-  flip:(d,t)=>{ const c=t.closest(".disc"); if(c) c.classList.toggle("flipped"); },
   setname:()=>{},
   rlgo:()=>{ const r=RL.pick; RL=null; barMode(r.id); BM.fromRoul=1; }
 };
 document.addEventListener("click",e=>{ if(e.target.closest("label.hap")) return; const t=e.target.closest("[data-a]"); if(!t) return; const a=ACT[t.dataset.a]; if(a){ e.preventDefault(); a(t.dataset,t,e); } });
-document.addEventListener("touchstart",e=>{ const t=e.target.closest(".tile,.duo-c,.mini"); if(!t) return; const b=t.getBoundingClientRect(), p=e.touches[0]; const rx=((p.clientY-b.top)/b.height-.5)*-9, ry=((p.clientX-b.left)/b.width-.5)*9; t.style.transform=`perspective(500px) rotateX(${rx}deg) rotateY(${ry}deg) scale(.97)`; },{passive:true});
-document.addEventListener("touchend",()=>document.querySelectorAll(".tile[style*=perspective],.duo-c[style*=perspective],.mini[style*=perspective]").forEach(t=>t.style.transform=""),{passive:true});
-document.addEventListener("touchcancel",()=>document.querySelectorAll(".tile[style*=perspective],.duo-c[style*=perspective],.mini[style*=perspective]").forEach(t=>t.style.transform=""),{passive:true});
 document.addEventListener("input",e=>{
   if(e.target.id==="cq"){ CF.q=e.target.value; clearTimeout(window._cqT); window._cqT=setTimeout(()=>{ const res=$("#cx-res"); if(res&&TAB==="cocktails"){ res.innerHTML=cocktailsResults(); animateSegs(res); } else renderView("cocktails"); },70); }
 });

@@ -27,7 +27,6 @@ TROPHIES.push(
  ["lab1","Premier mélange","Sers ta première création au labo",1,()=>S.labServes||0],
  ["price5","Comptable du bar","Renseigne le prix de 5 bouteilles",5,()=>Object.values(S.price||{}).filter(p=>p&&p.p>0).length],
  ["adj5","Sur mesure","Ajuste 5 recettes à ton goût",5,()=>Object.keys(S.adj||{}).length],
- ["dish6","Fin gourmet","Explore 6 accords mets et cocktails",6,()=>(S.dishes||[]).length],
  ["fav10","Collectionneur","Garde 10 favoris",10,()=>(S.fav||[]).length],
  ["prep3","Aux fourneaux","Lance 3 préparations maison",3,()=>S.prepCount||0],
  ["seasons4","Quatre saisons","Prépare un cocktail de saison pendant 4 mois différents",4,()=>new Set(S.hist.filter(h=>RMAP[h.id]&&(RMAP[h.id].se||[]).includes(new Date(h.t).getMonth()+1)).map(h=>new Date(h.t).getMonth())).size],
@@ -39,8 +38,8 @@ TROPHIES.push(
  ["d100","Maître Zeste","Prépare 100 recettes différentes",100,()=>distinct().length],
  ["collector","Vitrine pleine","Débloque 30 trophées",30,()=>(S.tro||[]).filter(k=>k!=="collector").length]
 );
-Object.assign(TIER_OF,{quizdone:"bronze",lab1:"bronze",price5:"bronze",adj5:"silver",dish6:"silver",fav10:"silver",prep3:"silver",seasons4:"gold",weekend:"silver",d50:"gold",lab100:"gold",allfam:"plat",palate60:"plat",d100:"plat",collector:"plat"});
-Object.assign(TRO_GLYPH,{quizdone:"star",lab1:"flask",price5:"coin",adj5:"target",dish6:"fork",fav10:"heart",prep3:"flask",seasons4:"cal",weekend:"cal",d50:"book",lab100:"target",allfam:"leaf",palate60:"star",d100:"crown",collector:"crown"});
+Object.assign(TIER_OF,{quizdone:"bronze",lab1:"bronze",price5:"bronze",adj5:"silver",fav10:"silver",prep3:"silver",seasons4:"gold",weekend:"silver",d50:"gold",lab100:"gold",allfam:"plat",palate60:"plat",d100:"plat",collector:"plat"});
+Object.assign(TRO_GLYPH,{quizdone:"star",lab1:"flask",price5:"coin",adj5:"target",fav10:"heart",prep3:"flask",seasons4:"cal",weekend:"cal",d50:"book",lab100:"target",allfam:"leaf",palate60:"star",d100:"crown",collector:"crown"});
 const TIER_RANK={bronze:0,silver:1,gold:2,plat:3};
 function tierOf(k){ return TIER_OF[k]||"silver"; }
 // (2.0) Médaille à plat : ruban, disque, pictogramme ; grise, avec un anneau de progression, tant qu'elle est verrouillée
@@ -81,4 +80,3 @@ function trophySheet(k){
     <div class="card" style="margin-top:8px">${on?`<div class="ts-done">${IC.checkc}<span>Débloqué${when?" le "+new Date(when).getDate()+" "+monthName(new Date(when).getMonth()+1)+" "+new Date(when).getFullYear():""}</span></div>`:`<div class="ts-prog"><div class="ts-bar"><i style="width:${Math.round(v/G*100)}%"></i></div><span>${v} sur ${G}</span></div><div class="gf" style="margin:var(--z-s1) 0 0">${G-v<=Math.max(1,G*0.2)?"Tu y es presque !":"Continue comme ça."}</div>`}</div>`}),{short:true});
 }
 Object.assign(ACT,{ trophy:(d)=>trophySheet(d.k) });
-const _dish=ACT.dish; ACT.dish=(d)=>{ S.dishes=S.dishes||[]; if(!S.dishes.includes(d.id)){ S.dishes.push(d.id); save(); checkTrophies(); } _dish(d); };

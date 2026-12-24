@@ -1,6 +1,6 @@
 // 1.73 : « De saison ». inSeason suit SEASON (sélection du mois), les fruits frais du moment et le chaud en hiver ;
 // le filtre « De saison » de Cocktails > Filtres ne garde que ces recettes ; badge dans la fiche
-// d'une recette de saison et pas ailleurs ; la carte de l'accueil porte la teinte de la saison ; aucune erreur.
+// d'une recette de saison et pas ailleurs ; aucune erreur. (2.0 : plus de carte de saison à l'accueil)
 const {chromium}=require('playwright'); const path=require('path');
 const APP='file://'+path.join(__dirname,'../../dist/zeste.html');
 (async()=>{ const b=await chromium.launch(); const fail=[]; const errs=[];
@@ -14,11 +14,6 @@ const APP='file://'+path.join(__dirname,'../../dist/zeste.html');
     if(inSeason(RMAP.negroni,new Date().getMonth()+1)&&!SEASON[new Date().getMonth()+1].r.includes("negroni")) o.push("negroni de saison ?");
     return o; });
   fail.push(...U);
-  // accueil : teinte et « Tout voir »
-  await p.evaluate(()=>{ S.settings.homeTab="season"; switchTab('today'); dirty.today=1; renderView('today'); }); await p.waitForTimeout(800); // (1.77) onglet « De saison » du bloc « À découvrir »
-  const H=await p.evaluate(()=>{ const c=document.querySelector('#v-today .card.season'); return {cls:c&&c.className}; });
-  const sk=await p.evaluate(()=>seasonKey());
-  if(!H.cls||!H.cls.includes("s-"+sk)) fail.push("carte de saison sans teinte : "+H.cls);
   // filtre « De saison » depuis Cocktails > Filtres (puce « Autres »)
   await p.evaluate(()=>{ switchTab('cocktails'); }); await p.waitForTimeout(600);
   await p.evaluate(()=>ACT.filters()); await p.waitForTimeout(700);
@@ -32,5 +27,5 @@ const APP='file://'+path.join(__dirname,'../../dist/zeste.html');
   const B=await p.evaluate(()=>{ const yes=RECS.find(r=>inSeason(r)), no=RECS.find(r=>!inSeason(r)); const g=id=>{ recPlus(id); const s=[...document.querySelectorAll('.sheet')].pop(); const v=/de saison/.test(s.querySelector('.rp-h p').textContent); closeAll(); return v; }; return {yes:g(yes.id), no:g(no.id)}; });
   if(!B.yes||B.no) fail.push("badge de saison : "+JSON.stringify(B));
   if(errs.length) fail.push("erreurs : "+errs.join(" | "));
-  console.log(fail.length? "De saison : "+fail.length+" échec(s)\n  "+fail.join("\n  ") : "De saison : sélection du mois, fruits frais et chaud en hiver ; filtre exact depuis Cocktails > Filtres ; « de saison » dans la fiche ; teinte de la saison sur l’accueil.");
+  console.log(fail.length? "De saison : "+fail.length+" échec(s)\n  "+fail.join("\n  ") : "De saison : sélection du mois, fruits frais et chaud en hiver ; filtre exact depuis Cocktails > Filtres ; « de saison » dans la fiche.");
   await b.close(); process.exit(fail.length?1:0); })();

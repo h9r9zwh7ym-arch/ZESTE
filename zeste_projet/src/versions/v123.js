@@ -26,13 +26,6 @@ function occActive(){
 }
 function occRecs(o){ return o.r.map(id=>RMAP[id]).filter(Boolean).sort((a,b)=>score(b)-score(a)); }
 function occDaysLabel(days){ return days===0?"C’est aujourd’hui !":days===1?"C’est demain":"Dans "+days+" jours"; }
-HOME_N.occasion="Occasions à venir";
-{ const H=DEFAULT_HOME, i=H.findIndex(x=>x[0]==="table"); H.splice(i<0?H.length:i,0,["occasion",1]); }
-HOME_SEC.occasion=()=>{
-  const A=occActive(); if(!A.length) return "";
-  const {o,days}=A[0], recs=occRecs(o), buy=[...new Set(recs.flatMap(r=>status(r).miss))].filter(id=>ING[id]&&!has(id));
-  return rwCarte({a:"occasion",attrs:`data-id="${o.id}"`,ic:lu(o.ic,"rw-ic"),k:esc(o.n),t:occDaysLabel(days),s:esc(o.t)+(buy.length?" Il te manque "+buy.length+" ingrédient"+(buy.length>1?"s":"")+" : le temps de les acheter.":""),col:o.c,va:IC.chev});
-};
 function occasionSheet(id){
   const o=OCCASIONS.find(x=>x.id===id); if(!o) return;
   const A=occActive().find(x=>x.o.id===id), days=A?A.days:Math.round((occNext(o)-new Date().setHours(0,0,0,0))/864e5);

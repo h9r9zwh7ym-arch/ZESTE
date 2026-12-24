@@ -1,6 +1,4 @@
 // ================= V10 =================
-const DEFAULT_HOME=[["suggest",1],["duo",1],["table",1],["rewind",1],["na",1],["disc",1],["season",1],["prep",1]];
-const HOME_N={suggest:"Aussi pour toi",duo:"Surprends-moi et achat malin",table:"À table : accords mets",rewind:"Ton Zeste Rewind",na:"Sans alcool",disc:"Le saviez-vous ?",season:"De saison",prep:"Préparations à surveiller"};
 // (fixState : remplacée plus loin, voir ui_final.js)
 function ctxInfo(){ const h=new Date().getHours(), m=new Date().getMonth()+1;
   const auto= momentForHour(h);
@@ -21,63 +19,7 @@ let AMB_M=null;
 function applyAmbient(){ const m=currentMoment(); if(AMB_M!==null&&AMB_M!==m){ dirty.today=1; if(TAB==="today") renderView("today"); } AMB_M=m; }
 setInterval(()=>{ if(S&&S.settings) applyAmbient(); },60000);
 
-// ---------- Accueil personnalisable ----------
-function vToday(){
-  const c=ctxInfo(), mo=c.moment, h=new Date().getHours(), nm=(S.settings.name||"").trim();
-  const title= nm? ({matin:"Bonjour ",aprem:"Salut ",apero:"Santé ",soir:"Bonsoir ",nuit:"Bonne nuit "}[mo])+nm : (h>=17||h<5? "Ce soir" : "Aujourd’hui");
-  const list=tonight(), empty=!barCount(), taste=hasTaste();
-  let o=nav(title)+`<div class="content"><div class="eyebrow mo-eyebrow"><span class="mo-ic mo-${mo}">${MO_IC[mo]}</span>${dateLabel()}</div><h1 class="lt">${esc(title)}</h1>`;
-  if(empty){
-    o+=`<div class="hero fnd" style="${fondStyle(recFond(RMAP.negroni))}"><div class="hg" data-a="jiggle">${glassSVG(RMAP.negroni,{pour:HERO_LAST!=="_w"})}</div><div class="hn">Bienvenue au bar</div><div class="hr">Dis-moi quelles bouteilles tu as. Sucre, œufs, agrumes et autres basiques sont déjà comptés.</div><div class="btn-row"><button class="btn" data-a="quickadd">Remplir mon bar</button></div></div>`;
-    HERO_LAST="_w";
-  } else if(mo==="matin"){
-    // le matin, pas de cocktail mis en avant : un état du bar, et de quoi préparer la soirée
-    const n=makeable(); HERO_LAST="_m";
-    o+=`<div class="hero"><div class="hg">${glassSVG({g:"coupe",ice:"none",gar:""},{vide:1})}</div><div class="hn">Le bar se repose</div><div class="hr">${n?`${n} cocktail${n>1?"s":""} faisable${n>1?"s":""}`:"Rien n’est encore faisable avec ton bar : c’est le bon moment pour le compléter."}</div><div class="btn-row"><button class="btn sec" data-a="tab" data-t="cocktails">Voir la carte</button><button class="btn sec" data-a="tab" data-t="bar">Mon bar</button></div></div>`;
-  } else if(list.length){
-    const r=list[0], anim=HERO_LAST!==r.id; HERO_LAST=r.id; const m=metricsR(r);
-    S.heroLog=S.heroLog||[]; const dsd=daySeed(); if(!S.heroLog.some(x=>x.id===r.id&&x.d===dsd)){ S.heroLog.push({id:r.id,d:dsd}); S.heroLog=S.heroLog.slice(-30); try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
-    o+=`<div class="hero fnd" style="${fondStyle(recFond(r))}"><div class="hg" data-a="jiggle">${glassSVG(r,{pour:anim})}</div><div class="hn">${esc(r.n)}</div><div class="hr">${esc(reasons(r))}</div><div class="pills">${S.ratings[r.id]?`<span class="pill match">Noté ${S.ratings[r.id]} sur 5</span>`:taste&&matchPct(r)>=62?`<span class="pill match">${matchPct(r)} % pour toi</span>`:`<span class="pill">${esc(FAMILIES[r.fam])}</span>`}<span class="pill">${Math.round(m.abv)} % d’alcool</span>${hasPrices()&&!costOf(r.ing).miss.length?`<span class="pill">${chf(costOf(r.ing).tot)}</span>`:""}</div><div class="btn-row"><button class="btn sec" data-a="rec" data-id="${r.id}">Voir la recette</button><button class="btn" data-a="barmode" data-id="${r.id}">${IC.play}Préparer</button></div></div>`;
-  } else {
-    o+=`<div class="hero"><div class="hg">${glassSVG({g:"coupe",ice:"none",gar:""},{vide:1})}</div><div class="hn">Presque !</div><div class="hr">Rien n’est encore faisable avec ton bar, mais il manque souvent une seule bouteille.</div><div class="btn-row"><button class="btn sec" data-a="tab" data-t="bar">Voir les achats malins</button></div></div>`;
-  }
-  o+=remindCard();
-  const ctx={list,empty};
-  S.settings.home.forEach(([k,on])=>{ if(on&&HOME_SEC[k]) o+=HOME_SEC[k](ctx); });
-  o+=`<div class="sp24"></div><div class="btn-row"><button class="btn gray home-edit" data-a="homeedit">${IC.filter}Personnaliser l’accueil</button></div>`;
-  return o+`<div class="sp24"></div></div>`;
-}
-const HOME_SEC={
-  suggest:({list})=> list.length>1? `<h2 class="sh">Aussi pour toi<button class="more" data-a="tab" data-t="cocktails" data-f="ok">Tout voir</button></h2><div class="sh-sub">Faisables avec ton bar</div><div class="scroller stag">${list.slice(1,12).map(r=>tile(r)).join("")}</div>` : "",
-  duo:({list,empty})=>{ const br=!empty&&(bottleRecs().find(b=>tracked(b.id))||bottleRecs()[0]);
-    return `<div class="duo"><button class="duo-c" data-a="roulette"><div class="di">${IC.dice}</div><div class="dt">Surprends-moi</div><div class="ds">${list.length?"Au hasard parmi tes idées":"Toute la carte"}</div></button>${br?`<button class="duo-c" data-a="ing" data-id="${br.id}"><div class="db">${bottleSVG(br.id,4)}</div><div class="dt">${esc(shortN(br.id))}</div><div class="ds">+${br.rs.length} cocktail${br.rs.length>1?"s":""} si tu l’achètes</div></button>`:`<button class="duo-c" data-a="tab" data-t="labo"><div class="di">${IC.flask}</div><div class="dt">Le labo</div><div class="ds">Compose ta création</div></button>`}</div>`; },
-  table:()=>`<h2 class="sh">À table</h2><div class="dishes">${DISHES.map((d,k)=>`<button class="dish" data-a="dish" data-id="${d.id}" style="animation-delay:${k*25}ms"><span class="de">${lu(d.ic)}</span><span class="dn">${esc(d.n)}</span></button>`).join("")}</div>`,
-  rewind:()=> rewindEligible()? rwCarte({a:"rewind",k:"Zeste Rewind",t:"Ton année en cocktails",s:`${rewindData().count} verres, ${rewindData().distinct} recettes. Revis tout ça en quelques histoires.`,col:rwCol(rewindData().top)}) : "",
-  na:()=>{ const naL=RECS.filter(r=>r.na&&status(r).ok).sort((a,b)=>score(b)-score(a)).slice(0,8);
-    return naL.length? `<h2 class="sh">Sans alcool<button class="more" data-a="nafilter">Tout voir</button></h2><div class="sh-sub">Tout le plaisir, zéro degré</div><div class="scroller">${naL.map(r=>tile(r)).join("")}</div>` : ""; },
-  disc:()=>discoveryCard(),
-  season:()=>{ const mo=new Date().getMonth()+1, se=SEASON[mo];
-    return `<h2 class="sh">De saison</h2><div class="sh-sub">${esc(se.p.charAt(0).toUpperCase()+se.p.slice(1))}</div><div class="card season"><div class="mini-list">${se.r.map(id=>RMAP[id]).filter(Boolean).map(r=>`<button class="mini fnd" data-a="rec" data-id="${r.id}" style="${fondStyle(recFond(r))}">${glassSVG(r)}<div class="mn">${esc(r.n)}</div></button>`).join("")}</div></div>`; },
-  prep:()=>{ const exp=(S.preps||[]).filter(p=>daysLeft(p)<=3); return exp.length? `<h2 class="sh">À surveiller</h2><div class="sh-sub">Préparations maison bientôt périmées</div><div class="group">${exp.map(p=>prepRow(p)).join("")}</div>` : ""; }
-};
-function homeSheet(){
-  const sh=openSheet(()=>({title:"Personnaliser l’accueil",right:`<button class="link" data-a="closesheet" style="font-weight:600">OK</button>`,
-    body:`<p class="body" style="margin-bottom:var(--z-s2)">Choisis les sections et leur ordre. La suggestion du soir reste toujours en haut.</p><div class="group home-list">${S.settings.home.map(([k,on],i,A)=>`<div class="row home-row" data-hk="${k}"><button class="hm" data-a="homemv" data-k="${k}" data-d="-1" ${i===0?"disabled":""} aria-label="Monter">${IC.chev.replace('class="chev"','class="chev up"')}</button><button class="hm" data-a="homemv" data-k="${k}" data-d="1" ${i===A.length-1?"disabled":""} aria-label="Descendre">${IC.chev.replace('class="chev"','class="chev down"')}</button><div class="grow ${on?"":"muted"}">${esc(HOME_N[k])}</div><button class="switch ${on?"on":""}" data-a="homeon" data-k="${k}" aria-label="${esc(HOME_N[k])}"></button></div>`).join("")}</div><div class="sp16"></div><div class="btn-row"><button class="btn danger" data-a="homereset">Rétablir l’ordre par défaut</button></div>`}));
-  sh.isHome=1;
-}
-function flipRows(sh, mutate){
-  const before={}; sh.el.querySelectorAll(".home-row").forEach(r=>before[r.dataset.hk]=r.getBoundingClientRect().top);
-  mutate(); paintSheet(sh);
-  sh.el.querySelectorAll(".home-row").forEach(r=>{ const b=before[r.dataset.hk]; if(b==null) return; const d=b-r.getBoundingClientRect().top; if(!d) return;
-    r.style.transition="none"; r.style.transform=`translateY(${d}px)`; r.style.zIndex=2; void r.offsetWidth; r.style.transition="transform .38s cubic-bezier(.3,1.25,.5,1)"; r.style.transform=""; setTimeout(()=>{ r.style.zIndex=""; },400); });
-}
-
-// ---------- Accords mets ----------
-function dishSheet(id){
-  const d=DISHES.find(x=>x.id===id); if(!d) return; // plat retiré (fondue, raclette, fromages en 1.32, asiatique en 1.35)
-  openSheet(()=>{ const P=dishPicks(d);
-    return {title:"",body:`<div class="dish-hero"><div class="dish-e">${lu(d.ic)}</div><h1>${esc(d.n)}</h1><p>${esc(d.why)}</p></div><h2 class="sh">Ce qui va bien avec</h2><div class="sp8"></div><div class="group">${P.map(x=>recRow(x.r,x.why)).join("")}</div><div class="gf">Point vert : faisable maintenant.</div>`}; });
-}
+// (l’accueil : facade/accueil.js)
 
 // ---------- Coût par verre ----------
 function costLine(items, mult, id){
@@ -194,14 +136,9 @@ document.addEventListener("click",e=>{ if(Date.now()-TILT_CLICK<250&&e.target.cl
 
 // ---------- Actions ----------
 Object.assign(ACT,{
-  homeedit:()=>homeSheet(),
-  homemv:(d)=>{ const sh=SHEETS[SHEETS.length-1]; const H=S.settings.home, i=H.findIndex(x=>x[0]===d.k), j=i+(+d.d); if(j<0||j>=H.length) return; flipRows(sh,()=>{ [H[i],H[j]]=[H[j],H[i]]; }); homeChanged(); },
-  homeon:(d)=>{ const x=S.settings.home.find(x=>x[0]===d.k); x[1]=x[1]?0:1; const sh=SHEETS[SHEETS.length-1]; sh&&paintSheet(sh); homeChanged(); },
-  homereset:()=>{ S.settings.home=DEFAULT_HOME.map(x=>x.slice()); const sh=SHEETS[SHEETS.length-1]; sh&&flipRows(sh,()=>{}); homeChanged(); },
-  dish:(d)=>dishSheet(d.id),
   rewind:()=>openRewind(), rwclose:()=>rwClose(), rwsave:()=>rwSave(),
   setvol:(d)=>{ S.price=S.price||{}; S.price[d.id]=Object.assign({},S.price[d.id]||{},{v:+d.v}); changed(); },
-  setmoment:(d)=>{ S.settings.moment=d.v; save(); applyAmbient(); HERO_LAST=null; changed(); },
+  setmoment:(d)=>{ S.settings.moment=d.v; save(); applyAmbient(); changed(); },
   setsplash:()=>{ S.settings.splash=S.settings.splash===false; changed(); }
 });
 const _made=ACT.made; ACT.made=(d,t)=>{ _made(d,t); clink(RMAP[d.id]); };
