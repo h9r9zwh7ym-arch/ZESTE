@@ -20,6 +20,7 @@ Ce qui doit être vrai à la fin : on ouvre le Bar, on voit tout ce qu'on a et o
 8. Pas de lumière dessinée sur le fond noir (« un peu cheap »), pas d'étagère en métal : « un look moderne, vraiment ».
 9. À garder tel quel : les fiches cocktails qui prennent la couleur du verre, et le reste de la maquette.
 10. Les favoris viendront plus tard (le cœur actuel reste).
+11. Les bouteilles d'un même alcool se rangent sous une seule et se déplient quand on la touche (demandé pendant les travaux, le 24 décembre).
 
 ## Buts, non-buts, à éviter
 
@@ -52,9 +53,15 @@ Pour l'affichage : un module neuf par écran, dans `src/facade/`, au lieu d'une 
 
 **En tête.** « 55 cocktails », « avec tes 28 bouteilles », et un bouton + pour ajouter.
 
-**Une bouteille** montre son niveau réel, son nom (ou son type), et une pastille rouge « 1 j » si elle doit être finie vite. Deux gins sont deux objets côte à côte : « Hendrick's » avec « Gin » en gris dessous. Une bouteille vide devient une silhouette grise marquée « vide ». Les idées d'achat sont les mêmes silhouettes, marquées « +5 ».
+**Une bouteille** montre son niveau réel, son nom (ou son type), et une pastille rouge « 1 j » si elle doit être finie vite. Une bouteille vide devient une silhouette grise marquée « vide ». Les idées d'achat sont les mêmes silhouettes, marquées « +5 ».
 
-**Toucher une bouteille** : un panneau monte, à la couleur du liquide. Il montre la bouteille en grand, « Encore 12 verres », une réglette pour corriger le niveau, puis les verres possibles : d'abord « Sec », puis les cocktails faisables. Les bouteilles qui ne vont pas avec s'effacent. Toucher une deuxième bouteille croise les deux (« Gin + Campari »). Toucher un autre gin remplace le premier.
+**Plusieurs bouteilles du même alcool** tiennent en une place : celle en cours devant, une ou deux autres qui dépassent derrière, le nom de l'alcool et « 3 bouteilles » dessous. C'est la bonne unité, puisqu'une recette demande du gin et pas telle bouteille. Trois règles, qui sont mes choix :
+
+- La pile se déplie dans le panneau du bas, pas dans la grille : rien ne bouge autour, et les cocktails arrivent à la même touche.
+- Seules les bouteilles interchangeables s'empilent. Un bourbon et un scotch restent deux places, parce que les recettes les distinguent.
+- La pile garde les signaux de ce qu'elle cache : la pastille « 1 j » vient de la bouteille la plus pressée. Une bouteille vide ne compte pas dans la pile, et ne prend une silhouette que si l'alcool est vide en entier.
+
+**Toucher une bouteille** : un panneau monte, à la couleur du liquide. Il montre la bouteille en grand, « Encore 12 verres », une réglette pour corriger le niveau, puis les verres possibles : d'abord « Sec », puis les cocktails faisables. S'il y a plusieurs bouteilles de cet alcool, elles s'écartent côte à côte dans le panneau, chacune avec son nom et son niveau : en toucher une la choisit pour la réglette et pour le prochain verre. Les bouteilles qui ne vont pas avec s'effacent. Toucher une deuxième bouteille de la grille croise les deux (« Gin + Campari »).
 
 **Au repos**, deux boutons en bas : « Je me sers » et « Au magasin ».
 
