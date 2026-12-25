@@ -189,3 +189,9 @@ Chaque ligne dit ce qui a été décidé, pourquoi, puis (en italique) ce que co
 - **Les affiches d'Aujourd'hui descendent jusqu'en bas de l'écran,** pour que leur couleur passe sous le verre. *Si faux : .ac-p dans facade.css.*
 - **Barre un peu plus basse et verre du Labo un peu plus petit sur les petits iPhone,** pour garder des bouteilles à toucher en gros texte. *Coût faible si faux.*
 - **La fluidité du flou n'est pas mesurée sur un vrai iPhone.** S'il accroche, on garde la déformation et on l'enlève.
+
+## Version 2.6 : barre plus transparente
+
+- **« + transparent » est compris comme « plus transparent », pour la barre d'onglets,** pas comme le bouton « + ». Sur un fond uni, un « + » transparent perdrait son rond. *Si faux : .fb-plusb dans facade.css.*
+- **La transparence s'arrête là où les onglets cessent d'être lisibles.** *Si faux : --verre dans style.css.*
+- **Seuls les boutons ronds s'étirent vers le doigt ; les grands gonflent et rebondissent.** Sur les affiches et dans les listes, un grand bouton doit laisser la page défiler. *Si faux : TC_ROND dans toucher.js.*

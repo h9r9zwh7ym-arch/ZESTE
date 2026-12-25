@@ -37,7 +37,7 @@ function recuPeint(av){ const e=RECU&&verreOf(RECU), H=recuHote(); if(!e||!H) re
 const rcNiveaux=()=>{ const o={}; S.bottles.forEach(b=>{ o[b.u]=b.q/b.v; }); return o; };
 function recuShow(ref){ const H=recuHote(); if(!verreOf(ref)||!H) return; RECU=ref; const av=rcNiveaux(); verreParts(ref).forEach(({b,ml})=>{ av[b.u]=Math.min(1,(b.q+ml)/b.v); }); H.className="fnd on"; recuPeint(av); }
 function recuHide(dit){ const H=document.getElementById("recu"); if(!H||!RECU&&!H.classList.contains("on")) return; RECU=null; H.classList.remove("on"); H.classList.add("part"); H.querySelector("[role=status]").textContent=dit||""; setTimeout(()=>{ if(!RECU) H.querySelector(".rc").innerHTML=""; },REDUCED.matches?0:220); }
-function recuFait(fn){ if(!RECU) return; const av=rcNiveaux(); fn(verreOf(RECU)); recuPeint(av); }
+function recuFait(fn){ const e=RECU&&verreOf(RECU); if(!e) return recuHide(); const av=rcNiveaux(); fn(e); recuPeint(av); }
 document.addEventListener("pointerdown",e=>{ if(RECU&&!(e.target.closest&&e.target.closest("#recu,#toast"))) recuHide(); },{capture:true,passive:true});
 { const _os=openSheet; openSheet=function(){ recuHide(); return _os.apply(this,arguments); }; }      // une feuille qui s'ouvre prend sa place
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&RECU){ e.stopPropagation(); recuHide(); } },true);

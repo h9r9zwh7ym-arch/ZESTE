@@ -9,7 +9,7 @@ Tu reprends **Zeste**, une app web de bar à cocktails pour iPhone, développée
 - **Priorité absolue : la véracité.** Pour toute information ajoutée ou modifiée (recettes, proportions, techniques, verrerie, glace, garnitures, dilution, conseils, UX, modèles de recommandation), vérifie avec des sources reconnues, plusieurs si besoin. N’invente jamais une recette ou une technique. Si une information fait débat, présente l’incertitude honnêtement.
 - **Conserver ce qui marche** : analyser le code avant de modifier, ne pas réécrire inutilement, garder l’architecture, les recettes, les calculs et les données. **Le design, lui, se refait** : en décembre 2026, après un audit, il a choisi de « refaire la façade et garder le moteur », écran par écran (« direction A c'est super »). Cette décision remplace l’ancienne consigne « garder le design » ; le nouveau cap est au § 9.
 - **Ce qu’il a demandé pour la façade** (décembre 2026) : fond noir ou blanc selon le thème, allure premium, « un look moderne vraiment » ; ni bleu clair ni bleu marine ; pas de lumière dessinée sur le noir (« fait un peu cheap »), pas d’étagère ; les fiches à la couleur du cocktail (« c’est top ») ; plusieurs bouteilles d’un même alcool, empilées et dépliées au toucher ; noter vite ce qu’on boit et voir la bouteille descendre, niveau toujours corrigeable à la main ; « +3 / +4 » désactivables ; bouteilles personnalisées. **Écartés par lui** : page « Au magasin », propositions de repas, cartes à retourner. « Fait vraiment simple et moderne. »
-- **Numérotation des versions** : la version actuelle est **2.5**. Chaque mise à jour livrée incrémente : 2.0 → 2.1… La constante est `APP_VERSION` dans `src/versions/v117.js`. À chaque livraison, incrémenter aussi `CACHE` dans `sw.js` (`zeste-v50` à la 2.5) pour que le service worker recharge son cache. Le copyright (`COPYRIGHT`, même fichier que la version) affiche l’année en cours automatiquement.
+- **Numérotation des versions** : la version actuelle est **2.6**. Chaque mise à jour livrée incrémente : 2.0 → 2.1… La constante est `APP_VERSION` dans `src/versions/v117.js`. À chaque livraison, incrémenter aussi `CACHE` dans `sw.js` (`zeste-v51` à la 2.6) pour que le service worker recharge son cache. Le copyright (`COPYRIGHT`, même fichier que la version) affiche l’année en cours automatiquement.
 - Copyright affiché dans « À propos » : `© <année> Yannick Wahler. Tous droits réservés.`
 - Style de travail apprécié : tester réellement (captures, mesures), annoncer honnêtement ce qui a été vérifié et ce qui ne l’a pas été, expliquer les bugs trouvés. Réponses courtes quand il le demande (souvent « 3-4 lignes »), grep ciblé plutôt que relecture du projet.
 
@@ -220,6 +220,12 @@ L’app est publiée comme artifact sur claude.ai : `https://claude.ai/artifact/
   - Fond uni si `prefers-reduced-transparency` ou si le flou n’existe pas ; en paysage et sur grand écran, le rail reste uni.
   - Pour retirer le flou s’il accroche : `backdrop-filter` de `.tabbar` et l’opacité de `--verre`, dans `style.css`.
   - Tests : `tabbar_test.js` (contraste quel que soit le fond), `souple_test.js`.
+
+- **2.6 — Boutons souples refaits, barre plus transparente** (décembre 2026) :
+  - `toucher.js` : plus de `transition` relancée à chaque mouvement. Doigt posé, un ressort image par image (`tcPas`) ; doigt levé, les images du même ressort sont calculées d’avance et jouées par `animate()`, même si l’action redessine l’écran. Un bouton redessiné reprend le mouvement où il en était (`tcNeuf`). Les ronds seuls s’étirent, avec `touch-action:none` : sinon iOS prend le geste pour un défilement et envoie `pointercancel`.
+  - `souple_test.js` rejoue un vrai toucher (`Input.dispatchTouchEvent`) et refuse tout saut d’une image à l’autre.
+  - Deux erreurs rares corrigées (`coupe_test.js`) : « + » du reçu d’un verre déjà retiré ; page du Labo changée pendant qu’on tape une dose (l’écran se vidait).
+  - Barre : voile à 52 % en clair et 68 % en sombre (`--verre`), flou de 9 px (`--verre-f`). C’est la limite : en dessous, les onglets passent sous 4,5:1 quand du noir (en clair) ou du blanc (en sombre) défile derrière. `tabbar_test.js` tient les deux bornes.
 
 ## 8. Haptique
 

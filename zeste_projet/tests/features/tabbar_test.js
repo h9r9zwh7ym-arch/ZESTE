@@ -1,5 +1,5 @@
 // Barre d'onglets. (2.5) une capsule de verre qui flotte : translucide et floue, le contenu passe dessous, une goutte se pose sous l'onglet
-// ouvert et se traîne du doigt. Lisible quoi qu'il passe derrière. Colonnes égales, cible de 44 px, libellés entiers même sur un petit
+// ouvert et se traîne du doigt. (2.6) aussi transparente que la lecture le permet. Lisible quoi qu'il passe derrière. Colonnes égales, cible de 44 px, libellés entiers même sur un petit
 // iPhone et en grand texte ; VoiceOver sait quel onglet est ouvert ; la page ne s'élargit jamais. En paysage : un rail uni à gauche.
 const {depart}=require('../etats.js');
 require('../page.js')("Barre d’onglets", async({page,ok,eq})=>{
@@ -14,7 +14,7 @@ require('../page.js')("Barre d’onglets", async({page,ok,eq})=>{
   const parts=[[320,"light",1.3],[375,"dark",1],[430,"light",1],[390,"dark",1.3]].map(([w,theme,txt])=>async()=>{ const p=await page(Object.assign({},depart,{settings:Object.assign({},depart.settings,{txt})}),{w,colorScheme:theme,hasTouch:true,isMobile:true,deviceScaleFactor:2});
     for(const t of ["cocktails","bar","labo","profil","today"]){ const iw=await p.evaluate(t=>{ document.querySelector(`.tabbar button[data-t="${t}"]`).click(); return new Promise(r=>setTimeout(()=>r(innerWidth),120)); },t); eq(iw,w,`${w} px, ${t} : la page s’élargit pendant l’animation`);
       await p.waitForTimeout(650); const r=await p.evaluate(mesure), ou=`${w} px, texte ×${txt}, ${theme}, ${t}`, on=r.B.find(b=>b.on);
-      eq(r.B.map(b=>b.nom),["Aujourd’hui","Cocktails","Bar","Labo","Profil"],ou+" : onglets"); ok(r.flou&&r.flotte&&r.alpha>.5&&r.alpha<.9,ou+" : pas une capsule de verre "+JSON.stringify([r.flou,r.flotte,r.alpha]));
+      eq(r.B.map(b=>b.nom),["Aujourd’hui","Cocktails","Bar","Labo","Profil"],ou+" : onglets"); ok(r.flou&&r.flotte&&r.alpha<=(theme==="dark"?.7:.55),ou+" : pas une capsule de verre "+JSON.stringify([r.flou,r.flotte,r.alpha]));
       ok(on&&on.t===t&&on.plein&&on.cur==="page"&&Math.abs(on.x-r.goutte)<=1.5,`${ou} : l’onglet actif ne se voit pas : ${JSON.stringify([on,r.goutte])}`); ok(r.B.every(b=>b.on||(!b.plein&&!b.cur)),`${ou} : un autre onglet paraît actif`);
       ok(r.B.every(b=>b.pire>=4.5),`${ou} : illisible selon ce qui passe derrière : ${r.B.map(b=>b.pire)}`);
       const ws=r.B.map(b=>b.w); ok(Math.max(...ws)-Math.min(...ws)<=1&&r.B.every(b=>b.h>=44&&b.px>=12&&b.entier),`${ou} : ${JSON.stringify(r.B.filter(b=>b.h<44||b.px<12||!b.entier))}`); }

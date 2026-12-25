@@ -126,10 +126,10 @@ _Générée par `tools/carte.js` à partir des sources (ne pas modifier à la ma
 | `facade/accueil.js` | 72 | ZESTE 2.0, façade : l'accueil | ~renderView |
 | `facade/cocktails.js` | 69 | ZESTE 2.2, façade : Cocktails |  ; actions : cmain |
 | `facade/profil.js` | 60 | ZESTE 2.2, façade : Profil |  ; actions : carnet |
-| `facade/labo.js` | 190 | ZESTE 2.0, façade : le Labo | ~renderView ; actions : lbserv, mixpour, lt |
+| `facade/labo.js` | 191 | ZESTE 2.0, façade : le Labo | ~renderView ; actions : lbserv, mixpour, lt |
 | `facade/partage.js` | 57 | ZESTE 2.0, façade : les images à partager |  ; actions : sharecard |
 | `facade/reglages.js` | 67 | ZESTE 2.4, façade : Paramètres |  ; actions : setgroup |
-| `facade/toucher.js` | 27 | Façade : le toucher (2.5) |  |
+| `facade/toucher.js` | 43 | Façade : le toucher (2.5, refait en 2.6) |  |
 | `socle/ui_final.js` | 108 | VERSION FINALE | ~switchTab ; actions : setglasses, fav, rlagain, tab |
 | `versions/v126.js` | 79 | TROPHÉES À PALIERS (1.27) et grille unifiée (1.28) | ~trophySheet, !checkTrophies ; actions : tiertrophy |
 | `versions/v130.js` | 62 | 1.31 : mises à jour (repris d'ASCEN) | ~renderView, ~paintSheet, ~openServe ; actions : retryview |

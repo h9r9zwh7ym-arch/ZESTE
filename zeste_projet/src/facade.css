@@ -69,8 +69,9 @@
 .fb-re{margin:0 8px 8px}
 .fb-go{display:grid;place-items:center;width:100%;min-height:54px;border-radius:27px;background:var(--fb-jaune);color:#000;font-size:1rem;font-weight:700;text-align:center;cursor:pointer}
 /* le toucher (facade/toucher.js) : gonfle, suit le doigt, revient avec un rebond */
-.tc-tenu{transition:transform .14s ease-out!important;will-change:transform}
-.tc-lache{transition:transform .5s var(--ressort)!important}
+.tc{will-change:transform;transition:none!important}
+/* le doigt étire le bouton : il ne fait pas défiler la page */
+.fb-plusb,.fb-x,.re-x{touch-action:none}
 .fb-co{position:relative;margin:0 8px 8px;border-radius:30px;background:var(--fo);transition:background-color .3s}
 .fb-co.neuf{animation:fb-monte .34s cubic-bezier(.2,.9,.3,1)}
 .fb-co.part{animation:fb-part .2s cubic-bezier(.5,0,.9,.6) forwards;pointer-events:none}

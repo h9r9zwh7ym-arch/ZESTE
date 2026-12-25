@@ -186,4 +186,5 @@ Object.assign(ACT,{
 });
 { const _p=ACT.mixpour; ACT.mixpour=(d,t,e)=>{ LB.t=d.id||""; const r=_p(d,t,e); LB.t=""; return r; }; }
 // changer d'onglet repart du haut
-{ const _l=ACT.lt; ACT.lt=(d,t,e)=>{ if(LT===d.t) return; const r=_l(d,t,e), V=lbVue(); if(V) V.scrollTop=0; return r; }; }
+{ const _l=ACT.lt; ACT.lt=(d,t,e)=>{ if(LT===d.t) return; const q=document.querySelector("#v-labo .lb-qi"); if(q) q.blur();      // une dose en train d'être tapée : on la garde
+  const r=_l(d,t,e), V=lbVue(); if(V) V.scrollTop=0; return r; }; }
