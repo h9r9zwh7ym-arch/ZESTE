@@ -37,6 +37,7 @@ body{height:100%;margin:0;background:var(--bg);color:var(--label);font-family:va
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 input,textarea,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--tint);outline-offset:2px;border-radius:6px}
+#etat{position:fixed;top:0;left:0;right:0;height:12px;z-index:200;pointer-events:none;background-color:var(--bg);-webkit-background-clip:text;background-clip:text}
 #app{position:relative;height:100%}
 .view{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:calc(var(--tb-t) + 16px);display:none;overscroll-behavior-y:contain}
 .view.active{display:block}
@@ -1318,7 +1319,7 @@ body:not(.sheet-open):has(#v-bar.active) #toast{bottom:calc(20px + env(safe-area
 .fa.peek .sheet-foot{background:var(--fo)}
 .re.peek .sheet-foot .fb-ac{background:var(--fb-voile)}
 :root[data-warm]{--fb-fond:var(--bg);--fb-tx:var(--label);--fb-doux:var(--label2);--fb-s1:var(--bg2);--fb-s2:var(--bg3);--fb-jaune:var(--zest);--fb-ombre:var(--bg2)}
-</style></head><body><div id="app"><div class="view" id="v-today"></div><div class="view" id="v-cocktails"></div><div class="view" id="v-bar"></div><div class="view" id="v-labo"></div><div class="view" id="v-profil"></div></div><nav class="tabbar" aria-label="Onglets"></nav><div id="sheets"></div><div id="overlay" role="dialog"></div><div id="toast" role="status" aria-live="polite"></div><script>const ING_RAW = [
+</style></head><body><div id="etat" aria-hidden="true"></div><div id="app"><div class="view" id="v-today"></div><div class="view" id="v-cocktails"></div><div class="view" id="v-bar"></div><div class="view" id="v-labo"></div><div class="view" id="v-profil"></div></div><nav class="tabbar" aria-label="Onglets"></nav><div id="sheets"></div><div id="overlay" role="dialog"></div><div id="toast" role="status" aria-live="polite"></div><script>const ING_RAW = [
 ["gin","Gin London Dry","spirit",42,0,0,"h2f1",{col:"#DDEBEE",tip:"Le style de base : genévrier marqué, sec, polyvalent. Tanqueray, Beefeater ou Bombay Sapphire se trouvent en grande surface et font parfaitement le job pour la plupart des recettes."}],
 ["vodka","Vodka","spirit",40,0,0,"",{col:"#E6EEF2",tip:"Neutre par définition : inutile de viser le haut de gamme pour les cocktails. Une vodka propre, sans arôme ajouté, suffit largement."}],
 ["rhum_blanc","Rhum blanc","spirit",40,0,0,"f1",{col:"#EEF0EA",tip:"Pour le Daiquiri et le Mojito, prends un rhum blanc léger de style cubain ou espagnol, comme Havana Club 3 ans ou Bacardi Carta Blanca. Évite les rhums arrangés ou épicés."}],
@@ -3365,7 +3366,7 @@ document.addEventListener("pointermove",()=>{ if(typeof RADDRAG!=="undefined"&&R
 document.addEventListener("touchmove",()=>{ const p=document.getElementById("pull"); if(!p) return; if(p.classList.contains("armed")&&!p.dataset.snd){ p.dataset.snd=1; SND.select(); } else if(!p.classList.contains("armed")) delete p.dataset.snd; },{passive:true});
 Object.assign(ACT,{ sndvol:(d)=>{ const v=+d.v; S.settings.sound=v>0; if(v) S.settings.vol=v; save(); if(v) SND.clink(); refreshSheets(); } });
 })();
-const APP_VERSION="2.6";
+const APP_VERSION="2.7";
 const COPYRIGHT="© "+new Date().getFullYear()+" Yannick Wahler. Tous droits réservés.";
 const CTYPES=[["court","Cocktail court"],["long","Long drink"],["spritz","Spritz et bulles"],["shot","Shot"],["chaud","Chaud"],["sans","Sans alcool"]];
 function typeOf(r){

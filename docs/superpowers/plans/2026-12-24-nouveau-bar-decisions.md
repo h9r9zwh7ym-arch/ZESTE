@@ -195,3 +195,7 @@ Chaque ligne dit ce qui a été décidé, pourquoi, puis (en italique) ce que co
 - **« + transparent » est compris comme « plus transparent », pour la barre d'onglets,** pas comme le bouton « + ». Sur un fond uni, un « + » transparent perdrait son rond. *Si faux : .fb-plusb dans facade.css.*
 - **La transparence s'arrête là où les onglets cessent d'être lisibles.** *Si faux : --verre dans style.css.*
 - **Seuls les boutons ronds s'étirent vers le doigt ; les grands gonflent et rebondissent.** Sur les affiches et dans les listes, un grand bouton doit laisser la page défiler. *Si faux : TC_ROND dans toucher.js.*
+
+## Version 2.7 : barre d'état
+
+- **Une bande invisible en haut donne sa couleur à la barre d'état de l'iPhone.** N'agit que si Zeste est ouverte directement (Safari, écran d'accueil), pas dans la page claude.ai. *Si faux : #etat dans style.css.*

@@ -34,6 +34,9 @@ body{height:100%;margin:0;background:var(--bg);color:var(--label);font-family:va
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 input,textarea,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--tint);outline-offset:2px;border-radius:6px}
+/* (2.7) la barre d'état de l'iPhone : depuis iOS 26, elle prend la couleur du premier élément fixe en haut au milieu (plus de 10 px de haut).
+   Cette bande donne la couleur de la page et ne peint rien (background-clip:text) */
+#etat{position:fixed;top:0;left:0;right:0;height:12px;z-index:200;pointer-events:none;background-color:var(--bg);-webkit-background-clip:text;background-clip:text}
 #app{position:relative;height:100%}
 .view{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:calc(var(--tb-t) + 16px);display:none;overscroll-behavior-y:contain}
 .view.active{display:block}

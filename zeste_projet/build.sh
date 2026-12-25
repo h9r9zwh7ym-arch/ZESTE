@@ -12,7 +12,7 @@ echo "<link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"data:image/png;bas
 echo '<title>Zeste</title><meta name="claude:search" content="Zeste gère ton bar à la maison : tu notes tes bouteilles et leur niveau, et l’app montre les cocktails que tu peux faire avec. 382 recettes avec doses et étapes, un labo où l’on verse ses propres mélanges, un journal des verres qui fait descendre les bouteilles. Fond blanc ou noir, bouteilles et verres dessinés en couleur. Autres noms : carnet de cocktails, inventaire de bar, cocktail app."><style>'
 echo "@font-face{font-family:ZesteUI;src:url(data:font/woff2;base64,$FUI) format('woff2');font-weight:400 800;font-stretch:75% 110%;font-display:swap}"
 cat src/style.css src/facade.css
-echo '</style></head><body><div id="app"><div class="view" id="v-today"></div><div class="view" id="v-cocktails"></div><div class="view" id="v-bar"></div><div class="view" id="v-labo"></div><div class="view" id="v-profil"></div></div><nav class="tabbar" aria-label="Onglets"></nav><div id="sheets"></div><div id="overlay" role="dialog"></div><div id="toast" role="status" aria-live="polite"></div><script>'
+echo '</style></head><body><div id="etat" aria-hidden="true"></div><div id="app"><div class="view" id="v-today"></div><div class="view" id="v-cocktails"></div><div class="view" id="v-bar"></div><div class="view" id="v-labo"></div><div class="view" id="v-profil"></div></div><nav class="tabbar" aria-label="Onglets"></nav><div id="sheets"></div><div id="overlay" role="dialog"></div><div id="toast" role="status" aria-live="polite"></div><script>'
 cd src; cat $(sed -e 's/#.*//' ORDRE | grep -v '^[[:space:]]*$'); cd .. # ordre de chargement : src/ORDRE (1.84)
 echo '</script></body></html>'
 } > dist/zeste.html

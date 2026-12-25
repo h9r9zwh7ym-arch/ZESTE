@@ -3,7 +3,7 @@
 Zeste est une app web de bar à cocktails pour iPhone, en français : elle montre ce qu'il reste dans chaque bouteille, propose quoi boire avec,
 note ce qu'on se sert (la bouteille descend toute seule), garde les goûts (tout reste sur l’appareil, rien n’est envoyé), et contient un Labo
 pour composer ses propres cocktails.
-Version **2.6** · © Yannick Wahler.
+Version **2.7** · © Yannick Wahler.
 
 - **Ouvrir l'app** : `index.html` (fichier unique, fonctionne hors ligne une fois installé sur l'écran d'accueil),
   ou l'artifact claude.ai `https://claude.ai/artifact/S4FstFgJfmaipC6JGEtoiw`.
