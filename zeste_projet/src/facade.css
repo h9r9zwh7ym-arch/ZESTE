@@ -16,7 +16,7 @@
 :root{--fb-voile:rgba(0,0,0,.09);--fb-piste:rgba(0,0,0,.14)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fb-voile:rgba(255,255,255,.15);--fb-piste:rgba(255,255,255,.22)}}
 :root[data-theme="dark"]{--fb-voile:rgba(255,255,255,.15);--fb-piste:rgba(255,255,255,.22)}
-#v-bar,#v-labo,#v-cocktails,#v-profil{background:var(--fb-fond);color:var(--fb-tx);font-family:var(--fb-police);padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}
+#v-bar,#v-labo,#v-cocktails,#v-profil{background:var(--fb-fond);color:var(--fb-tx);font-family:var(--fb-police);padding-bottom:var(--tb-t)}
 .fb{--fb-bh:calc(90rem / 17);min-height:100%;max-width:720px;margin:0 auto;display:flex;flex-direction:column;line-height:1.3;-webkit-user-select:none;user-select:none}
 .fb h1,.fb h2,.fb p{margin:0}
 .fb-h{display:flex;align-items:flex-start;gap:12px;padding:18px 16px 14px 20px}
@@ -68,7 +68,9 @@
 .fb-bas::after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;height:35px;background:var(--fb-fond)}
 .fb-re{margin:0 8px 8px}
 .fb-go{display:grid;place-items:center;width:100%;min-height:54px;border-radius:27px;background:var(--fb-jaune);color:#000;font-size:1rem;font-weight:700;text-align:center;cursor:pointer}
-.fb-go:active{transform:scale(.985)}
+/* le toucher (facade/toucher.js) : gonfle, suit le doigt, revient avec un rebond */
+.tc-tenu{transition:transform .14s ease-out!important;will-change:transform}
+.tc-lache{transition:transform .5s var(--ressort)!important}
 .fb-co{position:relative;margin:0 8px 8px;border-radius:30px;background:var(--fo);transition:background-color .3s}
 .fb-co.neuf{animation:fb-monte .34s cubic-bezier(.2,.9,.3,1)}
 .fb-co.part{animation:fb-part .2s cubic-bezier(.5,0,.9,.6) forwards;pointer-events:none}
@@ -198,6 +200,7 @@
 .lb-b>*{flex:1 1 0;min-height:54px;border-radius:27px;font-size:1rem}
 @media (max-width:359px),(orientation:landscape) and (max-height:540px),(min-width:1000px){.lb-l{grid-column:1 / 4}.lb-v{grid-row:1}.lb-d{padding-left:16px}}
 /* écrans très courts : un verre plus petit, le conseil sans son explication, pour garder des bouteilles à toucher */
+@media (max-height:700px) and (orientation:portrait){.lb-g{height:calc(104rem / 17)}}
 @media (max-width:359px),(orientation:landscape) and (max-height:540px){.lb-g{height:calc(72rem / 17)}.lb-c span{display:none}}
 @media (max-width:359px){.lb-s>span+span{display:none}.lb-s>span:not(:last-child) .fb-va{display:inline}}
 /* la note tient sur une ligne, quel que soit le mot : sa taille suit la place qui reste */
@@ -268,14 +271,14 @@
 body:not(.sheet-open):has(#v-labo.active,#v-today.active) #toast{--ty:-20px;bottom:auto;top:calc(env(safe-area-inset-top,0px) + 12px)}
 
 /* ---------- l'accueil (facade/accueil.js) : une affiche par idée, à la couleur du verre ; le bord de la suivante dépasse ---------- */
-#v-today{background:var(--fb-fond);color:var(--fb-tx);font-family:var(--fb-police);padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}
+#v-today{background:var(--fb-fond);color:var(--fb-tx);font-family:var(--fb-police);padding-bottom:0}
 .ac{min-height:100%;display:flex;flex-direction:column;line-height:1.3;-webkit-user-select:none;user-select:none}
 .ac h1,.ac h2,.ac p{margin:0}
 .ac .fb-h{min-height:calc(46px + 32px)}
 .ac-b{flex:none;height:46px;padding:0 16px;border-radius:23px;background:var(--fb-s1);font-size:1rem;font-weight:700;white-space:nowrap}
-.ac-a{flex:1;display:flex;gap:10px;padding:0 16px 10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding:0 16px;scrollbar-width:none}
+.ac-a{flex:1;display:flex;gap:10px;padding:0 16px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding:0 16px;scrollbar-width:none}
 .ac-a::-webkit-scrollbar{display:none}
-.ac-p{position:relative;flex:none;width:min(calc(100% - 18px),390px);display:flex;flex-direction:column;padding:20px 20px 16px;border-radius:32px;background:var(--fo,var(--fb-s1));scroll-snap-align:start;overflow:hidden}
+.ac-p{position:relative;flex:none;width:min(calc(100% - 18px),390px);display:flex;flex-direction:column;padding:20px 20px calc(var(--tb-t) + 6px);border-radius:32px 32px 0 0;background:var(--fo,var(--fb-s1));scroll-snap-align:start;overflow:hidden}
 .ac-p:only-child{width:100%}
 .ac-p h2{font-size:min(calc(var(--f) * 1rem / 17),calc(var(--f) * 1vw / 3.9),calc(var(--f) * 1vh / 8.4));line-height:.98;font-weight:750;font-stretch:108%;letter-spacing:-.036em;overflow-wrap:break-word;-webkit-hyphens:manual;hyphens:manual;text-wrap:balance}
 .ac-p h2 button{letter-spacing:inherit;text-align:left}
@@ -293,7 +296,6 @@ body:not(.sheet-open):has(#v-labo.active,#v-today.active) #toast{--ty:-20px;bott
 .ac-g{transition:transform .2s}
 .ac-go,.ac-m{display:grid;place-items:center;width:100%;min-height:54px;margin-top:14px!important;border-radius:27px;font-size:1rem;font-weight:700;text-align:center}
 .ac-go{position:relative;z-index:2;background:var(--fb-tx);color:var(--fb-fond);cursor:pointer}
-.ac-go:active{transform:scale(.985)}
 .ac-m{padding:6px 16px;background:var(--fb-voile)}
 /* les autres cocktails : leurs verres, en rangées pleines qui se partagent la hauteur */
 .ac-mo{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));grid-template-rows:repeat(var(--r),minmax(0,1fr));gap:12px 6px}
@@ -316,7 +318,7 @@ body:not(.sheet-open):has(#v-labo.active,#v-today.active) #toast{--ty:-20px;bott
 /* petits écrans : deux lignes de détail au plus, et le verre cède un peu de place ; sur les tout petits, la ligne du dessus s'efface */
 @media (max-height:700px) and (orientation:portrait){.ac-d{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.ac-p:has(.ac-m) .ac-d{-webkit-line-clamp:1}.ac-g{min-height:72px}}
 @media (max-height:600px) and (orientation:portrait){.ac-l{display:none}}
-@media (orientation:landscape) and (max-height:540px),(min-width:1000px){#v-today{padding-bottom:env(safe-area-inset-bottom,0px)}}
+@media (orientation:landscape) and (max-height:540px),(min-width:1000px){#v-today{padding-bottom:env(safe-area-inset-bottom,0px)}.ac-a{padding-bottom:10px}.ac-p{padding-bottom:16px;border-radius:32px}}
 @media (min-width:1000px) and (min-height:541px){.ac-p{max-height:680px}}
 @media (orientation:landscape) and (max-height:540px){
   .ac .fb-h{padding-top:8px;padding-bottom:8px;min-height:62px}
@@ -525,7 +527,7 @@ body:not(.sheet-open):has(#v-labo.active,#v-today.active) #toast{--ty:-20px;bott
 @media (max-width:350px){.re-i{grid-template-columns:repeat(var(--c2),minmax(0,1fr))}}
 .txt-big .re-i{grid-template-columns:repeat(var(--c2),minmax(0,1fr))}
 /* le reçu : posé par-dessus, à la couleur du verre, il s'en va dès qu'on touche ailleurs */
-#recu{position:fixed;z-index:90;left:8px;right:8px;bottom:calc(64px + env(safe-area-inset-bottom,0px));max-width:480px;margin:0 auto;padding:16px 0 14px;border-radius:30px;background:var(--fo);color:var(--fb-tx);font-family:var(--fb-police);line-height:1.3;box-shadow:0 0 0 6px var(--fb-fond);-webkit-user-select:none;user-select:none}
+#recu{position:fixed;z-index:90;left:8px;right:8px;bottom:var(--tb-t);max-width:480px;margin:0 auto;padding:16px 0 14px;border-radius:30px;background:var(--fo);color:var(--fb-tx);font-family:var(--fb-police);line-height:1.3;box-shadow:0 0 0 6px var(--fb-fond);-webkit-user-select:none;user-select:none}
 #recu.on{animation:rc-monte .36s cubic-bezier(.2,.9,.3,1)}
 @keyframes rc-monte{from{transform:translateY(calc(100% + 120px))}}
 #recu.part{visibility:hidden;pointer-events:none;transform:translateY(calc(100% + 120px));transition:transform .22s cubic-bezier(.5,0,.9,.6),visibility 0s .22s}
@@ -552,7 +554,7 @@ body.sheet-open #recu{bottom:calc(8px + env(safe-area-inset-bottom,0px))}
 .rc-ch{display:inline-block;vertical-align:-2px;margin-left:4px}
 .rc-f{padding:10px 18px 0;font-weight:700}
 /* le message du bas : noir (gris foncé en sombre), l'action en jaune ; dans le Bar il se pose au-dessus de « Je me sers » */
-body:not(.sheet-open):has(#v-bar.active) #toast{bottom:calc(132px + env(safe-area-inset-bottom,0px))}
+body:not(.sheet-open):has(#v-bar.active) #toast{bottom:calc(var(--tb-t) + 70px)}
 body:has(#recu.on) #toast{--ty:-20px;bottom:auto;top:calc(env(safe-area-inset-top,0px) + 12px)}
 @media (orientation:landscape) and (max-height:540px),(min-width:1000px){#recu,body.sheet-open #recu{left:auto;right:12px;width:min(420px,calc(100% - 24px));bottom:calc(12px + env(safe-area-inset-bottom,0px))}
   body:not(.sheet-open):has(#v-bar.active) #toast{bottom:calc(20px + env(safe-area-inset-bottom,0px))}}

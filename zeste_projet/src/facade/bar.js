@@ -144,7 +144,7 @@ function fbDepasse(V,c){ const y=fbBord(V,c), h=c.getBoundingClientRect().top; r
 // un nom de l'étagère qui se trouve juste derrière elles s'efface : les deux se mêlaient
 function fbDerriere(){ const V=document.getElementById("v-bar"), c=V&&V.querySelector(".fb-co:not(.part)"), T=c?fbDepasse(V,c):[], y=c?fbBord(V,c):0; if(!V) return;
   V.querySelectorAll(".fb-ra .fb-n,.fb-ra .fb-t>i").forEach(e=>{ const r=T.length&&e.getBoundingClientRect(); e.classList.toggle("sous",!!r&&T.some(s=>r.left<s.r&&r.right>s.l&&r.top<y&&r.bottom>s.t)); }); }
-{ let a=0; document.addEventListener("scroll",e=>{ if(e.target.id!=="v-bar"||a) return; a=requestAnimationFrame(()=>{ a=0; fbDerriere(); }); },{capture:true,passive:true}); }
+{ let a=0; document.addEventListener("scroll",e=>{ if(a||!e.target.closest||!e.target.closest("#v-bar")) return; a=requestAnimationFrame(()=>{ a=0; fbDerriere(); }); },{capture:true,passive:true}); }
 // une place au bord de sa rangée : elle glisse en entier à l'écran
 function raMontre(b){ const e=b&&b.parentElement; if(!e||e.scrollWidth<=e.clientWidth) return; const r=b.getBoundingClientRect(), z=e.getBoundingClientRect(), g=r.left-z.left-10, d=r.right-z.right+28;
   if(g<0||d>0) e.scrollBy({left:g<0?g:d,behavior:REDUCED.matches?"auto":"smooth"}); }

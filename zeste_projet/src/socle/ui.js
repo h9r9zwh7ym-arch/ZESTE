@@ -410,6 +410,7 @@ async function exportData(){
 function switchTab(t){
   const prev=TAB; TAB=t; document.querySelectorAll(".view").forEach(v=>{ v.classList.toggle("active",v.id==="v-"+t); if(v.id==="v-"+t && prev!==t){ const order=["today","cocktails","bar","labo","profil"], dir=order.indexOf(t)>order.indexOf(prev)?"from-r":"from-l"; v.classList.remove("enter","from-r","from-l"); void v.offsetWidth; v.classList.add("enter"); if(FX("slide")) v.classList.add(dir); } });
   document.querySelectorAll(".tabbar button").forEach(b=>{ const on=b.dataset.t===t; b.classList.toggle("on",on); if(on) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); if(on&&prev!==t){ b.classList.remove("bounce"); void b.offsetWidth; b.classList.add("bounce"); } });
+  $(".tabbar").style.setProperty("--i",["today","cocktails","bar","labo","profil"].indexOf(t));
   if(dirty[t]) renderView(t); else animateSegs($("#v-"+t)); 
 }
 function init(){
@@ -417,7 +418,7 @@ function init(){
   REC_RAW.forEach(r=>{ if(r[9]&&r[9].n){ r[9].tip=r[9].n; delete r[9].n; } });
   buildRecipes(S.custom);
   const tabs=[["today","Aujourd’hui"],["cocktails","Cocktails"],["bar","Bar"],["labo","Labo"],["profil","Profil"]];
-  $(".tabbar").innerHTML=tabs.map(([k,n])=>`<button data-t="${k}" class="${k===TAB?"on":""}">${tabSVG(k)}<span>${n}</span></button>`).join("");
+  $(".tabbar").innerHTML=tabs.map(([k,n])=>`<button data-t="${k}" class="${k===TAB?"on":""}">${tabSVG(k)}<span>${n}</span></button>`).join("")+`<i class="tab-l" aria-hidden="true"></i>`;
   $(".tabbar").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; if(b.dataset.t===TAB){ const v=$("#v-"+TAB); v.scrollTo({top:0,behavior:"smooth"}); } else switchTab(b.dataset.t); });
   document.querySelectorAll(".view").forEach(v=>v.addEventListener("scroll",onScroll,{passive:true}));
   switchTab("today");

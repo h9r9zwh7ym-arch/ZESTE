@@ -2,7 +2,7 @@
 
 _Générée par `tools/carte.js` à partir des sources (ne pas modifier à la main)._
 
-72 fichiers, chargés dans l’ordre de `src/ORDRE`. Chaque version ajoute un module qui enveloppe des fonctions existantes (`const _f=f; f=function(){ … _f() … }`) : pour comprendre un écran, suivre sa chaîne ci-dessous, de haut en bas.
+73 fichiers, chargés dans l’ordre de `src/ORDRE`. Chaque version ajoute un module qui enveloppe des fonctions existantes (`const _f=f; f=function(){ … _f() … }`) : pour comprendre un écran, suivre sa chaîne ci-dessous, de haut en bas.
 
 ## Écrans
 
@@ -75,7 +75,7 @@ _Générée par `tools/carte.js` à partir des sources (ne pas modifier à la ma
 | `donnees/data_drinks.js` | 54 | ---------- NOUVELLES BOISSONS (1.68) : tonics aromatisés, softs, sans alcool, alcools ---- |  |
 | `socle/core.js` | 420 | MOTEUR |  |
 | `socle/icons.js` | 112 | 1.30 : système d'icônes |  |
-| `socle/ui.js` | 428 | ÉTAT & SAUVEGARDE |  |
+| `socle/ui.js` | 429 | ÉTAT & SAUVEGARDE |  |
 | `socle/ui10.js` | 107 | V10 |  ; actions : rewind, made |
 | `socle/labo2.js` | 108 | LE LABO : le moteur |  |
 | `socle/trophies.js` | 76 | TROPHÉES : niveaux, médailles et célébrations |  ; actions : trophy |
@@ -129,6 +129,7 @@ _Générée par `tools/carte.js` à partir des sources (ne pas modifier à la ma
 | `facade/labo.js` | 190 | ZESTE 2.0, façade : le Labo | ~renderView ; actions : lbserv, mixpour, lt |
 | `facade/partage.js` | 57 | ZESTE 2.0, façade : les images à partager |  ; actions : sharecard |
 | `facade/reglages.js` | 67 | ZESTE 2.4, façade : Paramètres |  ; actions : setgroup |
+| `facade/toucher.js` | 27 | Façade : le toucher (2.5) |  |
 | `socle/ui_final.js` | 108 | VERSION FINALE | ~switchTab ; actions : setglasses, fav, rlagain, tab |
 | `versions/v126.js` | 79 | TROPHÉES À PALIERS (1.27) et grille unifiée (1.28) | ~trophySheet, !checkTrophies ; actions : tiertrophy |
 | `versions/v130.js` | 62 | 1.31 : mises à jour (repris d'ASCEN) | ~renderView, ~paintSheet, ~openServe ; actions : retryview |

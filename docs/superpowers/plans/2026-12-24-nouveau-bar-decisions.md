@@ -180,3 +180,12 @@ Chaque ligne dit ce qui a été décidé, pourquoi, puis (en italique) ce que co
 - **« Toujours chez toi » montre les produits et marque « jamais » ceux que tu n'as pas,** au lieu de 22 interrupteurs. *Si faux : rgBases.*
 - **Le quiz de goût reste dans Paramètres.** *Coût nul si faux.*
 - **L'aperçu reprend le haut de la fiche, sans la méthode.** Pour elle, il y a « Voir la recette ». *Si faux : recPeek dans v182.js.*
+
+## Version 2.5 : boutons souples et barre en verre
+
+- **Le verre n'est que sur la barre d'onglets.** Sur un fond noir ou blanc uni, un bouton en verre ressemble à un rond gris. *Si faux : ajouter le même fond à .fb-plusb.*
+- **Verre dépoli, sans effet de loupe.** Safari ne le permet pas aux pages web. *Coût nul si faux.*
+- **La goutte de l'onglet ouvert se traîne du doigt,** l'onglet change quand on lâche. *Si faux : tcGoutte dans toucher.js.*
+- **Les affiches d'Aujourd'hui descendent jusqu'en bas de l'écran,** pour que leur couleur passe sous le verre. *Si faux : .ac-p dans facade.css.*
+- **Barre un peu plus basse et verre du Labo un peu plus petit sur les petits iPhone,** pour garder des bouteilles à toucher en gros texte. *Coût faible si faux.*
+- **La fluidité du flou n'est pas mesurée sur un vrai iPhone.** S'il accroche, on garde la déformation et on l'enlève.

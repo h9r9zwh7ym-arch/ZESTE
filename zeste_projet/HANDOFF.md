@@ -9,7 +9,7 @@ Tu reprends **Zeste**, une app web de bar à cocktails pour iPhone, développée
 - **Priorité absolue : la véracité.** Pour toute information ajoutée ou modifiée (recettes, proportions, techniques, verrerie, glace, garnitures, dilution, conseils, UX, modèles de recommandation), vérifie avec des sources reconnues, plusieurs si besoin. N’invente jamais une recette ou une technique. Si une information fait débat, présente l’incertitude honnêtement.
 - **Conserver ce qui marche** : analyser le code avant de modifier, ne pas réécrire inutilement, garder l’architecture, les recettes, les calculs et les données. **Le design, lui, se refait** : en décembre 2026, après un audit, il a choisi de « refaire la façade et garder le moteur », écran par écran (« direction A c'est super »). Cette décision remplace l’ancienne consigne « garder le design » ; le nouveau cap est au § 9.
 - **Ce qu’il a demandé pour la façade** (décembre 2026) : fond noir ou blanc selon le thème, allure premium, « un look moderne vraiment » ; ni bleu clair ni bleu marine ; pas de lumière dessinée sur le noir (« fait un peu cheap »), pas d’étagère ; les fiches à la couleur du cocktail (« c’est top ») ; plusieurs bouteilles d’un même alcool, empilées et dépliées au toucher ; noter vite ce qu’on boit et voir la bouteille descendre, niveau toujours corrigeable à la main ; « +3 / +4 » désactivables ; bouteilles personnalisées. **Écartés par lui** : page « Au magasin », propositions de repas, cartes à retourner. « Fait vraiment simple et moderne. »
-- **Numérotation des versions** : la version actuelle est **2.4**. Chaque mise à jour livrée incrémente : 2.0 → 2.1… La constante est `APP_VERSION` dans `src/versions/v117.js`. À chaque livraison, incrémenter aussi `CACHE` dans `sw.js` (`zeste-v49` à la 2.4) pour que le service worker recharge son cache. Le copyright (`COPYRIGHT`, même fichier que la version) affiche l’année en cours automatiquement.
+- **Numérotation des versions** : la version actuelle est **2.5**. Chaque mise à jour livrée incrémente : 2.0 → 2.1… La constante est `APP_VERSION` dans `src/versions/v117.js`. À chaque livraison, incrémenter aussi `CACHE` dans `sw.js` (`zeste-v50` à la 2.5) pour que le service worker recharge son cache. Le copyright (`COPYRIGHT`, même fichier que la version) affiche l’année en cours automatiquement.
 - Copyright affiché dans « À propos » : `© <année> Yannick Wahler. Tous droits réservés.`
 - Style de travail apprécié : tester réellement (captures, mesures), annoncer honnêtement ce qui a été vérifié et ce qui ne l’a pas été, expliquer les bugs trouvés. Réponses courtes quand il le demande (souvent « 3-4 lignes »), grep ciblé plutôt que relecture du projet.
 
@@ -39,7 +39,7 @@ src/style.css, src/facade.css   la feuille d'origine, puis celle de la façade (
 src/donnees/   data_*.js : ingrédients, recettes, saisons… ; variantes.js (le cocktail de tête de chaque variante) ; marques.js (bouteilles connues)
 src/socle/     core.js icons.js ui.js ui10.js labo2.js trophies.js explore.js sound.js ; ui_final.js (démarrage)
 src/versions/  v117.js → v187.js : un module par version, qui enveloppe le socle et les versions précédentes
-src/facade/    (2.0) un module par écran refait : cave, journal, dessins, bar, ajout, servir, recette, accueil, labo, partage, cocktails, profil, reglages
+src/facade/    (2.0) un module par écran refait : cave, journal, dessins, bar, ajout, servir, recette, accueil, labo, partage, cocktails, profil, reglages, toucher
 src/ORDRE      l'ordre exact (données, socle, versions, façade, ui_final.js, puis v126, v130 et v186)
 ```
 **`CARTE.md`** (régénérée par `tools/carte.js` à chaque `tests/all.sh`) donne, pour chaque écran (`vToday`, `vBar`, `vCompose`, `recSheet`…), la chaîne des modules qui le déclarent, l'enveloppent ou le remplacent, les fonctions les plus enveloppées et, pour chaque module, ce qu'il touche : c'est le point d'entrée pour comprendre ou modifier un écran.
@@ -213,6 +213,13 @@ L’app est publiée comme artifact sur claude.ai : `https://claude.ai/artifact/
   - **Confirmation** (`confirmSheet`) : même style, boutons côte à côte. Une feuille courte (`.sheet.short`) se réduit maintenant quand l’écran est trop bas : ses boutons restent visibles en paysage.
   - **Retirés** : feuille des sept animations (restent trois niveaux et l’animation d’ouverture), feuille « Moment », écran « Espace de stockage », « Écouter un exemple », `v138.js`, `v142.js`, `v158.js`, `SET_GROUPS`, `subSheet`. Un réglage d’animations personnalisé d’avant est respecté tant qu’on ne choisit pas un niveau.
   - Tests : `reglages_test.js`, `apercu_test.js`.
+
+- **2.5 — Boutons souples et barre d’onglets en verre** (décembre 2026) :
+  - `src/facade/toucher.js` : les boutons de `TC_SEL` (ronds, jaunes, « Voir la recette ») gonflent sous le doigt, s’étirent vers lui et reviennent avec un rebond (`--ressort`, courbe `linear()`). Seul `transform` bouge ; rien si l’iPhone ou le réglage « Réduites » demande moins d’animations. Un bouton redessiné par son action finit le rebond.
+  - `.tabbar` est une capsule qui flotte, translucide et floutée ; `.tab-l`, la goutte, se place par `--i` et se traîne du doigt. `--tb-t` est la place que la barre prend en bas : tout ce qui se pose au-dessus s’en sert. Safari ne sait pas déformer l’image derrière (WebKit 245510) : c’est un verre dépoli, pas une loupe.
+  - Fond uni si `prefers-reduced-transparency` ou si le flou n’existe pas ; en paysage et sur grand écran, le rail reste uni.
+  - Pour retirer le flou s’il accroche : `backdrop-filter` de `.tabbar` et l’opacité de `--verre`, dans `style.css`.
+  - Tests : `tabbar_test.js` (contraste quel que soit le fond), `souple_test.js`.
 
 ## 8. Haptique
 

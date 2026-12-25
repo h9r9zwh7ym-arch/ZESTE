@@ -35,7 +35,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 input,textarea,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--tint);outline-offset:2px;border-radius:6px}
 #app{position:relative;height:100%}
-.view{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));display:none;overscroll-behavior-y:contain}
+.view{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:calc(var(--tb-t) + 16px);display:none;overscroll-behavior-y:contain}
 .view.active{display:block}
 .content{max-width:720px;margin:0 auto}
 
@@ -174,10 +174,21 @@ textarea.note{width:100%;min-height:84px;border:0;background:transparent;resize:
 .trophy.locked svg{opacity:.45}
 
 /* barre d’onglets (2.0) : unie, sans flou ni pastille ; l'onglet ouvert a l'icône pleine et la couleur du texte */
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;padding:6px 4px env(safe-area-inset-bottom,0px);background:var(--bg)}
-.tabbar button{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;height:52px;padding-top:3px;color:var(--label2)}
+/* (2.5) une capsule de verre qui flotte : la page passe dessous. --tb-t : la place qu'elle prend en bas, marge comprise */
+:root{--tb-h:60px;--tb-b:max(10px,calc(env(safe-area-inset-bottom,0px) - 10px));--tb-t:calc(var(--tb-h) + 4px + var(--tb-b));--verre:rgba(247,247,249,.72);--verre-l:rgba(0,0,0,.09);--verre-g:rgba(0,0,0,.08);--verre-d:#3A3A3E;--verre-o:0 6px 24px rgba(0,0,0,.12);--verre-p:#F1F1F3;
+  --ressort:cubic-bezier(.3,1.7,.5,1)}
+@supports (transition-timing-function:linear(0,1)){:root{--ressort:linear(0,.051,.181,.354,.542,.722,.879,1.004,1.094,1.15,1.176,1.177,1.161,1.134,1.101,1.067,1.037,1.011,.991,.978,.97,.968,.969,.973,.979,.985,.99,.996,1)}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--verre:rgba(32,32,35,.74);--verre-l:rgba(255,255,255,.14);--verre-g:rgba(255,255,255,.14);--verre-d:#DCDCDF;--verre-o:none;--verre-p:#1B1B1E}}
+:root[data-theme="dark"]{--verre:rgba(32,32,35,.74);--verre-l:rgba(255,255,255,.14);--verre-g:rgba(255,255,255,.14);--verre-d:#DCDCDF;--verre-o:none;--verre-p:#1B1B1E}
+@media (max-height:700px) and (orientation:portrait){:root{--tb-h:56px;--tb-b:max(6px,calc(env(safe-area-inset-bottom,0px) - 10px))}.tabbar button{padding-top:3px;gap:2px}}
+.tabbar{position:fixed;left:12px;right:12px;bottom:var(--tb-b);z-index:40;max-width:480px;margin:0 auto;height:var(--tb-h);display:flex;padding:4px;border-radius:30px;background:var(--verre);-webkit-backdrop-filter:blur(16px) saturate(1.7);backdrop-filter:blur(16px) saturate(1.7);box-shadow:inset 0 0 0 .5px var(--verre-l),var(--verre-o);touch-action:none}
+.tab-l{position:absolute;z-index:-1;left:4px;top:4px;bottom:4px;width:calc((100% - 8px) / 5);transform:translateX(calc(var(--i,0) * 100%));transition:transform .5s var(--ressort)}
+.tab-l::before{content:"";position:absolute;inset:0;border-radius:26px;background:var(--verre-g);transition:transform .45s var(--ressort)}
+.tabbar.tenu .tab-l::before{transform:scale(1.1,1.16);transition:transform .16s ease-out}
+.tabbar.tire .tab-l{transition:transform .07s linear}
+.tabbar button{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;height:calc(var(--tb-h) - 8px);padding-top:4px;color:var(--verre-d)}
 .tabbar button svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
-.tabbar button span{font-size:min(calc(12rem / 17),14px);font-weight:600;font-stretch:82%;line-height:1.15;white-space:nowrap}
+.tabbar button span{font-size:min(calc(12rem / 17),14px,3.9vw);font-weight:600;font-stretch:82%;line-height:1.15;white-space:nowrap}
 .tabbar button.on{color:var(--label)}
 .tabbar button.on svg{fill:currentColor}
 .tabbar button[data-t="cocktails"].on svg{stroke-width:3.4}
@@ -199,7 +210,7 @@ textarea.note{width:100%;min-height:84px;border:0;background:transparent;resize:
 .spin .rg{animation:wob .12s infinite alternate}
 @keyframes wob{from{transform:translateY(-3px) rotate(-3deg)}to{transform:translateY(3px) rotate(3deg)}}
 
-#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:100;width:max-content;max-width:min(88%,360px);display:flex;align-items:center;gap:var(--z-s1);padding:14px 20px;border-radius:24px;background:var(--z-toast);color:#fff;font-size:calc(15rem / 17);font-weight:600;line-height:1.25;text-align:left;opacity:0;transform:translate(-50%,var(--ty,20px));transition:opacity .3s,transform .3s;pointer-events:none}
+#toast{position:fixed;left:50%;bottom:calc(var(--tb-t) + 8px);z-index:100;width:max-content;max-width:min(88%,360px);display:flex;align-items:center;gap:var(--z-s1);padding:14px 20px;border-radius:24px;background:var(--z-toast);color:#fff;font-size:calc(15rem / 17);font-weight:600;line-height:1.25;text-align:left;opacity:0;transform:translate(-50%,var(--ty,20px));transition:opacity .3s,transform .3s;pointer-events:none}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .muted{color:var(--label2)}
 .sp8{height:8px}.sp16{height:16px}
@@ -338,7 +349,7 @@ body{transition:background .4s}
 body.sheet-open{background:#000}
 #app,.tabbar{transition:transform .45s cubic-bezier(.2,.9,.25,1),border-radius .45s,filter .45s;transform-origin:50% 0}
 body.sheet-open #app{transform:scale(.93) translateY(calc(env(safe-area-inset-top,0px) + 10px));border-radius:var(--z-r-m);overflow:hidden;filter:brightness(.85)}
-body.sheet-open .tabbar{transform:translateY(100%)}
+body.sheet-open .tabbar{transform:translateY(calc(100% + var(--tb-b) + 32px))}
 .backdrop{background:rgba(0,0,0,.18)}
 
 /* verres vivants */
@@ -944,8 +955,11 @@ body.sheet-open{background:var(--bg)}
 /* 1.83 : paysage (iPhone) et grands écrans (iPad, ordinateur) */
 @media (orientation:landscape) and (max-height:540px), (min-width:1000px){
   :root{--rail:calc(84px + env(safe-area-inset-left,0px))}
-  .tabbar{top:0;bottom:0;right:auto;width:var(--rail);flex-direction:column;justify-content:center;align-items:stretch;gap:4px;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);}
+  .tabbar{left:0;top:0;bottom:0;right:auto;width:var(--rail);height:auto;max-width:none;margin:0;flex-direction:column;justify-content:center;align-items:stretch;gap:4px;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);border-radius:0;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;touch-action:auto}
+  .tab-l{left:calc(env(safe-area-inset-left,0px) + 6px);top:calc(50% + (env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) / 2 - 29px);bottom:auto;height:58px;width:72px;transform:translateY(calc((var(--i,0) - 2) * 62px))}
+  body.sheet-open .tabbar{transform:translateY(100%)}
   .tabbar button{flex:0 0 auto;max-width:none;width:100%;height:58px;justify-content:center}
+  .tabbar button span{font-size:min(calc(12rem / 17),14px)}
   .view{left:var(--rail);padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 
   #toast{left:calc(50% + var(--rail) / 2);bottom:calc(20px + env(safe-area-inset-bottom,0px))}
@@ -959,11 +973,14 @@ body.sheet-open{background:var(--bg)}
   .content{max-width:860px}
 }
 /* 1.85 : rotation — la pastille et la barre se posent sans animation pendant le changement d'orientation */
-.tabbar.tb-snap,.tabbar.tb-snap button,.tabbar.tb-snap button svg{transition:none!important}
+.tabbar.tb-snap,.tabbar.tb-snap .tab-l,.tabbar.tb-snap button,.tabbar.tb-snap button svg{transition:none!important}
 /* 1.86 : encoche sur les côtés (paysage) — mode préparation, vues, mini-verre */
 #overlay.open{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 @media (orientation:landscape) and (max-height:540px), (min-width:1000px){
   .view{padding-right:env(safe-area-inset-right,0px)}
 
 }
-
+/* (2.5) sans verre : iPhone qui réduit la transparence, ou navigateur qui ne sait pas flouter */
+@media (prefers-reduced-transparency:reduce){:root,:root[data-theme="dark"],:root:not([data-theme="light"]){--verre:var(--verre-p)}.tabbar{-webkit-backdrop-filter:none;backdrop-filter:none}}
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){:root,:root[data-theme="dark"],:root:not([data-theme="light"]){--verre:var(--verre-p)}}
+@media (prefers-reduced-motion:reduce){.tab-l,.tab-l::before{transition:none!important}}

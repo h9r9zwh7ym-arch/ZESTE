@@ -1,17 +1,37 @@
-// Barre d'onglets. (1.36) en mode mobile, l'écran qui arrive en glissant n'élargit jamais la page. (2.0) barre blanche ou noire unie, sans flou ni
-// pastille : l'onglet actif a son icône pleine et la couleur du texte, les autres sont gris. Colonnes égales, cible de 44 px, libellés
-// entiers même sur un petit iPhone et en grand texte ; VoiceOver sait quel onglet est ouvert.
+// Barre d'onglets. (2.5) une capsule de verre qui flotte : translucide et floue, le contenu passe dessous, une goutte se pose sous l'onglet
+// ouvert et se traîne du doigt. Lisible quoi qu'il passe derrière. Colonnes égales, cible de 44 px, libellés entiers même sur un petit
+// iPhone et en grand texte ; VoiceOver sait quel onglet est ouvert ; la page ne s'élargit jamais. En paysage : un rail uni à gauche.
 const {depart}=require('../etats.js');
 require('../page.js')("Barre d’onglets", async({page,ok,eq})=>{
-  const mesure=()=>{ const T=document.querySelector(".tabbar"), s=getComputedStyle(T), encre=getComputedStyle(document.body).color; const B=[...T.querySelectorAll("button")].map(b=>{ const c=b.getBoundingClientRect(), t=[...b.querySelectorAll("span")].pop(), g=document.createRange(); g.selectNodeContents(t); const l=g.getBoundingClientRect(), i=b.querySelector("svg"), d=i&&i.querySelector("path,rect,circle");
-        return {t:b.dataset.t,on:b.classList.contains("on"),nom:t.textContent.replace(/\s+/g," "),w:c.width,h:c.height,px:parseFloat(getComputedStyle(t).fontSize),entier:l.left>=c.left-.5&&l.right<=c.right+.5,couleur:getComputedStyle(b).color,plein:!!d&&getComputedStyle(d).fill!=="none"&&getComputedStyle(d).fillOpacity!=="0",cur:b.getAttribute("aria-current")}; });
-      return {B,fond:s.backgroundColor,flou:s.backdropFilter||"none",page:getComputedStyle(document.body).backgroundColor,encre,pastille:!!T.querySelector(".tab-ind"),large:document.documentElement.scrollWidth>innerWidth}; };
-  await Promise.all([[320,"light",1.3],[375,"dark",1],[430,"light",1],[390,"dark",1.3]].map(async([w,theme,txt])=>{ const p=await page(Object.assign({},depart,{settings:Object.assign({},depart.settings,{txt})}),{w,colorScheme:theme,hasTouch:true,isMobile:true,deviceScaleFactor:2});
+  const mesure=()=>{ const T=document.querySelector(".tabbar"), s=getComputedStyle(T), P=c=>{ const m=c.match(/[\d.]+/g).map(Number); return m.length<4?[...m,1]:m; }, R=T.getBoundingClientRect(), G=T.querySelector(".tab-l").getBoundingClientRect();
+      const lum=c=>{ const f=x=>{ x/=255; return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4); }; return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2]); }, sur=(a,b)=>[0,1,2].map(i=>a[i]*a[3]+b[i]*(1-a[3])), ct=(a,b)=>{ const x=lum(a),y=lum(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); };
+      const fond=P(s.backgroundColor), goutte=P(getComputedStyle(T.querySelector(".tab-l"),"::before").backgroundColor);
+      const B=[...T.querySelectorAll("button")].map(b=>{ const c=b.getBoundingClientRect(), t=[...b.querySelectorAll("span")].pop(), g=document.createRange(); g.selectNodeContents(t); const l=g.getBoundingClientRect(), i=b.querySelector("svg"), d=i&&i.querySelector("path,rect,circle"), enc=P(getComputedStyle(b).color), on=b.classList.contains("on");
+        // le pire de ce qui peut passer derrière : du noir, du blanc, ou une couleur vive
+        const pire=Math.min(...[[0,0,0],[255,255,255],[200,16,46],[255,214,58],[20,110,60]].map(x=>{ let f=sur(fond,x); if(on) f=sur(goutte,f); return ct(enc,f); }));
+        return {t:b.dataset.t,on,nom:t.textContent.replace(/\s+/g," "),x:c.left+c.width/2,w:c.width,h:c.height,px:parseFloat(getComputedStyle(t).fontSize),entier:l.left>=c.left-.5&&l.right<=c.right+.5,pire:Math.round(pire*10)/10,plein:!!d&&getComputedStyle(d).fill!=="none"&&getComputedStyle(d).fillOpacity!=="0",cur:b.getAttribute("aria-current")}; });
+      return {B,alpha:fond[3],flou:/blur\(/.test(s.backdropFilter||s.webkitBackdropFilter||""),flotte:R.left>=6&&innerWidth-R.right>=6&&innerHeight-R.bottom>=6,goutte:G.left+G.width/2}; };
+  const parts=[[320,"light",1.3],[375,"dark",1],[430,"light",1],[390,"dark",1.3]].map(([w,theme,txt])=>async()=>{ const p=await page(Object.assign({},depart,{settings:Object.assign({},depart.settings,{txt})}),{w,colorScheme:theme,hasTouch:true,isMobile:true,deviceScaleFactor:2});
     for(const t of ["cocktails","bar","labo","profil","today"]){ const iw=await p.evaluate(t=>{ document.querySelector(`.tabbar button[data-t="${t}"]`).click(); return new Promise(r=>setTimeout(()=>r(innerWidth),120)); },t); eq(iw,w,`${w} px, ${t} : la page s’élargit pendant l’animation`);
-      await p.waitForTimeout(500); const r=await p.evaluate(mesure), ou=`${w} px, texte ×${txt}, ${theme}, ${t}`, on=r.B.find(b=>b.on);
-      eq(r.B.map(b=>b.nom),["Aujourd’hui","Cocktails","Bar","Labo","Profil"],ou+" : onglets"); eq([r.fond,r.flou,r.pastille],[r.page,"none",false],ou+" : barre unie sans flou ni pastille");
-      ok(on&&on.t===t&&on.couleur===r.encre&&on.plein&&on.cur==="page",`${ou} : l’onglet actif ne se voit pas : ${JSON.stringify(on)}`); ok(r.B.every(b=>b.on||(b.couleur!==r.encre&&!b.plein&&!b.cur)),`${ou} : un autre onglet paraît actif`);
+      await p.waitForTimeout(650); const r=await p.evaluate(mesure), ou=`${w} px, texte ×${txt}, ${theme}, ${t}`, on=r.B.find(b=>b.on);
+      eq(r.B.map(b=>b.nom),["Aujourd’hui","Cocktails","Bar","Labo","Profil"],ou+" : onglets"); ok(r.flou&&r.flotte&&r.alpha>.5&&r.alpha<.9,ou+" : pas une capsule de verre "+JSON.stringify([r.flou,r.flotte,r.alpha]));
+      ok(on&&on.t===t&&on.plein&&on.cur==="page"&&Math.abs(on.x-r.goutte)<=1.5,`${ou} : l’onglet actif ne se voit pas : ${JSON.stringify([on,r.goutte])}`); ok(r.B.every(b=>b.on||(!b.plein&&!b.cur)),`${ou} : un autre onglet paraît actif`);
+      ok(r.B.every(b=>b.pire>=4.5),`${ou} : illisible selon ce qui passe derrière : ${r.B.map(b=>b.pire)}`);
       const ws=r.B.map(b=>b.w); ok(Math.max(...ws)-Math.min(...ws)<=1&&r.B.every(b=>b.h>=44&&b.px>=12&&b.entier),`${ou} : ${JSON.stringify(r.B.filter(b=>b.h<44||b.px<12||!b.entier))}`); }
-    await p.close(); }));
-  return "blanche ou noire unie, onglet actif plein et contrasté, libellés entiers à 320 px et en grand texte, page jamais élargie.";
+    await p.close(); });
+  // traîner la goutte : elle suit le doigt, l'onglet s'ouvre quand on lâche ; le contenu descend bien jusqu'en bas, sous le verre, et tout reste atteignable
+  parts.push(async()=>{ const p=await page(depart); const X=t=>p.evaluate(t=>{ const r=document.querySelector(`.tabbar button[data-t="${t}"]`).getBoundingClientRect(); return [r.left+r.width/2,r.top+r.height/2]; },t), G=()=>p.evaluate(()=>{ const r=document.querySelector(".tab-l").getBoundingClientRect(); return r.left+r.width/2; }), onglet=()=>p.evaluate(()=>TAB);
+    const a=await X("today"), b=await X("labo"); await p.mouse.move(...a); await p.mouse.down(); await p.mouse.move((a[0]+b[0])/2,a[1],{steps:8}); await p.waitForTimeout(250); const g=await G(); ok(Math.abs(g-(a[0]+b[0])/2)<=4,"la goutte ne suit pas le doigt : "+Math.round(g)); eq(await onglet(),"today","l'onglet change avant qu'on lâche");
+    await p.mouse.move(...b,{steps:8}); await p.mouse.up(); await p.waitForTimeout(700); eq(await onglet(),"labo","lâcher sur Labo"); ok(Math.abs(await G()-b[0])<=1.5,"la goutte ne se pose pas sous Labo");
+    await p.mouse.move(...b); await p.mouse.down(); await p.mouse.move(b[0]-90,b[1],{steps:5}); await p.evaluate(()=>document.querySelector(".tabbar").dispatchEvent(new PointerEvent("pointercancel",{bubbles:true}))); await p.waitForTimeout(600); eq([await onglet(),await p.evaluate(()=>document.querySelector(".tabbar .on").dataset.t)],["labo","labo"],"geste interrompu"); ok(Math.abs(await G()-b[0])<=1.5,"geste interrompu : la goutte reste en route"); await p.mouse.up();
+    await p.click('.tabbar button[data-t="profil"]'); await p.waitForTimeout(500); eq(await onglet(),"profil","simple toucher");
+    for(const t of ["cocktails","profil","bar"]){ await p.evaluate(t=>{ switchTab(t); const v=document.getElementById("v-"+t); v.scrollTop=v.scrollHeight; },t); await p.waitForTimeout(500);
+      const r=await p.evaluate(t=>{ const v=document.getElementById("v-"+t), T=document.querySelector(".tabbar").getBoundingClientRect(); return [Math.round(innerHeight-v.getBoundingClientRect().bottom),[...v.querySelectorAll("button")].filter(b=>{ const r=b.getBoundingClientRect(); return r.width&&r.left<innerWidth&&r.bottom>T.top+1; }).map(b=>b.textContent.slice(0,20))]; },t); eq(r,[0,[]],t+" : tout en bas, un bouton reste sous la barre"); }
+    // l'accueil descend sous le verre ; feuille ouverte : la barre s'en va en entier
+    await p.evaluate(()=>switchTab("today")); await p.waitForTimeout(500); ok(await p.evaluate(()=>document.querySelector("#v-today .ac-p").getBoundingClientRect().bottom>=innerHeight-1),"l'affiche ne passe pas sous la barre");
+    await p.evaluate(()=>recSheet("negroni")); await p.waitForTimeout(900); ok(await p.evaluate(()=>document.querySelector(".tabbar").getBoundingClientRect().top>=innerHeight),"la barre dépasse sous une feuille"); await p.close(); });
+  parts.push(async()=>{ const p=await page(depart,{w:844,h:390}); for(const t of ["bar","profil"]){ await p.click(`.tabbar button[data-t="${t}"]`); await p.waitForTimeout(700); const r=await p.evaluate(()=>{ const T=document.querySelector(".tabbar"), a=T.querySelector(".tab-l").getBoundingClientRect(), b=T.querySelector(".on").getBoundingClientRect(), s=getComputedStyle(T); return [Math.round(Math.abs(a.top+a.height/2-b.top-b.height/2)),Math.round(Math.abs(a.left+a.width/2-b.left-b.width/2)),s.backdropFilter||"none"]; }); ok(r[0]<=1&&r[1]<=1&&r[2]==="none","paysage, "+t+" : "+r); }
+    await p.close(); });
+  await Promise.all(parts.map(f=>f()));
+  return "capsule de verre lisible sur n'importe quel fond, goutte sous l'onglet ouvert et qu'on traîne, libellés entiers à 320 px et en grand texte, rien de caché dessous, rail en paysage.";
 });
