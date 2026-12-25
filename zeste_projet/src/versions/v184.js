@@ -13,10 +13,5 @@ function warmOn(){ return !!(S&&S.settings&&S.settings.warm)&&warmNow(); }
 }
 // bascule à l'heure dite sans relancer l'app
 setInterval(()=>{ try{ const want=warmOn(), is=!!document.documentElement.dataset.warm; if(want!==is) applyTheme(); }catch(e){} },60000);
-{ const g=SET_GROUPS.look, _b=g[2];
-  g[2]=()=>{ const h=_b(); const row=srow("theme","Ambiance bar le soir (19 h – 6 h)",sw(!!S.settings.warm,"setwarm","Ambiance bar le soir, de 19 h à 6 h")); // (règle 1.42 : pas de texte explicatif dans les réglages)
-    const k=h.indexOf('</div>',h.indexOf('data-k="theme"')); const end=k<0?-1:h.indexOf('</div>',k+6);
-    return end<0? h+row : h.slice(0,end+6)+row+h.slice(end+6); };
-}
 Object.assign(ACT,{ setwarm:()=>{ S.settings.warm=!S.settings.warm; applyTheme(); changed(); } });
 // (ui_final.js appelle applyTheme() au démarrage, après ce module)

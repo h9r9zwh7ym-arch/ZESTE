@@ -107,5 +107,5 @@ const SND=(()=>{
   document.addEventListener("pointerup",()=>{ if(typeof TILT!=="undefined"&&TILT&&TILT.drag&&Math.abs(TILT.a)>8) SND.slosh(); },{capture:true,passive:true});
   document.addEventListener("pointermove",()=>{ if(typeof RADDRAG!=="undefined"&&RADDRAG!=null&&RAD) SND.detent(RAD[RADDRAG]); },{passive:true});
   document.addEventListener("touchmove",()=>{ const p=document.getElementById("pull"); if(!p) return; if(p.classList.contains("armed")&&!p.dataset.snd){ p.dataset.snd=1; SND.select(); } else if(!p.classList.contains("armed")) delete p.dataset.snd; },{passive:true});
-  Object.assign(ACT,{ setsound:()=>{ S.settings.sound=S.settings.sound===false; save(); if(S.settings.sound!==false) SND.test(); refreshSheets(); }, soundtest:()=>SND.test(), sndvol:(d)=>{ S.settings.vol=+d.v; save(); SND.clink(); refreshSheets(); } });
+  Object.assign(ACT,{ sndvol:(d)=>{ const v=+d.v; S.settings.sound=v>0; if(v) S.settings.vol=v; save(); if(v) SND.clink(); refreshSheets(); } });
 })();

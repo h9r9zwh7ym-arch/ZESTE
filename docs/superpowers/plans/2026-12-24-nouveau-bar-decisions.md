@@ -170,3 +170,13 @@ Chaque ligne dit ce qui a été décidé, pourquoi, puis (en italique) ce que co
 - **La vague de couleur et son réglage sont partis avec « Préparer ».** *Si faux : v188.js est dans l'historique.*
 - **La note après dégustation (« trop sucré », « pas assez acide ») n'est plus demandée à la fin.** Le rappel de l'accueil et « Ta version », dans « En savoir plus », font ce travail. *Si faux : à rebrancher sur le reçu.*
 - **Le blanc d'œuf facultatif est dit comme tel** : la mousse sans glace n'est demandée que si on en met.
+
+## Version 2.4 : réglages et aperçu
+
+- **Les réglages tiennent sur une page ; chaque ligne s'ouvre sur place au lieu d'ouvrir une feuille.** *Si faux : RG_L dans reglages.js.*
+- **Sept interrupteurs d'animations remplacés par trois niveaux, plus l'animation d'ouverture.** Un réglage personnalisé d'avant est gardé tant qu'on ne choisit pas un niveau. *Si faux : une ligne par animation dans RG_L.*
+- **L'écran « Espace de stockage » est devenu une phrase dans « Sauvegarde ».** La taille de la copie de secours et le total de l'appareil ne sont plus affichés ; la copie de secours existe toujours. *Coût faible si faux.*
+- **« Écouter un exemple » retiré** : choisir un volume fait déjà entendre un son. *Coût nul si faux.*
+- **« Toujours chez toi » montre les produits et marque « jamais » ceux que tu n'as pas,** au lieu de 22 interrupteurs. *Si faux : rgBases.*
+- **Le quiz de goût reste dans Paramètres.** *Coût nul si faux.*
+- **L'aperçu reprend le haut de la fiche, sans la méthode.** Pour elle, il y a « Voir la recette ». *Si faux : recPeek dans v182.js.*

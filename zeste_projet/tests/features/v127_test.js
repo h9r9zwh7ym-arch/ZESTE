@@ -14,7 +14,7 @@ const {chromium}=require('playwright'),path=require('path');
   if(sexOpts.length!==2 || sexOpts.some(t=>/précisé/i.test(t))) out.push('1) Le choix du sexe ne contient pas exactement Homme/Femme (obtenu : '+JSON.stringify(sexOpts)+').');
 
   // 2) l'unité kg apparaît à côté du poids
-  const weightUnit=await p.evaluate(()=>{ const inp=document.getElementById('bac-w-set'); const row=inp&&inp.closest('.row'); return row&&row.textContent; });
+  const weightUnit=await p.evaluate(()=>{ const inp=document.getElementById('bac-w-set'); const row=inp&&inp.closest('.rg-p'); return row&&row.textContent; });
   if(!weightUnit||!/kg/.test(weightUnit)) out.push('2) L’unité « kg » n’apparaît pas à côté du champ Poids (obtenu : '+weightUnit+').');
 
   // sans sexe renseigné, l'accueil ne donne pas de chiffre, même avec un poids (2.0 : une ligne, puis une pastille)

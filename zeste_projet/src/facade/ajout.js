@@ -2,7 +2,7 @@
 // Une feuille de la façade n'est rendue qu'une fois ; ensuite maj(el) ne change que ce qui a bougé : un champ n'est jamais recréé
 // pendant qu'on tape. Tout ajout, rachat ou retrait se reprend par « Annuler ».
 const FA_X=FB_X.replace('data-a="fbclear"','data-a="closesheet"');
-function feuille(render,maj,cls){ const sh=openSheet(()=>Object.assign({right:FA_X},render())); sh.el.classList.add("fa"); if(cls) sh.el.classList.add(cls); sh.maj=maj; return sh; }
+function feuille(render,maj,cls,opt){ const sh=openSheet(()=>Object.assign({right:FA_X},render()),opt); sh.el.classList.add("fa"); if(cls) sh.el.classList.add(cls); sh.maj=maj; return sh; }
 { const _ps=paintSheet; paintSheet=function(sh){ if(sh&&sh.maj&&sh.painted) try{ return sh.maj(sh.el); }catch(e){ sh.maj=null; rethrow(e); } return _ps.apply(this,arguments); }; }
 const faHaut=()=>SHEETS[SHEETS.length-1]||{};
 const FA_LOUPE=`<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 2.6a6 6 0 1 1 0 12 6 6 0 0 1 0-12ZM13.2 13.2L17.6 17.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`;

@@ -77,15 +77,3 @@ Object.assign(ACT,{
 // (le sexe biologique influe sur le facteur de Widmark ; les deux, comme le poids, sont désormais nécessaires avant d'afficher un chiffre)
 document.addEventListener("change",e=>{ const t=e.target; if(t.id==="bac-w-set"){ const v=parseFloat(t.value); if(v>=30&&v<=200){ S.settings.weightKg=Math.round(v); changed(); } else if(!t.value){ delete S.settings.weightKg; changed(); } } });
 Object.assign(ACT,{ setsex:(d)=>{ S.settings.sex=d.v; changed(); } });
-// Redéfinition complète (comme trophyGrid en 1.20) : ajoute les lignes Poids/Sexe et la phrase sur le taux d'alcoolémie.
-// ICS n'est initialisé que plus loin (ui_final.js) : on l'enrichit ici, au moment où la feuille s'ouvre, pas au chargement du script.
-function settingsSheet(){
-  ICS.weight=ICS.weight||["#5AC8FA",`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M8.5 12a3.5 3.5 0 0 1 7 0" fill="none" stroke="#fff" stroke-width="1.8"/></svg>`];
-  ICS.sex=ICS.sex||["#AF52DE",`<svg viewBox="0 0 24 24"><circle cx="8.5" cy="7" r="2.6" fill="#fff"/><circle cx="15.5" cy="7" r="2.6" fill="#fff"/><path d="M4.5 19v-3.5a4 4 0 0 1 8 0V19M11.5 19v-3.5a4 4 0 0 1 8 0V19" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`];
-  openSheet(()=>{ const s=S.settings;
-    let b=`<div class="set-hero"><div class="set-logo brand">${zesteMark({label:"Logo Zeste"})}</div><div><b>Zeste</b><span>${RECS.filter(r=>!r.mine).length} recettes, ton bar, tes goûts</span></div></div>`;
-    b+=`<div class="gh">Toi</div><div class="group">${srow("user","Prénom",`<input id="uname" class="set-in" value="${esc(s.name||"")}" placeholder="Facultatif" maxlength="20" autocomplete="given-name">`)}${srow("weight","Poids",`<input id="bac-w-set" class="set-in" type="number" inputmode="numeric" value="${s.weightKg||""}" placeholder="—" min="30" max="200" style="width:44px;text-align:right"><span class="muted">kg</span>`)}${srow("sex","Sexe","")}<div class="row set-sub">${sseg("sex",s.sex||"",[["h","Homme"],["f","Femme"]],"setsex")}</div>${srow("quiz",S.quiz?"Refaire le quiz de goût":"Faire le quiz de goût",`<span class="val">${S.quiz?"Fait":""}</span>`,"quiz")}</div><div class="gf">Poids et sexe ne servent qu’à estimer ton taux d’alcoolémie sur « Aujourd’hui », une fois que tu as préparé un cocktail.</div>`;
-    b+=`<div class="gh">À propos</div><div class="group">${srow("info","Version",`<span class="val">${APP_VERSION}</span>`)}${srow("info","Recettes",`<span class="val">${RECS.filter(r=>!r.mine).length}, dont ${RECS.filter(r=>r.na).length} sans alcool</span>`)}</div><div class="about-foot"><div class="af-logo brand">${zesteMark({label:"Logo Zeste"})}</div><b>Zeste ${APP_VERSION}</b><span>${esc(COPYRIGHT)}</span><span>À consommer avec modération. Santé !</span><span>Le taux d’alcoolémie affiché est une estimation, pas une mesure : ne t’y fie jamais pour prendre le volant.</span></div>`;
-    return {title:"Paramètres",right:`<button class="link" data-a="closesheet" style="font-weight:600">OK</button>`,body:b};
-  });
-}

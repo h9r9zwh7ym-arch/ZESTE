@@ -16,7 +16,7 @@ const APP='file://'+path.join(__dirname,'../../dist/zeste.html');
   if(parseInt(bar.h1)!==bar.n) fail.push('bar : titre '+JSON.stringify(bar));
   if(!bar.gazBasic||bar.gazListed||bar.gazBuy) fail.push('eau gazeuse : '+JSON.stringify(bar));
   await q(()=>{ settingsSheet(); ACT.setgroup({g:"bar"}); }); await p.waitForTimeout(600); await p.click('.sheet:last-of-type [data-a="basics"]'); await p.waitForTimeout(600);
-  if(!await q(()=>SHEETS.length===3&&/eau gazeuse/i.test(document.querySelector('.sheet:last-of-type').textContent))) fail.push('basiques : feuille absente ou sans eau gazeuse');
+  if(!await q(()=>SHEETS.length===2&&/eau gazeuse/i.test(document.querySelector('.sheet:last-of-type').textContent))) fail.push('basiques : feuille absente ou sans eau gazeuse');
   await p.click('.sheet:last-of-type [data-a="nobasic"][data-id="citron"]'); await p.waitForTimeout(400); if(await q(()=>has("citron")||fbFaisables().some(r=>r.ing.some(i=>i.id==="citron"&&i.r!=="opt")))) fail.push('basiques : « pas de citron » sans effet sur les cocktails');
   await q(()=>{ S.settings.nobasic=[]; changed(); closeAll(); }); await p.waitForTimeout(500);
   // ---------- glace ----------
@@ -36,21 +36,16 @@ const APP='file://'+path.join(__dirname,'../../dist/zeste.html');
   const pic=await q(()=>["citron","citron_vert","menthe","blanc_oeuf","sirop_sucre"].map(id=>{ const s=document.querySelector(`#v-labo .fb-b[data-id="${id}"] .fb-d`); return s&&s.querySelector("svg")?s.innerHTML.replace(/id="[^"]*"|url\([^)]*\)/g,""):id+" absent"; }));
   if(new Set(pic).size!==5||pic.some(x=>/absent$/.test(x))) fail.push('labo : dessins des produits frais '+pic.map(x=>x.slice(0,30)).join(" | "));
   // ---------- Paramètres et À propos ----------
+  // (2.4) une seule page, le détail est dans reglages_test.js
   await q(()=>settingsSheet()); await p.waitForTimeout(600);
-  const set=await q(()=>{ const s=document.querySelector('.sheet:last-of-type .sheet-body')||document.querySelector('.sheet:last-of-type'); return {choices:s.querySelectorAll('.row.tap, input, .seg button').length, hero:!!s.querySelector('.set-hero'), version:/Version/.test(s.textContent), about:!!s.querySelector('[data-a="about"]'), gf:[...s.querySelectorAll('.gf')].map(e=>e.textContent)}; });
-  if(set.choices>12||set.hero||set.version||!set.about||set.gf.length>1) fail.push('Paramètres : '+JSON.stringify(set));
-  for(const g of ["look","snd","reco"]){ await q(g=>ACT.setgroup({g}),g); await p.waitForTimeout(450);
-    const gf=await q(()=>[...document.querySelector('.sheet:last-of-type').querySelectorAll('.gf, p.body')].map(e=>e.textContent.slice(0,40)));
-    if(gf.length) fail.push('Paramètres › '+g+' : textes '+JSON.stringify(gf));
-    if(g==="reco"){ await p.click('.sheet:last-of-type [data-a="momentsheet"]'); await p.waitForTimeout(500); const mo=await q(()=>[...document.querySelectorAll('.sheet:last-of-type [data-a="setmoment"]')].map(b=>b.textContent.trim()+(b.querySelector('.mo-ic')?' (picto)':''))); if(mo.join('|')!=="AutomatiqueSuit l’heure|Matin|Après-midi|Apéro|Soir|Nuit") fail.push('Moment : '+mo.join('|')); await p.click('.sheet:last-of-type [data-a="setmoment"][data-v="soir"]'); await p.waitForTimeout(500); if(!await q(()=>S.settings.moment==="soir"&&/MomentSoir/.test(document.querySelector('.sheet:last-of-type').textContent))) fail.push('Moment : le choix ne se voit pas dans Suggestions'); await q(()=>{ S.settings.moment="auto"; }); }
-    if(g==="reco"&&await q(()=>/Ce qui guide/.test(document.querySelector('.sheet:last-of-type').textContent))) fail.push('Suggestions : l’explication est restée');
-    await q(()=>closeSheet()); await p.waitForTimeout(400); }
+  const set=await q(()=>{ const s=document.querySelector('.sheet:last-of-type'); return {choices:[...s.querySelectorAll('button,input')].filter(e=>e.closest('.sheet-body')&&e.checkVisibility({visibilityProperty:true})).length, hero:!!s.querySelector('.set-hero'), about:!!s.querySelector('[data-a="about"]')}; });
+  if(set.choices>12||set.hero||!set.about) fail.push('Paramètres : '+JSON.stringify(set));
+  await q(()=>ACT.setgroup({g:"reco"})); await p.waitForTimeout(450);
+  const mo=await q(()=>[...document.querySelectorAll('.sheet:last-of-type [data-a="setmoment"]')].map(b=>b.textContent.trim())); if(mo.join('|')!=="Automatique|Matin|Après-midi|Apéro|Soir|Nuit") fail.push('Moment : '+mo.join('|'));
+  if(await q(()=>/Ce qui guide/.test(document.querySelector('.sheet:last-of-type').textContent))) fail.push('Suggestions : l’explication est restée');
   await p.click('.sheet [data-a="about"]'); await p.waitForTimeout(600);
-  const ab=await q(()=>{ const s=document.querySelector('.sheet:last-of-type'); return {gh:[...s.querySelectorAll('.gh')].map(e=>e.textContent), ver:s.querySelector('.about-hero')?.textContent.includes(APP_VERSION), back:!!s.querySelector('.back-link'), copy:s.textContent.includes(COPYRIGHT), recs:new RegExp(RECS.filter(r=>!r.mine).length+"\\s+recettes").test(s.textContent)}; });
-  if(ab.gh.join("|")!=="Comment Zeste te conseille|Ton alcoolémie|Tes données|Les recettes"||!ab.ver||!ab.back||!ab.copy||!ab.recs) fail.push('À propos : '+JSON.stringify(ab));
-  await q(()=>closeAll()); await p.waitForTimeout(300);
-  await q(()=>fxSheet()); await p.waitForTimeout(500);
-  if(await q(()=>/Active ou coupe/.test(document.querySelector('.sheet:last-of-type').textContent))) fail.push('Réglages détaillés : introduction restée');
+  const ab=await q(()=>{ const s=document.querySelector('.sheet:last-of-type'); return {gh:[...s.querySelectorAll('h3')].map(e=>e.textContent), ver:s.textContent.includes(APP_VERSION), copy:s.textContent.includes(COPYRIGHT), recs:new RegExp(RECS.filter(r=>!r.mine).length+"\\s+recettes").test(s.textContent)}; });
+  if(ab.gh.join("|")!=="Comment Zeste te conseille|Ton alcoolémie|Tes données|Les recettes"||!ab.ver||!ab.copy||!ab.recs) fail.push('À propos : '+JSON.stringify(ab));
   await q(()=>closeAll()); await p.waitForTimeout(300);
   // ---------- le ciel de l'accueil n'existe plus (2.0) ----------
   if(await q(()=>!!document.querySelector('#ambient,.amb-moon,.amb-sun'))) fail.push('le ciel de l’accueil est encore dessiné');

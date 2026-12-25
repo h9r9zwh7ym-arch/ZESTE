@@ -185,21 +185,16 @@ function distinct(){ const k=SREV+"|"+S.hist.length+"|"+RECS.length; if(!DST||DS
 // (checkTrophies : remplacée plus loin, voir trophies.js)
 // (vProfil : facade/profil.js)
 
-// Explication des suggestions (Paramètres › Suggestions depuis 1.38)
+// Explication des suggestions (Paramètres, À propos)
 function guideHTML(){ let o="";
   if(getModel().n>=2){ const mw=Object.assign({},mWeights()); let tot=mw.knn+mw.ing+mw.fam+mw.dims;
     // la régression (70 % de la prédiction) se répartit entre ton palais (profil) et tes styles (familles, alcools), selon ce qu'elle a appris
     const RW=ridgeOf(getModel()); if(RW){ const e=RW.W.map(w=>w*w), ep=e.slice(0,9).reduce((a,b)=>a+b,0), ec=e.slice(9).reduce((a,b)=>a+b,0), et=ep+ec||1;
       for(const k in mw) mw[k]=0.3*mw[k]/tot; mw.dims+=0.7*ep/et; mw.fam+=0.7*ec/et; tot=1; }
-    const L=[["knn","Tes coups de cœur","des cocktails proches de ceux que tu as aimés","var(--zest)"],["ing","Tes ingrédients","les bouteilles et saveurs que tu aimes","var(--label)"],["fam","Tes styles","tes familles et alcools préférés","var(--label2)"],["dims","Ton palais","amer, sucré, acide, fort…","color-mix(in srgb,var(--label) 24%,var(--bg2))"]].map(x=>x.concat([Math.round(mw[x[0]]/tot*100)]));
-    const top=L.slice().sort((a,b)=>b[4]-a[4])[0], pl=(n,a,b)=>n+" "+(n>1?b:a);
-    const src=[[rated().length,"note","notes"],[S.hist.length,"verre préparé","verres préparés"],[Object.keys(S.adj||{}).length,"recette ajustée","recettes ajustées"]].filter(x=>x[0]).map(([n,a,b])=>pl(n,a,b)).concat(S.quiz?["quiz de goût"]:[]);
-    o+=`<div class="gh">Ce qui guide tes suggestions</div>
-    <div class="card guide"><div class="gd-top">En ce moment, surtout <b>${esc(top[1].toLowerCase())}</b> : ${esc(top[2])}${/[.…]$/.test(top[2])?"":"."}</div>
-    <div class="gd-bar">${L.map(x=>`<i style="width:${x[4]}%;background:${x[3]}"></i>`).join("")}</div>
-    ${L.sort((a,b)=>b[4]-a[4]).map(x=>`<div class="gd-row"><span class="gd-dot" style="background:${x[3]}"></span><div class="grow"><b>${esc(x[1])}</b><span>${esc(x[2].charAt(0).toUpperCase()+x[2].slice(1))}</span></div><em>${x[4]} %</em></div>`).join("")}
-    <div class="gd-src"><span>Appris grâce à</span>${src.map(x=>`<i>${esc(x)}</i>`).join("")}</div>
-    <div class="gd-foot">Chaque note l’affine.</div></div>`; }
+    const L=[["knn","Tes coups de cœur","des cocktails proches de ceux que tu as aimés"],["ing","Tes ingrédients","les bouteilles et saveurs que tu aimes"],["fam","Tes styles","tes familles et alcools préférés"],["dims","Ton palais","amer, sucré, acide, fort…"]].map(x=>x.concat([Math.round(mw[x[0]]/tot*100)]));
+    const top=L.slice().sort((a,b)=>b[3]-a[3])[0], pl=(n,a,b)=>n+" "+(n>1?b:a);
+    const src=[[rated().length,"note","notes"],[S.hist.length,"verre préparé","verres préparés"],[Object.keys(S.adj||{}).length,"recette ajustée","recettes ajustées"]].filter(x=>x[0]).map(([n,a,b])=>pl(n,a,b)).concat(S.quiz?["ton quiz de goût"]:[]);
+    o+=`<p class="rg-t">En ce moment, surtout <b>${esc(top[1].toLowerCase())}</b> : ${esc(top[2])}${/[.…]$/.test(top[2])?"":"."}</p>${L.sort((a,b)=>b[3]-a[3]).map(x=>`<div class="pf-b"><b>${esc(x[1])}</b><em>${x[3]} %</em><i style="width:${x[3]}%"></i></div>`).join("")}<p class="rg-t">Appris grâce à ${esc(joinFr(src))}.</p>`; }
   return o; }
 
 
@@ -253,9 +248,6 @@ function ingSheet(id){
   });
 }
 
-function basicsSheet(){
-  openSheet(()=>({title:"Toujours chez toi",body:`<p class="body" style="margin-bottom:var(--z-s2)">Zeste compte ces ingrédients sans te les demander. Coupe ceux que tu n’as jamais sous la main.</p><div class="group">${BASICS.filter(id=>ING[id]&&!ING[id].al).map(id=>`<div class="row"><div class="grow"><div class="t">${esc(ING[id].n)}</div></div><button class="switch ${has(id)?"on":""}" data-a="nobasic" data-id="${id}" aria-label="${esc(ING[id].n)}"></button></div>`).join("")}</div>`}));
-}
 
 
 function textSheet(title,text){

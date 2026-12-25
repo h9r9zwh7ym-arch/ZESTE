@@ -23,7 +23,7 @@ const APP='file://'+path.join(__dirname,'../../dist/zeste.html');
   await p.evaluate(()=>{ CF.main="";CF.x=[];CF.q=""; switchTab('cocktails'); }); await p.waitForTimeout(800);
   const t=await p.evaluate(()=>{ const e=document.querySelector('#v-cocktails [data-a="rec"][data-id="negroni"]')||document.querySelector('#v-cocktails [data-a="rec"]'); e.scrollIntoView({block:'center'}); const r=e.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2,id:e.dataset.id}; });
   await p.mouse.move(t.x,t.y); await p.mouse.down(); await p.waitForTimeout(650); await p.mouse.up(); await p.waitForTimeout(500);
-  R=await p.evaluate(id=>({n:SHEETS.length, peek:!!document.querySelector('.sheet .peek'), name:(document.querySelector('.sheet .peek h1')||{}).textContent, want:RMAP[id].n, rec:SHEETS.some(s=>s.recId)}),t.id);
+  R=await p.evaluate(id=>({n:SHEETS.length, peek:!!document.querySelector('.sheet.peek'), name:(document.querySelector('.sheet.peek h2')||{}).textContent, want:RMAP[id].n, rec:SHEETS.some(s=>s.recId)}),t.id);
   if(R.n!==1||!R.peek||R.name!==R.want||R.rec) fail.push("appui long : "+JSON.stringify(R));
   else { await p.click('.sheet [data-a="peekopen"]'); await p.waitForTimeout(800); if(!await p.evaluate(id=>SHEETS.length===1&&SHEETS[0].recId===id,t.id)) fail.push("« Voir la recette » n’ouvre pas la fiche"); }
   await p.evaluate(()=>closeAll()); await p.waitForTimeout(400);

@@ -195,5 +195,3 @@ Object.assign(ACT,{
     toast(caveType(id)+" : dans ton bar",{action:{label:"Annuler",fn:()=>{ if(b) caveDel(b.u); else delete S.stock[id]; FB.sel=[]; changed(); }}}); }
 });
 ["fbsec","fbrachat","fbsoft","fbjai"].forEach(k=>HAPTIC.add(k));
-// les basiques (citron, sucre, œuf…) n'ont pas de bouteille : ils se règlent avec le bar, dans Paramètres, comme les idées d'achat
-{ const g=SET_GROUPS.bar, corps=g[2]; g[2]=()=>{ const L=BASICS.filter(id=>ING[id]&&!ING[id].al); return corps()+`<div class="gh">Ton bar</div><div class="group">${srow("reco","Idées d’achat",sw(idees(),"setideas","Idées d’achat"))}${srow("home","Toujours chez toi",`<span class="val">${L.filter(has).length} sur ${L.length}</span>`,"basics")}</div>`; }; }

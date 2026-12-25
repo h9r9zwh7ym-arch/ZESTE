@@ -35,7 +35,7 @@ const {chromium}=require('playwright'),path=require('path');
   await p.waitForTimeout(150);
   const savedSex=await p.evaluate(()=>S.settings.sex);
   if(savedSex!=='f') out.push('Le réglage du sexe depuis les Paramètres ne s’enregistre pas (obtenu « '+savedSex+' »).');
-  const segShown=await p.evaluate(()=>!!document.querySelector('[data-a="setsex"][data-v="f"].on'));
+  const segShown=await p.evaluate(()=>!!document.querySelector('[data-a="setsex"][data-v="f"][aria-pressed="true"]'));
   if(!segShown) out.push('Le segment Sexe n’affiche pas la sélection courante.');
 
   // la fiche détail liste bien le cocktail et une boisson ajoutée, et permet de la retirer

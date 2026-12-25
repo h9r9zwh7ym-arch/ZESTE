@@ -1,6 +1,6 @@
 // 1.65 : données 100 % locales (inspiré d'ASCEN). Rien n'est envoyé (aucune capacité « db » ni « user » demandée, même sur
 // claude.ai) ; copie de secours compressée dans IndexedDB, reprise si localStorage est vidé ; données illisibles mises de côté ;
-// sauvegarde en fichier datée ; écran « Espace de stockage » ; textes « Tes données » courts et vrais.
+// sauvegarde en fichier datée ; place prise affichée dans Paramètres ; textes « Tes données » courts et vrais.
 const {chromium}=require('playwright'); const path=require('path');
 // (1.70) servi en http : en file://, Chromium sans écran voit parfois un localStorage encore vide au tout début d'un rechargement,
 // ce qui faisait échouer au hasard « données illisibles » (l'app se comporte correctement en http, comme sur un téléphone)
@@ -37,11 +37,8 @@ const SRV=http.createServer((q,r)=>{ r.writeHead(200,{"Content-Type":"text/html;
     const r=await essai(code); ok(JSON.stringify(r)===JSON.stringify(x),`sauvegarde, réponse « ${code} » : ${JSON.stringify(r)} au lieu de ${JSON.stringify(x)}`); }
   await p.evaluate(()=>{ closeAll(); S.backupT=Date.now(); });
   await p.evaluate(()=>{ closeAll(); settingsSheet(); ACT.setgroup({g:"data"}); }); await p.waitForTimeout(500);
-  const grp=await p.evaluate(()=>document.querySelector(".sheet:last-of-type, .sheet").closest("body").textContent);
-  ok(/Faire une sauvegarde/.test(grp)&&/Espace de stockage/.test(grp)&&/rien n’est envoyé/.test(grp),"groupe Données incomplet");
-  await p.evaluate(()=>ACT.storage()); await p.waitForTimeout(900);
-  const sto=await p.evaluate(()=>({u:(document.querySelector(".sto-card b")||{}).textContent, idb:(document.getElementById("sto-idb")||{}).textContent, prot:(document.getElementById("sto-prot")||{}).textContent}));
-  ok(/sur ~5 Mo/.test(sto.u||"")&&/(o|Ko|Mo)$/.test(sto.idb||"")&&sto.prot&&sto.prot!=="Vérification…","écran de stockage : "+JSON.stringify(sto));
+  const grp=await p.evaluate(()=>document.querySelector('.rg-g[data-k="data"]').textContent);
+  ok(/Faire une sauvegarde/.test(grp)&&/(o|Ko|Mo) sur environ 5\sMo/.test(grp)&&/ne quittent pas ton téléphone/.test(grp),"Sauvegarde incomplète : "+grp);
   const ab=await p.evaluate(()=>aboutBody());
   ok(/rien n’est envoyé/.test(ab)&&!/synchronis/i.test(ab),"À propos : texte des données");
   if(errs.length) fail.push("erreurs : "+errs.join(" | "));

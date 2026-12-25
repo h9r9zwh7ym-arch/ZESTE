@@ -1,17 +1,12 @@
 // ================= VERSION FINALE =================
-const FX_LIST=[
- ["splash","Animation de lancement","Le zeste se déroule une demi-seconde à l’ouverture"],
- ["tilt","Verre inclinable","Fais pencher le verre du bout du doigt, le liquide reste à niveau"],
- ["clink","Trinquer","Un second verre vient trinquer quand tu touches « Je me sers »"],
- ["confetti","Confettis et cœurs","Pour les coups de cœur, les favoris et les trophées"],
- ["slide","Transitions directionnelles","Les onglets glissent dans le sens de ta navigation"],
- ["reveal","Apparition au défilement","Les sections arrivent en douceur quand tu changes d’onglet"],
- ["pull","Tirer pour une surprise","Tire l’accueil vers le bas pour lancer la roulette"]
-];
-const FX_PRESETS={complet:{},standard:{tilt:false,clink:false,slide:false,pull:false},reduit:Object.fromEntries(FX_LIST.map(x=>[x[0],false]))};
+// splash : le zeste à l'ouverture ; tilt : le verre penche sous le doigt ; clink : on trinque ; confetti : confettis et cœurs ; slide : les onglets glissent ;
+// reveal : les sections apparaissent ; pull : tirer l'accueil lance la roulette
+const FX_LIST=["splash","tilt","clink","confetti","slide","reveal","pull"];
+const FX_PRESETS={complet:{},standard:{tilt:false,clink:false,slide:false,pull:false},reduit:Object.fromEntries(FX_LIST.map(k=>[k,false]))};
 const REDUCED=matchMedia("(prefers-reduced-motion: reduce)");
 function FX(k){ if(REDUCED.matches) return false; const f=(S.settings&&S.settings.fx)||{}; return f[k]!==false; }
-function fxPreset(){ const f=S.settings.fx||{}; for(const [n,p] of Object.entries(FX_PRESETS)){ if(FX_LIST.every(([k])=>(f[k]!==false)===(p[k]!==false))) return n; } return "perso"; }
+// l'animation d'ouverture a son propre interrupteur : elle ne compte pas dans le niveau
+function fxPreset(){ const f=S.settings.fx||{}; for(const [n,p] of Object.entries(FX_PRESETS)){ if(FX_LIST.every(k=>k==="splash"||(f[k]!==false)===(p[k]!==false))) return n; } return "perso"; }
 // Recettes fusionnées : les anciens identifiants sont reportés sur ceux qu'on garde
 const ID_ALIAS={airmail:"air_mail",harvey_wallbanger:"harvey"};
 function migrateIds(){ const t=JSON.stringify(S); let n=t; for(const a in ID_ALIAS) n=n.split('"'+a+'"').join('"'+ID_ALIAS[a]+'"');
@@ -60,45 +55,6 @@ function fixState(){
 function applyTheme(){ const t=S.settings.theme; if(t==="light"||t==="dark") document.documentElement.dataset.theme=t; else delete document.documentElement.dataset.theme; }
 function applyFx(){ document.body.classList.toggle("wow",FX("tilt")); }
 
-// ---------- Paramètres ----------
-const ICS={ // pastilles de couleur façon réglages iOS
- user:["#FF9500",`<svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4" fill="#fff"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0z" fill="#fff"/></svg>`],
- quiz:["#AF52DE",IC.sparkle],
- txt:["#8E8E93",`<svg viewBox="0 0 24 24"><text x="3" y="17" font-size="11" font-weight="700" fill="#fff" font-family="-apple-system,sans-serif">A</text><text x="10" y="18" font-size="15" font-weight="700" fill="#fff" font-family="-apple-system,sans-serif">A</text></svg>`],
- theme:["#5856D6",`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="#fff"/></svg>`],
- sky:["#FF9F0A",`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="#fff"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`],
- clock:["#34C759",`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 7.5V12l3 2" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`],
- snd:["#FF3B30",`<svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="#fff"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`],
- anim:["#FF2D55",`<svg viewBox="0 0 24 24"><path d="M12 3l2 6.2 6.5 2.3-6.5 2.3L12 20l-2-6.2L3.5 11.5 10 9.2z" fill="#fff"/></svg>`],
- home:["#007AFF",`<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z" fill="#fff"/></svg>`],
- reco:["#FF9500",IC.dice],
- ctx:["#5AC8FA",`<svg viewBox="0 0 24 24"><path d="M15.5 3.5a8.5 8.5 0 1 0 5 13.6A7 7 0 0 1 15.5 3.5z" fill="#fff"/></svg>`],
- na:["#30D158",`<svg viewBox="0 0 24 24"><path d="M6 4h12l-1.5 16h-9z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M7 9h10" stroke="#fff" stroke-width="2"/></svg>`],
- brain:["#8E8E93",`<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`],
- unit:["#FF6B35",`<svg viewBox="0 0 24 24"><path d="M7 3h10l-1 18H8z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M7.5 9h4M7.8 13h3M8.1 17h4" stroke="#fff" stroke-width="1.8"/></svg>`],
- money:["#FFCC00",IC.coin],
- basics:["#34C759",`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="#fff"/><circle cx="12" cy="12" r="4.8" fill="none" stroke="#34C759" stroke-width="1.2"/><path d="M12 7.2v9.6M7.2 12h9.6M8.6 8.6l6.8 6.8M15.4 8.6l-6.8 6.8" stroke="#34C759" stroke-width="1"/></svg>`],
- up:["#007AFF",`<svg viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`],
- down:["#007AFF",`<svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`],
- trash:["#FF3B30",`<svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`],
- star:["#FFCC00",IC.star],
- info:["#8E8E93",`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 11v6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1.3" fill="#fff"/></svg>`]
-};
-// 1.30 : pastilles des réglages en icônes Lucide, dans la teinte de la marque (une seule couleur, calme et lisible) ;
-// seule la suppression garde le rouge. sic() lit ICS[k][0] comme fond : les teintes suivent le thème clair/sombre.
-{ const M={user:"user-round",quiz:"sparkles",txt:"a-large-small",theme:"contrast",sky:"sun",clock:"clock",snd:"volume-2",anim:"wand-sparkles",home:"house",reco:"dice-5",ctx:"moon",na:"glass-water",brain:"rotate-ccw",unit:"beaker",money:"coins",basics:"shopping-basket",up:"upload",down:"download",trash:"trash-2",star:"star",info:"info",weight:"weight",sex:"person-standing"};
-  for(const k in M) ICS[k]=k==="trash"?["color-mix(in srgb,var(--red) 14%,transparent)",lu(M[k]).replace("<svg",'<svg style="color:var(--red)"')]:["var(--tint-bg)",lu(M[k])]; }
-const sic=k=>`<span class="set-ic" style="background:${ICS[k][0]}">${ICS[k][1]}</span>`;
-const srow=(k,label,right,act,extra="")=>`<${act?`button class="row tap" data-a="${act}" ${extra}`:`div class="row" ${extra}`} style="--inset:58px">${sic(k)}<div class="grow">${label}</div>${right||""}${act?IC.chev:""}</${act?"button":"div"}>`;
-const sw=(on,act,label,extra="")=>`<button class="switch ${on?"on":""}" data-a="${act}" ${extra} role="switch" aria-checked="${on}" aria-label="${esc(label)}"></button>`;
-const sseg=(key,cur,opts,act)=>`<div class="seg set-seg" data-k="${key}">${opts.map(([v,n])=>`<button class="${cur===v?"on":""}" data-a="${act}" data-v="${v}">${n}</button>`).join("")}</div>`;
-// (settingsSheet : v124, rangée en groupes par v137)
-function fxSheet(){
-  openSheet(()=>({title:"Animations",body:`<div class="group">${FX_LIST.map(([k,n,d])=>`<div class="row fx-row"><div class="grow"><div class="t">${esc(n)}</div><div class="s" style="white-space:normal">${esc(d)}</div></div>${sw(FX(k),"setfx",n,`data-k="${k}"`)}</div>`).join("")}</div><div class="sp16"></div><div class="btn-row"><button class="btn gray" data-a="fxpreview">${IC.play}Voir un aperçu</button></div>`}));
-}
-// voir les idées d'un autre moment ; revient sur « Automatique » à l'ouverture suivante (v120)
-function momentSheet(){ openSheet(()=>({title:"Moment",body:`<div class="group">${[["auto","Automatique"],...Object.entries(MOMENTS)].map(([k,n])=>{ const on=(S.settings.moment||"auto")===k; return `<button class="row tap" data-a="setmoment" data-v="${k}" aria-pressed="${on}"><div class="grow"><div class="t">${n}</div>${k==="auto"?'<div class="s">Suit l’heure</div>':""}</div>${on?`<span class="mo-ok">${IC.check}</span>`:""}</button>`; }).join("")}</div>`}),{short:true}); }
-
 // ---------- Tirer pour une surprise ----------
 let PULL=null;
 (function(){ const pull=document.createElement("div"); pull.id="pull"; pull.innerHTML=`<span>${IC.dice}</span>`; document.body.appendChild(pull); })();
@@ -128,17 +84,16 @@ Object.assign(ACT,{
   setwake:()=>{ S.settings.wake=S.settings.wake===false; changed(); },
   setremind:()=>{ S.settings.remind=S.settings.remind===false; changed(); },
   setuntested:()=>{ S.settings.untested=S.settings.untested!==true; MEMO={}; changed(); },
-  settings:()=>settingsSheet(), fxsheet:()=>fxSheet(), momentsheet:()=>momentSheet(),
+  settings:()=>settingsSheet(),
   settheme:(d)=>{ S.settings.theme=d.v; applyTheme(); changed(); },
-  setfxp:(d)=>{ S.settings.fx=Object.assign({},FX_PRESETS[d.v]); applyFx(); changed(); toast("Animations : "+{complet:"complètes",standard:"standard",reduit:"réduites"}[d.v]); },
+  setfxp:(d)=>{ const f=S.settings.fx||{}, s=f.splash===false; S.settings.fx=Object.assign({},FX_PRESETS[d.v]); if(s) S.settings.fx.splash=false; applyFx(); changed(); },
   setfx:(d)=>{ S.settings.fx=S.settings.fx||{}; S.settings.fx[d.k]=!FX(d.k); if(S.settings.fx[d.k]) delete S.settings.fx[d.k]; applyFx(); changed(); if(typeof SND!=="undefined"&&SND.toggle) SND.toggle(FX(d.k)); },   // (1.70) son de sound.js, perdu car défini ici après lui
-  fxpreview:()=>{ closeAll(); setTimeout(()=>{ switchTab("today"); AC.vus.clear(); acVoir(); if(FX("clink")) setTimeout(()=>{ if(SHEETS.length) return; const r=tonight()[0]||RMAP.negroni; recSheet(r.id); setTimeout(()=>clink(r),800); },1500); },450); },
   setexplore:(d)=>{ S.settings.explore=+d.v; changed(); },
   setctx:()=>{ S.settings.ctx=S.settings.ctx===false; changed(); },
   setcur:(d)=>{ S.settings.cur=d.v; changed(); },
   unit2:(d)=>{ S.settings.unit=d.v; changed(); },
   resetlearn:()=>{ const bak={mw:S.mw,mwN:S.mwN,skips:S.skips,opens:S.opens,heroLog:S.heroLog}; delete S.mw; delete S.mwN; delete S.skips; delete S.opens; delete S.heroLog; MODEL=null; changed(); toast("Apprentissage réinitialisé, tes notes sont conservées",{action:{label:"Annuler",fn:()=>{ Object.assign(S,bak); MODEL=null; changed(); }}}); },
-  setmoment:(d)=>{ S.settings.moment=d.v; save(); applyAmbient(); changed(); if(SHEETS.length&&SHEETS[SHEETS.length-1].el.querySelector('[data-a="setmoment"][data-v]')&&SHEETS.length>1) closeSheet(); }
+  setmoment:(d)=>{ S.settings.moment=d.v; save(); applyAmbient(); changed(); }
 });
 const _fav=ACT.fav; ACT.fav=(d,t)=>{ const adding=!S.fav.includes(d.id); _fav(d,t); if(adding&&t){ const b=t.getBoundingClientRect(); hearts(b.left+b.width/2,b.top); } };
 const _rlagain=ACT.rlagain; ACT.rlagain=(d,t)=>{ if(RL&&RL.pick){ S.skips=S.skips||{}; const x=S.skips[RL.pick.id]||{n:0}; S.skips[RL.pick.id]={n:x.n+1,t:Date.now()}; save(); } _rlagain(d,t); };

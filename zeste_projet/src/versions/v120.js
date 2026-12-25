@@ -3,12 +3,9 @@
 // ---------- 1. Sauvegarde : import robuste, réinitialisation confirmée dans l'app ----------
 // Les boîtes confirm()/alert() du navigateur sont bloquées dans le cadre sécurisé où tourne l'app :
 // la confirmation se fait donc dans une feuille de l'app.
-function confirmSheet(o){
-  const sh=openSheet(()=>({title:"",body:`<div class="cf-box"><div class="cf-ic ${o.danger?"danger":""}">${o.icon||IC.warn}</div><h2>${esc(o.title)}</h2><p>${o.html||esc(o.text||"")}</p><div class="cf-btns"><button class="btn ${o.danger?"danger-fill":""}" data-a="cfok">${esc(o.ok||"Confirmer")}</button><button class="btn gray" data-a="closesheet">${esc(o.cancel||"Annuler")}</button></div></div>`}),{short:true});
-  sh.onOk=o.onOk;
-}
+function confirmSheet(o){ const sh=feuille(()=>({title:"",right:"",body:`<div class="cf"><h2>${esc(o.title)}</h2><p>${o.html||esc(o.text||"")}</p></div>`,foot:`<button class="fb-ac" data-a="closesheet">Annuler</button><button class="fb-go${o.danger?" rouge":""}" data-a="cfok">${esc(o.ok||"Confirmer")}</button>`}),()=>{},"cfs",{short:true}); sh.el.setAttribute("aria-label",o.title); sh.onOk=o.onOk; }
 ACT.cfok=()=>{ const sh=SHEETS[SHEETS.length-1]; const f=sh&&sh.onOk; closeSheet(); if(f) setTimeout(f,120); };
-ACT.reset=()=>confirmSheet({title:"Tout réinitialiser ?",danger:true,icon:ICS.trash[1].replace(/#fff/g,"currentColor"),html:"Ton bar, tes notes, ton historique, tes créations et tes trophées seront effacés. <b>Cette action est définitive.</b> Pense à exporter une sauvegarde avant.",ok:"Tout effacer",onOk:()=>{ const u=S.settings.unit, nm=S.settings.name; S=DEF(); S.settings.unit=u; S.settings.name=nm; S.quizSkip=1; fixState(); buildRecipes([]); MODEL=null; closeAll(); changed(); toast("Tout a été réinitialisé"); }});
+ACT.reset=()=>confirmSheet({title:"Tout réinitialiser ?",danger:true,html:"Ton bar, tes notes, ton historique, tes créations et tes trophées seront effacés. <b>Cette action est définitive.</b> Pense à faire une sauvegarde avant.",ok:"Tout effacer",onOk:()=>{ const u=S.settings.unit, nm=S.settings.name; S=DEF(); S.settings.unit=u; S.settings.name=nm; S.quizSkip=1; fixState(); buildRecipes([]); MODEL=null; closeAll(); changed(); toast("Tout a été réinitialisé"); }});
 // Nettoyage d'une sauvegarde : on ne garde que des données du bon type, sans planter sur un fichier abîmé
 function sanitizeBackup(d){
   if(!d||typeof d!=="object"||Array.isArray(d)) return null;
@@ -39,7 +36,7 @@ function importData(){
     rd.onload=()=>{ let d=null; try{ d=JSON.parse(String(rd.result).replace(/^\uFEFF/,"")); }catch(e){ toast("Ce fichier n’est pas une sauvegarde Zeste valide"); return; }
       const clean=sanitizeBackup(d); if(!clean){ toast("Ce fichier n’est pas une sauvegarde Zeste valide"); return; }
       const nb=barCount(clean), nr=Object.keys(clean.ratings).length, nh=clean.hist.length;
-      confirmSheet({title:"Restaurer cette sauvegarde ?",icon:ICS.down[1].replace(/#fff/g,"currentColor"),html:`Elle contient <b>${nb} bouteille${nb>1?"s":""}</b>, <b>${nr} note${nr>1?"s":""}</b> et <b>${nh} cocktail${nh>1?"s":""} préparé${nh>1?"s":""}</b>. Tes données actuelles seront remplacées.`,ok:"Restaurer",
+      confirmSheet({title:"Restaurer cette sauvegarde ?",html:`Elle contient <b>${nb} bouteille${nb>1?"s":""}</b>, <b>${nr} note${nr>1?"s":""}</b> et <b>${nh} cocktail${nh>1?"s":""} préparé${nh>1?"s":""}</b>. Tes données actuelles seront remplacées.`,ok:"Restaurer",
         onOk:()=>{ const avant=S; try{ S=clean; fixState(); buildRecipes(S.custom||[]); MODEL=null; closeAll(); applyTheme(); applyFx(); Object.keys(dirty).forEach(k=>dirty[k]=1); changed(); toast("Sauvegarde restaurée"); }catch(e){ S=avant; SREV++; toast("La restauration a échoué, tes données n’ont pas été modifiées"); } } }); };
     rd.readAsText(f); };
   inp.click();

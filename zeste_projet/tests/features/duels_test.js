@@ -28,8 +28,8 @@ const APP='file://'+path.join(__dirname,'../../dist/zeste.html');
   const g=await p.evaluate(()=>S.sig);
   if(!g||!g.r||!Object.keys(g.r).length) fail.push('signaux : '+JSON.stringify(g));
   // précision : rien sous 10 notes, une phrase dès 10
-  const a1=await p.evaluate(()=>{ closeAll(); ACT.about(); return new Promise(r=>setTimeout(()=>r(!!document.querySelector('.sheet .about-acc')),400)); });
-  const a2=await p.evaluate(()=>{ closeAll(); ["americano","boulevardier","old_fashioned","manhattan","margarita","pina_colada","aperol_spritz","gin_tonic","whisky_sour"].forEach((id,i)=>S.ratings[id]=1+i%5); SREV++; ACT.about(); return new Promise(r=>setTimeout(()=>{ const e=document.querySelector('.sheet .about-acc'); r(e&&e.textContent); },500)); });
+  const a1=await p.evaluate(()=>{ closeAll(); ACT.about(); return new Promise(r=>setTimeout(()=>r(/a deviné/.test(document.querySelector('.sheet .rg-ab').textContent)),400)); });
+  const a2=await p.evaluate(()=>{ closeAll(); ["americano","boulevardier","old_fashioned","manhattan","margarita","pina_colada","aperol_spritz","gin_tonic","whisky_sour"].forEach((id,i)=>S.ratings[id]=1+i%5); SREV++; ACT.about(); return new Promise(r=>setTimeout(()=>{ const m=/Zeste a deviné[^.]*/.exec(document.querySelector('.sheet .rg-ab').textContent); r(m&&m[0]); },500)); });
   if(a1||!/^Zeste a deviné \d+\s%\sde tes notes à une étoile près$/.test(a2||"")) fail.push('précision : '+a1+' / '+a2);
   if(errs.length) fail.push('erreurs JS : '+[...new Set(errs)].join(' | '));
   console.log(fail.length?'ÉCHEC duels et signaux : '+fail.join(' ; '):`Duels de goût : feuille depuis Ton carnet, choix haptiques, 10 duels puis fermeture, état validé, poids < une note (${why?"« "+why+" »":"pas d'explication par les duels sur ce bar"}) ; signal Surprends-moi enregistré ; précision affichée dès 10 notes (« ${a2} »).`);

@@ -37,16 +37,13 @@ const {chromium}=require('playwright'); const path=require('path');
   await p.click('.sheet [data-a="more"]'); await p.waitForTimeout(400);
   if(await p.evaluate(()=>{ const h=[...document.querySelectorAll('.sheet .gh')].find(x=>/^Utilisé dans/.test(x.textContent)); return h?h.nextElementSibling.querySelectorAll('.row.tap[data-a="rec"]').length:0; })<20) fail.push('fiche ingrédient : la liste ne se déplie pas');
   await p.evaluate(()=>closeAll()); await p.waitForTimeout(500);
-  // Réglages : « Toi » sur place, les groupes en feuilles avec Retour, et un réglage fonctionne depuis un groupe
+  // Réglages (2.4) : une seule page, chaque ligne s'ouvre sur place
   await p.evaluate(()=>settingsSheet()); await p.waitForTimeout(700); res.reglages=await budget('réglages',top,14);
   if(!await p.evaluate(()=>!!document.querySelector('.sheet [data-a="setsex"]')&&!!document.getElementById('bac-w-set'))) fail.push('réglages : prénom, poids et sexe doivent rester sur place');
   await p.click('.sheet [data-a="setgroup"][data-g="look"]'); await p.waitForTimeout(700);
   await p.click('.sheet:last-of-type [data-a="settheme"][data-v="dark"]'); await p.waitForTimeout(400);
-  const th=await p.evaluate(()=>[S.settings.theme,SHEETS.length,(document.querySelector('.sheet:last-of-type .back-link')||{}).textContent]);
-  if(th[0]!=="dark"||th[1]!==2||!/Paramètres/.test(th[2]||"")) fail.push('réglages : groupe Apparence '+JSON.stringify(th));
-  await p.click('.sheet:last-of-type .back-link'); await p.waitForTimeout(600);
-  const back=await p.evaluate(()=>[SHEETS.length,(document.querySelector('.sheet [data-g="look"] .val')||{}).textContent]);
-  if(back[0]!==1||back[1]!=="Sombre") fail.push('réglages : Retour ou valeur du groupe '+JSON.stringify(back));
+  const th=await p.evaluate(()=>[S.settings.theme,SHEETS.length,document.querySelector('.sheet [data-g="look"] i').textContent]);
+  if(th.join()!=="dark,1,Sombre") fail.push('réglages : Apparence sur place '+JSON.stringify(th));
   await p.evaluate(()=>{ ACT.settheme({v:"auto"}); closeAll(); }); await p.waitForTimeout(500);
   // Verres : aucun identifiant SVG en double, aucune référence vers un écran masqué
   for(const t of ["cocktails","profil","today"]){ await p.evaluate(t=>switchTab(t),t); await p.waitForTimeout(600); }

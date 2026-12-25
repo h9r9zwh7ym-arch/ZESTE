@@ -51,29 +51,8 @@ exportData=async function(){ const json=JSON.stringify(S,null,1), d=new Date(), 
   if(!ok){ textSheet("Sauvegarde",json); return; }
   S.backupT=Date.now(); save(); refreshSheets(); toast("Sauvegarde prête"); };
 
-// ---------- écran « Espace de stockage » ----------
-Object.assign(LU,{"hard-drive":`<path d="M22 12H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><path d="M6 16h.01"/><path d="M10 16h.01"/>`,
-  "shield-check":`<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>`});
+// ---------- place prise (montrée dans Paramètres, Sauvegarde) ----------
 const LS_QUOTA=5*1024*1024;
 function zLsBytes(){ try{ let n=0; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.startsWith(KEY)) n+=(k.length+(localStorage.getItem(k)||"").length)*2; } return n; }catch(e){ return 0; } }
 function zBytes(b){ return b<1024? b+" o" : b<1024*1024? num(Math.round(b/1024))+" Ko" : num(Math.round(b/1024/1024*10)/10)+" Mo"; }
 function zStandalone(){ try{ return !!(navigator.standalone||(matchMedia&&matchMedia("(display-mode: standalone)").matches)); }catch(e){ return false; } }
-function zIcon(k,n){ if(!ICS[k]) ICS[k]=[ICS.up[0],lu(n)]; return k; }
-function storageBody(){ const u=zLsBytes(), pct=Math.min(100,u/LS_QUOTA*100), nb=barCount(), nr=Object.keys(S.ratings||{}).length, nh=carnetVerres().length;
-  return `<div class="card sto-card"><b>${zBytes(u)} sur ~5 Mo</b><span>${nb} bouteille${nb>1?"s":""}, ${nr} note${nr>1?"s":""}, ${nh} verre${nh>1?"s":""}</span><div class="ls-bar sto-bar"><i style="width:${Math.max(1.5,pct).toFixed(1)}%"></i></div></div>
-    <div class="sp16"></div><div class="group">
-      ${srow(zIcon("disk","hard-drive"),`Copie de secours<div class="s sto-s">Une seconde copie, compressée, au cas où.</div>`,`<span class="val" id="sto-idb">–</span>`)}
-      ${srow(zIcon("phone2","house"),`Total sur l’appareil<div class="s sto-s">Données et fichiers gardés pour le hors ligne.</div>`,`<span class="val" id="sto-tot">–</span>`)}
-      ${srow(zIcon("shield","shield-check"),`Protection<div class="s sto-s" id="sto-prot">Vérification…</div>`,"")}</div>
-    <div class="gf">Rien ne quitte ton téléphone. Pour changer d’appareil sans rien perdre, garde une sauvegarde dans Fichiers ou iCloud.</div>
-    <div class="sp16"></div><div class="group">${srow("up","Faire une sauvegarde",`<span class="val">${esc(zBackupAge().t)}</span>`,"export")}</div>`; }
-function storageFill(){ const set=(id,t)=>{ const e=document.getElementById(id); if(e) e.textContent=t; };
-  zidbGet().then(r=>{ if(r&&r.data) set("sto-idb",zBytes(typeof r.data==="string"?r.data.length*2:r.data.byteLength||0)); }).catch(()=>set("sto-idb","indisponible"));
-  try{ if(navigator.storage&&navigator.storage.estimate) navigator.storage.estimate().then(x=>{ if(x&&x.usage!=null) set("sto-tot",zBytes(x.usage+zLsBytes())); }).catch(()=>{}); }catch(e){}
-  const prot=p=>set("sto-prot", p? "Protégé : le système ne l’effacera pas pour faire de la place." : zStandalone()? "App installée : tes données restent sur l’appareil." : "Ajoute Zeste à l’écran d’accueil : Safari efface les sites non installés après 7 jours sans visite.");
-  try{ if(navigator.storage&&navigator.storage.persisted) navigator.storage.persisted().then(prot).catch(()=>prot(false)); else prot(false); }catch(e){ prot(false); } }
-Object.assign(ACT,{ storage:()=>{ subSheet("Espace de stockage",storageBody); setTimeout(storageFill,60); } });
-// groupe « Données » des Paramètres
-SET_GROUPS.data=["Données","up",()=>{ const a=zBackupAge();
-  return `<div class="group">${srow("up","Faire une sauvegarde",`<span class="val${a.due?" due":""}">${esc(a.t)}</span>`,"export")}${srow("down","Restaurer une sauvegarde","","import")}${srow(zIcon("disk","hard-drive"),"Espace de stockage",`<span class="val">${zBytes(zLsBytes())}</span>`,"storage")}</div>
-    <div class="gf">Tout reste sur cet appareil : rien n’est envoyé.</div><div class="sp16"></div><div class="group">${srow("trash",`<span style="color:var(--red)">Tout réinitialiser</span>`,"","reset")}</div>`; },()=>zBackupAge().t];

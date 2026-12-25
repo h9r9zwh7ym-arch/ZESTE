@@ -31,7 +31,7 @@ module.exports={
   // « trophées » ne dépend d'aucun état d'avant : la liste se coupe là, pour la mesurer dans deux pages à la fois.
   autres:[
     ["paramètres",()=>settingsSheet()],["réglages, apparence",()=>ACT.setgroup({g:"look"})],["réglages, sons",()=>{ closeSheet(); ACT.setgroup({g:"snd"}); }],["réglages, suggestions",()=>{ closeSheet(); ACT.setgroup({g:"reco"}); }],
-    ["réglages, bar",()=>{ closeSheet(); ACT.setgroup({g:"bar"}); }],["réglages, données",()=>{ closeSheet(); ACT.setgroup({g:"data"}); }],["animations",()=>{ closeSheet(); fxSheet(); }],["à propos",()=>{ closeSheet(); ACT.about(); }],["moment affiché",()=>{ closeAll(); momentSheet(); }],
+    ["réglages, bar",()=>{ closeSheet(); ACT.setgroup({g:"bar"}); }],["réglages, données",()=>{ closeSheet(); ACT.setgroup({g:"data"}); }],["à propos",()=>{ closeSheet(); ACT.about(); }],
     ["cocktails, radar",()=>{ closeAll(); switchTab("cocktails"); ACT.cmode2({v:"radar"}); }],["cocktails, lignées",()=>ACT.cmode2({v:"tree"})],["cocktails, monde",()=>ACT.cmode2({v:"world"})],["une ville",()=>citySheet(0)],["filtres",()=>{ closeAll(); ACT.cmode2({v:"list"}); filterSheet(); }],
     ["surprends-moi",()=>{ closeAll(); switchTab("today"); roulette(); }],["une occasion",()=>{ closeOverlay(); closeAll(); occasionSheet("valentin"); }],
     ["trophées",()=>{ closeAll(); switchTab("profil"); allTrophiesSheet(); }],["un trophée",()=>trophySheet("fam")],["alcoolémie",()=>{ closeAll(); bacDetailSheet(); }],["ajouter une boisson",()=>{ closeAll(); bacAddSheet(); }],["duels",()=>{ closeAll(); duelSheet(); }],["carnet",()=>{ closeAll(); carnetSheet("hist"); }],["préférés",()=>{ closeAll(); carnetSheet("best"); }],["familles",()=>{ closeAll(); carnetSheet("fam"); }],["spiritueux",()=>{ closeAll(); carnetSheet("spi"); }],
@@ -46,7 +46,7 @@ module.exports={
   ],
   // ce qu'on ouvre plus rarement : confirmation, stockage, carnet, glossaire, carte plein écran, recherche, prix, minuteur, quiz
   reste:[
-    ["confirmation",()=>{ checkTrophies=()=>{}; switchTab("profil"); ACT.reset(); }],["espace de stockage",()=>{ closeAll(); ACT.storage(); }],["carnet vide",()=>{ closeAll(); carnetSheet("hist"); }],
+    ["confirmation",()=>{ checkTrophies=()=>{}; switchTab("profil"); ACT.reset(); }],["carnet vide",()=>{ closeAll(); carnetSheet("hist"); }],
     ["carnet, historique",()=>{ closeAll(); S.hist=["negroni","mojito","daiquiri","negroni","old_fashioned","margarita"].map((id,k)=>({id,t:Date.now()-k*864e5})); S.ratings.margarita=4; changed(); carnetSheet("hist"); }],["carnet, familles",()=>{ closeAll(); carnetSheet("fam"); }],["carnet, spiritueux",()=>{ closeAll(); carnetSheet("spi"); }],["carnet, mieux notés",()=>{ closeAll(); carnetSheet("best"); }],
     ["un trophée à paliers",()=>{ closeAll(); document.querySelector("[data-a=tiertrophy]")?0:allTrophiesSheet(); tierTrophySheet(document.querySelector("[data-a=tiertrophy]").dataset.k); }],["alcoolémie, trois verres",()=>{ closeAll(); S.settings.weightKg=70; S.settings.sex="h"; S.hist=[0,1,2].map(k=>({id:"negroni",t:Date.now()-k*36e5})); changed(); bacDetailSheet(); }],
     ["une fiche avec des mots à expliquer",()=>{ closeAll(); recSheet("daiquiri"); }],["un mot expliqué",()=>{ const e=document.querySelector(".sheet .term"); showTerm(e.dataset.k,e); }],["carte plein écran",()=>{ document.getElementById("pop")?.classList.remove("show"); closeAll(); ACT.mapfs(); }],["carte plein écran, une ville",()=>{ mfSelect(0); }],

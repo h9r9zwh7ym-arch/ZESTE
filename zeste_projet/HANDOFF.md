@@ -9,7 +9,7 @@ Tu reprends **Zeste**, une app web de bar à cocktails pour iPhone, développée
 - **Priorité absolue : la véracité.** Pour toute information ajoutée ou modifiée (recettes, proportions, techniques, verrerie, glace, garnitures, dilution, conseils, UX, modèles de recommandation), vérifie avec des sources reconnues, plusieurs si besoin. N’invente jamais une recette ou une technique. Si une information fait débat, présente l’incertitude honnêtement.
 - **Conserver ce qui marche** : analyser le code avant de modifier, ne pas réécrire inutilement, garder l’architecture, les recettes, les calculs et les données. **Le design, lui, se refait** : en décembre 2026, après un audit, il a choisi de « refaire la façade et garder le moteur », écran par écran (« direction A c'est super »). Cette décision remplace l’ancienne consigne « garder le design » ; le nouveau cap est au § 9.
 - **Ce qu’il a demandé pour la façade** (décembre 2026) : fond noir ou blanc selon le thème, allure premium, « un look moderne vraiment » ; ni bleu clair ni bleu marine ; pas de lumière dessinée sur le noir (« fait un peu cheap »), pas d’étagère ; les fiches à la couleur du cocktail (« c’est top ») ; plusieurs bouteilles d’un même alcool, empilées et dépliées au toucher ; noter vite ce qu’on boit et voir la bouteille descendre, niveau toujours corrigeable à la main ; « +3 / +4 » désactivables ; bouteilles personnalisées. **Écartés par lui** : page « Au magasin », propositions de repas, cartes à retourner. « Fait vraiment simple et moderne. »
-- **Numérotation des versions** : la version actuelle est **2.3**. Chaque mise à jour livrée incrémente : 2.0 → 2.1… La constante est `APP_VERSION` dans `src/versions/v117.js`. À chaque livraison, incrémenter aussi `CACHE` dans `sw.js` (`zeste-v48` à la 2.3) pour que le service worker recharge son cache. Le copyright (`COPYRIGHT`, même fichier que la version) affiche l’année en cours automatiquement.
+- **Numérotation des versions** : la version actuelle est **2.4**. Chaque mise à jour livrée incrémente : 2.0 → 2.1… La constante est `APP_VERSION` dans `src/versions/v117.js`. À chaque livraison, incrémenter aussi `CACHE` dans `sw.js` (`zeste-v49` à la 2.4) pour que le service worker recharge son cache. Le copyright (`COPYRIGHT`, même fichier que la version) affiche l’année en cours automatiquement.
 - Copyright affiché dans « À propos » : `© <année> Yannick Wahler. Tous droits réservés.`
 - Style de travail apprécié : tester réellement (captures, mesures), annoncer honnêtement ce qui a été vérifié et ce qui ne l’a pas été, expliquer les bugs trouvés. Réponses courtes quand il le demande (souvent « 3-4 lignes »), grep ciblé plutôt que relecture du projet.
 
@@ -39,11 +39,11 @@ src/style.css, src/facade.css   la feuille d'origine, puis celle de la façade (
 src/donnees/   data_*.js : ingrédients, recettes, saisons… ; variantes.js (le cocktail de tête de chaque variante) ; marques.js (bouteilles connues)
 src/socle/     core.js icons.js ui.js ui10.js labo2.js trophies.js explore.js sound.js ; ui_final.js (démarrage)
 src/versions/  v117.js → v187.js : un module par version, qui enveloppe le socle et les versions précédentes
-src/facade/    (2.0) un module par écran refait : cave, journal, dessins, bar, ajout, servir, recette, accueil, labo, partage
+src/facade/    (2.0) un module par écran refait : cave, journal, dessins, bar, ajout, servir, recette, accueil, labo, partage, cocktails, profil, reglages
 src/ORDRE      l'ordre exact (données, socle, versions, façade, ui_final.js, puis v126, v130 et v186)
 ```
 **`CARTE.md`** (régénérée par `tools/carte.js` à chaque `tests/all.sh`) donne, pour chaque écran (`vToday`, `vBar`, `vCompose`, `recSheet`…), la chaîne des modules qui le déclarent, l'enveloppent ou le remplacent, les fonctions les plus enveloppées et, pour chaque module, ce qu'il touche : c'est le point d'entrée pour comprendre ou modifier un écran.
-(Numéros absents : la 1.45 et la 1.53 n’avaient pas de module ; v143, v146 à v150, v152, v154, v157, v159, v164, v168, v176, v179 et v181 ont été réunis ailleurs ou retirés en 2.0, ils restent dans git.)
+(Numéros absents : la 1.45 et la 1.53 n’avaient pas de module ; v138, v142 et v158 ont été retirés en 2.4 ; v143, v146 à v150, v152, v154, v157, v159, v164, v168, v176, v179 et v181 ont été réunis ailleurs ou retirés en 2.0, ils restent dans git.)
 
 - **Données** (`data_*.js`) : `ING_RAW` (181 ingrédients) et `REC_RAW` (382 recettes, dont 35 sans alcool et 33 créations à tester, et les 102 de la liste IBA dans `data_iba.js` et les fichiers d’origine) ; les fichiers suivants font des `push`. `buildRecipes()` compile en `RECS` (liste) et `RMAP` (dictionnaire par id).
   - Format d’une recette : `[id, nom, famille, méthode, verre, glace, couleur, [[ingrédient, quantité, unité?, rôle?], …], garniture, {options}]`.
@@ -68,7 +68,7 @@ src/ORDRE      l'ordre exact (données, socle, versions, façade, ui_final.js, p
   - progression : `tro` et `troT`, `mix` (état du labo : `items[{id,q}]`, `m`, `g`, `gUser`, `ice`, `gar`, `t`) ;
   - `settings` : unit, cur, theme, warm, txt, fx, sound, vol, wake, remind, untested, ideas, explore, ctx, na, moment…
   - `healState()` (`ui_final.js`) répare tout champ de mauvais type au chargement et après synchronisation.
-- **Rendu** : `renderView(onglet)` régénère le HTML d’un onglet. `changed()` sauvegarde et redessine l’onglet visible (ou à la fermeture de la feuille qui le couvre). `paintSheet`/`refreshSheets` gèrent les feuilles ; `subSheet(titre, corps)` ouvre une sous-feuille avec « ‹ Paramètres ».
+- **Rendu** : `renderView(onglet)` régénère le HTML d’un onglet. `changed()` sauvegarde et redessine l’onglet visible (ou à la fermeture de la feuille qui le couvre). `paintSheet`/`refreshSheets` gèrent les feuilles ; `feuille(rendu, maj, classe, options)` (`facade/ajout.js`) ouvre une feuille du nouveau style, dessinée une fois puis mise à jour par `maj`.
 
 ### Environnement d’exécution (claude.ai)
 
@@ -111,7 +111,7 @@ L’app est publiée comme artifact sur claude.ai : `https://claude.ai/artifact/
 ## 5. Règles en vigueur
 
 - **Rôle de chaque onglet** (1.38) : **Aujourd’hui** = que boire maintenant · **Cocktails** = chercher · **Bar** = ce que j’ai · **Labo** = créer et fabriquer · **Profil** = moi (goûts, historique, trophées, récaps). Une information à un seul endroit.
-- **Loi de Hick** (1.37) : avant d’ajouter un bouton, se demander ce qu’il remplace ; un réglage rare va dans un groupe des Paramètres, une liste longue derrière « Voir les N autres » (`moreBtn`, `MORE_OPEN`, `foldRows`). Budgets de choix tenus par `tests/features/hick_test.js` : **accueil 22, bar 24 (panneau ouvert : 14), labo 24, profil 32, réglages 14**. Avant la 2.0 : 36, 45, 58, 32, 12.
+- **Loi de Hick** (1.37) : avant d’ajouter un bouton, se demander ce qu’il remplace ; un réglage rare va dans une ligne des Paramètres (`RG_L`, `facade/reglages.js`), une liste longue derrière « Voir les N autres » (`moreBtn`, `MORE_OPEN`, `foldRows`). Budgets de choix tenus par `tests/features/hick_test.js` : **accueil 22, bar 24 (panneau ouvert : 14), labo 24, profil 32, réglages 14**. Avant la 2.0 : 36, 45, 58, 32, 12.
 - **Un seul nombre partout** (2.0) : « N cocktails » compte une fiche par cocktail faisable, variantes regroupées (`FICHE_DE`, `fbFiches`) et créations jamais testées exclues. L’accueil, le Bar et l’onglet Cocktails disent le même ; variantes et créations sont derrière « Voir aussi » et toujours trouvables par la recherche. Les créations ne sont plus suggérées par défaut (réglage « Créations à tester »).
 - **Une seule police** (`ZesteUI`, variable, graisse 400 à 800, largeur 75 à 110 %), jamais penchée ; un style par rôle typographique (`levels_test.js`) ; rien sous 12 px. **Mots joints par des virgules**, jamais par des points (« 82 % pour toi, il manque… », `neutre_test.js`).
 - **`SREV`** : compteur incrémenté par `save()` et `fixState()` ; modèle, comptes et recettes distinctes sont mis en cache par `SREV`. Toute nouvelle écriture de `S` hors `save()` doit faire `SREV++`.
@@ -207,6 +207,13 @@ L’app est publiée comme artifact sur claude.ai : `https://claude.ai/artifact/
   - **Écran allumé tant qu’une recette est ouverte** (réglage « Écran allumé sur une recette », `v120.js`).
   - **Roulette et trophées** : une entrée d’historique garde `r:1` si le cocktail vient de la roulette (« Aventurier », « Coup du destin ») ; « Mains dans le shaker » compte trois cocktails au shaker. `S.roul`, `S.fate`, `S.bmDone` et `S.sig.p` d’avant restent lus.
 
+- **2.4 — Réglages et aperçu dans le nouveau style** (décembre 2026) :
+  - **Paramètres** (`facade/reglages.js`) : une seule page. Prénom, poids et sexe sur place, puis des lignes (`RG_L`) qui montrent leur valeur et s’ouvrent dessous, une à la fois (`RG.o`). Choix en pastilles, oui ou non en interrupteur. `rgSync` ne change que l’état des boutons quand le contenu est le même : un champ n’est jamais recréé pendant qu’on tape. « Toujours chez toi » et « À propos » sont les deux seules feuilles à part.
+  - **Aperçu** (appui long, `recPeek` dans `v182.js`) : le haut de la fiche recette, à la même couleur, avec « Voir la recette » et « Je me sers ».
+  - **Confirmation** (`confirmSheet`) : même style, boutons côte à côte. Une feuille courte (`.sheet.short`) se réduit maintenant quand l’écran est trop bas : ses boutons restent visibles en paysage.
+  - **Retirés** : feuille des sept animations (restent trois niveaux et l’animation d’ouverture), feuille « Moment », écran « Espace de stockage », « Écouter un exemple », `v138.js`, `v142.js`, `v158.js`, `SET_GROUPS`, `subSheet`. Un réglage d’animations personnalisé d’avant est respecté tant qu’on ne choisit pas un niveau.
+  - Tests : `reglages_test.js`, `apercu_test.js`.
+
 ## 8. Haptique
 
 - **Motif** (`src/versions/v144.js`) : Safari iOS ignore `navigator.vibrate`, mais toucher **directement du doigt** un `<label>` qui contient un vrai `<input type="checkbox" switch>` fait vibrer, même si le switch est invisible (opacité 0, 1 px, jamais `display:none`). Un `.click()` lancé par JavaScript ne vibre pas.
@@ -276,7 +283,7 @@ L’app est publiée comme artifact sur claude.ai : `https://claude.ai/artifact/
 - **Données illisibles** : `loadLocal` (`ui.js`) les met de côté (`zeste.v1.illisible.<date>`) au lieu de les écraser.
 - **Stockage protégé** : `navigator.storage.persist()` demandé au lancement (accordé surtout à l'app installée ; Safari efface un site non installé après 7 jours sans visite).
 - **Sauvegardes** : `exportData` → `downloads` sur claude.ai, sinon partage de fichier (Fichiers, iCloud), sinon téléchargement, sinon texte ; date dans `S.backupT` (« jamais » en orange dès 5 notes ou verres, et après 21 jours).
-- **Écrans** : Paramètres › Données et sauvegarde (Faire / Restaurer / Espace de stockage / Tout réinitialiser) ; « Espace de stockage » : taille sur ~5 Mo, copie de secours, total de l'appareil (`storage.estimate`), protection. Test : `storage_test.js`.
+- **Écran** (2.4) : Paramètres, ligne « Sauvegarde » : faire ou restaurer une sauvegarde, place prise sur ~5 Mo, ce qui protège les données (`rgProt`), tout réinitialiser. Test : `storage_test.js`.
 
 ## 9 quinquies. La cave et les verres (2.0)
 
@@ -301,7 +308,6 @@ L’app est publiée comme artifact sur claude.ai : `https://claude.ai/artifact/
 ## 11. Autres chantiers proposés
 
 1. **Tests sur un vrai iPhone** (WebKitGTK n’est pas iOS Safari) : haptique, appui long du Labo, réglette, VoiceOver, vitesse. Rien de la 2.0 n’y a encore été essayé.
-2. **Redessiner les feuilles de réglages** : elles ont les nouvelles couleurs et la nouvelle police, mais gardent l’ancienne disposition.
 3. **Relire les regroupements de variantes** (`donnees/variantes.js`, faits à la main) avec le propriétaire.
 4. **Alléger les anciens modules** (`src/versions/`) écran par écran, avec la suite complète comme filet ; retirer `assets/fonts/figtree.woff2` et `fraunces-soft.woff2`, qui ne servent plus.
 5. **Favoris** : ils marchent (cœur, filtre dans Cocktails) ; il veut y revenir plus tard.

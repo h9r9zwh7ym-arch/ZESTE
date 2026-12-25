@@ -96,10 +96,8 @@ function looAccuracy(){ const R=rated().slice(-80); if(R.length<10) return null;
   try{ for(const [id,rt] of R){ const o=Object.assign({},keep); delete o[id]; S.ratings=o; MODEL=null; MKEY=""; const p=predict(RMAP[id]); if(Math.abs(Math.round(p)-rt)<=1) ok++; } }
   finally{ S.ratings=keep; S.mw=mw; MODEL=null; MKEY=""; }
   return Math.round(100*ok/R.length); }
-{ const _ab=aboutBody; aboutBody=function(){ let h=_ab(); if(rated().length<10) return h;
-    if(ACC_REV===SREV&&ACC!=null) return h.replace(/(<div class="about-hero">[\s\S]*?<\/span>)/,`$1<span class="about-acc">Zeste a deviné ${ACC} % de tes notes à une étoile près</span>`);
-    if(ACC_REV!==SREV){ const rev=SREV; clearTimeout(ACC_T); ACC_T=setTimeout(()=>{ if(SREV!==rev) return; ACC=looAccuracy(); ACC_REV=rev; if(typeof refreshSheets==="function") refreshSheets(); },120); }
-    return h; }; }
+function guideJuste(){ if(rated().length<10) return ""; if(ACC_REV===SREV) return ACC!=null?`Zeste a deviné ${ACC} % de tes notes à une étoile près.`:"";
+  const rev=SREV; clearTimeout(ACC_T); ACC_T=setTimeout(()=>{ if(SREV!==rev) return; ACC=looAccuracy(); ACC_REV=rev; refreshSheets(); },120); return ""; }
 // --- explications : même principe (contribution réelle la plus forte) ; on dit d'où vient le voisin dominant s'il n'est pas noté ---
 { const _rs=reasons; reasons=function(r){ const t=_rs(r); const m=/^Parce que tu as aimé (.+)$/.exec(t); if(!m) return t;
     const W=getModel().W[r.id], id=W&&W.best, T=id&&getModel().T[id]; if(!T||S.ratings[id]) return t; const n=RMAP[id].n;

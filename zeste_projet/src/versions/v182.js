@@ -13,13 +13,11 @@ document.addEventListener("pointermove",e=>{ if(LP&&(Math.abs(e.clientX-LP.x)>8|
 ["pointerup","pointercancel","scroll"].forEach(k=>document.addEventListener(k,()=>{ if(LP){ clearTimeout(LP.tm); LP=null; } },{passive:true,capture:k==="scroll"}));
 document.addEventListener("click",e=>{ if(Date.now()-LP_EAT<500&&e.target.closest(LP_SEL)){ e.stopPropagation(); e.preventDefault(); } },true);
 document.addEventListener("contextmenu",e=>{ if(e.target.closest(LP_SEL)) e.preventDefault(); });
-function recPeek(id){ const r=RMAP[id]; if(!r) return;
-  if(typeof SND!=="undefined"&&SND.pop) try{ SND.pop(1.2); }catch(_){}
-  openSheet(()=>{ const st=status(r), m=metricsR(r);
-    const ing=r.ing.filter(i=>i.r!=="rinse").map(it=>`<div class="pk-i ${!has(it.id)&&it.r!=="opt"?"miss":""}"><b>${termify(esc(fmtQ(it)))}</b><span>${esc(ING[it.id].n)}${it.r==="opt"?" (facultatif)":""}</span></div>`).join("");
-    return {title:"",body:`<div class="peek"><div class="pk-g rond fnd" style="${fondStyle(recFond(r))}">${reVerre(r)}</div><h1>${esc(r.n)}</h1><div class="pk-s">${esc([METH[r.m],lc(GNAME[r.g]||""),Math.round(m.abv)>0?Math.round(m.abv)+" %":"sans alcool"].filter(Boolean).join(", "))}</div>
-      <div class="status ${st.ok?"ok":"no"}">${st.ok?IC.checkc+"<span>Tu as tout ce qu’il faut.</span>":IC.warn+`<span>Il te manque ${esc(st.miss.map(x=>lc(shortN(x))).join(", "))}.</span>`}</div><div class="card pk-list">${ing}</div></div>`,
-      foot:`<button class="btn sec" data-a="peekopen" data-id="${id}">Voir la recette</button><button class="btn" data-a="servc" data-id="${id}">Je me sers</button>`}; },{short:true}); }
+function recPeek(id){ const r=RMAP[id]; if(!r) return; try{ SND.pop(1.2); }catch(_){}
+  const e={_mult:1,_ver:getAdj(id)?"mine":"orig"}, [c,c2]=RE_COL(r.ing.length);
+  const sh=feuille(()=>({title:"",body:`<div class="re-h"><div class="re-c"><div class="re-t"><h2 style="--f:${reTaille(r.n)}">${esc(r.n)}</h2><div class="re-p">${reSous(r,e)}</div></div><div class="re-g">${reVerre(r)}</div></div><div class="re-i${c>4?" pt":""}" style="--c:${c};--c2:${c2}">${reIngs(r,e)}</div></div>`,
+    foot:`<button class="fb-ac" data-a="peekopen" data-id="${id}">Voir la recette</button><button class="fb-go" data-a="servc" data-id="${id}">Je me sers</button>`}),()=>{},"re",{short:true});
+  sh.el.classList.add("fnd","peek"); sh.el.style.cssText+=";"+fondStyle(recFond(r)); sh.el.setAttribute("aria-label",r.n+", aperçu"); return sh; }
 Object.assign(ACT,{ peekopen:d=>{ closeAll(); setTimeout(()=>recSheet(d.id),60); } });
 
 // ---------- 2. « Annuler » ----------

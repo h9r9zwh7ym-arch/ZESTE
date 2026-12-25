@@ -58,7 +58,7 @@ require('../page.js')("Cave",async({page,ok,eq})=>{
   // 8. un seul compte partout : chaque bouteille qui a encore quelque chose (ni les vides, ni les softs), et tous les verres, secs compris
   { const p=await page({stock:{gin:4,campari:4,cognac:0,tonic:1,menthe:1}});
     const r=await p.evaluate(()=>{ const net=e=>e.textContent.replace(/\s+/g," ").trim(); checkTrophies=()=>{}; ["Larusée Bleue","Bombay Sapphire"].forEach(n=>caveAdd("gin",{n})); servirCocktail("negroni"); servirSec(caveOf("gin")[1].u); switchTab("bar");
-      ACT.storage({}); const sto=net(SHEETS[SHEETS.length-1].el.querySelector(".sto-card span")); return [net(document.querySelector("#v-bar .fb-h p")),barCount(),sto]; });
-    eq(r,["avec tes 4 bouteilles",4,"4 bouteilles, 0 note, 2 verres"],"compte des bouteilles et des verres (Bar, trophées, stockage)"); await p.close(); }
+      return [net(document.querySelector("#v-bar .fb-h p")),barCount(),carnetVerres().length]; });
+    eq(r,["avec tes 4 bouteilles",4,2],"compte des bouteilles et des verres (Bar, trophées, carnet)"); await p.close(); }
   return "ancien bar repris sans perte, plusieurs bouteilles par alcool, anciens écrans alignés, dates d’ouverture par bouteille, données abîmées réparées, sauvegardes dans les deux sens, verres restants exacts.";
 });
