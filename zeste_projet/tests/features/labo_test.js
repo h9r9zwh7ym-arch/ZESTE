@@ -58,10 +58,11 @@ require('../page.js')("Labo", async({page,ok,eq})=>{
     await mix(p,[["gin",5]],{g:"rocks",gUser:1,ice:"none"}); await p.evaluate(()=>{ S.settings.glassCap={rocks:8}; changed(); }); await pause(p,200); const d=await c("gin"); await p.mouse.move(...d); await p.mouse.down(); await p.waitForFunction(()=>/Plus de place/.test(document.getElementById("toast").textContent),null,{timeout:7000}).catch(()=>{}); await p.mouse.up(); await pause(p,250);
     const B=await p.evaluate(()=>{ const I=S.mix.items, plus=I.map(i=>({id:i.id,q:i.q+.6})); return {tient:labFitsStrict(I),plein:!labFitsStrict(plus),q:I[0].q,msg:document.getElementById("toast").textContent}; }); ok(B.tient&&B.plein,"au bord : "+JSON.stringify(B)); ok(/Plus de place/.test(B.msg),"verre plein sans message : "+B.msg);
     // le doigt qui bouge fait défiler, il ne verse pas
-    await mix(p,[["campari",30]]); const e=await c("gin"); await p.mouse.move(...e); await p.mouse.down(); await p.mouse.move(e[0]+3,e[1]+34,{steps:4}); await pause(p,700); eq((await doses(p)).length,1,"le doigt qui glisse verse quand même"); await p.mouse.move(e[0]+120,e[1]+120); await p.mouse.up(); await pause(p,150);
+    await mix(p,[["campari",30]]); const doigt=(...L)=>p.evaluate(L=>{ const b=document.querySelector('#v-labo .fb-b[data-id="gin"]'), r=b.getBoundingClientRect(); L.forEach(([k,x,y])=>b.dispatchEvent(new PointerEvent(k,{bubbles:true,pointerId:7,pointerType:"touch",clientX:r.left+r.width/2+x,clientY:r.top+r.height/2+y}))); },L);
+    await doigt(["pointerdown",0,0],["pointermove",1,12],["pointermove",3,34]); await pause(p,700); eq((await doses(p)).length,1,"le doigt qui glisse verse quand même"); await doigt(["pointerup",3,34]); await pause(p,150);      // d'un seul tenant : une machine lente n'y change rien
     // au doigt, sur un vrai écran tactile
     const t=await ouvre({},{hasTouch:true,isMobile:true}), s=await t.context().newCDPSession(t), b=await t.locator('#v-labo .fb-b[data-id="campari"] .fb-d').boundingBox(), pt=[{x:b.x+b.width/2,y:b.y+b.height/2}];
-    await s.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:pt}); await pause(t,1100); const k1=((await doses(t))[0]||["",0])[1]; await s.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]}); await pause(t,500); const k2=((await doses(t))[0]||["",0])[1];
+    await s.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:pt}); await t.waitForFunction(()=>S.mix.items[0]&&S.mix.items[0].q>5,null,{timeout:5000}).catch(()=>{}); const k1=((await doses(t))[0]||["",0])[1]; await s.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]}); await pause(t,500); const k2=((await doses(t))[0]||["",0])[1];
     ok(k1>5&&k2-k1<=5,`au doigt : ${k1} puis ${k2} ml`); await t.locator('#v-labo .fb-b[data-id="gin"]').tap(); await pause(t,300); eq((await doses(t))[1],["gin",45],"un toucher bref verse une dose");
 
     // --- − et + ; au minimum, − retire, et ça se reprend ---
@@ -75,6 +76,12 @@ require('../page.js')("Labo", async({page,ok,eq})=>{
     // --- « Autre » : chercher n'importe quoi, le verser ---
     await p.evaluate(()=>{ const V=document.getElementById("v-labo"); V.scrollTop=V.scrollHeight; }); await pause(p,120); const au=await p.locator('#v-labo [data-a="mixadd"]').boundingBox(); await p.mouse.click(au.x+au.width/2,au.y+30); await pause(p,500); await p.locator("#pq").fill("chartreuse"); await pause(p,350); await p.locator('.sheet [data-a="pickit"]').first().click({force:true}); await pause(p,600); ok((await doses(p)).some(i=>/chartreuse/.test(i[0])),"« Autre » ne verse pas : "+JSON.stringify(await doses(p))); eq(await p.locator("#v-labo .fb-b[aria-pressed=true]").count(),3,"l'ingrédient ajouté a sa place dans la grille");
     return p; };
+
+  // --- toucher une bouteille, ou vider le verre, pendant qu'on tape une dose (sur iPhone, le champ garde alors le curseur) : ce qui est tapé compte, l'écran reste entier ---
+  const frappe=async()=>{ const p=await ouvre(); const tape=async v=>{ await clic(p,'.lb-d[data-id="gin"] [data-a="mixqedit"]'); await pause(p,100); await p.keyboard.press("Control+A"); await p.keyboard.type(v); };
+    await mix(p,[["gin",45]]); await tape("3,5"); await p.evaluate(()=>ACT.mixpour({id:"campari"})); await pause(p,300);
+    eq(await p.evaluate(()=>[S.mix.items.map(i=>[i.id,i.q]),[...document.querySelectorAll("#v-labo .lb-l>*")].map(e=>e.dataset.id+" "+(e.querySelector(".lb-q")||{textContent:"?"}).textContent.replace(/\s/g," "))]),[[["gin",35],["campari",22.5]],["gin 3,5 cl","campari 2,25 cl"]],"bouteille touchée pendant la frappe");
+    await tape("2"); await p.evaluate(()=>ACT.mixclear()); await pause(p,400); eq(await p.evaluate(()=>[S.mix.items.length,document.querySelectorAll("#v-labo .lb-co").length,document.querySelectorAll("#v-labo .lb-re button").length]),[0,0,2],"verre vidé pendant la frappe"); return p; };
 
   const conseils=async()=>{ const p=await ouvre({stock:Object.assign({},BAR,{vodka:3,kahlua:3})});
     // --- un conseil à la fois ; l'appliquer fait toujours monter la note, jusqu'à ce qu'il n'y en ait plus ---
@@ -147,6 +154,6 @@ require('../page.js')("Labo", async({page,ok,eq})=>{
     await p.evaluate(()=>{ ACT.mixclear(); hideToast(); }); await pause(p,500); await p.locator('#v-labo .fb-b[data-id="menthe"]').scrollIntoViewIfNeeded(); await clic(p,'.fb-b[data-id="menthe"]'); await pause(p,700); const Z=await p.evaluate(()=>({b:document.querySelector('#v-labo .fb-b[data-id="menthe"]').getBoundingClientRect().bottom,c:document.querySelector("#v-labo .fb-co").getBoundingClientRect().top})); ok(Z.b<=Z.c+2,"la menthe touchée passe sous le panneau : "+JSON.stringify(Z));
     return p; };
 
-  await Promise.all([repos(),verser(),conseils(),servir(),maison(),formats()]);
+  await Promise.all([repos(),verser(),frappe(),conseils(),servir(),maison(),formats()]);
   return "tes bouteilles et deux boutons au repos ; toucher ou garder le doigt verse, le verre dessiné contient vraiment ce qui est versé ; un conseil à la fois, qui fait toujours monter la note ; service automatique et réglable ; note en servant ; défis, analyse et « Fait maison » ; du petit iPhone à l'ordinateur.";
 });

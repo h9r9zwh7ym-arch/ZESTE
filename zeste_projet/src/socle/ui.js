@@ -22,7 +22,8 @@ function toast(t,opt={}){
 function covered(){ return SHEETS.length>0||document.getElementById("serve")||document.getElementById("mapfs")||(document.getElementById("overlay")||{}).classList?.contains("open"); }
 function changed(){ save(); Object.keys(dirty).forEach(k=>dirty[k]=1); if(!covered()) renderView(TAB); refreshSheets(); checkTrophies(); }
 function softChanged(){ save(); Object.keys(dirty).forEach(k=>{ if(k!==TAB) dirty[k]=1; }); refreshSheets(); checkTrophies(); }
-function nav(title,right="",left=""){ return `<div class="navbar"><div class="nb-left">${left}</div><div class="nb-title">${esc(title)}</div><div class="nb-right">${right}</div></div>`; }
+// le haut d'une longue page : le même en-tête que le Bar, et une barre avec le petit titre qui n'apparaît qu'en faisant défiler
+function nav(title,bouton=""){ return `<div class="navbar" aria-hidden="true"><div class="nb-title">${esc(title)}</div></div><div class="content"><header class="fb-h"><div><h1 class="lt">${esc(title)}</h1></div>${bouton}</header>`; }
 const noOkDot=h=>h.replace('<span class="dot ok"></span>',"");   // (1.59) liste déjà groupée « Faisables » : pas de point vert
 // (1.61) le point n’apparaît que vert (faisable) ; sinon rien, plus de point gris ni orange en bout de ligne
 const statusDot=r=>status(r).ok? `<span class="dot ok"></span>` : "";
@@ -122,7 +123,7 @@ function cocktailsResults(){
   return o+cxAussi(L);
 }
 function vCocktails(){
-  let o=nav("Cocktails")+`<div class="content"><h1 class="lt">Cocktails</h1>`;
+  let o=nav("Cocktails");
   o+=`<div class="seg c-modes" data-k="cmodes">${[["list","Liste"],["radar","Radar"],["tree","Lignées"],["world","Monde"]].map(([k,n])=>`<button class="${CF.mode===k?"on":""}" data-a="cmode2" data-v="${k}">${n}</button>`).join("")}</div><div class="sp8"></div>`;
   if(CF.mode==="radar") return o+radarView()+`<div class="sp24"></div></div>`;
   if(CF.mode==="tree") return o+treeView()+`<div class="sp24"></div></div>`;
@@ -236,14 +237,14 @@ function distinct(){ const k=SREV+"|"+S.hist.length+"|"+RECS.length; if(!DST||DS
 // (medal : remplacée plus loin, voir trophies.js)
 // (checkTrophies : remplacée plus loin, voir trophies.js)
 function vProfil(){
-  let o=nav("Profil",`<button class="icon-btn" data-a="settings" aria-label="Paramètres">${IC.gear}</button>`)+`<div class="content"><h1 class="lt">Profil</h1>`;
+  let o=nav("Profil",`<button class="fb-plusb" data-a="settings" aria-label="Paramètres">${IC.gear}</button>`);
   const tv=tasteVector(), sty=tasteStyle();
   o+=`<h2 class="sh">Ton profil de goût</h2>${sty?`<div class="sh-sub">Ton style : <b style="color:var(--tint)">${esc(sty)}</b></div>`:`<div class="sp8"></div>`}`;
   if(tv&&tv.liked){ o+=`<div class="card"><div class="prof">${radarSVG(tv.liked)}<div style="font-size:calc(15rem / 17)">${esc(tasteSentence())||"Continue à noter pour affiner ton profil."}<div class="muted" style="font-size:calc(13rem / 17);margin-top:6px">Calculé à partir des cocktails que tu as notés 4 étoiles ou plus.</div></div></div></div>`; }
   else if(S.quiz){ const Q=quizPrior(), av=avgProfile(); o+=`<div class="card"><div class="prof">${radarSVG(av.map((v,i)=>clamp01(v+Q.dir[i]*2.2)))}<div style="font-size:calc(15rem / 17)">D’après ton quiz</div></div></div>`; }
   else o+=`<div class="card muted" style="font-size:calc(15rem / 17)">Note au moins trois cocktails, dont un qui t’a plu, pour voir apparaître ton profil de goût. Plus tu notes, plus les suggestions deviennent justes.</div>`;
   if(hasTaste()){ const nx=RECS.filter(r=>!madeCount(r.id)&&!S.ratings[r.id]&&!r.na).map(r=>[r,predict(r)-0.22*status(r).miss.length]).sort((a,b)=>b[1]-a[1]).map(x=>x[0])[0];
-    if(nx){ const ok=status(nx).ok; o+=`<h2 class="sh">Ton prochain coup de cœur</h2><button class="card buy" data-a="rec" data-id="${nx.id}" style="width:calc(100% - 32px);text-align:left"><div class="bb" style="width:56px;height:70px">${glassSVG(nx)}</div><div class="grow"><div class="bt">${esc(nx.n)}</div><div class="bs">${matchPct(nx)} % pour toi · ${ok?"faisable maintenant":"manque "+esc(status(nx).miss.map(x=>lc(shortN(x))).join(", "))}</div></div>${IC.chev}</button>`; } }
+    if(nx){ const ok=status(nx).ok; o+=`<h2 class="sh">Ton prochain coup de cœur</h2><button class="card buy" data-a="rec" data-id="${nx.id}" style="width:calc(100% - 32px);text-align:left"><div class="bb" style="width:56px;height:70px">${glassSVG(nx)}</div><div class="grow"><div class="bt">${esc(nx.n)}</div><div class="bs">${matchPct(nx)} % pour toi, ${ok?"faisable maintenant":"il manque "+esc(status(nx).miss.map(x=>lc(shortN(x))).join(", "))}</div></div>${IC.chev}</button>`; } }
   // (1.38 : « Ce qui guide tes suggestions » est passé dans Paramètres › Suggestions, voir guideHTML)
   const byBase={}; S.hist.forEach(h=>{ const r=RMAP[h.id]; if(!r) return; const b=BASE_LABEL[baseGroup(r)]; byBase[b]=(byBase[b]||0)+1; });
   const bb=Object.entries(byBase).sort((a,b)=>b[1]-a[1]).slice(0,6);
@@ -296,7 +297,7 @@ function paintSheet(sh){
   animateSegs(sh.el); const nb=sh.el.querySelector(".sheet-body"); nb.scrollTop=st; const hd=sh.el.querySelector(".sheet-head"); const upd=()=>hd.classList.toggle("scrolled",nb.scrollTop>40); nb.addEventListener("scroll",upd,{passive:true}); upd(); if(r.after) r.after(sh.el);
 }
 function refreshSheets(){ SHEETS.forEach(paintSheet); }
-function closeSheet(){ const sh=SHEETS.pop(); if(!sh) return; if(!SHEETS.length) document.body.classList.remove("sheet-open"); sh.el.classList.remove("open"); sh.bd.classList.remove("open"); setTimeout(()=>{sh.el.remove(); sh.bd.remove();},420); if(dirty[TAB]) renderView(TAB); }
+function closeSheet(){ const sh=SHEETS.pop(); if(!sh) return; FERME=performance.now(); if(!SHEETS.length) document.body.classList.remove("sheet-open"); sh.el.classList.remove("open"); sh.el.classList.add("ferme"); sh.bd.classList.remove("open"); setTimeout(()=>{sh.el.remove(); sh.bd.remove();},420); if(dirty[TAB]) renderView(TAB); }
 function closeAll(){ while(SHEETS.length) closeSheet(); }
 function dragSheet(sh){
   let y0=null,dy=0; const el=sh.el;
@@ -389,6 +390,10 @@ function showTerm(k,btn){
   const below=b.bottom+p.offsetHeight+16<innerHeight; p.style.top=(below?b.bottom+10:b.top-p.offsetHeight-10)+"px"; p.classList.add("show",below?"below":"above");
 }
 function hideTerm(){ const p=$("#pop"); if(p) p.classList.remove("show"); }
+// un double toucher ne compte qu'une fois : ce qui se referme n'obéit plus, et le deuxième toucher n'atteint pas ce qu'il y avait dessous
+let FERME=-1e3, CLIC=[0,0];
+document.addEventListener("click",e=>{ const [x,y]=CLIC; CLIC=[e.clientX,e.clientY];
+  if(e.target.closest(".ferme")||(e.isTrusted&&performance.now()-FERME<400&&Math.hypot(e.clientX-x,e.clientY-y)<30)){ e.preventDefault(); e.stopPropagation(); } },true);
 document.addEventListener("click",e=>{ if(!e.target.closest(".term")&&!e.target.closest("#pop")) hideTerm(); },true);
 document.addEventListener("scroll",hideTerm,true);
 function bubbles(x,y){ const box=document.createElement("div"); box.className="bubbles"; document.body.appendChild(box);

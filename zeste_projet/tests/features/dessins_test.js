@@ -19,6 +19,12 @@ require('../page.js')("Dessins",async({page,ok,eq})=>{
     [...new Set(RECS.map(r=>r.col).concat(Object.keys(BT_HABIT).map(i=>BT_HABIT[i].liq)))].forEach(h=>{ const f=fondDe(h); ["l","pl"].forEach(k=>{ if((L(f[k])+.05)/.05<4.5) bad.push(h+k); }); ["d","pd"].forEach(k=>{ if(1.05/(L(f[k])+.05)<4.5) bad.push(h+k); }); }); return bad; }),[],"texte lisible sur tous les fonds");
   // ni bleu clair ni bleu marine quand la boisson est claire : les fonds neutres sont gris
   eq(await p.evaluate(()=>["rgba(228,237,243,.66)","#E6EEF2","#EEF3F2"].map(h=>Object.values(fondDe(h)).every(x=>{ const n=parseInt(x.slice(1),16), v=[n>>16&255,n>>8&255,n&255]; return Math.max(...v)-Math.min(...v)<=5; }))),[true,true,true],"boisson claire, fond gris neutre");
+  // la couleur d'un mélange au Labo est celle du vrai cocktail : absorption et diffusion s'ajoutent, une moyenne rendait le Negroni rose pâle et l'Espresso Martini gris
+  const C=await p.evaluate(()=>{ const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), lab=h=>{ const [r,g,b]=hex(h).map(x=>{ x/=255; return x<=.04045?x/12.92:((x+.055)/1.055)**2.4; }), X=(.4124*r+.3576*g+.1805*b)/.9505, Y=.2126*r+.7152*g+.0722*b, Z=(.0193*r+.1192*g+.9505*b)/1.089, t=v=>v>.008856?Math.cbrt(v):7.787*v+16/116; return [116*t(Y)-16,500*(t(X)-t(Y)),200*(t(Y)-t(Z))]; };
+    const e=r=>{ const a=lab(labBlendCol(r.ing)), b=lab(r.col); return Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]); }, L=RECS.filter(r=>!r.cr&&/^#/.test(r.col)).map(e).sort((a,b)=>a-b);
+    return {med:L[L.length>>1],neuf:L[Math.floor(L.length*.9)],cas:["negroni","espresso_martini","bloody_mary","cuba_libre","screwdriver","gin_tonic","white_russian"].filter(i=>e(RMAP[i])>15).map(i=>i+" "+labBlendCol(RMAP[i].ing)+" pour "+RMAP[i].col)}; });
+  ok(C.med<=13&&C.neuf<=30,`couleur d’un mélange trop loin de la vraie : écart médian ${C.med.toFixed(1)}, neuf fois sur dix sous ${C.neuf.toFixed(1)}`); eq(C.cas,[],"mélanges connus de la mauvaise couleur");
+  eq(await p.evaluate(()=>[labBlendCol([]),labBlendCol([{id:"menthe",q:8,u:"f"}]),labBlendCol([{id:"gin",q:0}])].every(c=>/^#[0-9a-f]{6}$/i.test(c))),true,"mélange vide");
   // variantes : une seule marche, vers une vraie recette
   eq(await p.evaluate(()=>Object.keys(FICHE_DE).filter(v=>{ const t=FICHE_DE[v]; return !RMAP[v]||!RMAP[t]||RMAP[t].cr||FICHE_DE[t]||v===t; })),[],"variantes bien rattachées");
   eq(await p.evaluate(()=>[ficheDe("old_pal"),ficheDe("negroni"),ficheDe("tommys")]),["boulevardier","negroni","margarita"],"cocktail de tête");

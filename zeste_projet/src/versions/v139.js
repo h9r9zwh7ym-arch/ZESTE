@@ -10,11 +10,15 @@ function profPart(title){ const h=PROF_PREV(), parts=h.split(/(?=<h2 class="sh">
   const i=p.indexOf("</h2>"); let body=p.slice(i+5); const t=body.indexOf('<div class="sp24"></div><div class="group"><button class="row tap" data-a="settings"'); if(t>=0) body=body.slice(0,t); return body; }
 let PROF_PREV=null;
 function bestList(){ return rated().filter(x=>x[1]>=4).sort((a,b)=>b[1]-a[1]).map(([id])=>RMAP[id]).filter(Boolean); }
+// (2.0) l'historique : cocktails et verres secs, le plus récent d'abord ; un verre sec mène à sa bouteille, si elle est encore là
+const carnetVerres=()=>S.hist.filter(h=>RMAP[h.id]).concat((S.drinks||[]).filter(d=>d.i&&ING[d.i])).sort((a,b)=>b.t-a.t);
+function carnetLigne(h){ if(!h.i) return recRow(RMAP[h.id],h.m>1?fbS(h.m,"verre")+", "+lc(rel(h.t)):rel(h.t)); const b=caveBy((caveX(h.x)[0]||[])[0]);
+  return `<button class="row tap" data-a="${b?"bt":"ing"}" data-${b?"u":"id"}="${esc(b?b.u:h.i)}" style="--inset:70px"><div class="thumb">${btSVG(h.i,1,{n:h.n})}</div><div class="grow"><div class="t serif">${esc(h.n||caveType(h.i))}</div><div class="s">${fmtMl(h.ml)}, ${lc(rel(h.t))}</div></div>${IC.chev}</button>`; }
 function carnetSheet(k){
   const T={best:"Tes mieux notés",hist:"Historique",fam:"Familles explorées",spi:"Tes spiritueux"};
   openSheet(()=>{ let b="";
     if(k==="best") b=`<div class="group">${bestList().map(r=>recRow(r)).join("")}</div>`;
-    if(k==="hist"&&S.hist.length) b=`<div class="group">${S.hist.slice(-60).reverse().filter(h=>RMAP[h.id]).map(h=>recRow(RMAP[h.id],rel(h.t))).join("")}</div>${S.hist.length>60?`<div class="gf">Les 60 derniers verres.</div>`:""}`;
+    const V=k==="hist"?carnetVerres():[]; if(V.length) b=`<div class="group">${V.slice(0,60).map(carnetLigne).join("")}</div>${V.length>60?`<div class="gf">Les 60 derniers verres.</div>`:""}`;
     if(k==="fam"||k==="spi") b=profPart(k==="fam"?"Familles explorées":"Tes spiritueux");
     return {title:T[k],body:b||`<div class="empty"><b>Rien pour l’instant</b>Prépare et note quelques cocktails.</div>`}; });
 }
@@ -28,9 +32,9 @@ Object.assign(ACT,{ carnet:(d)=>carnetSheet(d.k) });
     const last=parts[parts.length-1]||"", ti=last.indexOf('<div class="sp24"></div><div class="group"><button class="row tap" data-a="settings"');
     const tail=ti>=0? last.slice(ti) : `<div class="sp24"></div></div>`;
     if(ti>=0){ const lt=(last.match(/^<h2 class="sh">([^<]*)/)||[])[1]; sec[lt]=last.slice(0,ti); }
-    const nBest=bestList().length, fams=Object.keys(FAMILIES), done=new Set(distinct().map(id=>RMAP[id].fam)).size;
+    const nBest=bestList().length, nV=carnetVerres().length, fams=Object.keys(FAMILIES), done=new Set(distinct().map(id=>RMAP[id].fam)).size;
     const carnet=[ nBest?prow("star","Tes mieux notés","",nBest,"carnet",'data-k="best"'):"",
-      S.hist.length?prow("clock","Historique","",S.hist.length,"carnet",'data-k="hist"'):"",
+      nV?prow("clock","Historique","",nV,"carnet",'data-k="hist"'):"",
       prow("map","Familles explorées","",done+" sur "+fams.length,"carnet",'data-k="fam"'),
       sec["Tes spiritueux"]?prow("bottle-wine","Tes spiritueux","","","carnet",'data-k="spi"'):"" ].join("");
     const rc=recapRows();

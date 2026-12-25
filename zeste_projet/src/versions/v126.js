@@ -50,7 +50,7 @@ checkTrophies=function(){
 // Grille : paliers d'abord, puis trophées classiques, puis une seule tuile pour les secrets restants
 function tierTile(tt){
   const info=tierInfo(tt), on=info.cur>=0, tier=on?tt.tiers[info.cur][0]:"bronze"; TIER_OF[tt.key]=tier;
-  const label= info.next? (on?TIERS[tier].n+" · "+TIERS[info.next[0]].n.toLowerCase()+" à "+info.next[1]:"Dès "+info.next[1]) : TIERS.plat.n+", complet";
+  const label= info.next? (on?TIERS[tier].n+", "+TIERS[info.next[0]].n.toLowerCase()+" à "+info.next[1]:"Dès "+info.next[1]) : TIERS.plat.n+", complet";
   return `<button class="trophy ${on?"":"locked"} tiered t-${tier}" data-a="tiertrophy" data-k="${tt.key}">${medal(tt.key,on,on?null:info.v/tt.tiers[0][1])}<div class="tn">${esc(tt.n)}</div><div class="tp">${esc(label)}</div><div class="tier-dots">${tt.tiers.map((t,i)=>`<i class="${i<=info.cur?"on t-"+t[0]:""}"></i>`).join("")}</div></button>`;
 }
 trophyGrid=function(){
@@ -60,7 +60,7 @@ trophyGrid=function(){
   const cnt=t=>{ const cl=TROPHIES.filter(x=>tierOf(x[0])===t), a=cl.filter(x=>got.includes(x[0])).length+infos.filter(i=>i.cur>=rank[t]).length; return a+"/"+(cl.length+TIER_TROPHIES.length); };
   const doneN=TROPHIES.filter(x=>got.includes(x[0])).length+tierLevels(), totN=TROPHIES.length+TIER_TROPHIES.length*4;
   return `<h2 class="sh">Trophées<span class="more" style="color:var(--label2)">${doneN} sur ${totN}</span></h2><div class="tro-tiers">${Object.entries(TIERS).map(([t,v])=>`<span class="tt t-${t}"><i></i>${v.n} ${cnt(t)}</span>`).join("")}</div>
-  <div class="trophies">${TIER_TROPHIES.map(tierTile).join("")}${order.map(([k,n,d,g])=>{ const on=got.includes(k), [v,G]=troProgress(k); return `<button class="trophy ${on?"":"locked"} t-${tierOf(k)}" data-a="trophy" data-k="${k}">${medal(k,on,on?null:v/G)}<div class="tn">${esc(n)}</div><div class="tp">${on?(HIDDEN.has(k)?"Secret · ":"")+TIERS[tierOf(k)].n:v+" / "+g}</div></button>`; }).join("")}${sec.length?`<button class="trophy locked secret" data-a="trophy" data-k="${sec[0][0]}">${medal(sec[0][0],false)}<div class="tn">${sec.length} secret${sec.length>1?"s":""}</div><div class="tp">À découvrir</div></button>`:""}</div>`;
+  <div class="trophies">${TIER_TROPHIES.map(tierTile).join("")}${order.map(([k,n,d,g])=>{ const on=got.includes(k), [v,G]=troProgress(k); return `<button class="trophy ${on?"":"locked"} t-${tierOf(k)}" data-a="trophy" data-k="${k}">${medal(k,on,on?null:v/G)}<div class="tn">${esc(n)}</div><div class="tp">${on?HIDDEN.has(k)?"Secret, "+lc(TIERS[tierOf(k)].n):TIERS[tierOf(k)].n:v+" / "+g}</div></button>`; }).join("")}${sec.length?`<button class="trophy locked secret" data-a="trophy" data-k="${sec[0][0]}">${medal(sec[0][0],false)}<div class="tn">${sec.length} secret${sec.length>1?"s":""}</div><div class="tp">À découvrir</div></button>`:""}</div>`;
 };
 function tierTrophySheet(key){
   const tt=TIER_TROPHIES.find(x=>x.key===key); if(!tt) return;

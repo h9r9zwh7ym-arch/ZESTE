@@ -49,7 +49,12 @@ function labSuggestGar(items){
   return ({gin:["zeste_c","concombre"],agave:["sel","cv"],rhum:["cv","menthe"],whisky:["zo","cerise"],vodka:["cv","rc"],brandy:["zo","rc"],eaux:["zeste_c","rc"],amer:["or","zo"],gingembre:["cv","menthe"]})[grp]||["zeste_c","rc"];
 }
 let labScore, labGrade, labSummary;      // la note, son mot et sa phrase : v166, v167, v171
-function labBlendCol(items){ let V=0,rr=0,gg=0,bb=0; items.forEach(i=>{ if(i.u==="f"||i.u==="u"||i.u==="br") return; const ml=Math.max(mlOf(i),0.5), c=colOf(i.id); V+=ml; rr+=parseInt(c.slice(1,3),16)*ml; gg+=parseInt(c.slice(3,5),16)*ml; bb+=parseInt(c.slice(5,7),16)*ml; }); return V? "#"+[rr,gg,bb].map(x=>Math.round(x/V).toString(16).padStart(2,"0")).join("") : "#E8D8B0"; }
+// La couleur d'un mélange (loi de Kubelka et Munk) : dans un verre, chaque liquide absorbe la lumière et la diffuse, à hauteur de son volume. Une moyenne des
+// couleurs pâlissait tout : Negroni rose, Espresso Martini gris. Les crèmes et les laits diffusent beaucoup, les jus un peu, les alcools presque pas.
+const LAB_TROUBLE={creme:6,creme_coco:6,baileys:6,lait:4,oeuf:4,orgeat:3,blanc_oeuf:1.5};
+function labBlendCol(items){ const I=items.filter(i=>i.u!=="f"&&i.u!=="u"&&i.u!=="br").map(i=>({c:colOf(i.id),d:Math.max(mlOf(i),.5)*(LAB_TROUBLE[i.id]||(ING[i.id].cat==="jus"?1.2:.2))})), D=I.reduce((s,i)=>s+i.d,0);
+  if(!D) return "#E8D8B0";
+  return "#"+[1,3,5].map(k=>{ const q=I.reduce((s,i)=>{ const v=Math.min(251,Math.max(4,parseInt(i.c.slice(k,k+2),16)))/255; return s+i.d*(1-v)*(1-v)/(2*v); },0)/D; return Math.round(255*(1+q-Math.sqrt(q*q+2*q))).toString(16).padStart(2,"0"); }).join(""); }
 
 // ---------- le service suit le mélange ----------
 // la méthode dépend de la glace, qui dépend du style, qui dépend de la méthode : on recommence jusqu'à ce que plus rien ne bouge

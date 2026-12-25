@@ -14,7 +14,7 @@ const splitRows=html=>html.split(/(?=<button class="row tap")/).filter(x=>x.trim
 
 // ---------- Profil : une hiérarchie, des listes courtes, les trophées en résumé ----------
 function troTile(k){ const got=S.tro||[], on=got.includes(k), [v,G]=troProgress(k), T=TROPHIES.find(x=>x[0]===k);
-  return `<button class="trophy ${on?"":"locked"} t-${tierOf(k)}" data-a="trophy" data-k="${k}">${medal(k,on,on?null:v/G)}<div class="tn">${esc(T[1])}</div><div class="tp">${on?(HIDDEN.has(k)?"Secret · ":"")+TIERS[tierOf(k)].n:v+" / "+T[3]}</div></button>`; }
+  return `<button class="trophy ${on?"":"locked"} t-${tierOf(k)}" data-a="trophy" data-k="${k}">${medal(k,on,on?null:v/G)}<div class="tn">${esc(T[1])}</div><div class="tp">${on?HIDDEN.has(k)?"Secret, "+lc(TIERS[tierOf(k)].n):TIERS[tierOf(k)].n:v+" / "+T[3]}</div></button>`; }
 function trophySummary(){
   const full=trophyGrid(), head=full.slice(0,full.indexOf('<div class="trophies">'));
   const got=S.tro||[], classic=k=>TROPHIES.some(t=>t[0]===k);

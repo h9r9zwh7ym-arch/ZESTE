@@ -66,7 +66,10 @@ function lbPose(co,P){ const x=(s,h)=>{ const e=co.querySelector(s); if(h!=null&
 function lbHaut(V){ const co=V.querySelector(".lb-co:not(.part)"); if(!co) return; const l=co.querySelector(".lb-l"), n=l.children.length; l.style.maxHeight="";
   if(n>1){ const h=l.firstElementChild.offsetHeight, cote=getComputedStyle(V.querySelector(".fb")).display==="grid", place=V.clientHeight-parseFloat(getComputedStyle(V).paddingBottom)-(cote?14:214)-(co.offsetHeight-l.offsetHeight); if(n*h>place) l.style.maxHeight=Math.max(1.5,Math.floor(place/h-.5)+.5)*h+"px"; }
   if(LB.bas){ l.scrollTop=l.scrollHeight; LB.bas=0; } fbHaut(V); }
-function lbPaint(vite){ const V=lbVue(), F=V&&V.querySelector(".lb"), B=F&&F.querySelector(".fb-bas"); if(!B) return; labAuto(); const G=lbGrille(), P=lbPanneau(vite), co=B.querySelector(".lb-co:not(.part)");
+function lbPaint(vite){ const V=lbVue(), F=V&&V.querySelector(".lb"), B=F&&F.querySelector(".fb-bas"); if(!B) return;
+  // les lignes vont être refaites sous une dose en train d'être tapée : on la valide d'abord
+  const q=B.querySelector(".lb-qi"); if(q&&q.closest(".lb-l")._h!==mixState().items.map(i=>i.id).join()) q.blur();
+  labAuto(); const G=lbGrille(), P=lbPanneau(vite), co=B.querySelector(".lb-co:not(.part)");
   if(G!==LB.g){ F.querySelector(".lb-gr").innerHTML=G; LB.g=G; } lbDoses(F);
   if(P&&co) lbPose(co,P); else if(P){ B.style.minHeight=""; B.innerHTML=lbCo(P,"neuf"); lbNote(B.firstElementChild,P); }
   else if(co){ const h=co.offsetHeight; co.classList.add("part"); B.style.minHeight=h+"px"; void B.offsetHeight; setTimeout(()=>{ if(!co.isConnected) return; co.remove(); B.innerHTML=LB_REPOS(); B.style.minHeight="0px"; },REDUCED.matches?0:170); }

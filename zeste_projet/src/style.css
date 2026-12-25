@@ -40,16 +40,11 @@ input,textarea,select{font:inherit;color:inherit}
 .content{max-width:720px;margin:0 auto}
 
 /* barre de navigation compacte */
-.navbar{position:sticky;top:0;z-index:20;height:44px;display:flex;align-items:center;justify-content:center;padding:0 var(--z-s1);background:transparent;transition:background .2s;max-width:none}
+.navbar{position:sticky;top:0;z-index:20;height:44px;margin-bottom:-44px;display:grid;place-items:center;pointer-events:none;transition:background .2s}
 .navbar .nb-title{font-weight:600;font-size:var(--z-fs-b);opacity:0;transition:opacity .2s}
-.navbar .nb-right{position:absolute;right:8px;top:0;height:44px;display:flex;align-items:center;gap:4px}
-.navbar .nb-left{position:absolute;left:8px;top:0;height:44px;display:flex;align-items:center}
-.view.scrolled .navbar{background:var(--bg);box-shadow:0 .5px 0 var(--sep)}
+.view.scrolled .navbar{pointer-events:auto;background:var(--bg);box-shadow:0 .5px 0 var(--sep)}
 .view.scrolled .navbar .nb-title{opacity:1}
-.icon-btn{width:36px;height:36px;border-radius:var(--r-card);display:grid;place-items:center;color:var(--tint)}
-.icon-btn svg{width:22px;height:22px}
 
-.lt{font-weight:700;font-size:calc(34rem / 17);letter-spacing:-.01em;line-height:1.1;padding:2px 20px var(--z-s1);margin:0}
 h2.sh{font-size:var(--z-fs-h);font-weight:700;margin:26px 20px var(--z-s1);display:flex;align-items:baseline;justify-content:space-between;letter-spacing:-.01em}
 h2.sh .more{font-size:var(--z-fs-b);font-weight:400;color:var(--tint)}
 .sh-sub{color:var(--label2);font-size:var(--z-fs-b);margin:-6px 20px var(--z-s1)}
@@ -233,7 +228,6 @@ textarea.note{width:100%;min-height:84px;border:0;background:transparent;resize:
 h2.sh{font-size:var(--z-fs-h);margin:34px 20px 4px}
 .sh-sub{margin:0 20px var(--z-s2)}
 .sheet-body h2.sh{margin-top:28px}
-.lt{font-size:calc(34rem / 17)}
 
 .pill{height:26px;padding:0 var(--z-s1);border-radius:13px;background:var(--fill2);font-size:var(--z-fs-l);font-weight:600;color:var(--label2);display:inline-flex;align-items:center;gap:6px}
 .pill i{width:7px;height:7px;border-radius:4px;display:block}
@@ -264,7 +258,7 @@ h2.sh{font-size:var(--z-fs-h);margin:34px 20px 4px}
 /* mouvements */
 .view.enter{animation:vin .32s cubic-bezier(.2,.8,.2,1)}
 @keyframes vin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.btn,.chip,.fbtn,.card.buy,.stars button,.icon-btn{transition:transform .18s cubic-bezier(.3,.7,.4,1),opacity .18s,background .2s}
+.btn,.chip,.fbtn,.card.buy,.stars button{transition:transform .18s cubic-bezier(.3,.7,.4,1),opacity .18s,background .2s}
 .btn:active,.chip:active,.fbtn:active,.card.buy:active{transform:scale(.965)}
 .row.tap{transition:background .15s}
 
@@ -765,13 +759,12 @@ body.sheet-open .tabbar{transform:translateY(100%)}
 .qzi-b button.on{background:var(--label);color:var(--bg)}
 
 /* zones de toucher d’au moins 44 pt (recommandation d’Apple), sans changer l’apparence */
-:where(.close-x,.icon-btn,.stars button){position:relative} /* priorité nulle : .rw-x, .sv-x… gardent leur position */
-.close-x::after,.icon-btn::after{content:"";position:absolute;inset:-6px}
+:where(.close-x,.stars button){position:relative} /* priorité nulle : .rw-x, .sv-x… gardent leur position */
+.close-x::after{content:"";position:absolute;inset:-6px}
 .stars button::after{content:"";position:absolute;inset:-5px 0}
 /* grands textes : les boutons grandissent au lieu de laisser déborder leur libellé */
 .txt-big .btn{height:auto;min-height:50px;padding-top:var(--z-s1);padding-bottom:var(--z-s1);line-height:1.2;text-align:center}
 .txt-big .btn.small{min-height:36px;padding-top:6px;padding-bottom:6px}
-.txt-big .nb-right .icon-btn{min-width:36px}
 
 /* 1.28 — logo Zeste */
 .zmark{display:block;width:100%;height:auto}
@@ -909,7 +902,6 @@ h2.sh{margin:28px 20px var(--z-s2)}
 
 .bar-row{min-height:56px}
 
-.navbar .nb-right{display:flex;align-items:center;gap:2px}
 
 /* ================= 1.42 ================= */
 
@@ -934,7 +926,7 @@ label.hap>.hap-sw{position:absolute;opacity:0;width:1px;height:1px;margin:0;poin
 .stars label.hap.pop svg{animation:spop .45s cubic-bezier(.3,1.8,.5,1) both}
 .stars label.hap.pop:nth-child(2) svg{animation-delay:.04s}.stars label.hap.pop:nth-child(3) svg{animation-delay:.08s}.stars label.hap.pop:nth-child(4) svg{animation-delay:.12s}.stars label.hap.pop:nth-child(5) svg{animation-delay:.16s}
 
-:where(.close-x,.icon-btn,.stars label.hap){position:relative} /* priorité nulle : .rw-x, .sv-x… gardent leur position */
+:where(.close-x,.stars label.hap){position:relative} /* priorité nulle : .rw-x, .sv-x… gardent leur position */
 .stars label.hap::after{content:"";position:absolute;inset:-5px 0}
 .stars label.hap{transition:transform .18s cubic-bezier(.3,.7,.4,1),opacity .18s,background .2s}
 :where(.stars label.hap){position:relative}
@@ -952,7 +944,6 @@ label.hap>.hap-sw{position:absolute;opacity:0;width:1px;height:1px;margin:0;poin
 /* ================= 1.50 : Labo (Composer) ================= */
 
 /* 1.51 : engrenage du Profil, zone tactile 44 px sans changer son apparence */
-#v-profil .navbar .icon-btn[data-a="settings"]{width:44px;height:44px;border-radius:22px;margin:-4px}
 /* ================= 1.52 : fiche recette ================= */
 .badge.warn{background:color-mix(in srgb,var(--z-warn) 16%,transparent);color:var(--z-warn)}
 
@@ -992,7 +983,6 @@ h2.sh .stepper button::after{content:"";position:absolute;inset:-4px -2px}
 .sheet-head .sr .link{min-width:44px;min-height:44px;display:grid;place-items:center;padding:0 4px 0 var(--z-s1)}
 /* ================= 1.56 (B) : accent réservé à l'action principale et à l'état actif ================= */
 .set-ic,.set-ic[style]{background:var(--fill)!important;color:var(--label2)!important}
-#v-profil .navbar .icon-btn[data-a="settings"]{color:var(--label2)}
 
 /* profil de goût : surface de carte standard */
 
@@ -1029,10 +1019,9 @@ body.sheet-open{background:var(--bg)}
 
 .sheet .row.hap>span[style*="--label3"]{color:var(--z-ic)!important} /* « pas au bar » de la feuille d’ajout */
 
-/* marge latérale 20 px : Aujourd'hui et Cocktails, carte « prochain coup de cœur » du Profil, résumé du Labo */
-:is(#v-today,#v-cocktails) .content>:is(.btn-row,.seg,.toolbar,.search,.group,.card){margin-left:var(--z-side);margin-right:var(--z-side)}
-:is(#v-today,#v-cocktails) .content>:is(.scroller){padding-left:var(--z-side);padding-right:var(--z-side);scroll-padding-inline:var(--z-side)}
-#v-profil .content>.card.buy{width:calc(100% - 2 * var(--z-side))!important}
+/* marge latérale 20 px : Cocktails */
+#v-cocktails .content>:is(.btn-row,.seg,.toolbar,.search,.group,.card){margin-left:var(--z-side);margin-right:var(--z-side)}
+#v-cocktails .content>:is(.scroller){padding-left:var(--z-side);padding-right:var(--z-side);scroll-padding-inline:var(--z-side)}
 
 /* jeton : les 14 px restés en style en ligne passent à la petite taille */
 [style*="font-size:calc(14rem / 17)"]{font-size:var(--z-fs-l)!important}

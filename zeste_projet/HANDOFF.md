@@ -7,8 +7,9 @@ Tu reprends **Zeste**, une app web de bar à cocktails pour iPhone, développée
 - **Yannick Wahler** (« YaYa »), étudiant en génie mécanique en Suisse. Il parle **français** : réponds et écris l’interface en français.
 - Il utilise l’app sur **iPhone (Safari)**. Beaucoup de bugs n’apparaissent que dans Safari/WebKit : c’est la cible réelle.
 - **Priorité absolue : la véracité.** Pour toute information ajoutée ou modifiée (recettes, proportions, techniques, verrerie, glace, garnitures, dilution, conseils, UX, modèles de recommandation), vérifie avec des sources reconnues, plusieurs si besoin. N’invente jamais une recette ou une technique. Si une information fait débat, présente l’incertitude honnêtement.
-- **Conserver ce qui marche** : analyser le code avant de modifier, ne pas réécrire inutilement, garder l’architecture et le design.
-- **Numérotation des versions** : la version actuelle est **1.86**. Chaque mise à jour livrée incrémente : 1.21 → 1.86… La constante est `APP_VERSION` dans `src/versions/v117.js`. À chaque livraison, incrémenter aussi `CACHE` dans `sw.js` (`zeste-v44` à la 1.86) pour que le service worker recharge son cache. Le copyright (`COPYRIGHT`, même fichier que la version) affiche l’année en cours automatiquement.
+- **Conserver ce qui marche** : analyser le code avant de modifier, ne pas réécrire inutilement, garder l’architecture, les recettes, les calculs et les données. **Le design, lui, se refait** : en décembre 2026, après un audit, il a choisi de « refaire la façade et garder le moteur », écran par écran (« direction A c'est super »). Cette décision remplace l’ancienne consigne « garder le design » ; le nouveau cap est au § 9.
+- **Ce qu’il a demandé pour la façade** (décembre 2026) : fond noir ou blanc selon le thème, allure premium, « un look moderne vraiment » ; ni bleu clair ni bleu marine ; pas de lumière dessinée sur le noir (« fait un peu cheap »), pas d’étagère ; les fiches à la couleur du cocktail (« c’est top ») ; plusieurs bouteilles d’un même alcool, empilées et dépliées au toucher ; noter vite ce qu’on boit et voir la bouteille descendre, niveau toujours corrigeable à la main ; « +3 / +4 » désactivables ; bouteilles personnalisées. **Écartés par lui** : page « Au magasin », propositions de repas, cartes à retourner. « Fait vraiment simple et moderne. »
+- **Numérotation des versions** : la version actuelle est **2.0**. Chaque mise à jour livrée incrémente : 2.0 → 2.1… La constante est `APP_VERSION` dans `src/versions/v117.js`. À chaque livraison, incrémenter aussi `CACHE` dans `sw.js` (`zeste-v45` à la 2.0) pour que le service worker recharge son cache. Le copyright (`COPYRIGHT`, même fichier que la version) affiche l’année en cours automatiquement.
 - Copyright affiché dans « À propos » : `© <année> Yannick Wahler. Tous droits réservés.`
 - Style de travail apprécié : tester réellement (captures, mesures), annoncer honnêtement ce qui a été vérifié et ce qui ne l’a pas été, expliquer les bugs trouvés. Réponses courtes quand il le demande (souvent « 3-4 lignes »), grep ciblé plutôt que relecture du projet.
 
@@ -20,69 +21,70 @@ sh build.sh                 # assemble dist/zeste.html (fichier unique, ~1 Mo)
 node tests/v.js             # validation des données (doit afficher « aucune erreur »)
 node tests/validate.js      # validation stricte : unités, rôles, verres, doublons
 node tests/ibacmp.js        # comparaison avec les recettes officielles de l’IBA (102 conformes)
-NODE_PATH=$(npm root -g) node tests/smoke.js   # ouvre les 366 fiches dans Chromium
+NODE_PATH=$(npm root -g) node tests/smoke.js   # ouvre toutes les fiches dans Chromium
 python3 tests/fuzz.py       # (Python ≥ 3.12) batterie complète dans Chromium (Playwright)
 node tests/m3.js / m5.js / m6.js   # simulateurs du moteur de recommandation et du quiz (SEED=…)
 node tests/m9.js                    # score du Labo : 20 mauvais mélanges, IBA, recettes dégradées, aléatoires (SEED=1 puis 2)
 node tests/m10.js                   # conseils du Labo (jamais une baisse de note) et continuité de la note
 ```
 
-Tous les scripts se lancent **depuis la racine du projet** (`zeste_projet/`). Playwright (Chromium) est requis ; WebKit est testé via WebKitGTK (`tests/webkit.js`, `apt-get install webkit2gtk-driver xvfb`). Si WebKit échoue au démarrage du pilote (« fetch failed »), relancer `node tests/webkit.js` seul. Tests de fonctionnalités : `tests/features/*.js` (33 fichiers, bloquants dans `all.sh`). Autres outils : `tests/contrast.js` (WCAG, clair et sombre), `tests/a11y.js` (VoiceOver, cibles tactiles), `tests/audit2.js` ; hors suite : `tests/m7.js`, `m8.js` (moteur), `audit.js` et `txt.js` (relecture des données et des textes), `deadcode.js`, `sounds.js`, `perf.py`. Un `README.md` à la racine du dépôt résume le tout pour un humain.
+Tous les scripts se lancent **depuis la racine du projet** (`zeste_projet/`). Playwright (Chromium) est requis ; WebKit est testé via WebKitGTK (`tests/webkit.js`, `apt-get install webkit2gtk-driver xvfb`). Si WebKit échoue au démarrage du pilote (« fetch failed »), relancer `node tests/webkit.js` seul. Tests de fonctionnalités : `tests/features/*.js` (61 fichiers, bloquants dans `all.sh`) ; les nouveaux s’appuient sur `tests/page.js` (ouvre l’app avec un état donné, compte les échecs) et `tests/etats.js` (un état de départ sans nom et tous les écrans de l’app, partagés avec le contraste, VoiceOver et `neutre_test`). Autres outils : `tests/contrast.js` (WCAG, clair et sombre) et `tests/a11y.js` (VoiceOver, cibles de 44 px), qui acceptent des listes d’écrans (`node tests/contrast.js labo,facade`), `tests/audit2.js` ; hors suite : `tests/m7.js`, `m8.js` (moteur), `audit.js` et `txt.js` (relecture des données et des textes), `deadcode.js`, `sounds.js`, `perf.py`. Un `README.md` à la racine du dépôt résume le tout pour un humain.
 
 ## 3. Architecture
 
-**Un seul fichier HTML**, sans dépendance ni framework : HTML + CSS + JS vanilla assemblés par `build.sh` (81 modules JS et `style.css` dans `src/`). Depuis la 1.84, les sources sont rangées en trois dossiers et l'ordre de concaténation est écrit dans **`src/ORDRE`** (un fichier par ligne, commenté) — l'ordre est important :
+**Un seul fichier HTML**, sans dépendance ni framework : HTML + CSS + JS vanilla assemblés par `build.sh` (78 modules JS et deux feuilles de style dans `src/`). Depuis la 1.84, les sources sont rangées par dossier et l'ordre de concaténation est écrit dans **`src/ORDRE`** (un fichier par ligne, commenté) — l'ordre est important :
 
 ```
-src/style.css
-src/donnees/   data_*.js : ingrédients, recettes, saisons, accords… (13 fichiers)
-src/socle/     core.js icons.js ui.js ui10.js labo2.js trophies.js explore.js chal.js sound.js … ui_final.js (démarrage)
-src/versions/  v117.js → v186.js : un module par version, qui enveloppe le socle et les versions précédentes
-src/ORDRE      l'ordre exact (données, socle, versions, ui_final.js, puis v126, v130 et v186)
+src/style.css, src/facade.css   la feuille d'origine, puis celle de la façade (2.0), variables --fb-*
+src/donnees/   data_*.js : ingrédients, recettes, saisons… ; variantes.js (le cocktail de tête de chaque variante) ; marques.js (bouteilles connues)
+src/socle/     core.js icons.js ui.js ui10.js labo2.js trophies.js explore.js chal.js sound.js ; ui_final.js (démarrage)
+src/versions/  v117.js → v188.js : un module par version, qui enveloppe le socle et les versions précédentes
+src/facade/    (2.0) un module par écran refait : cave, journal, dessins, bar, ajout, servir, recette, accueil, labo, partage
+src/ORDRE      l'ordre exact (données, socle, versions, façade, ui_final.js, puis v126, v130 et v186)
 ```
 **`CARTE.md`** (régénérée par `tools/carte.js` à chaque `tests/all.sh`) donne, pour chaque écran (`vToday`, `vBar`, `vCompose`, `recSheet`…), la chaîne des modules qui le déclarent, l'enveloppent ou le remplacent, les fonctions les plus enveloppées et, pour chaque module, ce qu'il touche : c'est le point d'entrée pour comprendre ou modifier un écran.
-(Pas de `v145.js` ni de `v153.js` : la 1.45 n’a touché que le CSS, la 1.53 a enrichi `v152.js`.)
+(Numéros absents : la 1.45 et la 1.53 n’avaient pas de module ; v143, v146 à v150, v152, v154, v157, v159, v164, v168, v176, v179 et v181 ont été réunis ailleurs ou retirés en 2.0, ils restent dans git.)
 
-- **Données** (`data_*.js`) : `ING_RAW` (164 ingrédients) et `REC_RAW` (369 recettes, dont 31 sans alcool, et les 102 de la liste IBA dans `data_iba.js` et les fichiers d’origine) ; les fichiers suivants font des `push`. `buildRecipes()` compile en `RECS` (liste) et `RMAP` (dictionnaire par id).
+- **Données** (`data_*.js`) : `ING_RAW` (181 ingrédients) et `REC_RAW` (382 recettes, dont 35 sans alcool et 33 créations à tester, et les 102 de la liste IBA dans `data_iba.js` et les fichiers d’origine) ; les fichiers suivants font des `push`. `buildRecipes()` compile en `RECS` (liste) et `RMAP` (dictionnaire par id).
   - Format d’une recette : `[id, nom, famille, méthode, verre, glace, couleur, [[ingrédient, quantité, unité?, rôle?], …], garniture, {options}]`.
   - Unités : `ml` (par défaut), `d` (trait), `f` (feuille), `u` (unité), `bs`, `br`, `gt`. Rôles : `top` (compléter), `float`, `rinse`, `opt` (facultatif).
   - Méthodes : `shake`, `stir`, `build`, `mbuild` (piler puis construire), `mshake`, `hot`, `louche`.
   - Verres : `coupe`, `martini`, `rocks`, `highball`, `flute`, `vin`, `mug`, `tasse`, `shot`. Glace : `none`, `cubes`, `big`, `pilee`.
   - Options : `c` (classique), `s` (suisse), `cr` (création maison **non testée**), `na` (sans alcool), `se` (mois de saison), `v` (variantes), `h` (histoire), `n` (conseil).
   - Basiques toujours disponibles : `BASICS` (`data_more.js`, eau gazeuse comprise depuis 1.42), désactivables dans la feuille des basiques.
-- **`core.js`** : moteur (équilibre `calc`, profils `profileR`, dessin SVG `glassSVG`/`garnishSVG`/`bottleSVG`, glace `bigIceSVG`/`crushedIceSVG`, recommandation `getModel`/`predict`/`tonight`, quiz `QUIZ`/`quizPrior`, coût). **`icons.js`** : `lu(nom)` (Lucide, trait 1,75) et `IC`.
-- **`ui.js`** : interface de base (5 onglets : Aujourd’hui, Cocktails, Bar, Labo, Profil ; feuilles modales ; mode barman ; roulette). **`labo2.js`** : le Labo (`vCompose`, `labGlass`, `labFits`, `labTry`, `analyze`, `labScore`).
+- **`core.js`** : moteur (équilibre `calc`, profils `profileR`, recommandation `getModel`/`predict`/`tonight`, quiz `QUIZ`/`quizPrior`, coût). **`icons.js`** : `lu(nom)` (Lucide, trait 1,75) et `IC`.
+- **`ui.js`** : interface de base (5 onglets : Aujourd’hui, Cocktails, Bar, Labo, Profil ; feuilles modales ; mode barman ; roulette). **`labo2.js`** : le moteur du Labo (`labGlass`, `labVerse`, `labPour`, `labAuto`, `labBlendCol`…) ; son écran est dans `facade/labo.js`.
 - **Modules suivants** : chaque version a ajouté un fichier. **Convention importante** : ils modifient le comportement en **redéfinissant ou enveloppant** des fonctions existantes.
   - Une déclaration `function f()` ultérieure remplace l’antérieure (hissage JS).
   - Les enveloppes réassignent : `const _f=f; f=function(){ … _f() … }`, souvent en post-traitant le HTML rendu (regex / `indexOf`).
   - Les actions se complètent via `Object.assign(ACT,{…})`.
-  - `NEXT_SHEET_XFORM` (v140) transforme une feuille avant sa première peinture.
-  - Avant de modifier une fonction, cherche **toutes** ses redéfinitions et enveloppes dans les modules suivants (`vCompose`, `vBar`, `stockRow`, `renderView`, `settingsSheet` en ont beaucoup).
+  - Avant de modifier une fonction, cherche **toutes** ses redéfinitions et enveloppes dans les modules suivants (`renderView`, `settingsSheet`, `vProfil`, `filtered` en ont beaucoup).
 - **`ui_final.js`** se termine par `fixState(); applyTheme(); init(); applyFx();` : c’est le démarrage. Un module qui doit agir dès le premier rendu se place **avant** `ui_final.js`. `v126.js` et `v130.js` (service worker) restent après.
+- **Façade** (`src/facade/`, 2.0) : ici, pas d’enveloppes empilées. Chaque module **remplace** l’écran entier (`vBar=function…`) et garde ses fonctions sous un préfixe (`cave…`, `fb…` Bar, `aj…`/`pe…` ajout, `se…`/`rc…` « Je me sers », `re…`/`rp…` recette, `ac…` accueil, `lb…` Labo, `im…` images). Un écran n’est peint en entier qu’une fois ; ensuite `maj`/`fbPaint`/`lbPaint` ne changent que ce qui a bougé, pour ne jamais couper un doigt posé ou un champ ouvert. `feuille(render,maj,cls)` (ajout.js) ouvre une feuille sur ce principe.
 - **Actions** : tout élément avec `data-a="nom"` déclenche `ACT.nom(dataset, élément, événement)` par délégation (`ui.js`, écouteur `click` sur `document`). Exception : les `label.hap` (voir « Haptique »).
 - **État** : objet global `S`, sauvegardé dans `localStorage` (clé `zeste.v1`) par `save()`, **uniquement sur l'appareil** (1.65 : plus de synchronisation claude.ai, `initRemote` est vide), avec une copie de secours compressée dans IndexedDB (`v169.js`, voir § 9 quater). Champs principaux :
-  - bar et notes : `stock` (niveau 0–4 des bouteilles suivies, 0/1 pour les softs), `ratings`, `rt`, `hist` (`{id,t}`), `fav`, `custom` ;
+  - bar et notes : `bottles` (la cave, voir § 9 quinquies), `stock` (niveau 0–4 des alcools suivis, **déduit de la cave** ; 0/1 pour les softs), `drinks` (verres secs et boissons), `ratings`, `rt`, `hist` (`{id,t}`), `fav`, `custom` ;
   - personnalisation : `adj`, `price`, `opened`, `quiz` ;
   - progression : `tro` et `troT`, `chal`, `mix` (état du labo : `items[{id,q}]`, `m`, `g`, `gUser`, `ice`, `gar`, `t`) ;
-  - `settings` : unit, cur, theme, fx, sound, vol, home, glasses, wake, remind, untested, explore, ctx, na, ambiance, moment, barFold, hintSwipe…
+  - `settings` : unit, cur, theme, warm, txt, fx, sound, vol, wake, remind, untested, ideas, explore, ctx, na, moment…
   - `healState()` (`ui_final.js`) répare tout champ de mauvais type au chargement et après synchronisation.
 - **Rendu** : `renderView(onglet)` régénère le HTML d’un onglet. `changed()` sauvegarde et redessine l’onglet visible (ou à la fermeture de la feuille qui le couvre). `paintSheet`/`refreshSheets` gèrent les feuilles ; `subSheet(titre, corps)` ouvre une sous-feuille avec « ‹ Paramètres ».
 
 ### Environnement d’exécution (claude.ai)
 
-L’app est publiée comme artifact sur claude.ai : `https://claude.ai/artifact/S4FstFgJfmaipC6JGEtoiw`. Le code utilise seulement `window.claude.use("downloads")` pour l’export de sauvegarde et l’image du Rewind ; plus aucune synchronisation (capacités `db` et `user` retirées en 1.65). **Ces API n’existent pas hors de claude.ai** : replis (feuille de texte, partage natif, image à enregistrer d’un appui long). Le service worker (`sw.js`, `v130.js`) n’est inscrit qu’en https ou localhost, jamais sur claude.ai.
+L’app est publiée comme artifact sur claude.ai : `https://claude.ai/artifact/S4FstFgJfmaipC6JGEtoiw`. Le code utilise seulement `window.claude.use("downloads")` pour l’export de sauvegarde et l’image du Rewind ; plus aucune synchronisation (capacités `db` et `user` retirées en 1.65). **Ces API n’existent pas hors de claude.ai** : replis (feuille de texte, partage natif, image à enregistrer d’un appui long). La balise `claude:search`, écrite par `build.sh`, décrit la page pour la recherche de claude.ai : la garder juste, sans aucune donnée personnelle. Le service worker (`sw.js`, `v130.js`) n’est inscrit qu’en https ou localhost, jamais sur claude.ai.
 
 ## 4. Pièges connus (tous déjà rencontrés)
 
-1. **Safari et les animations CSS dans un SVG** : si un conteneur est en train de faire une transition ou une animation (fondu, zoom), Safari peut relancer en boucle les animations CSS des éléments internes au SVG. Pour tout mouvement de liquide ou de reflet, utiliser **SMIL** (`<animateTransform … begin="indefinite">` puis `beginElement()`), comme dans le labo.
-2. **`confirm()`/`alert()` bloqués** dans le cadre sécurisé de claude.ai : utiliser `confirmSheet({title,html,ok,onOk,danger})` (dans `v120.js`) ou une confirmation en deux touchers (« Recommencer à zéro », v146).
+1. **Safari et les animations CSS dans un SVG** : si un conteneur est en train de faire une transition ou une animation (fondu, zoom), Safari peut relancer en boucle les animations CSS des éléments internes au SVG. Les dessins de la façade n’en contiennent donc aucune : seul le liquide (`.niv`) bouge, par une simple `transition` de `transform`. Pour un mouvement interne plus riche, utiliser **SMIL** (`<animateTransform … begin="indefinite">` puis `beginElement()`).
+2. **`confirm()`/`alert()` bloqués** dans le cadre sécurisé de claude.ai : utiliser `confirmSheet({title,html,ok,onOk,danger})` (dans `v120.js`) pour ce qui est irréversible ; partout ailleurs, agir tout de suite et proposer « Annuler » (`toast(texte,{action:{label,fn}})`).
 3. **Import de fichier sur iOS** : le `<input type="file">` doit être attaché au DOM (voir `importData`).
 4. **Audio sur iOS** : le déblocage ne fonctionne qu’à la **fin** d’un geste (`touchend`/`click`), pas sur `pointerdown`. Les sons sont synthétisés (Web Audio, `sound.js`) ; en mode silencieux de l’iPhone, ils restent coupés, et c’est voulu. Le jingle de lancement ne peut pas jouer avant un premier toucher.
 5. **Conflits de noms de classes CSS** : `.empty` existait déjà et a écrasé une étiquette. Préfixer les nouvelles classes.
 6. **Heures** : toujours passer par `momentForHour(h)` (heure locale via `Date#getHours`). Un bug classait minuit–4 h en « après-midi ».
 7. **Harnais Node** (`tests/*.js`) : ils évaluent le bundle avec un faux DOM. Tout code exécuté au chargement doit tolérer l’absence d’API (ex. `if(typeof MutationObserver!=="undefined")` dans `v144.js`), ou il faut compléter les bouchons en tête des tests.
-8. **Performances** : la liste des cocktails s’affiche par paquets ; les dessins de verres sont mis en cache (`GFULL`, `THUMB`) et invalidés dans `buildRecipes`. Toute nouvelle vue lourde doit suivre le même principe.
-9. **Animations CSS dans les SVG = coût permanent** : elles tournent sur le fil principal. Les limiter à quelques cycles et les relancer au toucher (`reanimate`, `v122.js`) ; une animation terminée ne redémarre qu’en changeant de nom (`wave`/`wave_b`).
+8. **Performances** : la liste des cocktails s’affiche par paquets (`CF.lim`, `listmore`). Les dessins de la façade sont des chaînes SVG sans filtre, avec leurs dégradés posés une seule fois dans la page (`BT_DEFS`) : 9 à 18 ms pour la liste. `fbFaisables`, `fbIdees` et les croisements passent par `memo` (vidé à chaque `SREV`).
+9. **Aucune animation sans fin** : elles tournent sur le fil principal et vident la batterie. Un mouvement répond à un toucher, puis s’arrête.
 10. **Web Audio** : un gain vaut 1 par défaut ; toujours l’initialiser au silence (`g.gain.value=0.0001`) avant de programmer l’enveloppe, sinon les premiers échantillons claquent.
 11. **Tailles de police en `rem`** (1 rem = 17 px à la taille standard) : la racine suit Dynamic Type ou le réglage « Taille du texte ». Ne plus écrire de `font-size` en px ; prévoir des libellés sur deux lignes.
 12. **Tubes shell** : `node tests/v.js | tail -1` masque un échec ; utiliser `tests/all.sh` (`set -e`) ou `set -o pipefail`.
@@ -92,23 +94,28 @@ L’app est publiée comme artifact sur claude.ai : `https://claude.ai/artifact/
 16. **`tests/all.sh` et le fuzz** : la moindre entrée non vide du JSON d’erreurs du fuzz fait échouer la suite ; les tests de fonctionnalités sont bloquants aussi.
 17. **Test de persistance et rechargement immédiat** : dans Chromium automatisé, recharger quelques millisecondes après une écriture `localStorage` peut relire l’ancienne valeur. `tests/features/persist.js` attend 400 ms.
 18. **Contenu d’un `<details>` fermé** : Chromium lui donne quand même une taille (`getBoundingClientRect` non nul). Un test qui compte « ce qui est à l’écran » doit exclure `details:not([open])` hors `summary` (corrigé dans `hick_test.js` en 1.50).
-19. **Ordre des enveloppes de `vCompose`** (v137 → v141 → v142 → v146 → v149 → v150) : chacune transforme le HTML de la précédente. Une regex qui délimite une zone doit s’arrêter au bon endroit : en 1.46, la carte « Personnaliser » englobait tout jusqu’au titre suivant et avalait le bouton Servir quand « Conseils » était absent (corrigé en 1.48).
+19. **Deux `const` du même nom** au niveau d’un module cassent toute l’app : les 78 fichiers forment un seul `<script>`. Préfixer (voir « Façade », § 3) et chercher le nom avant de le créer.
 20. **Boutons devenus `label.hap`** (depuis 1.44) : un sélecteur CSS ou JS écrit `.x button` ne les trouve plus. Cibler `.x>*`, `.x [data-a]` ou ajouter le pendant `label.hap` (la feuille de niveau a perdu sa mise en page de 1.44 à 1.47 pour cette raison).
 21. **`S.settings.moment` remis à « auto » au chargement** (`v120.js`) : pour forcer un moment (nuit…) dans un test ou une capture, le régler **après** le chargement, puis `applyAmbient()`.
-22. **Tout versement du Labo passe par `labPour`** (`v164.js`) : tuile, « + » du stepper, conseil, ajout direct, « Autre » (`ACT.mixadd`, oublié jusqu'à la 1.63) et saisie au clavier versent min(dose, place) au 0,05 cl ; refus seulement verre plein, un seul message. Un nouveau chemin d'ajout doit l'utiliser (sinon : « soft refusé sous 10 cl »). `labfill_test.js` parcourt tous les chemins.
+22. **Tout versement du Labo passe par `labPour`** (`socle/labo2.js` ; l’écran l’appelle par `labVerse`) : toucher, appui long, « + », conseil, ajout direct et saisie au clavier versent min(dose, place) au 0,05 cl ; refus seulement verre plein, un seul message. Un nouveau chemin d’ajout doit l’utiliser (sinon : « soft refusé sous 10 cl »). `labfill_test.js` parcourt tous les chemins.
 23. **Bancs Node et ordre du bundle** : `v126.js` et `v130.js` viennent *après* `init();`. Un banc qui coupe le bundle à `init();` perd `TIER_TROPHIES` et `moveTabInd` : `vProfil` y plantait en silence jusqu'à la 1.64. Ne retirer que la ligne de démarrage (`init(); applyFx();`) et bouchonner `addEventListener`. `all.sh` échoue désormais si `v.js` signale une vue en erreur.
 24. **Score « sans note »** : `labScore` renvoie `{none:true, score:null}` quand le mélange n'a pas deux rôles différents. Tout affichage ou toute logique qui lit `SC.score` doit tester `SC.none` (service bloqué, défis refusés, sous-scores masqués).
 25. **Code évalué dans la portée de l'app** (`m9.js`, bancs) : un `const score=…` entre en collision avec la fonction `score(r)` de l'app ; envelopper le code du banc dans un bloc `{ … }`.
 26. **Ne jamais réécrire entièrement une fonction ou une action déjà enveloppée** (`f=function(){…}` sans appeler la version précédente) : l’ajout de l’enveloppe plus ancienne disparaît en silence (1.59 → 1.70 : filtre « créations à tester », sons). Envelopper (`const _f=f; f=function(){ … _f() … }`) ; `tests/wrappers.js` échoue sinon, sauf exception listée avec sa raison.
+27. **Mesurer un texte** : la police est dans le fichier, mais elle n’est appliquée qu’après un court instant (≈ 400 ms dans un test). Mesurer plus tôt donne la largeur d’une autre police. Et `v130.js` met des espaces insécables partout : comparer avec `\s`, jamais avec une espace.
+28. **`localStorage` et page `file://` rechargée** : Chromium automatisé le vide parfois (vrai aussi avec l’ancien code) ; `tests/page.js` le remet. `persist.js` et `storage_test.js` vérifient la vraie persistance sans ce filet.
+29. **`<i>` et `<em>` penchent** : la police n’a pas d’italique, le navigateur en fabrique une fausse. La façade s’en sert pour les petites lignes et remet `font-style:normal` ; `neutre_test` refuse tout texte penché.
+30. **Repeindre sous un champ en cours de saisie** : dans Chromium, retirer du document un champ qui a le curseur déclenche `blur` au milieu de `innerHTML=`, et une deuxième peinture dans la première vide l’écran. Valider le champ avant de repeindre (`lbPaint`), ou ne pas recréer le champ (`feuille`).
+31. **Double toucher** : ce qui se referme (`.ferme`) n’obéit plus, et un deuxième toucher au même endroit dans les 0,4 s qui suivent une fermeture est ignoré (`socle/ui.js`). Une action qui ajoute quelque chose sans fermer sa feuille se protège elle-même (`btRachat`).
 
 ## 5. Règles en vigueur
 
 - **Rôle de chaque onglet** (1.38) : **Aujourd’hui** = que boire maintenant · **Cocktails** = chercher · **Bar** = ce que j’ai · **Labo** = créer et fabriquer · **Profil** = moi (goûts, historique, trophées, récaps). Une information à un seul endroit.
-- **Loi de Hick** (1.37) : avant d’ajouter un bouton, se demander ce qu’il remplace ; un réglage rare va dans un groupe des Paramètres, une liste longue derrière « Voir les N autres » (`moreBtn`, `MORE_OPEN`, `foldRows`). Budgets de choix tenus par `tests/features/hick_test.js` : **accueil 36, bar 45, labo 58, profil 32, réglages 12** (accueil relevé de 32 à 36 en 1.43 : le carrousel « Sans alcool » apparaît depuis que l’eau gazeuse est un basique).
-- **Trois niveaux par écran** (1.39) : un point focal ; des sections principales (titre `h2.sh`, 22 px, contenu en carte) ; le reste en petits en-têtes de liste (`.list-h`, `.cat-h`, `.lab-sub`) et lignes qui ouvrent une feuille. Une seule carte verte (profil de goût) ; bouteilles et trophées en cartes blanches.
-- **Échelle de texte** : 11 · 12 · 13 · 14 · 15 · 16 · 17 · 20 · 22 · 28 · 34 (+ grands chiffres) ; un style par rôle typographique (vérifié par `levels_test.js`) ; la police Fraunces seulement pour titres de page, noms de cocktail et citations. **Rayons par rôle** : `--r-ctl` 10, `--r-tile` 14, `--r-card` 18, `--r-hero` 24. Nouveaux écrans : jetons `--z-*` (voir « Cap design »).
+- **Loi de Hick** (1.37) : avant d’ajouter un bouton, se demander ce qu’il remplace ; un réglage rare va dans un groupe des Paramètres, une liste longue derrière « Voir les N autres » (`moreBtn`, `MORE_OPEN`, `foldRows`). Budgets de choix tenus par `tests/features/hick_test.js` : **accueil 22, bar 24 (panneau ouvert : 14), labo 24, profil 32, réglages 14**. Avant la 2.0 : 36, 45, 58, 32, 12.
+- **Un seul nombre partout** (2.0) : « N cocktails » compte une fiche par cocktail faisable, variantes regroupées (`FICHE_DE`, `fbFiches`) et créations jamais testées exclues. L’accueil, le Bar et l’onglet Cocktails disent le même ; variantes et créations sont derrière « Voir aussi » et toujours trouvables par la recherche. Les créations ne sont plus suggérées par défaut (réglage « Créations à tester »).
+- **Une seule police** (`ZesteUI`, variable, graisse 400 à 800, largeur 75 à 110 %), jamais penchée ; un style par rôle typographique (`levels_test.js`) ; rien sous 12 px. **Mots joints par des virgules**, jamais par des points (« 82 % pour toi, il manque… », `neutre_test.js`).
 - **`SREV`** : compteur incrémenté par `save()` et `fixState()` ; modèle, comptes et recettes distinctes sont mis en cache par `SREV`. Toute nouvelle écriture de `S` hors `save()` doit faire `SREV++`.
-- **Ordre de chargement** : un nouveau module (`src/versions/vNNN.js`) va **avant `socle/ui_final.js`** (et après le module qu’il enveloppe) ; l’ajouter dans **`src/ORDRE`** (plus dans `build.sh`). Exception : une enveloppe d’une fonction que `v126.js`/`v130.js` remplacent va tout à la fin (cas de `v186.js`).
+- **Ordre de chargement** : un écran neuf va dans `src/facade/`, un correctif de l’ancien code dans `src/versions/vNNN.js` ; les deux **avant `socle/ui_final.js`** (et après le module qu’ils enveloppent) ; l’ajouter dans **`src/ORDRE`** (plus dans `build.sh`). Exception : une enveloppe d’une fonction que `v126.js`/`v130.js` remplacent va tout à la fin (cas de `v186.js`).
 
 ## 6. Historique jusqu’à la 1.43 (une ligne par version)
 
@@ -177,56 +184,68 @@ L’app est publiée comme artifact sur claude.ai : `https://claude.ai/artifact/
 - **1.84 — Code rangé et cartographié** : les 81 modules sont rangés en `src/donnees/`, `src/socle/`, `src/versions/` (déplacés avec `git mv`, historique gardé) ; l'ordre de chargement est dans **`src/ORDRE`**, commenté, lu par `build.sh` et par `tools/ordre.js` (pour `wrappers.js`, `deadcode.js`, la carte). Le fichier construit est **identique octet pour octet** à celui de la 1.83 (seul le numéro de version change ensuite) : aucun comportement n'a bougé. **`CARTE.md`** (`tools/carte.js`, régénérée à chaque `all.sh`) : pour chaque écran, la chaîne des modules qui le déclarent, l'enveloppent ou le remplacent (ex. `vBar` : 9 étapes, `vCompose` : 21) ; les fonctions les plus enveloppées ; le rôle de chaque module. Pas encore fait, à décider : fusionner les chaînes d'enveloppes d'un écran en une seule fonction (écran par écran, avec la suite complète comme filet) — c'est ce qui réduira vraiment la complexité.
 - **1.85 — Rotation et titres** (`versions/v186.js` corrigé, `versions/v187.js`) : (1) **rotation** : au retour en portrait, la pastille de l'onglet actif traversait l'écran en diagonale pendant 0,4 s (elle animait depuis sa position sur le rail) ; à chaque changement d'orientation, la barre passe en `tb-snap` (aucune transition), la pastille est recalée tout de suite puis à 150, 400 et 700 ms (fin de la mise en page d'iOS). (2) **même pastille** en portrait et sur le rail : 30 px de haut, derrière l'icône (1 px au-dessus du bouton), largeur de la colonne − 8 px (`TABIND_W`, 68 px sur iPhone) — avant : 68 × 30 en bas, 64 × 34 décalée sur le rail. (3) **titre flou** : en faisant défiler, le grand titre (`h1.lt`) passait sous la barre de titre translucide et floutée et faisait un fantôme flou à côté du petit titre ; il s'efface désormais entre 10 et 34 px de défilement (la barre devient opaque avec le petit titre à 34 px), ainsi que la ligne de date au-dessus. Vérifié avec une encoche simulée (zone sûre de 59 px). `landscape_test` vérifie la pastille identique, posée aussitôt après rotation, et le titre effacé.
 - **1.86 — Vague à « Préparer », paysage et encoche** (`versions/v188.js`) : (1) **vague** : toucher « Préparer » (accueil, fiche, aperçu) fait monter du bas un liquide de la couleur du cocktail, à surface ondulée (deux vagues décalées qui défilent), qui couvre l'écran en 0,54 s ; le mode préparation s'ouvre dessous sans son fondu d'entrée (`#overlay.no-in`), puis le liquide repart par le haut avec un bord ondulé en 0,62 s ; son de versement ; double toucher ignoré pendant la vague ; coupé par « Réduire les animations » et sans « Liquide vivant » (ouverture immédiate). (2) **paysage** : la scène du Labo se collait à 8 px du haut, sous la barre de titre (44 px) — elle se colle maintenant à 50 px, verre réduit à 128 px pour tenir en hauteur. (3) **encoche** : le mode préparation (`#overlay`), les vues et le mini-verre respectent la zone sûre latérale (`env(safe-area-inset-left/right)`). `duels_test` attend la vague. Test `features/wave_test.js` (avec encoche simulée).
+- **2.0 — Nouvelle façade** (décembre 2026 ; conception dans `docs/superpowers/specs/2026-12-24-nouveau-bar-design.md`, plan à côté). Recettes, doses et calculs inchangés ; une sauvegarde de la 1.86 s’ouvre telle quelle.
+  - **Bar** (`facade/cave.js`, `bar.js`) : toutes les bouteilles d’un coup, six par rangée, sur fond nu. Les bouteilles d’un même alcool s’empilent et se déplient au toucher ; chacune a son niveau. Toucher une bouteille ouvre un panneau à sa couleur (verres restants, réglette, cocktails faisables) ; en toucher une deuxième croise les deux. Idées d’achat en silhouettes « +N », désactivables.
+  - **« Je me sers »** (`journal.js`, `servir.js`) : deux touches notent un cocktail ou un verre sec, les bouteilles descendent, un reçu permet de corriger ou d’annuler exactement.
+  - **Ajout** (`ajout.js`, `donnees/marques.js`) : recherche par alcool ou par marque (324 bouteilles, dont Larusée, Caol Ila, Talisker, Lagavulin, Bacardi, Havana Club, Gordon’s, Bombay), bouteille personnalisée (alcool, nom, contenance, degré, trois goûts au plus parmi huit). Le degré compte dans l’alcoolémie.
+  - **Recette** (`recette.js`) : un écran à la couleur du verre, le reste derrière « En savoir plus ». **Accueil** (`accueil.js`) : des affiches à faire glisser. Plus d’idées de repas ni de cartes à retourner (le trophée « Fin gourmet » est parti avec). **Labo** (`labo.js`) : toucher ou garder le doigt verse, un conseil à la fois, la note en servant.
+  - **Partout** : noir ou blanc purs, une police, ni halo, ni dégradé, ni flou, ni particules ; titres et boutons à la même place sur les cinq onglets. Images à partager redessinées (`partage.js`).
+  - **Dessins** (`dessins.js`) : bouteilles et verres neufs, niveau et couches exacts (B-52, Tequila Sunrise). La couleur d’un mélange au Labo suit la loi de Kubelka et Munk (`labBlendCol`) : écart médian avec les couleurs des recettes 20 → 12 (ΔE), le Negroni redevient rouge.
+  - **Corrigé au passage** : « Préparer » disparaissait un instant puis revenait ; l’accueil et la liste n’annonçaient pas le même nombre de cocktails.
+  - **Retiré** : anciens Bar, fiche, dessins et Labo ; feuilles « À finir », « Presque vides », « Achats malins » ; valeur estimée du bar (seule information qui n’a plus d’écran) ; carte des saveurs ; « Jet de versement ». Le fichier passe de 1 062 à 986 Ko (compressé pour le transfert : 378 à 383 Ko, la nouvelle police est plus lourde).
 
 ## 8. Haptique
 
-- **Motif** (`src/v144.js`) : Safari iOS ignore `navigator.vibrate`, mais toucher **directement du doigt** un `<label>` qui contient un vrai `<input type="checkbox" switch>` fait vibrer, même si le switch est invisible (opacité 0, 1 px, jamais `display:none`). Un `.click()` lancé par JavaScript ne vibre pas.
+- **Motif** (`src/versions/v144.js`) : Safari iOS ignore `navigator.vibrate`, mais toucher **directement du doigt** un `<label>` qui contient un vrai `<input type="checkbox" switch>` fait vibrer, même si le switch est invisible (opacité 0, 1 px, jamais `display:none`). Un `.click()` lancé par JavaScript ne vibre pas.
   - `hapt()` convertit chaque `button[data-a]` dont l’action est dans `HAPTIC` en `<label class="… hap" role="button" tabindex="0">` (attributs et enfants conservés) avec `<input type="checkbox" switch class="hap-sw" tabindex="-1" aria-hidden="true">`. Un `MutationObserver` sur le document le fait à chaque insertion : les gabarits HTML ne changent pas.
-  - L’action ne part que sur **`change`** du switch (`ACT[l.dataset.a](l.dataset, l, e)`). Le distributeur de `ui.js` ignore tout clic dans `label.hap` (pas de double déclenchement), mais les écouteurs en capture (ex. `SW_EAT`, qui avale le clic après un glissé) voient toujours le clic.
+  - L’action ne part que sur **`change`** du switch (`ACT[l.dataset.a](l.dataset, l, e)`). Le distributeur de `ui.js` ignore tout clic dans `label.hap` (pas de double déclenchement), mais les écouteurs en capture voient toujours le clic.
   - Clavier : Entrée ou Espace sur le label appelle `input.click()` (action sans vibration).
-  - CSS : `label.hap`, `label.hap>.hap-sw` (fin de `style.css`), pendants `.stars label.hap` et `.lvl-big>label.hap`.
-- **Où, et d’où part le déclenchement** :
-  - toucher direct du switch : `lvlset` (feuille de niveau), `toggle` (soft en stock ou non), `addtoggle` (ajouter ou retirer depuis la feuille d’ajout), `refill` (« Racheté »), `rmstock` (« Retirer de mon bar »), `rate` (étoiles), `made` (« Préparé »), `mixserve` (Servir du Labo), `finish` (bouton « Finie » révélé par le glissé) ;
-  - geste, donc sans haptique : `finish` par un grand glissé (appel direct de `ACT.finish`, `v143.js`).
+  - CSS : `label.hap`, `label.hap>.hap-sw` (fin de `style.css`), pendant `.stars label.hap`.
+- **Où** : l’ensemble `HAPTIC` (`v144.js`, complété par chaque module) : `toggle`, `addtoggle`, `rmstock`, `rate`, `made`, `mixserve`, `duel` ; façade : `servc` et `servs` (se servir), `recuplus`, `recumoins`, `recuautre` (corriger le reçu), `fbsec`, `fbrachat`, `fbsoft`, `fbjai`, `pok`, `btrachat`. Un geste (réglette, appui long) ne peut pas vibrer.
 - **Règle** : un seul tac par action voulue ; jamais sur la navigation (onglets, feuilles), la fermeture, ni les événements automatiques (trophée débloqué, fin du minuteur, toast).
-- **Réglage « Retour haptique »** : réglage non trouvé dans le code à la 1.50 (recherche `haptiq|hapt|vibr|retour` dans `src/`, valeurs par défaut de `S.settings`, `healState`, groupe « Sons et animations »).
+- Pas de réglage pour le couper.
 
-## 9. Cap design
+## 9. Cap design (2.0)
 
-- Sobre, proche d'Apple ; ni consigne ni information répétée.
-- **Accent** (`--z-accent` : vert en clair, jaune en sombre) réservé à l'action principale et à l'état actif ; texte posé dessus en `--on-tint`. **Vert** = validation, **orange ou rouge** = alerte (point de 8 px ; « ! » pour un manque, ampoule pour un conseil). Secondaire en gris (`--label2`, `--z-ic`).
-- **Trois tailles** (`--z-fs-h` 22, `--z-fs-b` 16, `--z-fs-l` 13), plus les titres de page (34) et les grands chiffres ; rien sous 12 px (vérifié par `hick_test`). **Grille de 8 px** (`--z-s1…s4`, 4 px toléré entre icône et libellé). **Marge latérale de 20 px** (`--z-side`) sur tous les écrans ; titre → contenu 24 px. Contraste texte ≥ 4,5:1, icônes ≥ 3:1 ; zones tactiles ≥ 44 px par `::after` (visuel inchangé).
-- **Onglets** : 5 colonnes égales, pastille = colonne − 8 px, libellés de 12 px. **Segments** : piste opaque et neutre (`--z-seg-track`), pastille `--z-seg-on` sans ombre, identiques partout. **Chips et tuiles** sélectionnées : bordure d'accent 2 px (+ fond `--z-accent-bg` pour tuiles et préréglages) ; jamais de fond plein. Chevron ⌄ / ⌃. Pas de swipe entre onglets.
-- **Ambiance** : en sombre, fond uni et au plus un léger dégradé au-dessus du titre (pas de soleil ni de tache) ; particules seulement au-dessus du premier texte ; halo d'une boisson ≤ 15 %.
-- **Jetons** (`:root`, bloc « 1.46 » et « 1.49 » de `style.css`), clair / sombre :
+- **Noir ou blanc purs** selon le thème, gris neutres, et la couleur vient du verre : une fiche, une affiche ou un panneau prend la couleur de la boisson. Sur l’étagère, la couleur n’arrive qu’au toucher.
+- **Jaune** (`--fb-jaune`) : le bouton principal et ce qui est sélectionné. Sur une couleur de cocktail, le bouton devient noir ou blanc. **Rouge** : à finir, vide. **Vert** : c’est bon. Rien d’autre n’est coloré.
+- **Interdits** (vérifiés par `neutre_test.js` sur 94 écrans et deux thèmes) : halo, dégradé, flou, ombre portée, crème, vert ou bleu de fond, autre police, italique, mots joints par des points.
+- **Un geste, un mouvement** : rien ne bouge sans toucher ; le liquide descend, le panneau monte, puis tout s’arrête. Tout respecte « Réduire les animations ».
+- **Mêmes repères partout** : la première ligne du titre est au milieu du bouton rond (`.fb-h`, 34 px, bouton de 46 px) ; `nav(titre,bouton)` donne le même en-tête aux pages longues, avec le petit titre qui n’apparaît qu’en faisant défiler. Onglets : cinq colonnes égales, l’actif est plein.
+- **Pas de confirmation** : agir, puis proposer « Annuler ». **Un conseil à la fois.** Les détails sont derrière un seul lien (« En savoir plus », « Voir aussi »).
+- Cibles de 44 px, contraste 4,5:1 (texte) et 3:1 (icônes), noms jamais coupés à 390 ni à 320 px, texte jusqu’à ×1,3, paysage et iPad.
+- **Mode chaud** (réglage facultatif, 19 h à 6 h) : mêmes écrans, palette ambre (`:root[data-warm]`).
+- **Jetons** : `--fb-*` en tête de `facade.css` (nouveaux écrans) ; `--bg`, `--label`, `--z-*`, `--r-*` dans `style.css` (écrans encore à redessiner) ont reçu les mêmes valeurs.
 
 | Jeton | Clair | Sombre |
 |---|---|---|
-| `--z-accent` (= `--tint`) | #1F5A3D | #F5C518 |
-| `--z-accent-bg` (= `--tint-bg`) | rgba(31,90,61,.10) | rgba(245,197,24,.14) |
-| `--z-ok` (= `--green`) | #1E7B34 | #30D158 |
-| `--z-warn` (= `--orange`) | #B25000 | #FF9F0A |
-| `--z-err` (= `--red`) | #D70015 | #FF453A |
-| `--z-seg-on` / `--z-seg-track` | #FFFFFF / 9 % de `--label` sur `--bg2` | #4A524C / idem |
-| `--z-fs-h` / `--z-fs-b` / `--z-fs-l` | 22 / 16 / 13 px (en rem) | idem |
-| `--z-s1…s4` | 8 / 16 / 24 / 32 px | idem |
-| `--z-side` | 20 px | idem |
-| `--z-r-s` / `--z-r-m` / `--z-r-l` | 10 / 14 / 20 px | idem |
-| `--z-ic` (icône neutre) | rgba(79,70,52,.68) | rgba(242,237,224,.5) |
+| `--fb-fond` / `--fb-tx` | #FFFFFF / #000000 | #000000 / #FFFFFF |
+| `--fb-doux` (texte secondaire) | #66666C | #9C9CA3 |
+| `--fb-s1` / `--fb-s2` (boutons, champs) | #F1F1F3 / #E6E6E9 | #1B1B1E / #2A2A2E |
+| `--fb-jaune` (texte noir dessus) | #FFD63A | #FFD63A |
+| `--fb-alerte` | #C91B2D | #FF4A5C |
+| `--fo` (posé par `fondStyle(couleur)`, classe `.fnd`) | la boisson, éclaircie | la boisson, assombrie |
+
+- **`fondDe(couleur)`** (`dessins.js`) calcule ces deux fonds et garantit 4,5:1 avec le texte ; une boisson transparente donne un gris neutre, une boisson pâle prend la couleur de son fruit ou de sa liqueur (`recFond`).
 
 ## 9 bis. Moteur de recommandation
 
 - **Modèle** (`core.js` `getModel`/`trainSet`, `v161.js` `predict`) : voisins + ingrédients + familles + axes de goût + ridge sur le profil. Signaux : notes (note − 3, vieillissement doux), verre refait (v 1 + 0,25/fois), favori, fiche ouverte, « Ta version » (`S.adj` : 0,05 par cran sur `DIR`), quiz. Biais utilisateur : + ½ (moyenne rétrécie de ses notes − 3) (Koren 2009).
 - **« N % pour toi »** = `likeProb` : P(≥ 4 étoiles) logistique (Platt 1999) sur la prédiction, réglée par simulation ; plafond 95 % sous 15 notes, jamais 100 %.
 - **Listes** (`tonightRaw`) : faisables, MMR λ 0,75 (Carbonell & Goldstein 1998) sur `recSim` (ingrédients, famille, base), 3 derniers préparés pénalisés ; découverte = incertitude × P(aimer). « Surprends-moi » : top 15, jamais noté ≤ 2.
-- **Achats malins** : gain attendu Σ P(aimer)². **Autonomie** : ≈ N verres = niveau × contenance ÷ dose moyenne (`glassesLeft`), tri par urgence. **Explications** : contribution réelle la plus forte, sinon rien.
+- **Idées d’achat** du Bar : cocktails vraiment gagnés (`fbGagne`), à égalité l’ordre de `bottleRecs` (gain attendu Σ P(aimer)²). **Autonomie** : verres entiers restants, bouteille par bouteille (`caveGlasses`, `glassesLeft`), sur la dose moyenne des recettes. **Explications** : contribution réelle la plus forte, sinon rien.
 - **Duels** (`v163.js`, « Affiner mon goût » dans Ton carnet, `S.duels`) : préférence par paires dans `trainSet` (gagnant +0,8, perdant −0,8, poids 0,5) ; paire = incertitude + densité + couverture + différence (Settles & Craven 2008), jamais notée ; 10 par série ; choix en `label.hap` (action `duel`).
 - **Signaux implicites** (`S.sig`) : fiche ouverte puis Préparer (+0,6), Surprends-moi écarté en < 10 s (−0,4) ; fatigue du héros dégressive (demi-vie 2 j). Explication : le voisin dominant dit sa source (note, duel, Préparer, refait, favori).
 - **Recherche en langage courant** (`nlParse`, enveloppe de `filtered`) : axes de goût, sans alcool, faisable, avec / sans X, moments, Levenshtein ; puces retirables (`nlrm`) ; un nom ou un spiritueux seul garde la recherche classique.
 - **Précision mesurée** (À propos, ≥ 10 notes) : validation croisée en laissant une note de côté (`looAccuracy`), différée, mise en cache par `SREV`.
 - **Tests** : `m3`, `m5` (froid), `m6` (NDCG@10), `m7` (signaux, MAE, Brier/ECE, liste, achats), `m8` (duels contre paires et notes au hasard). **Règle** : régler sur `SEED=1`, valider sur `SEED=2`, ne garder que ce qui améliore la validation sans dégrader `m5` ; variantes via `EXP=fichier`, `RECO='{…}'` ou `RECO2='{…}'`. Non retenus : centrage, IDF, ridge ingrédients.
 
-## 9 ter. Score du Labo v3 (1.62)
+## 9 ter. Le Labo
+
+- **Écran** (`facade/labo.js`, 2.0) : tes bouteilles, puis un panneau à la couleur du mélange. Toucher verse une dose, garder le doigt verse en continu (`lbTient`), × vide avec « Annuler ». Le verre est dessiné à son vrai niveau. Verre, glace, méthode et décor suivent le mélange (`labAuto`) et se changent en un toucher. Un seul conseil, caché à partir de 85 points sauf défi en cours. La note chiffrée se découvre en servant ; avant, un mot (« Excellent »), qui ouvre l’analyse.
+- **Couleur d’un mélange** (`labBlendCol`, `labo2.js`) : loi de Kubelka et Munk, une absorption et une diffusion par ingrédient, pondérées par le volume ; `LAB_TROUBLE` liste ce qui rend laiteux. `dessins_test` compare aux couleurs écrites des recettes (médiane ≤ 13 ΔE).
+
+### Score v3 (1.62)
 
 - **Formule** (`v166.js`, `labScore`) : Q = 100·(0,6·Équilibre + 0,4·Force) ; facteur technique T = (0,8 + 0,2·Remplissage)·(0,75 + 0,25·Glace), entre 0,6 et 1 ; score = Q·T ; 100 seulement à partir de 98 brut. Décor = bonus affiché, hors note. Mots (`labGrade`, `v167.js`) : Déséquilibré < 40, Buvable 40-69, Réussi 70-84, Excellent ≥ 85.
 - **Rôles** (`labRole`, `labRoles`) : base, acide, sucre, mélangeur (compte à partir de 15 % du volume), amer, liqueur ; sans spiritueux, l'alcool le plus abondant tient lieu de base (Kir, Panaché). Moins de deux rôles : pas de note (« Ajoute un second ingrédient »).
@@ -246,6 +265,15 @@ L’app est publiée comme artifact sur claude.ai : `https://claude.ai/artifact/
 - **Sauvegardes** : `exportData` → `downloads` sur claude.ai, sinon partage de fichier (Fichiers, iCloud), sinon téléchargement, sinon texte ; date dans `S.backupT` (« jamais » en orange dès 5 notes ou verres, et après 21 jours).
 - **Écrans** : Paramètres › Données et sauvegarde (Faire / Restaurer / Espace de stockage / Tout réinitialiser) ; « Espace de stockage » : taille sur ~5 Mo, copie de secours, total de l'appareil (`storage.estimate`), protection. Test : `storage_test.js`.
 
+## 9 quinquies. La cave et les verres (2.0)
+
+- **`S.bottles`** = `[{u,id,n,v,q,o,b,l,p,a?,g?}]` : identifiant, alcool, nom donné (« Hendrick’s » ou vide), contenance et reste en ml, dates d’ouverture, d’achat et de dernier service, prix, degré, goûts. Tout passe par `facade/cave.js` (`caveAdd`, `caveSet`, `caveTake`, `caveGive`, `caveRachat`, `caveDel`…).
+- **`S.stock`** reste ce que lit tout le moteur (0 à 4) : `caveDerive` le déduit des bouteilles. Un ancien écran, ou une ancienne sauvegarde, qui écrit `S.stock` réaligne la cave (`caveAlign`, `caveSync`). Une sauvegarde de la 1.86 sans `S.bottles` est reprise sans perte, et une sauvegarde 2.0 reste lisible par l’ancienne version.
+- **Noter un verre** (`journal.js`) : `servirCocktail` et `servirSec` prennent les doses, notent exactement ce qui a été pris (`x`), et `verreUndo` le rend. Reste trop peu : la bouteille s’arrête à zéro, une autre du même alcool complète s’il y en a une, le verre est noté quand même.
+- **Historique** (Profil, `carnetVerres` et `carnetLigne` dans `v139.js`) : cocktails (`S.hist`) et verres secs (`S.drinks` avec `i`) dans une seule liste, le plus récent d’abord. Une bouteille retirée (« Annuler » un ajout) ferme ses feuilles ouvertes (`btPartie`, `ajout.js`).
+- **Marques** (`donnees/marques.js`) : degrés et goûts relevés sur les pages des marques et de revendeurs (liens dans `data/marques.md`) ; laissés « environ » quand deux sources se contredisent (Bombay London Dry, Havana Club 3 ans et Especial, Laphroaig 10 ans). Ne jamais en inventer un.
+- **Noms saisis par la personne** : toujours `esc()`. Tests : `cave_test`, `verre_test`, `ajout_test`, `facade_bar_test`.
+
 ## 10. Vérification des recettes, reste à faire
 
 1. **Recettes non classiques (hors `c:1`) : vérifiées en 1.68.** Les 64 recettes ont chacune une source et un verdict dans `data/verif.json` : 40 conformes (≤ 25 % d'écart avec au moins une source), 6 corrigées (Cadillac Margarita, Cardinal, Bay Breeze, Spritz passion, Colada au Malibu, « Chindon » introuvable → « Suze pamplemousse »), 18 boissons maison plausibles sans recette de référence unique. Les 13 recettes ajoutées en 1.68 y sont aussi, avec leur source ; l'Oaxaca Old Fashioned est repassé à la tequila reposado de la recette de Phil Ward.
@@ -258,11 +286,11 @@ L’app est publiée comme artifact sur claude.ai : `https://claude.ai/artifact/
 
 ## 11. Autres chantiers proposés
 
-1. **Tests sur un vrai iPhone** (WebKitGTK n’est pas iOS Safari) : haptique, glissé « Finie », barre Servir collante, segments.
-2. **Migrer les autres écrans** (Aujourd’hui, Cocktails, Profil, feuilles) vers les jetons `--z-*` et le cap design.
-3. **Liste de courses** exportable : bouteilles vides et achats malins.
-4. **Carte recette à partager** (image), en réutilisant le principe du Rewind (SVG vers canvas vers PNG).
-5. Essai réel avec VoiceOver sur iPhone.
+1. **Tests sur un vrai iPhone** (WebKitGTK n’est pas iOS Safari) : haptique, appui long du Labo, réglette, VoiceOver, vitesse. Rien de la 2.0 n’y a encore été essayé.
+2. **Redessiner Cocktails et Profil** : ils ont les nouvelles couleurs, la nouvelle police et le nouvel en-tête, mais gardent l’ancienne disposition (cartes, segments). Idem pour « Préparer » et les feuilles de réglages.
+3. **Relire les regroupements de variantes** (`donnees/variantes.js`, faits à la main) avec le propriétaire.
+4. **Alléger les anciens modules** (`src/versions/`) écran par écran, avec la suite complète comme filet ; retirer `assets/fonts/figtree.woff2` et `fraunces-soft.woff2`, qui ne servent plus.
+5. **Favoris** : ils marchent (cœur, filtre dans Cocktails) ; il veut y revenir plus tard.
 
 ## 12. Méthode de travail attendue
 
@@ -270,4 +298,4 @@ L’app est publiée comme artifact sur claude.ai : `https://claude.ai/artifact/
 - Faire un changement à la fois, reconstruire (`sh build.sh`), lancer `node tests/v.js` et `python3 tests/fuzz.py`, puis vérifier visuellement avec Playwright (captures).
 - Pour toute donnée de cocktail : citer la source (IBA de préférence) dans ton compte rendu à YaYa.
 - Pour tout changement du modèle de recommandation : mesurer avec `tests/m3.js` et `tests/m5.js`, puis régler sur une graine et valider sur une autre (`SEED=…`) pour éviter le sur-ajustement.
-- À la fin de chaque livraison : incrémenter `APP_VERSION` et `CACHE` (`sw.js`), lancer `sh tests/all.sh`, commit sur la branche de travail, fusion dans `main`, republication de l’artefact, et expliquer à YaYa ce qui a changé, ce qui a été vérifié, et les limites.
+- À la fin de chaque livraison : incrémenter `APP_VERSION` et `CACHE` (`sw.js`), lancer `sh tests/all.sh`, commit sur la branche de travail ; **fusion dans `main` et mise à jour de l’app en service seulement après son accord** (une grosse refonte passe d’abord par une version d’essai séparée) ; expliquer à YaYa ce qui a changé, ce qui a été vérifié, et les limites.

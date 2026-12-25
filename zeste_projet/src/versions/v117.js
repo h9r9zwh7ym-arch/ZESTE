@@ -1,5 +1,5 @@
 // ================= ZESTE 1.17 =================
-const APP_VERSION="1.86";
+const APP_VERSION="2.0";
 const COPYRIGHT="© "+new Date().getFullYear()+" Yannick Wahler. Tous droits réservés.";
 
 // ---------- Type de cocktail (pour le filtre) ----------
@@ -52,7 +52,7 @@ Object.assign(ACT,{
 
 // ---------- Carte plein écran : glisser et zoomer ----------
 let MFS=null;
-function openMapFS(){
+function openMapFS(){ if(MFS) return;
   const vb=REGIONS[WORLD_R][1].split(" ").map(Number);
   const el=document.createElement("div"); el.id="mapfs";
   el.innerHTML=`<div class="mf-top"><button class="close-x" data-a="mapclose" aria-label="Fermer">${IC.x}</button><b>Le monde des cocktails</b><div class="mf-zoom"><button data-a="mapzoom" data-z="0.6" aria-label="Zoomer">+</button><button data-a="mapzoom" data-z="1.6" aria-label="Dézoomer">−</button></div></div>
@@ -61,7 +61,7 @@ function openMapFS(){
   document.body.appendChild(el); MFS={el,vb:{x:vb[0],y:vb[1],w:vb[2],h:vb[3]},ptr:new Map(),moved:false,sel:null};
   mfFit(); mfDraw(); requestAnimationFrame(()=>el.classList.add("open"));
   const svg=el.querySelector("#mfsvg");
-  svg.addEventListener("pointerdown",e=>{ svg.setPointerCapture(e.pointerId); MFS.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY}); MFS.moved=false; MFS.start={vb:Object.assign({},MFS.vb),pts:[...MFS.ptr.values()].map(p=>({...p}))}; });
+  svg.addEventListener("pointerdown",e=>{ if(!MFS) return; svg.setPointerCapture(e.pointerId); MFS.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY}); MFS.moved=false; MFS.start={vb:Object.assign({},MFS.vb),pts:[...MFS.ptr.values()].map(p=>({...p}))}; });
   svg.addEventListener("pointermove",e=>{ if(!MFS||!MFS.ptr.has(e.pointerId)) return; MFS.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY}); const P=[...MFS.ptr.values()], S0=MFS.start, R=svg.getBoundingClientRect(), k=S0.vb.w/R.width;
     if(P.length===1&&S0.pts.length===1){ const dx=P[0].x-S0.pts[0].x, dy=P[0].y-S0.pts[0].y; if(Math.abs(dx)+Math.abs(dy)>6) MFS.moved=true; MFS.vb.x=S0.vb.x-dx*k; MFS.vb.y=S0.vb.y-dy*k; }
     else if(P.length>=2&&S0.pts.length>=2){ MFS.moved=true; const d0=Math.hypot(S0.pts[0].x-S0.pts[1].x,S0.pts[0].y-S0.pts[1].y), d1=Math.hypot(P[0].x-P[1].x,P[0].y-P[1].y); const s=Math.max(0.2,Math.min(5,d0/Math.max(d1,1)));
@@ -90,11 +90,11 @@ function mfSelect(i){ MFS.sel=i; mfDraw(); const c=CITIES[i], L=c[3].map(id=>RMA
   const box=MFS.el.querySelector(".mf-city"); box.innerHTML=`<div class="mfc-h"><b>${esc(c[0])}</b><span>${L.length} cocktail${L.length>1?"s":""}</span></div><p>${esc(c[4])}</p><div class="scroller mfc-list">${L.map(r=>`<button class="mfc-r" data-a="maprec" data-id="${r.id}"><span>${glassSVG(r)}</span><b>${esc(r.n)}</b></button>`).join("")}</div>`;
   box.classList.remove("show"); void box.offsetWidth; box.classList.add("show");
   const [px,py]=cityXY(c[1],c[2]), v=MFS.vb; if(px<v.x||px>v.x+v.w||py<v.y||py>v.y+v.h) mfAnim({x:px-v.w/2,y:py-v.h/2,w:v.w,h:v.h},400); }
-function mfClose(then){ if(!MFS) return; const el=MFS.el; MFS=null; el.classList.remove("open"); setTimeout(()=>el.remove(),320); if(then) setTimeout(then,150); }
+function mfClose(then){ if(!MFS) return; const el=MFS.el; MFS=null; el.classList.remove("open"); el.classList.add("ferme"); setTimeout(()=>el.remove(),320); if(then) setTimeout(then,150); }
 Object.assign(ACT,{
   mapfs:()=>openMapFS(), mapclose:()=>mfClose(),
-  mapzoom:(d)=>{ const svg=document.getElementById("mfsvg"), R=svg.getBoundingClientRect(); mfZoomAt(+d.z,R.width/2,R.height/2); },
-  mapreg:(d)=>{ const vb=REGIONS[d.r][1].split(" ").map(Number), svg=document.getElementById("mfsvg"), R=svg.getBoundingClientRect(), ar=R.height/R.width; let w=vb[2], h=w*ar; if(h<vb[3]){ h=vb[3]; w=h/ar; } mfAnim({x:vb[0]+vb[2]/2-w/2,y:vb[1]+vb[3]/2-h/2,w,h},600); },
+  mapzoom:(d)=>{ if(!MFS) return; const svg=document.getElementById("mfsvg"), R=svg.getBoundingClientRect(); mfZoomAt(+d.z,R.width/2,R.height/2); },
+  mapreg:(d)=>{ if(!MFS) return; const vb=REGIONS[d.r][1].split(" ").map(Number), svg=document.getElementById("mfsvg"), R=svg.getBoundingClientRect(), ar=R.height/R.width; let w=vb[2], h=w*ar; if(h<vb[3]){ h=vb[3]; w=h/ar; } mfAnim({x:vb[0]+vb[2]/2-w/2,y:vb[1]+vb[3]/2-h/2,w,h},600); },
   maprec:(d)=>mfClose(()=>recSheet(d.id))
 });
 

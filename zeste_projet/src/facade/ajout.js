@@ -7,8 +7,8 @@ function feuille(render,maj,cls){ const sh=openSheet(()=>Object.assign({right:FA
 const faHaut=()=>SHEETS[SHEETS.length-1]||{};
 const FA_LOUPE=`<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 2.6a6 6 0 1 1 0 12 6 6 0 0 1 0-12ZM13.2 13.2L17.6 17.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`;
 const faChamp=(id,ph)=>`<div class="fa-q"><label>${FA_LOUPE}<input id="${id}" type="search" enterkeyhint="search" autocorrect="off" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="${ph}" aria-label="${ph}"></label>${FA_X.replace('class="fb-x" data-a="closesheet" aria-label="Fermer"','class="fb-x" data-a="ajvide" aria-label="Effacer" hidden')}</div>`;
-// ce qui est tapé redessine les résultats seulement
-const faEcoute=(id,res)=>el=>{ const i=el.querySelector("#"+id); i.oninput=()=>{ i.closest(".fa-q").querySelector(".fb-x").hidden=!i.value; faHaut().maj(el); el.querySelector(".sheet-body").scrollTop=0; }; };
+// ce qui est tapé redessine les résultats seulement ; le clavier de l'iPhone valide parfois un mot quand la feuille est déjà fermée
+const faEcoute=id=>el=>{ const i=el.querySelector("#"+id); i.oninput=()=>{ const sh=SHEETS.find(s=>s.el===el); if(!sh) return; i.closest(".fa-q").querySelector(".fb-x").hidden=!i.value; sh.maj(el); el.querySelector(".sheet-body").scrollTop=0; }; };
 
 // ---------- chercher ----------
 // un mot courant mène aux bons alcools
@@ -60,8 +60,12 @@ function addSheet(){ AJ_NEUF=""; const sh=feuille(()=>({title:"Ajouter",body:faC
 function ajMettre(id,n,u){ const v=u?caveBy(u):caveOf(id).find(b=>b.q<=0&&b.n===n), x=v&&[v.q,v.o,v.b], b=v?caveRachat(v.u):caveAdd(id,{n});
   return {b,annule:()=>{ if(b===v){ if(caveBy(b.u)===b){ [b.q,b.o,b.b]=x; caveDerive(b.id); } } else caveDel(b.u); changed(); }}; }
 const faAnnule=fn=>({action:{label:"Annuler",fn}});
-function btRachat(u){ const r=ajMettre(caveBy(u).id,"",u), seule=r.b.u===u; changed(); toast(caveLabel(r.b)+(seule?" : de nouveau pleine":" : une deuxième dans ton bar"),faAnnule(r.annule)); }
+let BT_T=-1e3;       // un double toucher ne rachète qu'une bouteille
+function btRachat(u){ if(performance.now()-BT_T<600) return; BT_T=performance.now(); const r=ajMettre(caveBy(u).id,"",u), seule=r.b.u===u; changed(); toast(caveLabel(r.b)+(seule?" : de nouveau pleine":" : une de plus dans ton bar"),faAnnule(r.annule)); }
 function btRetire(u){ const x=caveDel(u); if(!x) return; delete FB.u[x.id]; if(S.stock[x.id]===undefined) FB.sel=FB.sel.filter(i=>i!==x.id); if(faHaut().bt===u) closeSheet(); changed(); toast(caveLabel(x)+" retiré du bar",faAnnule(()=>{ cavePut(x); changed(); })); }
+
+// « Annuler » peut retirer une bouteille dont la fiche est déjà ouverte : ses feuilles s'en vont avec elle
+function btPartie(){ const p=sh=>{ const u=sh.bt||(sh.pe&&sh.pe.u); return u&&!caveBy(u); }; while(p(faHaut())) closeSheet(); SHEETS.filter(p).forEach(sh=>{ SHEETS.splice(SHEETS.indexOf(sh),1); sh.el.remove(); sh.bd.remove(); }); }
 
 // ---------- la bouteille que Zeste ne connaît pas : l'alcool, le nom, la contenance, le degré, trois goûts ----------
 const PE_TYPES="gin vodka rhum_blanc rhum_ambre scotch islay bourbon tequila mezcal cognac vermouth_rouge".split(" "), PE_VOLS=[350,500,700,750,1000];
@@ -82,7 +86,7 @@ function persoSheet(nom,u){ const b=u&&caveBy(u), n=b?b.n:String(nom||"").trim()
     foot:`<button class="fb-go" data-a="pok"><span></span></button>`,
     after:el=>{ el.addEventListener("input",e=>{ const t=e.target; if(t.id==="pn"){ P.n=t.value.trim().slice(0,40); if(!P.u&&!P.main) P.id=ajDevine(P.n)||P.id; } else if(t.id==="pa") P.a=t.value; else if(t.id==="pv"){ const x=peNum(t.value); P.v=x==null?0:caveV(x*10); } else return; peMaj(el,P,t.id==="pn"); });
       el.querySelector("#pt").addEventListener("change",e=>{ if(e.target.value) ACT.ptype({id:e.target.value}); }); peMaj(el,P); }}),
-    ()=>{},"pe"); sh.pe=P; }
+    ()=>{ if(P.u&&!caveBy(P.u)) setTimeout(btPartie,0); },"pe"); sh.pe=P; }
 function peMaj(el,P,tape){ const $1=s=>el.querySelector(s), pr=(s,f)=>el.querySelectorAll(s).forEach(b=>b.setAttribute("aria-pressed",f(b.dataset)));
   if(P.vuId!==P.id){ const g=$1(".pe-al"); if(!P.vu||peType(P.id)!==P.vuL){ g.innerHTML=peAl(P); P.vuL=peType(P.id); } P.vuId=P.id; const s=[...g.children].find(b=>b.dataset.id===P.id); if(s&&!P.main) g.scrollLeft=Math.max(0,s.offsetLeft-20); }
   pr('[data-a="ptype"]',d=>d.id===P.id); pr('[data-a="pvol"]',d=>+d.v===peVol(P)); pr('[data-a="pgout"]',d=>P.g.includes(d.k)); el.querySelectorAll('[data-a="pgout"]').forEach(b=>{ b.disabled=P.g.length>2&&!P.g.includes(b.dataset.k); });
@@ -100,7 +104,7 @@ function btFaits(b){ const d=caveDeg(b), g=caveGouts(b), F=[["Reste",fmtMl(b.q)+
   return F.map(([t,v])=>`<div><dt>${t}</dt><dd>${v}</dd></div>`).join(""); }
 function btSheet(u){ const b0=caveBy(u); if(!b0) return; const id="bt-"+u;
   feuille(()=>({title:"",body:`<div class="bt-h fnd" style="${fondStyle(btFond(b0.id,b0.n))}">${btTete(b0)}</div><dl class="bt-d">${btFaits(b0)}</dl><div class="bt-p"><label for="${esc(id)}">Prix payé</label><input id="${esc(id)}" class="pe-i court" data-btprix="${esc(u)}" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0" value="${b0.p?num(b0.p):""}"><span>${(S.settings.cur||"CHF")==="EUR"?"€":"CHF"}</span></div><div class="fb-as"><button class="fb-ac" data-a="btrachat" data-u="${esc(u)}">J’en ai racheté une</button><button class="fb-ac" data-a="btmod" data-u="${esc(u)}">Modifier</button></div><div class="bt-r"><button data-a="ing" data-id="${b0.id}">Recettes et conseils${FB_VA}</button><button class="rouge" data-a="btretire" data-u="${esc(u)}">Retirer du bar</button></div>`,after:fbAnime}),
-    el=>{ const b=caveBy(u); if(!b) return; const h=el.querySelector(".bt-h"); h.style.cssText=fondStyle(btFond(b.id,b.n)); h.innerHTML=btTete(b); el.querySelector(".bt-d").innerHTML=btFaits(b); el.querySelector('.bt-r [data-a="ing"]').dataset.id=b.id; const p=el.querySelector("[data-btprix]"); if(p!==document.activeElement) p.value=b.p?num(b.p):""; fbAnime(); },"bts").bt=u; }
+    el=>{ const b=caveBy(u); if(!b) return setTimeout(btPartie,0); const h=el.querySelector(".bt-h"); h.style.cssText=fondStyle(btFond(b.id,b.n)); h.innerHTML=btTete(b); el.querySelector(".bt-d").innerHTML=btFaits(b); el.querySelector('.bt-r [data-a="ing"]').dataset.id=b.id; const p=el.querySelector("[data-btprix]"); if(p!==document.activeElement) p.value=b.p?num(b.p):""; fbAnime(); },"bts").bt=u; }
 document.addEventListener("change",e=>{ const u=e.target.dataset&&e.target.dataset.btprix, b=u&&caveBy(u); if(!b) return; const p=Math.max(0,Math.min(1e5,Math.round((peNum(e.target.value)||0)*100)/100)); caveEdit(u,{p}); if(!b.n) S.price=Object.assign({},S.price,{[b.id]:{p,v:b.v}}); changed(); });
 // dans la fiche d'un alcool : ses bouteilles, ou de quoi en ajouter une
 function btListe(id){ const L=caveOrder(id).concat(caveOf(id).filter(b=>b.q<=0)); if(!L.length) return `<div class="sp16"></div><div class="btn-row"><button class="btn" data-a="fbjai" data-id="${id}">Ajouter à mon bar</button></div>`;

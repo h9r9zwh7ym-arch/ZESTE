@@ -25,5 +25,8 @@ require('../page.js')("Liste des cocktails", async({page,ok,eq})=>{
   ok(C.v&&C.c,"la recherche ne trouve pas une variante ou une création : "+JSON.stringify(C)); eq([C.fav,C.favRow],[["cardinale","mezcal_negroni","negroni"],false],"favoris regroupés"); ok(C.crea&&C.nc===T.nc,"filtre « Créations » : "+C.nc); eq(C.f,C.l,"le nombre du bouton des filtres n’est pas celui de la liste");
   // une variante faisable dont le cocktail de tête ne l'est pas se montre quand même
   const G=await q(()=>{ S.stock={gin:3}; S.bottles=[]; SREV++; STC={}; MEMO={}; ACT.gofaisables({}); return {ids:lignes(),bar:fbFaisables().map(r=>r.id),ws:status(RMAP.whisky_sour).ok}; }); ok(!G.ws&&G.ids.includes("gin_sour"),"Gin Sour disparaît faute de whisky : "+G.ids); eq([...G.ids].sort(),[...G.bar].sort(),"gin seul : liste et Bar");
+  // la carte du monde : jamais ouverte deux fois, et un toucher pendant qu'elle se referme ne fait rien
+  eq(await q(()=>{ ACT.mapfs(); ACT.mapfs(); const e=document.getElementById("mapfs"), n=document.querySelectorAll("#mapfs").length; ACT.mapclose(); e.querySelector('[data-a="mapreg"]').click(); e.querySelector('[data-a="mapzoom"]').click(); e.querySelector("#mfsvg").dispatchEvent(new PointerEvent("pointerdown",{pointerId:1,bubbles:true})); return n; }),1,"carte ouverte deux fois");
+  await p.waitForTimeout(500); eq(await q(()=>document.querySelectorAll("#mapfs").length),0,"la carte fermée reste à l’écran");
   return `${N.bar} cocktails annoncés à l'accueil, au Bar et dans la liste ; ${T.nv} variantes et ${T.nc} créations rangées derrière un bouton, trouvées par la recherche ; favoris et filtres justes.`;
 });

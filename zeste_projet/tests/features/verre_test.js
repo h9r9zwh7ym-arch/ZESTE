@@ -44,6 +44,12 @@ require('../page.js')("Verres notés",async({page,ok,eq})=>{
   // bulles : débouchées au premier verre, sans fausse annonce
   { const p=await page({stock:{prosecco:4,campari:4,vermouth_rouge:4}});
     eq(await p.evaluate(()=>{ servirCocktail("sbagliato"); return [caveSum("prosecco"),S.stock.prosecco,keepLeft("prosecco")]; }),[720,3,3],"prosecco débouché, compté au centilitre"); await p.close(); }
+  // l'historique montre tout ce qui a été bu, cocktails et verres secs, le plus récent d'abord ; un verre sec mène à sa bouteille
+  { const D=864e5, n=Date.now(), p=await page({bottles:[{u:"t1",id:"islay",n:"Talisker <b>10</b> ans",v:700,q:500},{u:"g1",id:"gin",n:"",v:700,q:700}],stock:{islay:3,gin:4},hist:[{id:"negroni",t:n-3*D,m:2},{id:"gin_tonic",t:n-60}],drinks:[{id:"bd1",i:"islay",n:"Talisker <b>10</b> ans",abv:45.8,ml:40,t:n-D,x:[["t1",40]]},{id:"bd2",i:"vodka",n:"",abv:40,ml:40,t:n-5*D},{id:"bd3",abv:5,ml:330,t:n-6*D}]});
+    await p.evaluate(()=>switchTab("profil")); await p.waitForTimeout(500); const net=s=>s.replace(/\s+/g," ").trim();
+    ok(/Historique\s*4/.test(await p.evaluate(()=>document.querySelector('#v-profil [data-a="carnet"][data-k="hist"]').textContent)),"l’historique ne compte pas les verres secs"); await p.click('#v-profil [data-a="carnet"][data-k="hist"]'); await p.waitForTimeout(500);
+    eq((await p.evaluate(()=>[...document.querySelectorAll('.sheet .group>.row')].map(e=>[e.dataset.a,e.querySelector(".t").textContent,e.querySelector(".s").textContent]))).map(l=>l.map(net)),[["rec","Gin tonic","Aujourd’hui"],["bt","Talisker <b>10</b> ans","4 cl, hier"],["rec","Negroni","2 verres, il y a 3 jours"],["ing","Vodka","4 cl, il y a 5 jours"]],"lignes de l’historique");
+    await p.click('.sheet [data-a="bt"]'); await p.waitForTimeout(500); eq(await p.evaluate(()=>SHEETS[SHEETS.length-1].bt),"t1","la ligne n’ouvre pas la bouteille"); await p.close(); }
   // ce qu'on boit le plus
   { const D=864e5, n=Date.now(), p=await page({stock:{gin:4,campari:4,vermouth_rouge:4,bourbon:4},hist:[{id:"negroni",t:n-D},{id:"negroni",t:n-2*D},{id:"gin_tonic",t:n-300*D},{id:"gin_tonic",t:n-301*D},{id:"gin_tonic",t:n-302*D}],drinks:[1,2,3].map(k=>({id:"bd"+k,i:"bourbon",abv:45,ml:50,t:n-k*D}))});
     eq(await p.evaluate(()=>frequents().map(x=>x.k+":"+x.id)),["s:bourbon","c:negroni","c:gin_tonic"],"les plus fréquents récemment d’abord");

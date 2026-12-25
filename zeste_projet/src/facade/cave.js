@@ -82,7 +82,7 @@ function caveDose(id){ if(CAVE_DOSE[id]) return CAVE_DOSE[id]; const d=[]; RECS.
   const sec=CAVE_SEC[ING[id].cat]||45, avg=d.length?d.reduce((a,b)=>a+b,0)/d.length:0; return CAVE_DOSE[id]= !avg||(ING[id].cat==="spirit"&&d.length<3&&avg<sec)? sec : avg; }
 function caveGlasses(ml,id){ return Math.floor(ml/caveDose(id)+1e-6); }
 { const _br=buildRecipes; buildRecipes=function(){ CAVE_DOSE={}; return _br.apply(this,arguments); }; }
-glassesLeft=function(id){ return caveGlasses(caveSum(id),id); };
+glassesLeft=function(id){ return caveOf(id).reduce((s,b)=>s+caveGlasses(b.q,id),0); };   // la somme de ce qu’on lit sous chaque bouteille, pas un verre de plus en réunissant les fonds
 // jours restants d'une bouteille ouverte qui s'abîme ; pour un alcool, celle qui presse le plus (une neuve à côté ne la cache pas)
 function caveKeep(b){ return KEEP[b.id]&&b.o&&b.q>0&&b.q<b.v? KEEP[b.id]-Math.floor((Date.now()-b.o)/864e5) : null; }
 keepLeft=function(id){ const d=caveOf(id).map(caveKeep).filter(x=>x!=null); return d.length?Math.min(...d):null; };

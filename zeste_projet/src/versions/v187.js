@@ -8,6 +8,6 @@ function fadeLargeTitle(v){ if(!v||!v.classList||!v.classList.contains("view")) 
   // la barre de titre devient opaque, avec le petit titre, à 34 px de défilement (ui.js, onScroll) : le grand titre
   // s'efface entre 10 et 34 px, pour qu'on ne voie jamais les deux titres à la fois
   const y=v.scrollTop, k=Math.max(0,Math.min(1,1-(y-10)/24)), o=y<=10?"":k.toFixed(3);
-  h.style.opacity=o; const prev=h.previousElementSibling; if(prev&&prev.getBoundingClientRect().bottom<=h.getBoundingClientRect().top+2) prev.style.opacity=o; }
+  h.closest(".fb-h").style.opacity=o; }
 document.addEventListener("scroll",e=>{ fadeLargeTitle(e.target); },{capture:true,passive:true});
 { const _rv=renderView; renderView=function(t){ const r=_rv.apply(this,arguments); try{ fadeLargeTitle(document.getElementById("v-"+t)); }catch(e){} return r; }; }

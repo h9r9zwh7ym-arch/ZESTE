@@ -28,7 +28,7 @@ const APP='file://'+path.join(__dirname,'../../dist/zeste.html');
   r=await look("bar"); if(r.dir!=="row"||r.vleft!==0||!r.indIn) fail.push("retour en portrait : "+JSON.stringify(r));
   // (1.85) le grand titre s'efface sous la barre de titre (pas de titre fantôme flou derrière la barre)
   await p.evaluate(()=>switchTab('profil')); await p.waitForTimeout(600);
-  const T=await p.evaluate(async()=>{ const v=document.getElementById('v-profil'), h=v.querySelector('h1.lt'), op=y=>new Promise(r=>{ v.scrollTop=y; v.dispatchEvent(new Event('scroll')); requestAnimationFrame(()=>r(getComputedStyle(h).opacity)); });
+  const T=await p.evaluate(async()=>{ const v=document.getElementById('v-profil'), h=v.querySelector('h1.lt'), op=y=>new Promise(r=>{ v.scrollTop=y; v.dispatchEvent(new Event('scroll')); requestAnimationFrame(()=>{ let o=1; for(let e=h;e&&e!==v;e=e.parentElement) o*=+getComputedStyle(e).opacity; r(String(o)); }); });
     const a=await op(0), b=await op(40), c=await op(0); return [a,b,c]; });
   if(T[0]!=="1"||T[1]!=="0"||T[2]!=="1") fail.push("grand titre sous la barre : opacité "+T.join(" / "));
   if(errs.length) fail.push("erreurs : "+errs.join(" | "));

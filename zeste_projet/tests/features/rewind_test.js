@@ -29,7 +29,7 @@ const run=async(b,fakeISO,fn)=>{ const p=await b.newPage({viewport:{width:390,he
   if(R.U.n!==7||R.U.n3!==2||R.U.el3) fail.push("comptes : T4 "+R.U.n+", T3 "+R.U.n3+" éligible="+R.U.el3);
   if(R.U.D.months.join()!=="1,4,2"||R.U.D.topM!==1||R.U.D.count!==7) fail.push("mois fort : "+JSON.stringify(R.U.D));
   if(!R.card||R.card.y!=="2026"||R.card.q!=="3"||!/octobre à décembre 2026/.test(R.card.t)) fail.push("carte d’accueil : "+JSON.stringify(R.card));
-  if(!R.row||!/Octobre–décembre 2026/.test(R.row)) fail.push("ligne du profil : "+R.row);
+  if(!R.row||!/7\scocktails, octobre–décembre\s2026/.test(R.row)) fail.push("ligne du profil : "+R.row);
   if(R.slides.some(t=>/NaN|undefined|null/.test(t))) fail.push("diapositive avec une valeur vide : "+R.slides.find(t=>/NaN|undefined|null/.test(t)));
   if(!R.slides.some(t=>/Novembre/.test(t))) fail.push("mois fort absent des diapositives");
   if(!/Mes 3 mois Zeste/.test(R.png.t)||!/Octobre à décembre 2026/.test(R.png.t)||!/Cocktail du trimestre : Negroni/.test(R.png.t)||/trophée/.test(R.png.t)||!/7 verres/.test(R.png.t)||!/découvertes?/.test(R.png.t)) fail.push("image sans les libellés du trimestre : "+R.png.t);
