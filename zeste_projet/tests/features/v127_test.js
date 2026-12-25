@@ -26,7 +26,7 @@ const {chromium}=require('playwright'),path=require('path');
   // 3) poids ET sexe renseignés : la pastille ouvre le détail, où l'on peut ajouter une autre boisson
   await p.evaluate(()=>{ S.settings.sex='h'; dirty.today=1; renderView('today'); });
   await p.waitForTimeout(200);
-  const order=await p.evaluate(()=>{ const b=document.querySelector('#v-today .ac-b'); if(!b) return null; b.click(); const s=document.querySelector('.sheet'), o=!!s&&!!s.querySelector('[data-a="bacadd"]'); closeAll(); return o; });
+  const order=await p.evaluate(()=>{ const b=document.querySelector('#v-today .ac-b'); if(!b) return null; b.click(); const s=[...document.querySelectorAll('.sheet')].pop(), o=!!s&&!!s.querySelector('[data-a="bacadd"]'); closeAll(); return o; });
   if(!order) out.push('3) La pastille n’ouvre pas le détail avec « Ajouter une boisson » (obtenu : '+order+').');
 
   // 4) (2.0) un soft est là ou fini, et ça se lit sans l'ouvrir
