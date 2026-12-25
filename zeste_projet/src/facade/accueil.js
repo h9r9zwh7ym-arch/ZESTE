@@ -35,7 +35,7 @@ function acTout(L){ const T=fbFaisables(), vus=new Set(L.map(r=>ficheDe(r.id))),
   return R.length?acAff({k:"tout",n:fbS(T.length,"cocktail"),d:fbSous(),g:`<div class="ac-mo" style="--c:${c};--r:${k}">${R.slice(0,c*k).map(r=>reVerre(r)).join("")}</div>`,a:'data-a="gofaisables"',go:acGo("gofaisables","","Tout voir")}):""; }
 const AC_VIDE={g:"coupe",ice:"none",gar:""};
 function acAffiches(){
-  if(!S.bottles.some(b=>b.q>0)&&!fbIds().some(id=>S.stock[id]>0)) return acAff({k:"nu",n:"Bienvenue au bar",d:"Ajoute tes bouteilles, Zeste te dit quoi en faire. Sucre, œufs et agrumes sont déjà comptés.",col:recFond(RMAP.negroni),g:reVerre(RMAP.negroni),a:'data-a="addsheet"',go:acGo("addsheet","","Ajouter une bouteille")});
+  if(!S.bottles.some(b=>b.q>0)&&!fbIds().some(id=>S.stock[id]>0)) return acAff({k:"nu",n:"Bienvenue au bar",d:"Ajoute tes bouteilles, Zeste te dit quoi en faire.",r:"Sucre, œufs et agrumes sont déjà comptés.",col:recFond(RMAP.negroni),g:reVerre(RMAP.negroni),a:'data-a="addsheet"',go:acGo("addsheet","","Ajouter une bouteille")});
   const n=fbFaisables().length;
   if(ctxInfo().moment==="matin") return acAff({k:"matin",n:"Le bar se repose",d:n?fbS(n,"cocktail")+(n>1?" t’attendent":" t’attend")+" ce soir.":"Rien n’est encore faisable : un bon moment pour compléter ton bar.",g:gvSVG(AC_VIDE,{vide:1}),a:n?'data-a="gofaisables"':'data-a="tab" data-t="bar"',go:n?acGo("gofaisables","","Tout voir"):'<button class="ac-go" data-a="tab" data-t="bar">Ouvrir ton bar</button>'});
   const L=acListe(), A=(L.length?L:acPresque()).map(acRec); A.splice(1,0,acFete(),acTrimestre()); return A.join("")+(L.length?acTout(L):""); }

@@ -12,8 +12,9 @@ self.addEventListener("activate", e => {
 });
 // empreinte d'une réponse : ETag, sinon date de modification, sinon taille
 const tag = r => r && (r.headers.get("etag") || r.headers.get("last-modified") || r.headers.get("content-length"));
-// télécharge et met en cache ; prévient les pages ouvertes si le contenu a changé
-async function refresh(req, key) {
+// télécharge et met en cache ; prévient les pages ouvertes si le contenu a changé. id : la page qui est en train de s'ouvrir.
+// Sur un téléphone lent, la nouvelle version arrive avant qu'elle existe : clients.get l'attend, matchAll ne la voit pas encore.
+async function refresh(req, key, id) {
   const cache = await caches.open(CACHE);
   const res = await fetch(req, { cache: "no-cache" });
   if (!res || !res.ok) return res;
@@ -21,8 +22,9 @@ async function refresh(req, key) {
   const oldTag = tag(old), newTag = tag(res);
   await cache.put(key, res.clone());
   if (old && oldTag && newTag && oldTag !== newTag) {
-    const clients = await self.clients.matchAll({ type: "window" });
-    clients.forEach(c => c.postMessage({ type: "zeste-updated" }));
+    const page = id ? await self.clients.get(id).catch(() => null) : null;
+    const pages = new Map((await self.clients.matchAll({ type: "window" })).concat(page || []).map(c => [c.id, c]));
+    pages.forEach(c => c.postMessage({ type: "zeste-updated" }));
   }
   return res;
 }
@@ -33,7 +35,7 @@ self.addEventListener("fetch", e => {
   const key = nav ? "./index.html" : req;
   e.respondWith((async () => {
     const hit = await caches.match(key, { ignoreSearch: nav });
-    const update = refresh(req, key).catch(() => null);
+    const update = refresh(req, key, nav && e.resultingClientId).catch(() => null);
     if (hit) { e.waitUntil(update); return hit; }
     // premier lancement : réseau, avec la copie en cache en dernier recours
     const res = await update;

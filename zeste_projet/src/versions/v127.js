@@ -35,10 +35,11 @@ openQuiz=function(){ _openQuizIntro(); if(!S.quiz&&!S.quizIntro){ QZ.i=-1; paint
 const _paintQuizIntro=paintQuiz;
 paintQuiz=function(){
   if(!QZ||QZ.i!==-1) return _paintQuizIntro();
-  const pts=[[IC.coupe,"Des recettes vérifiées","Plus de 360 cocktails, avec ce que tu as vraiment chez toi."],[IC.sparkle,"Des idées qui te ressemblent","Chaque note affine les suggestions."],[IC.flask,"Un labo pour créer","Compose, goûte, ajuste : l’app t’aide à équilibrer."]];
-  $("#overlay").innerHTML=`<div class="ov-top"><div></div><div></div><button class="link" data-a="qzskip" style="font-size:calc(15rem / 17)">Passer</button></div>
+  // (2.0) le nombre se compte tout seul, sans les créations à tester ; « J’ai une sauvegarde » : téléphone neuf, ou données effacées par Safari
+  const nv=Math.floor(RECS.filter(r=>!r.cr&&!r.mine).length/10)*10, pts=[[IC.coupe,"Des recettes vérifiées",`Plus de ${nv} cocktails, avec ce que tu as vraiment chez toi.`],[IC.sparkle,"Des idées qui te ressemblent","Chaque note affine les suggestions."],[IC.flask,"Un labo pour créer","Compose, goûte, ajuste : l’app t’aide à équilibrer."]];
+  $("#overlay").innerHTML=`<div class="ov-top"><button class="link" data-a="qzrest" style="font-size:calc(15rem / 17)">J’ai une sauvegarde</button><button class="link" data-a="qzskip" style="font-size:calc(15rem / 17)">Passer</button></div>
   <div class="ov-body qz-intro"><div class="qi-logo">${zesteMark({label:"Logo Zeste"})}</div><h1 class="qi-t">Bienvenue dans Zeste</h1><p class="qi-s">Ton bar, tes cocktails.</p>
   <div class="qi-pts">${pts.map(([ic,t,d],k)=>`<div class="qi-pt" style="animation-delay:${.25+k*.1}s"><span class="qi-ic">${ic}</span><div><b>${t}</b><span>${d}</span></div></div>`).join("")}</div></div>
   <div class="ov-bottom"><button class="btn" data-a="qzintro">Faire connaissance</button></div><p class="qi-f">9 questions, environ une minute</p>`;
 };
-Object.assign(ACT,{ qzintro:()=>{ S.quizIntro=1; QZ.i=0; QZ.dir="fwd"; paintQuiz(); } });
+Object.assign(ACT,{ qzrest:()=>{ ACT.qzskip(); importData(); }, qzintro:()=>{ S.quizIntro=1; QZ.i=0; QZ.dir="fwd"; paintQuiz(); } });

@@ -26,6 +26,12 @@ const APP='file://'+path.join(__dirname,'../../dist/zeste.html');
   // retour en portrait
   await p.setViewportSize({width:390,height:844}); await p.waitForTimeout(500);
   r=await look("bar"); if(r.dir!=="row"||r.vleft!==0||!r.indIn) fail.push("retour en portrait : "+JSON.stringify(r));
+  // (2.0) une bouteille est touchée, puis l'iPhone tourne : le panneau reprend sa hauteur et tient en entier, dans les deux sens, même tourné depuis un autre onglet
+  const pan=()=>p.evaluate(()=>{ const V=document.getElementById('v-bar'), c=V.querySelector('.fb-co:not(.part)'), r=c.getBoundingClientRect(), v=V.getBoundingClientRect(); return [Math.round(r.top-v.top),Math.round(v.bottom-r.bottom)]; });
+  await p.evaluate(()=>{ S.stock=Object.assign(S.stock,{gin:4,campari:4,vermouth_rouge:4}); caveAdd("gin",{n:"Bombay Sapphire"}); caveAdd("gin",{n:"Larusée Bleue"}); changed(); switchTab('bar'); fbSel('gin'); }); await p.waitForTimeout(700);
+  for(const [w,h,nom] of [[844,390,"couché"],[390,844,"redressé"]]){ await p.setViewportSize({width:w,height:h}); await p.waitForTimeout(600); const [a,b]=await pan(); if(a<0||b<0) fail.push("panneau ouvert puis iPhone "+nom+" : il dépasse, "+a+" px en haut et "+b+" px en bas"); }
+  await p.evaluate(()=>switchTab('today')); await p.waitForTimeout(400); await p.setViewportSize({width:844,height:390}); await p.waitForTimeout(500); await p.evaluate(()=>{ switchTab('bar'); if(!FB.sel.length) fbSel('gin'); }); await p.waitForTimeout(600); { const [a,b]=await pan(); if(a<0||b<0) fail.push("tourné depuis l'accueil puis Bar : il dépasse, "+a+" / "+b); }
+  await p.evaluate(()=>fbClear()); await p.setViewportSize({width:390,height:844}); await p.waitForTimeout(500);
   // (1.85) le grand titre s'efface sous la barre de titre (pas de titre fantôme flou derrière la barre)
   await p.evaluate(()=>switchTab('profil')); await p.waitForTimeout(600);
   const T=await p.evaluate(async()=>{ const v=document.getElementById('v-profil'), h=v.querySelector('h1.lt'), op=y=>new Promise(r=>{ v.scrollTop=y; v.dispatchEvent(new Event('scroll')); requestAnimationFrame(()=>{ let o=1; for(let e=h;e&&e!==v;e=e.parentElement) o*=+getComputedStyle(e).opacity; r(String(o)); }); });

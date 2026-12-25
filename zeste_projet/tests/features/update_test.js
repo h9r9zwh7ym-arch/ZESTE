@@ -20,6 +20,9 @@ srv.listen(0,async()=>{ const url=`http://localhost:${srv.address().port}/`; con
     if(/Nouvelle version/.test(await toast())) fail.push("notification sans changement");
     bump(1); await p.reload();
     if(!await annonce()) fail.push("pas de notification après publication");
+    // téléphone lent, réseau rapide : la nouvelle version est là avant que la page ne soit créée ; elle doit être prévenue quand même
+    await p.evaluate(()=>{ const t=document.getElementById('toast'); t.classList.remove('show'); addEventListener('pagehide',()=>{ const t=Date.now(); while(Date.now()-t<1500); }); }); bump(3); await p.reload();
+    if(!await annonce()) fail.push("annonce perdue quand la page s’ouvre lentement");
     await ctx.setOffline(true); await p.reload(); await p.waitForTimeout(3000);
     if(!await p.evaluate(()=>!!document.querySelector('.tabbar button'))) fail.push("l'app ne s'ouvre pas hors réseau");
     await p.evaluate(()=>{ UPD_LAST=0; document.dispatchEvent(new Event('visibilitychange')); }); await p.waitForTimeout(2000);

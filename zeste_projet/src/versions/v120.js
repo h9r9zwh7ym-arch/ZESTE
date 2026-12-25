@@ -38,9 +38,10 @@ function importData(){
     rd.onerror=()=>toast("Impossible de lire ce fichier");
     rd.onload=()=>{ let d=null; try{ d=JSON.parse(String(rd.result).replace(/^\uFEFF/,"")); }catch(e){ toast("Ce fichier n’est pas une sauvegarde Zeste valide"); return; }
       const clean=sanitizeBackup(d); if(!clean){ toast("Ce fichier n’est pas une sauvegarde Zeste valide"); return; }
-      const nb=Object.values(clean.stock).filter(v=>v>0).length, nr=Object.keys(clean.ratings).length, nh=clean.hist.length;
+      // (2.0) les bouteilles qui ont encore quelque chose, comme dans le Bar : ni tonic, ni menthe
+      const nb=clean.bottles?clean.bottles.filter(b=>b.q>0).length:Object.keys(clean.stock).filter(id=>clean.stock[id]>0&&caveHas(id)).length, nr=Object.keys(clean.ratings).length, nh=clean.hist.length;
       confirmSheet({title:"Restaurer cette sauvegarde ?",icon:ICS.down[1].replace(/#fff/g,"currentColor"),html:`Elle contient <b>${nb} bouteille${nb>1?"s":""}</b>, <b>${nr} note${nr>1?"s":""}</b> et <b>${nh} cocktail${nh>1?"s":""} préparé${nh>1?"s":""}</b>. Tes données actuelles seront remplacées.`,ok:"Restaurer",
-        onOk:()=>{ try{ S=clean; fixState(); buildRecipes(S.custom||[]); MODEL=null; closeAll(); Object.keys(dirty).forEach(k=>dirty[k]=1); changed(); toast("Sauvegarde restaurée"); }catch(e){ toast("La restauration a échoué, tes données n’ont pas été modifiées"); } } }); };
+        onOk:()=>{ const avant=S; try{ S=clean; fixState(); buildRecipes(S.custom||[]); MODEL=null; closeAll(); applyTheme(); applyFx(); Object.keys(dirty).forEach(k=>dirty[k]=1); changed(); toast("Sauvegarde restaurée"); }catch(e){ S=avant; SREV++; toast("La restauration a échoué, tes données n’ont pas été modifiées"); } } }); };
     rd.readAsText(f); };
   inp.click();
 }

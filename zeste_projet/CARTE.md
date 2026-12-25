@@ -95,11 +95,11 @@ _Générée par `tools/carte.js` à partir des sources (ne pas modifier à la ma
 | `socle/sound.js` | 112 | SONS 2.0 (synthétisés, aucun fichier) | ~openSheet, ~confetti, ~paintRL, ~showTrophy, ~rwShow, ~openServe ; actions : setsound, setfx, stepck, bmck, toggle, addtoggle, fav, mixfit |
 | `versions/v117.js` | 102 | ZESTE 1.17 | ~filtered, ~nFilters ; actions : advdo, mapfs, famgo, resetf |
 | `versions/v118.js` | 34 | ZESTE 1.18 | ~reasons, ~logMade |
-| `versions/v120.js` | 179 | ZESTE 1.20 | ~barMode, ~closeOverlay, ~pendingRatings, ~tonightRaw, ~mfSelect, ~medal, ~trophySheet, ~labScore, ~labSummary, ~paintQuiz ; actions : rwmonth, rate, bmfinish, lineage, cmode2, city, cfok, reset |
+| `versions/v120.js` | 180 | ZESTE 1.20 | ~barMode, ~closeOverlay, ~pendingRatings, ~tonightRaw, ~mfSelect, ~medal, ~trophySheet, ~labScore, ~labSummary, ~paintQuiz ; actions : rwmonth, rate, bmfinish, lineage, cmode2, city, cfok, reset |
 | `versions/v122.js` | 22 | 1.22 | ~applyTheme ; actions : settxt |
 | `versions/v123.js` | 30 | OCCASIONS |  ; actions : occasion |
 | `versions/v124.js` | 92 | ALCOOLÉMIE (indicative) |  ; actions : bacdetail, setsex |
-| `versions/v127.js` | 45 | 1.29 : identité visuelle « le ruban » | ~openQuiz, ~paintQuiz ; actions : qzintro |
+| `versions/v127.js` | 46 | 1.29 : identité visuelle « le ruban » | ~openQuiz, ~paintQuiz ; actions : qzrest |
 | `versions/v137.js` | 90 | ZESTE 1.37 : moins de choix à la fois, hiérarchie, harmonisation | ~vProfil, ~ingSheet, ~settingsSheet, !trophyGrid ; actions : more, alltro, setgroup |
 | `versions/v138.js` | 43 | ZESTE 1.38 : chaque chose à sa place | ~cocktailsResults, ~filterSheet, ~vProfil ; actions : nafilter |
 | `versions/v139.js` | 62 | ZESTE 1.39 : hiérarchie visuelle | ~vProfil, ~trophySummary ; actions : carnet, gofaisables, famgo |
@@ -139,7 +139,7 @@ _Générée par `tools/carte.js` à partir des sources (ne pas modifier à la ma
 | `facade/cave.js` | 100 | ZESTE 2.0, façade : la cave | ~buildRecipes, ~unitPrice, ~hasPrices, ~save, ~fixState, ~sanitizeBackup, !glassesLeft, !keepLeft |
 | `facade/journal.js` | 60 | ZESTE 2.0, façade : le journal des verres | ~logMade, ~markOpened, ~toast, ~bacGramsOf, ~drinkLabel ; actions : bacrm |
 | `facade/dessins.js` | 373 | ZESTE 2.0, façade : les dessins |  |
-| `facade/bar.js` | 186 | ZESTE 2.0, façade : l'écran Bar | ~renderView ; actions : fbsel |
+| `facade/bar.js` | 191 | ZESTE 2.0, façade : l'écran Bar | ~renderView ; actions : fbsel |
 | `facade/ajout.js` | 126 | ZESTE 2.0, façade : ajouter une bouteille, celle que Zeste ne connaît pas, et la fiche d'u | ~paintSheet |
 | `facade/servir.js` | 54 | ZESTE 2.0, façade : « Je me sers » et le reçu | ~openSheet ; actions : fbsers |
 | `facade/recette.js` | 94 | ZESTE 2.0, façade : la fiche recette | ~barMode, ~getAdj ; actions : recplus, barmode |

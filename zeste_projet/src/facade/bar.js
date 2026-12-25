@@ -117,7 +117,7 @@ function fbTitre(){ const h=document.querySelector("#v-bar .fb:not(.nu) h1"); if
 // ce qui est touché, et ce qui ne va pas avec
 function fbClasses(){ const V=document.getElementById("v-bar"), un=FB.idee||FB.sel.some(id=>has(id)), C=FB.idee?fbIng(fbGagne(FB.idee)):fbIng(FB.sel.length?fbTous(FB.sel):[]);
   V.querySelectorAll(".fb-b").forEach(b=>{ const id=b.dataset.id, on=FB.idee===id||FB.sel.includes(id); b.setAttribute("aria-pressed",on); b.classList.toggle("non",!!un&&!on&&!C.has(id)); }); }
-{ const _rv=renderView; renderView=function(t){ const r=_rv.apply(this,arguments); if(t==="bar"){ fbHaut(); fbClasses(); fbAnime(); fbTitre(); fbDerriere(); } return r; }; }
+{ const _rv=renderView; renderView=function(t){ const r=_rv.apply(this,arguments); if(t==="bar"){ fbRange(); fbHaut(); fbClasses(); fbAnime(); fbTitre(); fbDerriere(); } return r; }; }
 
 // ---------- redessiner le bas seulement (la grille ne bouge pas) ----------
 function fbPaint(){ const V=document.getElementById("v-bar"), B=V&&V.querySelector(".fb-bas"); if(!B) return; fbClasses(); const P=fbPanneau(), co=B.querySelector(".fb-co:not(.part)");
@@ -127,6 +127,11 @@ function fbPaint(){ const V=document.getElementById("v-bar"), B=V&&V.querySelect
   fbHaut(); FB.neuf=""; fbAnime(); fbDerriere(); const d=document.getElementById("fb-dit"), c=B.querySelector(".fb-co:not(.part)"); if(d) d.textContent=P&&c?[c.querySelector("h2").textContent,c.querySelector(".fb-tx").textContent,fbS(c.querySelectorAll('.fb-v[data-a="rec"]').length,"cocktail")+" en bas de l’écran"].join(", "):""; }
 // petit écran et gros texte : un panneau plus haut que la place libre défile au lieu de sortir par le haut
 function fbHaut(vue){ const V=vue||document.getElementById("v-bar"), c=V.querySelector(".fb-co:not(.part)"); if(!c) return; c.classList.remove("haut"); c.style.maxHeight=""; const h=V.clientHeight-parseFloat(getComputedStyle(V).paddingBottom)-parseFloat(getComputedStyle(c).marginBottom)-6; if(c.offsetHeight>h){ c.classList.add("haut"); c.style.maxHeight=h+"px"; } }
+// les idées d'achat finissent la dernière rangée ; elles n'en ouvrent une nouvelle que si elle est pleine
+function fbRange(){ const g=document.querySelector("#v-bar .fb:not(.nu) .fb-g"), I=g?[...g.querySelectorAll('[data-a="fbidee"]')]:[]; if(!I.length) return;
+  const c=getComputedStyle(g).gridTemplateColumns.split(" ").length, r=(g.children.length-I.length)%c; I.forEach((e,k)=>{ e.hidden=r>0&&k>=c-r; }); }
+// l'écran tourne : les idées et la hauteur du panneau suivent ; depuis un autre onglet, le Bar se repeindra en s'ouvrant
+{ let a=0; window.addEventListener("resize",()=>{ a=a||requestAnimationFrame(()=>{ a=0; const V=document.getElementById("v-bar"); if(!V||!V.querySelector(".fb")) return; if(!V.clientHeight){ dirty.bar=1; return; } fbRange(); fbHaut(); fbDerriere(); }); }); }
 // le bord du panneau une fois posé, et les bouteilles qui en dépassent
 const fbBord=(V,c)=>V.getBoundingClientRect().bottom-parseFloat(getComputedStyle(V).paddingBottom)-c.offsetHeight-parseFloat(getComputedStyle(c).marginBottom);
 function fbDepasse(V,c){ const y=fbBord(V,c), h=c.getBoundingClientRect().top; return getComputedStyle(c).overflowY!=="visible"?[]:[...c.querySelectorAll(".fb-cb svg")].map(s=>s.getBoundingClientRect()).filter(s=>s.top<h).map(s=>({l:s.left,r:s.right,t:y+s.top-h})); }

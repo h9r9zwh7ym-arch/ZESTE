@@ -615,7 +615,8 @@ body.sheet-open .tabbar{transform:translateY(100%)}
 .tier-ok{color:var(--green);width:22px;height:22px;display:grid;place-items:center}.tier-ok svg{width:18px;height:18px}
 .tier-frac{font-weight:700;font-size:var(--z-fs-l);color:var(--label2)}
 .tier-steps .row{--inset:54px}
-.qz-intro{align-items:center;justify-content:center;text-align:center}
+.qz-intro{align-items:center;justify-content:center;justify-content:safe center;text-align:center}
+@media (max-height:620px){.qi-logo{display:none}}   
 .qi-logo{width:92px;height:92px;margin-bottom:18px;animation:splogo .7s cubic-bezier(.3,1.45,.5,1) both}
 .qi-logo .zmark{border-radius:22.4%}
 .qi-t{font-size:calc(34rem / 17);line-height:1.1;margin:0;animation:vin .6s cubic-bezier(.2,.8,.2,1) .1s both}
@@ -860,6 +861,7 @@ color-scheme:dark;
 .fb-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(calc(57rem / 17),15.5%),1fr));padding:0 10px;row-gap:16px}
 .fb-g.frais{margin-top:16px}
 .fb-b{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center}
+.fb-b[hidden]{display:none}
 .fb-d{position:relative;display:block;flex:none;height:var(--fb-bh);width:calc(var(--fb-bh) * .431);transform-origin:50% 100%;transition:transform .3s cubic-bezier(.3,1.5,.5,1),opacity .2s}
 .fb-d>span{display:block;width:100%;height:100%;transform-origin:50% 100%}
 .fb-d svg{width:100%;height:100%}
@@ -3773,9 +3775,9 @@ const rd=new FileReader();
 rd.onerror=()=>toast("Impossible de lire ce fichier");
 rd.onload=()=>{ let d=null; try{ d=JSON.parse(String(rd.result).replace(/^\uFEFF/,"")); }catch(e){ toast("Ce fichier n’est pas une sauvegarde Zeste valide"); return; }
 const clean=sanitizeBackup(d); if(!clean){ toast("Ce fichier n’est pas une sauvegarde Zeste valide"); return; }
-const nb=Object.values(clean.stock).filter(v=>v>0).length, nr=Object.keys(clean.ratings).length, nh=clean.hist.length;
+const nb=clean.bottles?clean.bottles.filter(b=>b.q>0).length:Object.keys(clean.stock).filter(id=>clean.stock[id]>0&&caveHas(id)).length, nr=Object.keys(clean.ratings).length, nh=clean.hist.length;
 confirmSheet({title:"Restaurer cette sauvegarde ?",icon:ICS.down[1].replace(/#fff/g,"currentColor"),html:`Elle contient <b>${nb} bouteille${nb>1?"s":""}</b>, <b>${nr} note${nr>1?"s":""}</b> et <b>${nh} cocktail${nh>1?"s":""} préparé${nh>1?"s":""}</b>. Tes données actuelles seront remplacées.`,ok:"Restaurer",
-onOk:()=>{ try{ S=clean; fixState(); buildRecipes(S.custom||[]); MODEL=null; closeAll(); Object.keys(dirty).forEach(k=>dirty[k]=1); changed(); toast("Sauvegarde restaurée"); }catch(e){ toast("La restauration a échoué, tes données n’ont pas été modifiées"); } } }); };
+onOk:()=>{ const avant=S; try{ S=clean; fixState(); buildRecipes(S.custom||[]); MODEL=null; closeAll(); applyTheme(); applyFx(); Object.keys(dirty).forEach(k=>dirty[k]=1); changed(); toast("Sauvegarde restaurée"); }catch(e){ S=avant; SREV++; toast("La restauration a échoué, tes données n’ont pas été modifiées"); } } }); };
 rd.readAsText(f); };
 inp.click();
 }
@@ -4021,13 +4023,13 @@ openQuiz=function(){ _openQuizIntro(); if(!S.quiz&&!S.quizIntro){ QZ.i=-1; paint
 const _paintQuizIntro=paintQuiz;
 paintQuiz=function(){
 if(!QZ||QZ.i!==-1) return _paintQuizIntro();
-const pts=[[IC.coupe,"Des recettes vérifiées","Plus de 360 cocktails, avec ce que tu as vraiment chez toi."],[IC.sparkle,"Des idées qui te ressemblent","Chaque note affine les suggestions."],[IC.flask,"Un labo pour créer","Compose, goûte, ajuste : l’app t’aide à équilibrer."]];
-$("#overlay").innerHTML=`<div class="ov-top"><div></div><div></div><button class="link" data-a="qzskip" style="font-size:calc(15rem / 17)">Passer</button></div>
+const nv=Math.floor(RECS.filter(r=>!r.cr&&!r.mine).length/10)*10, pts=[[IC.coupe,"Des recettes vérifiées",`Plus de ${nv} cocktails, avec ce que tu as vraiment chez toi.`],[IC.sparkle,"Des idées qui te ressemblent","Chaque note affine les suggestions."],[IC.flask,"Un labo pour créer","Compose, goûte, ajuste : l’app t’aide à équilibrer."]];
+$("#overlay").innerHTML=`<div class="ov-top"><button class="link" data-a="qzrest" style="font-size:calc(15rem / 17)">J’ai une sauvegarde</button><button class="link" data-a="qzskip" style="font-size:calc(15rem / 17)">Passer</button></div>
   <div class="ov-body qz-intro"><div class="qi-logo">${zesteMark({label:"Logo Zeste"})}</div><h1 class="qi-t">Bienvenue dans Zeste</h1><p class="qi-s">Ton bar, tes cocktails.</p>
   <div class="qi-pts">${pts.map(([ic,t,d],k)=>`<div class="qi-pt" style="animation-delay:${.25+k*.1}s"><span class="qi-ic">${ic}</span><div><b>${t}</b><span>${d}</span></div></div>`).join("")}</div></div>
   <div class="ov-bottom"><button class="btn" data-a="qzintro">Faire connaissance</button></div><p class="qi-f">9 questions, environ une minute</p>`;
 };
-Object.assign(ACT,{ qzintro:()=>{ S.quizIntro=1; QZ.i=0; QZ.dir="fwd"; paintQuiz(); } });
+Object.assign(ACT,{ qzrest:()=>{ ACT.qzskip(); importData(); }, qzintro:()=>{ S.quizIntro=1; QZ.i=0; QZ.dir="fwd"; paintQuiz(); } });
 const MORE_OPEN=new Set();
 function moreBtn(key,n,label){ return `<button class="more-btn" data-a="more" data-k="${esc(key)}">${esc(label||("Voir les "+n+" autres"))}</button>`; }
 function foldRows(key,rows,keep,label){ if(rows.length<=keep+1||MORE_OPEN.has(key)) return rows.join(""); return rows.slice(0,keep).join("")+moreBtn(key,rows.length-keep,label&&label(rows.length-keep)); }
@@ -5639,13 +5641,16 @@ const p=document.querySelector("#v-bar .fb-h p"); if(p) p.textContent=fbSous(); 
 const pas=t=>{ if(tour!==FB.t) return; const k=Math.min(1,(t-t0)/420); h.textContent=fbS(Math.round(de+(n-de)*(1-Math.pow(1-k,3))),"cocktail"); if(k<1) requestAnimationFrame(pas); }; requestAnimationFrame(pas); }
 function fbClasses(){ const V=document.getElementById("v-bar"), un=FB.idee||FB.sel.some(id=>has(id)), C=FB.idee?fbIng(fbGagne(FB.idee)):fbIng(FB.sel.length?fbTous(FB.sel):[]);
 V.querySelectorAll(".fb-b").forEach(b=>{ const id=b.dataset.id, on=FB.idee===id||FB.sel.includes(id); b.setAttribute("aria-pressed",on); b.classList.toggle("non",!!un&&!on&&!C.has(id)); }); }
-{ const _rv=renderView; renderView=function(t){ const r=_rv.apply(this,arguments); if(t==="bar"){ fbHaut(); fbClasses(); fbAnime(); fbTitre(); fbDerriere(); } return r; }; }
+{ const _rv=renderView; renderView=function(t){ const r=_rv.apply(this,arguments); if(t==="bar"){ fbRange(); fbHaut(); fbClasses(); fbAnime(); fbTitre(); fbDerriere(); } return r; }; }
 function fbPaint(){ const V=document.getElementById("v-bar"), B=V&&V.querySelector(".fb-bas"); if(!B) return; fbClasses(); const P=fbPanneau(), co=B.querySelector(".fb-co:not(.part)");
 if(P&&co){ co.style.cssText=fondStyle(P.col); co.innerHTML=P.html; } else if(P){ B.style.minHeight=""; B.innerHTML=fbCo(P,"neuf"); }
 else if(co){ const h=co.offsetHeight; co.classList.add("part"); B.style.minHeight=h+"px"; void B.offsetHeight;
 setTimeout(()=>{ if(!co.isConnected) return; co.remove(); B.innerHTML=V.querySelector(".fb.nu")?`<div class="fb-re"><button class="fb-go" data-a="addsheet">Ajouter une bouteille</button></div>`:FB_REPOS(); B.style.minHeight="0px"; },REDUCED.matches?0:170); }
 fbHaut(); FB.neuf=""; fbAnime(); fbDerriere(); const d=document.getElementById("fb-dit"), c=B.querySelector(".fb-co:not(.part)"); if(d) d.textContent=P&&c?[c.querySelector("h2").textContent,c.querySelector(".fb-tx").textContent,fbS(c.querySelectorAll('.fb-v[data-a="rec"]').length,"cocktail")+" en bas de l’écran"].join(", "):""; }
 function fbHaut(vue){ const V=vue||document.getElementById("v-bar"), c=V.querySelector(".fb-co:not(.part)"); if(!c) return; c.classList.remove("haut"); c.style.maxHeight=""; const h=V.clientHeight-parseFloat(getComputedStyle(V).paddingBottom)-parseFloat(getComputedStyle(c).marginBottom)-6; if(c.offsetHeight>h){ c.classList.add("haut"); c.style.maxHeight=h+"px"; } }
+function fbRange(){ const g=document.querySelector("#v-bar .fb:not(.nu) .fb-g"), I=g?[...g.querySelectorAll('[data-a="fbidee"]')]:[]; if(!I.length) return;
+const c=getComputedStyle(g).gridTemplateColumns.split(" ").length, r=(g.children.length-I.length)%c; I.forEach((e,k)=>{ e.hidden=r>0&&k>=c-r; }); }
+{ let a=0; window.addEventListener("resize",()=>{ a=a||requestAnimationFrame(()=>{ a=0; const V=document.getElementById("v-bar"); if(!V||!V.querySelector(".fb")) return; if(!V.clientHeight){ dirty.bar=1; return; } fbRange(); fbHaut(); fbDerriere(); }); }); }
 const fbBord=(V,c)=>V.getBoundingClientRect().bottom-parseFloat(getComputedStyle(V).paddingBottom)-c.offsetHeight-parseFloat(getComputedStyle(c).marginBottom);
 function fbDepasse(V,c){ const y=fbBord(V,c), h=c.getBoundingClientRect().top; return getComputedStyle(c).overflowY!=="visible"?[]:[...c.querySelectorAll(".fb-cb svg")].map(s=>s.getBoundingClientRect()).filter(s=>s.top<h).map(s=>({l:s.left,r:s.right,t:y+s.top-h})); }
 function fbDerriere(){ const V=document.getElementById("v-bar"), c=V&&V.querySelector(".fb-co:not(.part)"), T=c?fbDepasse(V,c):[], y=c?fbBord(V,c):0; if(!V) return;
@@ -5920,7 +5925,7 @@ function acTout(L){ const T=fbFaisables(), vus=new Set(L.map(r=>ficheDe(r.id))),
 return R.length?acAff({k:"tout",n:fbS(T.length,"cocktail"),d:fbSous(),g:`<div class="ac-mo" style="--c:${c};--r:${k}">${R.slice(0,c*k).map(r=>reVerre(r)).join("")}</div>`,a:'data-a="gofaisables"',go:acGo("gofaisables","","Tout voir")}):""; }
 const AC_VIDE={g:"coupe",ice:"none",gar:""};
 function acAffiches(){
-if(!S.bottles.some(b=>b.q>0)&&!fbIds().some(id=>S.stock[id]>0)) return acAff({k:"nu",n:"Bienvenue au bar",d:"Ajoute tes bouteilles, Zeste te dit quoi en faire. Sucre, œufs et agrumes sont déjà comptés.",col:recFond(RMAP.negroni),g:reVerre(RMAP.negroni),a:'data-a="addsheet"',go:acGo("addsheet","","Ajouter une bouteille")});
+if(!S.bottles.some(b=>b.q>0)&&!fbIds().some(id=>S.stock[id]>0)) return acAff({k:"nu",n:"Bienvenue au bar",d:"Ajoute tes bouteilles, Zeste te dit quoi en faire.",r:"Sucre, œufs et agrumes sont déjà comptés.",col:recFond(RMAP.negroni),g:reVerre(RMAP.negroni),a:'data-a="addsheet"',go:acGo("addsheet","","Ajouter une bouteille")});
 const n=fbFaisables().length;
 if(ctxInfo().moment==="matin") return acAff({k:"matin",n:"Le bar se repose",d:n?fbS(n,"cocktail")+(n>1?" t’attendent":" t’attend")+" ce soir.":"Rien n’est encore faisable : un bon moment pour compléter ton bar.",g:gvSVG(AC_VIDE,{vide:1}),a:n?'data-a="gofaisables"':'data-a="tab" data-t="bar"',go:n?acGo("gofaisables","","Tout voir"):'<button class="ac-go" data-a="tab" data-t="bar">Ouvrir ton bar</button>'});
 const L=acListe(), A=(L.length?L:acPresque()).map(acRec); A.splice(1,0,acFete(),acTrimestre()); return A.join("")+(L.length?acTout(L):""); }

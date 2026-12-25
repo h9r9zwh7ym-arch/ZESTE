@@ -19,7 +19,7 @@ require('../page.js')("Idées d’achat",async({page,ok,eq})=>{
   eq(await titre(),t0+n,"« Je l’ai » : le titre"); await p.click('#toast .tbtn'); await calme(p); await p.waitForTimeout(500); eq(await titre(),t0,"« Annuler » : le titre");
 
   // 2. coupées depuis une silhouette, avec Annuler
-  ok((await plus()).length>2,"allumées : aucun « +N » dans le Bar");
+  ok((await plus()).length>0,"allumées : aucun « +N » dans le Bar");
   await tape(p,'#v-bar [data-a="fbidee"]'); await tape(p,'#v-bar .fb-co [data-a="fbidoff"]');
   eq(await p.evaluate(()=>[S.settings.ideas,document.querySelectorAll('#v-bar [data-a="fbidee"]').length,!!document.querySelector('#v-bar .fb-co:not(.part)')]),[false,0,false],"coupées depuis la silhouette");
   ok(/Paramètres/.test(T(await p.evaluate(()=>document.getElementById('toast').textContent))),"rien ne dit où les rallumer"); await p.click('#toast .tbtn'); await calme(p); ok(await p.evaluate(()=>S.settings.ideas!==false&&!!document.querySelector('#v-bar [data-a="fbidee"]')),"« Annuler » ne les remet pas");
@@ -36,5 +36,12 @@ require('../page.js')("Idées d’achat",async({page,ok,eq})=>{
   // 4. gardé : rechargement, sauvegarde ; un bar vide reste utilisable
   await p.reload(); await p.waitForFunction(()=>window.__ZT); eq(await p.evaluate(()=>[S.settings.ideas,idees(),fbIdees().length,sanitizeBackup(JSON.parse(JSON.stringify(S))).settings.ideas]),[false,false,0,false],"réglage perdu au rechargement ou dans une sauvegarde");
   await p.evaluate(()=>{ S.bottles=[]; S.stock={}; changed(); switchTab("bar"); }); await calme(p); eq(await plus(),[],"bar vide, coupées"); await tape(p,'#v-bar [data-a="addsheet"]'); ok(await p.evaluate(()=>!!document.querySelector('.sheet #aq')),"bar vide : on ne peut plus ajouter");
-  await p.close(); return "« +N » égal à ce que le titre gagne pour chaque idée, coupées depuis une silhouette (avec Annuler) ou Paramètres, plus aucun « +N », choix gardé.";
+  // 5. les idées finissent la dernière rangée ; elles n'en ouvrent une nouvelle que si elle est pleine. La même chose après une rotation.
+  const TOUT=["vodka","gin","rhum_blanc","tequila","bourbon","campari","aperol","vermouth_rouge","vermouth_dry","triple_sec","prosecco","amaretto","angostura"];
+  const rangs=q=>q.evaluate(()=>{ const g=document.querySelector("#v-bar .fb-g"), E=[...g.children].filter(e=>e.getClientRects().length), y=e=>Math.round(e.getBoundingClientRect().top), I=E.filter(e=>e.dataset.a==="fbidee"), B=E.filter(e=>e.dataset.a!=="fbidee"), c=getComputedStyle(g).gridTemplateColumns.split(" ").length, r=B.length%c;
+    return {n:B.length,c,vues:I.length,voulu:Math.min(3,fbIdees().length,r?c-r:3),seules:I.filter(e=>y(e)!==y(B[B.length-1])).length*(r?1:0)}; });
+  for(const [nom,taille,txt] of [["iPhone",{},"1"],["gros texte",{},"1.3"],["couché",{w:844,h:390},"1"]]){ const q=await page({stock:{gin:4},settings:{txt}},taille); await q.evaluate(()=>switchTab("bar")); await q.waitForTimeout(300); const mal=[];
+    for(let n=5;n<=TOUT.length;n++){ await q.evaluate(L=>{ S.stock={}; S.bottles=[]; L.forEach(id=>S.stock[id]=4); MEMO={}; STC={}; changed(); },TOUT.slice(0,n)); const r=await rangs(q); if(r.vues!==r.voulu||r.seules) mal.push(r); }
+    eq(mal,[],nom+" : idées qui débordent sur une rangée à elles"); if(nom==="iPhone"){ await q.setViewportSize({width:844,height:390}); await q.waitForTimeout(700); const r=await rangs(q); eq([r.vues,r.seules],[r.voulu,0],"idées après une rotation : "+JSON.stringify(r)); } await q.close(); }
+  await p.close(); return "« +N » égal à ce que le titre gagne pour chaque idée, coupées depuis une silhouette (avec Annuler) ou Paramètres, plus aucun « +N », choix gardé ; elles finissent la dernière rangée, même couché ou en gros texte.";
 });
