@@ -1,7 +1,7 @@
 // ================= ZESTE 2.0, façade : la fiche recette =================
-// Un écran à la couleur du verre : le nom, les doses sous les bouteilles (les tiennes, à leur niveau), les étapes. En bas, toujours à portée :
-// le cœur, « Je me sers » et « Préparer ». Le reste (ta note, ta version, l'histoire, le goût, les chiffres, le partage) est derrière « En savoir plus » (recPlus), sans répéter la fiche.
-// La fiche n'est peinte qu'une fois : changer le nombre de verres ne redessine ni le verre ni les étapes déjà cochées.
+// Un écran à la couleur du verre : le nom, les doses sous les bouteilles (les tiennes, à leur niveau), la méthode en quelques phrases. En bas, toujours
+// à portée : le cœur et « Je me sers ». Le reste (ta note, ta version, l'histoire, le goût, les chiffres, le partage) est derrière « En savoir plus » (recPlus), sans répéter la fiche.
+// La fiche n'est peinte qu'une fois : changer le nombre de verres ne redessine ni le verre ni la méthode.
 
 // ---------- les mots : « la vodka », « du gin », « de l'orgeat », avec les noms courts du Bar ----------
 const reMin=id=>lc(caveType(id));
@@ -51,17 +51,40 @@ function reNb(r,sh){ const n=sh._mult, b=(d,t,i,off)=>`<button class="rc-p" data
   return `<span class="rc-n">${b(-1,"Un verre de moins",RC_MOINS,n<2)}<b aria-live="polite">${fbS(n,"verre")}</b>${b(1,"Un verre de plus",RC_PLUS,n>7)}</span>`; }
 const reVer=(r,sh)=>getAdj(r.id)?`<span class="rc-n">${[["mine","Ta version"],["orig","Originale"]].map(([k,t])=>`<button data-a="ver" data-v="${k}" aria-pressed="${sh._ver===k}">${t}</button>`).join("")}</span>`:"";
 const reIngs=(r,sh)=>{ const st=status(r), o=r.ing, L=reItems(r,sh); return o.map(i=>reIng(L.find(x=>x.id===i.id&&x.r===i.r)||i,sh._mult,st)).join(""); };
-function reEtapes(r){ const vus=new Set(); return buildSteps(r).map(s=>`<li data-a="stepck"><span>${termify(esc(s.t)).replace(/<span class="term"[^>]*data-k="([^"]+)"[^>]*>([^<]*)<\/span>/g,(m,k,t)=>{ if(vus.has(k)) return t; vus.add(k); return m; })}${s.timer?` <b class="re-m">${s.timer<60?s.timer+" s":s.timer/60+" min"}</b>`:""}</span></li>`).join(""); }
-const rePied=id=>{ const f=S.fav.includes(id); return `<button class="fb-ac re-co" data-a="fav" data-id="${id}" aria-label="Favori" aria-pressed="${f}">${RE_COEUR(f)}</button><button class="fb-ac" data-a="made" data-id="${id}">Je me sers</button><button class="fb-go" data-a="barmode" data-id="${id}">Préparer</button>`; };
+// ---------- la méthode : deux ou trois phrases, les doses sont déjà au-dessus ----------
+// Ce qui se verse après (bulles, filet, crème) est nommé à part ; le reste est « tout ». Les recettes qui ont leur propre texte (r.st) le gardent.
+function methode(r){ if(r.st) return r.st; const g=GLASSES[r.g]||"un verre";
+  const R=k=>r.ing.filter(i=>i.r===k), top=R("top"), flo=R("float"), rin=R("rinse")[0], M=r.ing.filter(i=>!["top","float","rinse"].includes(i.r)), H=r.m==="mshake"||r.m==="mbuild"||r.m==="build"?M.filter(i=>i.u==="f"||i.u==="br"):[], L=M.filter(i=>!H.includes(i)), herbes=listN(H).replace(/ (fraîche|frais)\b/g,"");
+  const pur=r.ice==="none", froid=["shake","stir","mshake"].includes(r.m), le=rin&&froid, ou=pur?"dans "+(le?"le verre":g+(froid?(/^une /.test(g)?" bien froide":" bien froid"):"")):(r.ice==="pilee"?"sur de la glace pilée":r.ice==="big"?"sur un gros glaçon":"sur de la glace")+", dans "+(le?"le verre":g);
+  const part=top.length||flo.length, tout=!part?"":L.length<4?listN(L):"tout sauf "+listN(top.concat(flo)), X=L.filter(i=>ING[i.id].cat==="sirop"||ING[i.id].bsml&&ING[i.id].cat==="frais"), doux=X.length?" avec "+listN(X):"";
+  const O=[rin&&"Rince "+g+" avec quelques gouttes "+de(lc(shortN(rin.id)))+(has(rin.id)?"":", si tu en as,")+" et jette le reste."];
+  if(r.m==="shake"||r.m==="mshake"){ const oeuf=M.find(i=>i.id==="blanc_oeuf"), mousse=oeuf&&oeuf.r!=="opt";
+    if(H.length) O.push("Écrase doucement "+herbes+doux+" au fond du shaker.");
+    if(L.some(i=>ING[i.id].bsml&&ING[i.id].cat==="frais")) O.push("Remue d’abord sans glace pour dissoudre le sucre.");
+    const Z=H.length?"Ajoute "+(part?listN(L.filter(i=>!X.includes(i))):"le reste")+(mousse?", secoue ":part?", puis secoue ":" et secoue "):"Secoue "+(tout?tout+" ":"");
+    O.push(Z+(mousse?"10 s sans glace pour la mousse, puis ":"")+"12 s avec beaucoup de glace"+(oeuf&&!mousse?", après 10 s sans glace si tu mets le blanc d’œuf.":"."),"Filtre "+ou+"."); }
+  else if(r.m==="stir") O.push("Remue "+(tout?tout+" ":"")+"30 s avec beaucoup de glace.","Filtre "+ou+".");
+  else if(r.m==="build") O.push(H.length?"Mets "+herbes+" dans "+g+(pur?"":r.ice==="pilee"?" avec de la glace pilée":" avec de la glace")+", puis verse "+(part?listN(L):"le reste et remue doucement")+".":"Verse "+(tout||"tout")+" "+ou+(part?"":(pur?"":",")+" et remue"+(L.some(i=>ING[i.id].fizz)?" doucement":""))+".");
+  else if(r.m==="mbuild"){ const D=L.filter(i=>["sirop","jus"].includes(ING[i.id].cat)), Y=L.filter(i=>!D.includes(i)), bas=" au fond du verre.";
+    O.push(H.length?"Écrase doucement "+herbes+(D.length?" avec "+listN(D):"")+bas:D.length?"Mélange "+listN(D)+bas:"",(Y.length?"Ajoute "+listN(Y)+", remplis":"Remplis")+" de glace pilée et remue."); }
+  else if(r.m==="hot"){ const B=L.slice().sort((a,b)=>mlOf(b)-mlOf(a))[0], cafe=L.some(i=>i.id==="cafe"||i.id==="espresso"), A=L.filter(i=>ING[i.id].abv>0&&i!==B), X=L.filter(i=>i!==B&&!ING[i.id].abv);
+    O.push(cafe?"Verse le café chaud et le sucre dans "+g+" chaud, et remue.":B&&B.id==="eau"?"Verse l’eau très chaude sur "+listN(X)+", dans "+g+" chaud.":B?"Chauffe "+art(B.id)+(X.length?" avec "+listN(X):"")+" sans faire bouillir, et verse dans "+g+" chaud.":"",A.length?"Ajoute "+listN(A)+" et remue.":""); }
+  else if(r.m==="louche") O.push("Verse l’absinthe dans "+g+".","Fais couler l’eau glacée goutte à goutte, sur un sucre si tu aimes, jusqu’à ce qu’elle se trouble.");
+  if(top.length) O.push("Complète avec "+listN(top)+(!flo.length&&top.some(i=>ING[i.id].fizz)?" et remue une seule fois.":"."));
+  flo.forEach((i,k)=>{ const I=ING[i.id], n=art(i.id); O.push(I.cat==="bitters"?"Dépose quelques gouttes "+de(lc(shortN(i.id)))+" sur le dessus.":I.sug>=40?"Termine par "+n+", en filet, pour le dégradé.":(k<flo.length-1?"Ajoute ":"Termine par ")+n+", sur le dos d’une cuillère."); });
+  return O.filter(Boolean).join(" "); }
+// les mots du lexique se touchent, une fois chacun ; les durées ressortent
+const reMethode=r=>{ const vus=new Set(); return `<p class="re-mt">${termify(esc(methode(r))).replace(/<span class="term"[^>]*data-k="([^"]+)"[^>]*>([^<]*)<\/span>/g,(m,k,t)=>{ if(vus.has(k)) return t; vus.add(k); return m; }).replace(/\b\d+ (?:s|min)\b/g,"<b>$&</b>")}</p>${r.gar&&!/^aucune/i.test(r.gar)?`<p class="re-de"><b>Décor</b> ${esc(r.gar)}</p>`:""}`; };
+const rePied=id=>{ const f=S.fav.includes(id); return `<button class="fb-ac re-co" data-a="fav" data-id="${id}" aria-label="Favori" aria-pressed="${f}">${RE_COEUR(f)}</button><button class="fb-go" data-a="made" data-id="${id}">Je me sers</button>`; };
 
 function recSheet(id){ const r=RMAP[id]; if(!r) return; S.opens=S.opens||{}; S.opens[id]=(S.opens[id]||0)+1; save();
   const e={_mult:S.settings.glasses||1,_ver:getAdj(id)?"mine":"orig"}, [c,c2]=RE_COL(r.ing.length); const aj=()=>JSON.stringify(getAdj(id)||0); let adj=aj();
   const sh=feuille(()=>{ const V=reVas(r); return {title:r.n,foot:rePied(id),body:`<div class="re-h"><div class="re-c"><div class="re-t"><h2 style="--f:${reTaille(r.n)}">${esc(r.n)}</h2><div class="re-p">${reSous(r,e)}</div><div class="re-n">${reNb(r,e)}</div></div><div class="re-g dg" data-a="jiggle">${reVerre(r)}</div></div><div class="re-n re-ve">${reVer(r,e)}</div><h3 class="fb-sr">Ingrédients</h3><div class="re-i${c>4?" pt":""}" style="--c:${c};--c2:${c2}">${reIngs(r,e)}</div></div>
-<h3 class="fb-sr">Préparation</h3><ol class="re-s">${reEtapes(r)}</ol>${r.tip?`<p class="re-a"><b>Astuce</b> ${esc(r.tip)}</p>`:""}${V?`<h3 class="fa-h">Change une bouteille, change de cocktail</h3><div class="fb-vs re-v">${V}</div>`:""}<button class="re-pl" data-a="recplus" data-id="${id}"><span>En savoir plus<small>Ta note, ta version, histoire, goût</small></span>${FB_VA}</button>`}; },
+<h3 class="fb-sr">Préparation</h3>${reMethode(r)}${r.tip?`<p class="re-a"><b>Astuce</b> ${esc(r.tip)}</p>`:""}${V?`<h3 class="fa-h">Change une bouteille, change de cocktail</h3><div class="fb-vs re-v">${V}</div>`:""}<button class="re-pl" data-a="recplus" data-id="${id}"><span>En savoir plus<small>Ta note, ta version, histoire, goût</small></span>${FB_VA}</button>`}; },
   el=>{ if(!RMAP[id]){ setTimeout(()=>{ if(SHEETS[SHEETS.length-1]===sh) closeSheet(); },0); return; }      // création supprimée depuis « En savoir plus »
     const a=aj(), q=(s,h)=>{ const x=el.querySelector(s); if(x&&x.dataset.h!==h){ x.innerHTML=h; x.dataset.h=h; } }; if(a!==adj){ adj=a; sh._ver=getAdj(id)?"mine":"orig"; }
     q(".re-p",reSous(r,sh)); q(".re-t .re-n",reNb(r,sh)); q(".re-ve",reVer(r,sh)); q(".re-i",reIngs(r,sh)); q(".re-v",reVas(r)); q(".sheet-foot",rePied(id)); },"re");
-  sh.el.classList.add("fnd"); sh.el.style.cssText+=";"+fondStyle(recFond(r)); sh.el.setAttribute("aria-label",r.n); reTitre(sh); Object.assign(sh,e,{recId:id,setMult:d=>{ sh._mult=Math.max(1,Math.min(8,sh._mult+d)); paintSheet(sh); },setVer:v=>{ sh._ver=v; paintSheet(sh); }}); return sh; }
+  sh.el.classList.add("fnd"); sh.el.style.cssText+=";"+fondStyle(recFond(r)); sh.el.setAttribute("aria-label",r.n); reTitre(sh); Object.assign(sh,e,{recId:id,setMult:d=>{ sh._mult=Math.max(1,Math.min(8,sh._mult+d)); paintSheet(sh); },setVer:v=>{ sh._ver=v; paintSheet(sh); }}); wakeOn(); return sh; }
 
 // ---------- en savoir plus : ta note, ta version, l'histoire, le goût, les chiffres ; rien de ce qui se lit déjà sur la fiche ----------
 const RE_AXE={s:["Sucre","Bien moins sucré","Un peu moins sucré","Un peu plus sucré","Bien plus sucré","Moins sucré","Plus sucré"],a:["Acidité","Bien moins acide","Un peu moins acide","Un peu plus acide","Bien plus acide","Moins acide","Plus acide"],f:["Force","Bien plus léger","Un peu plus léger","Un peu plus fort","Bien plus fort","Plus léger","Plus fort"]};
@@ -83,11 +106,7 @@ function recPlus(id){ if(!RMAP[id]) return;
   const r=RMAP[id]; sh.el.classList.add("fnd"); sh.el.style.cssText+=";"+fondStyle(recFond(r)); sh.el.setAttribute("aria-label",r.n+", en savoir plus"); reTitre(sh); return sh; }
 Object.assign(ACT,{ recplus:d=>{ recPlus(d.id); } });
 
-// « Préparer » part avec le nombre de verres et la version choisis sur la fiche (il s'ouvre après la vague de couleur : la fiche est déjà fermée)
-let RE_PREP=null;
-{ const g=ACT.barmode; ACT.barmode=function(d){ const f=[...SHEETS].reverse().find(s=>s.recId===d.id&&s._mult); RE_PREP=f?{id:d.id,m:f._mult,o:f._ver==="orig"&&!!getAdj(d.id)}:null; return g.apply(this,arguments); }; }
-{ const g=barMode; barMode=function(id){ const p=RE_PREP; RE_PREP=null; g(id); if(!BM||!p||p.id!==id) return; BM.mult=p.m; if(p.o){ BM.items=RMAP[id].ing; BM.orig=1; } paintBM(); }; }
-{ const _ga=getAdj; getAdj=function(id){ return BM&&BM.orig&&BM.r.id===id?null:_ga(id); }; }
-// À la fin, on trinque : les nouveaux verres sur un rond à la couleur du cocktail. Sur une fiche ouverte (« Je me sers »), le reçu suffit.
-function clink(r){ if(!FX("clink")||SHEETS.length) return; const el=document.createElement("div"); el.className="clink fnd"; el.setAttribute("aria-hidden","true"); el.style.cssText=fondStyle(recFond(r));
-  el.innerHTML=`<div class="ck-l">${gvSVG(r)}</div><div class="ck-r">${gvSVG(r)}</div><div class="ck-drops">${[...Array(12)].map((_,k)=>`<i style="--a:${k*30}deg;--c:${r.col}"></i>`).join("")}</div><div class="ck-txt">Santé !</div>`; document.body.appendChild(el); setTimeout(()=>el.remove(),1900); }
+// « Je me sers » : on trinque. Un second verre vient toucher celui de la fiche, puis s'en va ; le reçu monte en dessous.
+function clink(r){ const sh=SHEETS[SHEETS.length-1], g=sh&&sh.recId===r.id&&sh.el.querySelector(".re-g"); if(!g||!FX("clink")) return; const v=g.querySelector(".ck"); if(v) v.remove(); g.classList.remove("tchin"); void g.offsetWidth;
+  const e=document.createElement("span"); e.className="ck"; e.setAttribute("aria-hidden","true"); e.innerHTML=reVerre(r)+[-62,-28,8,40].map(a=>`<i style="--a:${a}deg"></i>`).join(""); e.style.setProperty("--c",r.col);
+  g.append(e); g.classList.add("tchin"); setTimeout(()=>{ if(e.isConnected){ e.remove(); g.classList.remove("tchin"); } },1500); }

@@ -8,7 +8,7 @@ const PALETTE=()=>{ const P=s=>{ const m=String(s).match(/(rgba?|color)\((?:srgb
   const teinte=c=>{ const [r,g,b]=c, M=Math.max(r,g,b), m=Math.min(r,g,b); return M-m<=10||c[3]<.03? null : ((M===r?(g-b)/(M-m):M===g?2+(b-r)/(M-m):4+(r-g)/(M-m))*60+360)%360; };
   // un état se reconnaît à sa teinte ET à une couleur franche : un crème a la teinte du jaune, il ne passe pas pour autant
   const permis=c=>{ const h=teinte(c); return h==null||Math.max(c[0],c[1],c[2])-Math.min(c[0],c[1],c[2])>=80&&etat.some(e=>{ const x=teinte(e); return x!=null&&Math.min(Math.abs(h-x),360-Math.abs(h-x))<=9; }); };
-  const boisson=".fnd,.clink,.wave-sweep,svg,canvas", bad=new Set(), police=new Set(), lueur=new Set(), bouton=new Set(), penche=new Set(), points=new Set();
+  const boisson=".fnd,svg,canvas", bad=new Set(), police=new Set(), lueur=new Set(), bouton=new Set(), penche=new Set(), points=new Set();
   document.querySelectorAll("body *").forEach(e=>{ if(e.closest(boisson)||e.matches("script,style,br")) return; const r=e.getBoundingClientRect(); if(!r.width||!r.height) return; const s=getComputedStyle(e); if(s.visibility==="hidden"||s.display==="none") return;
     const nom=e.tagName.toLowerCase()+"."+String(e.className).split(" ").slice(0,2).join("."), txt=[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());
     if(txt&&!/^"?ZesteUI/.test(s.fontFamily)) police.add(nom+" "+s.fontFamily.split(",")[0]);

@@ -33,11 +33,11 @@ require('../page.js')("Ce soir", async({page,ok,eq})=>{
       RECS.forEach(r=>{ b.textContent=r.n; h.style.setProperty("--f",acTaille(r.n)); const k=h.getBoundingClientRect().height/(parseFloat(getComputedStyle(h).fontSize)*.98); if(b.scrollWidth>h.clientWidth+1||b.getBoundingClientRect().width>h.clientWidth+1||k>3.2) out.push(r.n+" "+Math.round(b.getBoundingClientRect().width)+"/"+h.clientWidth+" "+k.toFixed(1)); }); b.textContent=t0; h.setAttribute("style",s0); b.removeAttribute("style"); return out; }); eq(C.slice(0,8),[],`${w} px : noms trop longs (${C.length})`); }
   await p.setViewportSize({width:390,height:844}); await p.waitForTimeout(200);
 
-  // --- toucher l'affiche ouvre la fiche ; « Préparer » lance la préparation ---
+  // --- toucher l'affiche ouvre la fiche ; « Voir la recette » aussi ---
   const v=await p.locator("#v-today .ac-p svg.gv").first().boundingBox(); await p.mouse.click(v.x+v.width/2,v.y+v.height/2); await p.waitForTimeout(600);
   eq(await p.evaluate(()=>{ const s=document.querySelector(".sheet.re"); return s&&s.getAttribute("aria-label"); }),await p.evaluate(()=>RMAP[document.querySelector("#v-today .ac-p").dataset.id].n),"toucher l'affiche");
-  await p.evaluate(()=>closeAll()); await p.waitForTimeout(500); await p.locator('#v-today .ac-p [data-a="barmode"]').first().click({force:true}); await p.waitForTimeout(700);
-  ok(await p.evaluate(()=>BM&&BM.r.id===document.querySelector("#v-today .ac-p").dataset.id),"« Préparer » ne lance pas la préparation"); await p.evaluate(()=>closeOverlay()); await p.waitForTimeout(500);
+  await p.evaluate(()=>closeAll()); await p.waitForTimeout(500); await p.locator('#v-today .ac-p .ac-go[data-a="rec"]').first().click({force:true}); await p.waitForTimeout(700);
+  ok(await p.evaluate(()=>SHEETS.length===1&&SHEETS[0].recId===document.querySelector("#v-today .ac-p").dataset.id),"« Voir la recette » n’ouvre pas la fiche"); await p.evaluate(()=>closeAll()); await p.waitForTimeout(500);
 
   // --- faire glisser : l'affiche s'aligne, et un rafraîchissement ne la fait pas bouger ---
   const pos=()=>p.evaluate(()=>{ const A=[...document.querySelectorAll("#v-today .ac-p")]; return A.map(a=>Math.round(a.getBoundingClientRect().left)); });
@@ -56,7 +56,7 @@ require('../page.js')("Ce soir", async({page,ok,eq})=>{
   const q=await ouvre({stock:{}}); let A=await affiches(q);
   eq(A.filter(a=>a.id).length,0,"bar vide : des cocktails sont proposés"); await q.locator('#v-today .ac-go[data-a="addsheet"]').click({force:true}); await q.waitForTimeout(500); ok(await q.evaluate(()=>!!document.querySelector(".sheet")),"bar vide : le bouton n'ouvre pas l'ajout");
   const r=await ouvre({stock:{vermouth_rouge:3},settings:{nobasic:["eau_gazeuse","citron","citron_vert","orange","oeuf","blanc_oeuf"]}});
-  const N=await r.evaluate(()=>({n:tonight().length,A:[...document.querySelectorAll("#v-today .ac-p[data-id]")].map(a=>({m:status(RMAP[a.dataset.id]).miss,t:a.textContent.replace(/\s+/g," "),prep:!!a.querySelector('[data-a="barmode"]')}))}));
+  const N=await r.evaluate(()=>({n:tonight().length,A:[...document.querySelectorAll("#v-today .ac-p[data-id]")].map(a=>({m:status(RMAP[a.dataset.id]).miss,t:a.textContent.replace(/\s+/g," "),prep:!!a.querySelector('.ac-go[data-a="rec"]')}))}));
   eq(N.n,0,"cas d'essai : rien ne devrait être faisable"); ok(N.A.length>=1&&N.A.length<=5&&N.A.every(a=>a.m.length===1&&/il manque|il te manque/i.test(a.t)&&!a.prep),"rien de faisable : "+JSON.stringify(N.A).slice(0,200));
   const m=await ouvre(soir(),"matin"); A=await affiches(m); ok(A.length>=1&&!A.some(a=>a.id),"le matin, un cocktail est proposé : "+JSON.stringify(A).slice(0,160));
 

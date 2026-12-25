@@ -1,5 +1,5 @@
 // 1.60 (B8, B9, B11, B12) : duels de goût (feuille depuis Ton carnet, choix en label.hap, fin après 10, état validé),
-// signaux implicites (Préparer depuis la fiche, Surprends-moi écarté), précision mesurée dès 10 notes, explication par les duels.
+// signal implicite (Surprends-moi écarté), précision mesurée dès 10 notes, explication par les duels.
 const {chromium}=require('playwright'); const path=require('path');
 const APP='file://'+path.join(__dirname,'../../dist/zeste.html');
 (async()=>{ const b=await chromium.launch(); const fail=[]; const errs=[];
@@ -22,17 +22,15 @@ const APP='file://'+path.join(__dirname,'../../dist/zeste.html');
   const m=await p.evaluate(()=>{ MODEL=null; const T=getModel().T; const d=Object.values(T).filter(t=>t.duel); return {n:d.length, maxV:Math.max(...d.map(t=>t.v)), maxW:Math.max(...d.map(t=>t.w))}; });
   if(!m.n||m.maxV>=2||m.maxW>=1) fail.push('poids des duels : '+JSON.stringify(m));
   const why=await p.evaluate(()=>RECS.map(r=>reasons(r)).find(t=>/choisi dans tes duels/.test(t))||"");
-  // signaux : Préparer depuis la fiche ouverte (+), Surprends-moi écarté tout de suite (−)
-  await p.evaluate(()=>{ closeAll(); recSheet('americano'); }); await p.waitForTimeout(700);
-  await p.evaluate(()=>{ const b=[...document.querySelectorAll('.sheet [data-a="barmode"]')].pop(); b.click(); }); await p.waitForTimeout(1000); // (1.86) le mode préparation s'ouvre après la vague (0,54 s)
-  await p.evaluate(()=>{ if(typeof closeOverlay==="function") closeOverlay(); closeAll(); ACT.roulette(); }); await p.waitForTimeout(1600);
+  // signal : Surprends-moi écarté tout de suite (−)
+    await p.evaluate(()=>{ if(typeof closeOverlay==="function") closeOverlay(); closeAll(); ACT.roulette(); }); await p.waitForTimeout(1600);
   await p.evaluate(()=>ACT.bmclose()); await p.waitForTimeout(300);
   const g=await p.evaluate(()=>S.sig);
-  if(!g||!g.p||!g.p.americano||!g.r||!Object.keys(g.r).length) fail.push('signaux : '+JSON.stringify(g));
+  if(!g||!g.r||!Object.keys(g.r).length) fail.push('signaux : '+JSON.stringify(g));
   // précision : rien sous 10 notes, une phrase dès 10
   const a1=await p.evaluate(()=>{ closeAll(); ACT.about(); return new Promise(r=>setTimeout(()=>r(!!document.querySelector('.sheet .about-acc')),400)); });
   const a2=await p.evaluate(()=>{ closeAll(); ["americano","boulevardier","old_fashioned","manhattan","margarita","pina_colada","aperol_spritz","gin_tonic","whisky_sour"].forEach((id,i)=>S.ratings[id]=1+i%5); SREV++; ACT.about(); return new Promise(r=>setTimeout(()=>{ const e=document.querySelector('.sheet .about-acc'); r(e&&e.textContent); },500)); });
   if(a1||!/^Zeste a deviné \d+\s%\sde tes notes à une étoile près$/.test(a2||"")) fail.push('précision : '+a1+' / '+a2);
   if(errs.length) fail.push('erreurs JS : '+[...new Set(errs)].join(' | '));
-  console.log(fail.length?'ÉCHEC duels et signaux : '+fail.join(' ; '):`Duels de goût : feuille depuis Ton carnet, choix haptiques, 10 duels puis fermeture, état validé, poids < une note (${why?"« "+why+" »":"pas d'explication par les duels sur ce bar"}) ; signaux Préparer et Surprends-moi enregistrés ; précision affichée dès 10 notes (« ${a2} »).`);
+  console.log(fail.length?'ÉCHEC duels et signaux : '+fail.join(' ; '):`Duels de goût : feuille depuis Ton carnet, choix haptiques, 10 duels puis fermeture, état validé, poids < une note (${why?"« "+why+" »":"pas d'explication par les duels sur ce bar"}) ; signal Surprends-moi enregistré ; précision affichée dès 10 notes (« ${a2} »).`);
   await b.close(); process.exit(fail.length?1:0); })();

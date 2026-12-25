@@ -20,9 +20,9 @@ with sync_playwright() as p:
       RECS.forEach(r=>{ run(()=>recPlus(r.id),'savoir plus '+r.id); run(()=>recPeek(r.id),'aperçu '+r.id); }); ACT.tolab({id:'negroni'}); closeAll(); run(()=>servSheet(),'service'); run(()=>anaSheet(),'analyse'); run(()=>partSheet(),'pars d’un cocktail'); run(()=>nameSheet(),'nom'); switchTab('today'); run(()=>newPrepSheet(),'newprep'); run(()=>pickIngSheet(()=>{}),'pick'); run(()=>settingsSheet(),'settings'); run(()=>fxSheet(),'fx'); run(()=>momentSheet(),'moment'); run(()=>citySheet(0),'city'); run(()=>trophySheet('first'),'trophy');
       document.querySelectorAll('#sheets .backdrop').forEach(x=>x.remove()); document.body.classList.remove('sheet-open'); return bad; }""")
     res["feuilles"]=r
-    # 3. mode barman sur toutes les recettes
-    r=pg.evaluate("""()=>{ const bad=[]; for(const r of RECS){ try{ barMode(r.id); const n=bmSteps().length; for(let i=0;i<n;i++){ BM.i=i; paintBM(); const t=document.querySelector('#overlay').innerText; if(/NaN|undefined|\\[object/.test(t)) { bad.push(r.id+' étape '+i); break; } } closeOverlay(); }catch(e){ bad.push(r.id+' ERR '+e.message); } } return bad; }""")
-    res["barman"]=r
+    # 3. la méthode de toutes les recettes
+    r=pg.evaluate("""()=>RECS.filter(r=>{ const t=methode(r); return !t||/NaN|undefined|\\[object/.test(t); }).map(r=>r.id)""")
+    res["méthodes"]=r
     # 4. moteur : valeurs finies
     r=pg.evaluate("""()=>{ const bad=[]; for(const r of RECS){ const m=metricsR(r), p=profileR(r), pr=predict(r), mp=matchPct(r); if(![m.abv,m.sug,m.acid,m.vol,pr,mp].every(Number.isFinite)||p.some(x=>!Number.isFinite(x))) bad.push(r.id); if(m.vol<20&&r.fam!=='shot') bad.push(r.id+' vol '+m.vol); } return bad; }""")
     res["moteur"]=r
@@ -37,14 +37,14 @@ with sync_playwright() as p:
             n=pg.evaluate(f"()=>document.querySelectorAll('#v-{tab} [data-a]').length")
             for i in range(min(n,140)):
                 try:
-                    act=pg.evaluate(f"(i)=>{{ const el=[...document.querySelectorAll('#v-{tab} [data-a]')][i]; if(!el) return null; const a=el.dataset.a; if(['reset','import','export','quiz','roulette','barmode','rewind','rwsave','settings','fxpreview'].includes(a)) return a+' (sauté)'; const sw=el.querySelector(':scope>.hap-sw'); if(sw) sw.click(); else el.dispatchEvent(new MouseEvent('click',{{bubbles:true,cancelable:true}})); return a; }}", i)
+                    act=pg.evaluate(f"(i)=>{{ const el=[...document.querySelectorAll('#v-{tab} [data-a]')][i]; if(!el) return null; const a=el.dataset.a; if(['reset','import','export','quiz','roulette','rewind','rwsave','settings','fxpreview'].includes(a)) return a+' (sauté)'; const sw=el.querySelector(':scope>.hap-sw'); if(sw) sw.click(); else el.dispatchEvent(new MouseEvent('click',{{bubbles:true,cancelable:true}})); return a; }}", i)
                     pg.wait_for_timeout(30)
                     pg.evaluate(f"()=>{{ closeAll(); rwClose(); if(typeof QZ!=='undefined') QZ=null; RL=null; closeOverlay(); if(TAB!=='{tab}') switchTab('{tab}'); }}")
                 except Exception as e: out.append(f"{tab} {i}: {e}")
     res["clics"]=out
-    # 7. roulette, quiz, barman bout à bout
-    pg.evaluate("()=>{roulette();}"); pg.wait_for_timeout(2600); pg.evaluate("()=>{ACT.rlgo();}"); pg.wait_for_timeout(300)
-    pg.evaluate("()=>{ for(let i=0;i<20;i++){ if(BM.i<bmSteps().length-1){ BM.i++; paintBM(); } } ACT.bmrate({n:'5'},document.body); ACT.bmfb({k:'s',v:'-1'}); ACT.bmfinish(); }"); pg.wait_for_timeout(300)
+    # 7. roulette, se servir, quiz bout à bout
+    pg.evaluate("()=>{roulette();}"); pg.wait_for_timeout(2600); pg.evaluate("()=>{ACT.rlinfo();}"); pg.wait_for_timeout(300)
+    pg.evaluate("()=>{ const id=SHEETS[SHEETS.length-1].recId; ACT.made({id}); ACT.rate({id,n:'5'},document.body); closeAll(); }"); pg.wait_for_timeout(300)
     pg.evaluate("()=>{ openQuiz(); for(const q of QUIZ){ if(q.type==='items'){ QZ.a.items={negroni:'love',pina_colada:'no',mojito:'bof'}; } else if(q.multi){ QZ.a[q.id]=[q.o[0][0]]; } else QZ.a[q.id]=q.o[1][0]; } QZ.i=QUIZ.length; paintQuiz(); ACT.qzdone(); }"); pg.wait_for_timeout(300)
     # 8. vieilles sauvegardes
     r=pg.evaluate("""()=>{ const bad=[]; const olds=[{v:1,stock:{gin:4}},{v:1,t:5,stock:{},ratings:{inconnu:5},hist:[{id:'inconnu',t:1}],fav:['inconnu'],settings:{unit:'ml'}},{stock:{gin:2},custom:[{id:'c_1',n:'Test',fam:'sour',m:'shake',g:'coupe',ice:'none',col:'#FFAA00',gar:'',ing:[{id:'gin',q:50,u:'ml',r:''}]}]}];
@@ -61,8 +61,8 @@ with sync_playwright() as p:
         try{ if(I.length&&rnd()<.15){ const e=I[Math.floor(rnd()*I.length)]; e.focus(); e.value=e.type==='range'?String(+e.min+rnd()*(+e.max-+e.min)):MOTS[Math.floor(rnd()*MOTS.length)]; quoi='écrit '+(e.id||e.className)+' '+e.value.slice(0,20); e.dispatchEvent(new Event('input',{bubbles:true})); e.dispatchEvent(new Event('change',{bubbles:true})); }
           else if(rnd()<.22){ quoi='défile'; const Z=[couche,...couche.querySelectorAll('*')].filter(e=>e.scrollHeight>e.clientHeight+20&&/auto|scroll/.test(getComputedStyle(e).overflowY)), z=Z[Math.floor(rnd()*Z.length)]; if(z) z.scrollTop=rnd()*z.scrollHeight; }
           else if(rnd()<.05||!B.length){ quoi='ferme'; closeAll(); closeOverlay(); switchTab(['today','cocktails','bar','labo','profil'][Math.floor(rnd()*5)]);
-            // une fois sur deux, on repart d'un écran profond : bouteille à créer, réglages, recette, préparation pas à pas, quiz, roulette…
-            if(rnd()<.5){ const L=[()=>persoSheet(''),()=>servirSheet(),()=>addSheet(),()=>settingsSheet(),()=>recSheet(RECS[Math.floor(rnd()*RECS.length)].id),()=>barMode(RECS[Math.floor(rnd()*RECS.length)].id),()=>openQuiz(),()=>roulette(),()=>btSheet((S.bottles[0]||{}).u),()=>newPrepSheet(),()=>carnetSheet('hist'),()=>{ servirCocktail('negroni'); switchTab('profil'); }], n=Math.floor(rnd()*L.length); quoi='ferme, écran '+n; L[n](); } }
+            // une fois sur deux, on repart d'un écran profond : bouteille à créer, réglages, recette, aperçu, quiz, roulette…
+            if(rnd()<.5){ const L=[()=>persoSheet(''),()=>servirSheet(),()=>addSheet(),()=>settingsSheet(),()=>recSheet(RECS[Math.floor(rnd()*RECS.length)].id),()=>recPeek(RECS[Math.floor(rnd()*RECS.length)].id),()=>openQuiz(),()=>roulette(),()=>btSheet((S.bottles[0]||{}).u),()=>newPrepSheet(),()=>carnetSheet('hist'),()=>{ servirCocktail('negroni'); switchTab('profil'); }], n=Math.floor(rnd()*L.length); quoi='ferme, écran '+n; L[n](); } }
           else { const e=B[Math.floor(rnd()*B.length)], sw=e.querySelector(':scope>.hap-sw'); quoi=e.dataset.a+' '+(e.dataset.id||e.dataset.u||e.dataset.v||''); if(sw) sw.click(); else e.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true})); } }catch(x){ bad.push(quoi+' ERR '+x.message); }
         fait.push(quoi); await pause(12); const dit=m=>bad.push(m+' (geste '+k+', après '+fait.slice(-4).join(' ; ')+')');
         const T=[document.querySelector('.view.active'),...SHEETS.map(s=>s.el),O,document.getElementById('toast'),document.getElementById('recu')].filter(Boolean).map(e=>e.innerText).join('\\n'), x=T.match(/.{0,30}(NaN|undefined|\\[object).{0,30}/); if(x) dit('texte abîmé : '+x[0]);

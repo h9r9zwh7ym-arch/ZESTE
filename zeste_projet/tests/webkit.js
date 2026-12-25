@@ -22,7 +22,7 @@ async function req(m,p,body){const r=await fetch(B+p,{method:m,headers:{'Content
     await sleep(3500);
     console.log(await js(function(){return navigator.userAgent;}));
     const bad=await js(function(){const bad=[];try{QZ=null;closeOverlay();S.quizSkip=1;}catch(e){}
-      for(const r of RECS){try{buildSteps(r);glassSVG(r,{pour:1});recSheet(r.id);const sh=SHEETS[SHEETS.length-1];const t=sh.el.innerText;if(/NaN|undefined|\[object/.test(t))bad.push(r.id+' : texte');SHEETS.pop().el.remove();}catch(e){bad.push(r.id+' : '+e.message);}}
+      for(const r of RECS){try{methode(r);glassSVG(r,{pour:1});recSheet(r.id);const sh=SHEETS[SHEETS.length-1];const t=sh.el.innerText;if(/NaN|undefined|\[object/.test(t))bad.push(r.id+' : texte');SHEETS.pop().el.remove();}catch(e){bad.push(r.id+' : '+e.message);}}
       document.querySelectorAll('#sheets .backdrop').forEach(x=>x.remove());document.body.classList.remove('sheet-open');
       for(const t of ['today','cocktails','bar','labo','profil']){try{switchTab(t);}catch(e){bad.push('onglet '+t+' : '+e.message);}}
       return bad.concat(window.__err);});

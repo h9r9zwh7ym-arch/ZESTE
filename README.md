@@ -3,7 +3,7 @@
 Zeste est une app web de bar à cocktails pour iPhone, en français : elle montre ce qu'il reste dans chaque bouteille, propose quoi boire avec,
 note ce qu'on se sert (la bouteille descend toute seule), garde les goûts (tout reste sur l’appareil, rien n’est envoyé), et contient un Labo
 pour composer ses propres cocktails.
-Version **2.2** · © Yannick Wahler.
+Version **2.3** · © Yannick Wahler.
 
 - **Ouvrir l'app** : `index.html` (fichier unique, fonctionne hors ligne une fois installé sur l'écran d'accueil),
   ou l'artifact claude.ai `https://claude.ai/artifact/S4FstFgJfmaipC6JGEtoiw`.
@@ -14,7 +14,7 @@ Version **2.2** · © Yannick Wahler.
 | Chemin | Rôle |
 |---|---|
 | `index.html`, `sw.js`, `apple-touch-icon.png` | version déployée (copiée par `tests/all.sh` depuis `zeste_projet/`) |
-| `zeste_projet/src/` | sources : `style.css` et `facade.css`, `donnees/` (recettes, ingrédients, marques), `socle/` (moteur `core.js`, interface `ui.js`, `labo2.js`…, démarrage `ui_final.js`), `versions/` (un module par version, `v117.js` → `v188.js`), `facade/` (un module par écran refait en 2.0), ordre de chargement dans `ORDRE` |
+| `zeste_projet/src/` | sources : `style.css` et `facade.css`, `donnees/` (recettes, ingrédients, marques), `socle/` (moteur `core.js`, interface `ui.js`, `labo2.js`…, démarrage `ui_final.js`), `versions/` (un module par version, `v117.js` → `v187.js`), `facade/` (un module par écran refait en 2.0), ordre de chargement dans `ORDRE` |
 | `zeste_projet/CARTE.md` | carte du code générée : pour chaque écran, la chaîne des modules qui le construisent |
 | `zeste_projet/build.sh` | assemble `zeste_projet/dist/zeste.html` (HTML, CSS, JS, polices et icônes dans un seul fichier, ~1 Mo) |
 | `zeste_projet/sw.js` | service worker : cache d'abord, mise à jour en arrière-plan |

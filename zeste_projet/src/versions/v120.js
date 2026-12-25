@@ -17,7 +17,7 @@ function sanitizeBackup(d){
   const out=DEF();
   Object.entries(d.stock).forEach(([id,v])=>{ if(ING[id]&&num(v)) out.stock[id]=Math.max(0,Math.min(4,Math.round(v))); });
   if(isObj(d.ratings)) Object.entries(d.ratings).forEach(([id,v])=>{ if(num(v)&&v>=1&&v<=5) out.ratings[id]=Math.round(v); });
-  if(Array.isArray(d.hist)) out.hist=d.hist.filter(h=>h&&typeof h.id==="string"&&num(h.t)).map(h=>{ const o={id:h.id,t:h.t}; if(num(h.m)&&h.m>1&&h.m<=99) o.m=Math.round(h.m); if(h.v==="mine") o.v="mine"; // (2.0) nombre de verres, ta version, ce qui a été pris dans la cave
+  if(Array.isArray(d.hist)) out.hist=d.hist.filter(h=>h&&typeof h.id==="string"&&num(h.t)).map(h=>{ const o={id:h.id,t:h.t}; if(num(h.m)&&h.m>1&&h.m<=99) o.m=Math.round(h.m); if(h.v==="mine") o.v="mine"; if(h.r) o.r=1; // (2.0) nombre de verres, ta version, (2.3) tiré par la roulette, ce qui a été pris dans la cave
     if(Array.isArray(h.x)) o.x=h.x.filter(x=>Array.isArray(x)&&typeof x[0]==="string"&&num(x[1])&&x[1]>0).map(x=>[x[0],x[1]]); if(num(h.dg)&&Math.abs(h.dg)<500) o.dg=h.dg; return o; });
   if(Array.isArray(d.fav)) out.fav=d.fav.filter(x=>typeof x==="string");
   if(Array.isArray(d.custom)) out.custom=d.custom.filter(r=>r&&typeof r.id==="string"&&typeof r.n==="string"&&Array.isArray(r.ing)&&r.ing.every(i=>i&&ING[i.id]&&num(i.q)));
@@ -46,13 +46,13 @@ function importData(){
 }
 
 // ---------- 2. Réglages utiles ----------
-// Écran allumé pendant le mode barman (Screen Wake Lock API, Safari 16.4+) : on garde les mains libres en préparant
-let WAKE=null;
-async function wakeOn(){ if(S.settings.wake===false||!("wakeLock" in navigator)) return; try{ WAKE=await navigator.wakeLock.request("screen"); }catch(e){ WAKE=null; } }
-function wakeOff(){ try{ WAKE&&WAKE.release(); }catch(e){} WAKE=null; }
-const _barMode=barMode; barMode=function(id){ _barMode(id); if(typeof BM!=="undefined"&&BM) BM.mult=S.settings.glasses||1; if(typeof paintBM==="function"&&BM) paintBM(); wakeOn(); };
-const _closeOverlay=closeOverlay; closeOverlay=function(){ wakeOff(); return _closeOverlay(); };
-document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&document.getElementById("overlay")?.classList.contains("open")&&BM) wakeOn(); applyAmbient(); });
+// (2.3) Écran allumé tant qu'une recette est ouverte (Screen Wake Lock API, Safari 16.4+) : on lit les doses les mains prises
+let WAKE=null, WAKE_N=0;
+const veille=()=>S.settings.wake!==false&&SHEETS.some(s=>s.recId)&&document.visibilityState==="visible";
+async function wakeOn(){ if(!("wakeLock" in navigator)||!veille()||WAKE&&!WAKE.released) return; const n=++WAKE_N; try{ const l=await navigator.wakeLock.request("screen"); if(n===WAKE_N&&veille()) WAKE=l; else l.release(); }catch(e){ WAKE=null; } }
+function wakeOff(){ if(veille()) return; WAKE_N++; try{ WAKE&&WAKE.release(); }catch(e){} WAKE=null; }
+{ const _cs=closeSheet; closeSheet=function(){ const r=_cs.apply(this,arguments); wakeOff(); return r; }; }
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") wakeOn(); applyAmbient(); });
 // Rappel de note désactivable
 const _pending=pendingRatings; pendingRatings=function(){ return S.settings.remind===false?[]:_pending(); };
 // Créations suisses non testées : incluses ou non dans les suggestions
@@ -64,16 +64,15 @@ function hid(k,n,d,g,f,tier,glyph){ TROPHIES.push([k,n,d,g,f]); HIDDEN.add(k); T
 hid("early","Lève-tôt","Un cocktail préparé entre 5 h et 9 h du matin",1,()=>S.hist.some(h=>{ const x=new Date(h.t).getHours(); return x>=5&&x<9; })?1:0,"silver","cal");
 hid("globe","Globe-trotter","Découvre 10 villes sur la carte du monde",10,()=>(S.citiesSeen||[]).length,"silver","fork");
 hid("genealogy","Généalogiste","Explore toutes les lignées de cocktails",LINEAGES.length,()=>(S.linSeen||[]).length,"gold","book");
-hid("handsfree","Mains dans le shaker","Termine 3 préparations en mode barman",3,()=>S.bmDone||0,"bronze","glass");
+hid("handsfree","Mains dans le shaker","Prépare 3 cocktails au shaker",3,()=>Math.max(S.bmDone||0,S.hist.filter(h=>/shake/.test((RMAP[h.id]||{}).m)).length),"bronze","glass");
 hid("second","Seconde chance","Passe la note d’un cocktail de 2 étoiles ou moins à 5 étoiles",1,()=>S.secondChance?1:0,"gold","star");
-hid("fate","Coup du destin","Donne 5 étoiles à un cocktail tiré par la roulette",1,()=>S.fate?1:0,"silver","dice");
+hid("fate","Coup du destin","Donne 5 étoiles à un cocktail tiré par la roulette",1,()=>S.fate||S.hist.some(h=>h.r&&S.ratings[h.id]===5)?1:0,"silver","dice");
 hid("bubbles","Pas une bulle de perdue","Termine une bouteille pétillante dans les jours qui suivent son ouverture",1,()=>S.bubbleSaved?1:0,"silver","bottle");
 hid("sober","Soirée zéro degré","Prépare 3 recettes sans alcool différentes le même jour",3,()=>{ const by={}; S.hist.forEach(h=>{ const r=RMAP[h.id]; if(r&&r.na){ const k=new Date(h.t).toDateString(); (by[k]=by[k]||new Set()).add(h.id); } }); return Math.max(0,...Object.values(by).map(s=>s.size)); },"silver","leaf");
 // suivi des actions réelles
 (function(){
   const W=(k,f,before)=>{ const g=ACT[k]; if(!g) return; ACT[k]=(d,t)=>{ let b; try{ b=before&&before(d||{}); }catch(e){} const r=g(d,t); try{ f(d||{},b); }catch(e){} return r; }; };
   W("rate",(d,b)=>{ if(b!=null&&b<=2&&+d.n===5){ S.secondChance=1; save(); checkTrophies(); } },(d)=>S.ratings[d.id]);
-  W("bmfinish",(d,b)=>{ S.bmDone=(S.bmDone||0)+1; if(b&&b.roul&&b.rate===5) S.fate=1; save(); checkTrophies(); },()=>({roul:BM&&BM.fromRoul,rate:BM&&BM.rate}));
   W("lineage",(d)=>{ S.linSeen=S.linSeen||[]; if(!S.linSeen.includes(+d.i)) { S.linSeen.push(+d.i); save(); checkTrophies(); } });
   W("cmode2",(d)=>{ if(d.v==="tree"){ S.linSeen=S.linSeen||[]; if(!S.linSeen.includes(TREE_I)){ S.linSeen.push(TREE_I); save(); } } });
   const seeCity=i=>{ S.citiesSeen=S.citiesSeen||[]; if(!S.citiesSeen.includes(i)){ S.citiesSeen.push(i); save(); checkTrophies(); } };

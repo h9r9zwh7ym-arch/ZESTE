@@ -15,5 +15,5 @@ console.log(bad.join('\\n')||'aucune erreur');
 // render all views
 S.stock={gin:4,campari:3,vermouth_rouge:2,bourbon:3,tonic:1};
 ['vToday','vCocktails','vBar','vLabo','vProfil'].forEach(f=>{ try{ eval(f)(); }catch(e){ console.log(f,e.message); } });
-RECS.forEach(r=>{ try{ buildSteps(r); glassSVG(r,{pour:1}); }catch(e){ console.log(r.id,e.message);} });
+RECS.forEach(r=>{ try{ methode(r); glassSVG(r,{pour:1}); }catch(e){ console.log(r.id,e.message);} });
 `);

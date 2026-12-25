@@ -34,7 +34,6 @@ with sync_playwright() as p:
     pg.evaluate("switchTab('profil')"); pg.wait_for_timeout(900); snap("40prof")
     for i,y in enumerate([700,1400,2100,2800]): pg.evaluate(f"document.querySelector('#v-profil').scrollTop={y}"); pg.wait_for_timeout(250); snap(f"4{1+i}prof")
     pg.evaluate("roulette()"); pg.wait_for_timeout(2500); snap("50roul"); pg.evaluate("RL=null;closeOverlay()")
-    pg.evaluate("barMode('negroni')"); pg.wait_for_timeout(400); snap("51bm")
     print(errs); b.close()
 from PIL import Image
 for k in range(0,len(shots),6):

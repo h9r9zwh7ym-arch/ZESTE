@@ -26,8 +26,8 @@ const _reasons=reasons; reasons=function(r){ const rt=S.ratings[r.id]; if(!(rt>=
 // ---------- Débouchage détecté automatiquement ----------
 function markOpened(id,silent){ S.opened=S.opened||{}; S.opened[id]=Date.now(); if(!silent){ const n=lc(shortN(id)), f=FEM.test(n); toast("Nouvelle bouteille "+de(n).replace(/^de /,"de ")+" débouchée : à finir dans les "+(PERISH[id][1]+1)+" jours pour garder les bulles"); } }
 const _logMade=logMade;
-logMade=function(id,rate,roul){ const r=RMAP[id];
+logMade=function(id){ const r=RMAP[id];
   if(r) r.ing.forEach(it=>{ if(!PERISH[it.id]||it.r==="opt"||!tracked(it.id)) return; const v=S.stock[it.id];
     if(v===4){ markOpened(it.id); S.stock[it.id]=3; }            // bouteille pleine : on vient de la déboucher
   });                                                              // déjà entamée : on garde sa date d'ouverture
-  _logMade(id,rate,roul); };
+  _logMade(id); };

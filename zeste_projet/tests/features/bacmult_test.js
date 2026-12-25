@@ -28,7 +28,7 @@ const APP='file://'+path.join(__dirname,'../../dist/zeste.html');
   if(!R.lab.includes("Negroni (ta version)")) fail.push("détail ta version : "+R.lab.join());
   await p.evaluate(()=>closeAll()); await p.waitForTimeout(400);
   // 3) mode barman, 3 verres
-  await p.evaluate(()=>{ S.hist=[]; S.adj={}; changed(); barMode("negroni"); BM.mult=3; ACT.bmfinish(); }); await p.waitForTimeout(600);
+  await p.evaluate(()=>{ S.hist=[]; S.adj={}; changed(); const sh=recSheet("negroni"); sh.setMult(3-sh._mult); ACT.made({id:"negroni"}); closeAll(); }); await p.waitForTimeout(600);
   R=await p.evaluate(()=>({h:S.hist[S.hist.length-1], g:bacEventsRaw().filter(x=>x.kind==="c").reduce((a,x)=>a+x.g,0)}));
   if(R.h.m!==3||Math.abs(R.g-3*one)>0.01) fail.push("barman : "+JSON.stringify(R));
   // 4) un verre simple ne garde aucun champ en plus, et l'estimation est inchangée

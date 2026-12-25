@@ -1,5 +1,5 @@
 // ================= ZESTE 2.0, façade : l'accueil =================
-// Des affiches à faire glisser, une par idée : la couleur du verre, le nom, ce qu'il y a dedans, « Préparer ». Toucher l'affiche ouvre la fiche.
+// Des affiches à faire glisser, une par idée : la couleur du verre, le nom, ce qu'il y a dedans. Toucher l'affiche ouvre la fiche.
 // Au-dessus, le titre et une ligne au plus. Plus de repas, de carte à retourner ni de sections à ranger.
 // L'écran se repeint par morceaux : ce qui n'a pas changé ne bouge pas (l'affiche sous le doigt, le verre rempli, la lecture de VoiceOver).
 const AC={p:null,vus:new Set(),io:null,x:0,t:0,tm:0};
@@ -20,7 +20,7 @@ const acGo=(a,id,t,lab)=>`<button class="ac-go" data-a="${a}"${id?` data-id="${i
 const acAff=o=>`<article class="ac-p${o.col?" fnd":""}" data-k="${o.k}"${o.id?` data-id="${o.id}"`:""}${o.col?` style="${fondStyle(o.col)}"`:""}><h2 style="--f:${acTaille(o.n)}"><button ${o.a}>${esc(o.n)}</button></h2><p class="ac-d">${esc(o.d)}</p><div class="ac-g">${o.g}</div>${o.r?`<p class="ac-r">${esc(o.r)}</p>`:""}${o.go||""}</article>`;
 const acDedans=r=>{ const t=joinFr([...new Set(r.ing.filter(i=>i.r!=="opt"&&i.id!=="eau").map(i=>reMin(i.id)))]); return t.charAt(0).toUpperCase()+t.slice(1); };
 const acRec=r=>{ const X=status(r).miss; return acAff({k:r.id,id:r.id,n:r.n,d:acDedans(r),col:recFond(r),g:reVerre(r),a:`data-a="rec" data-id="${r.id}"`,
-  r:X.length?"":rpRaison(r),go:X.length?`<p class="ac-m">Il te manque ${X.length<3?joinFr(X.map(reLe)):X.length+" ingrédients"}</p>`:acGo("barmode",r.id,"Préparer","Préparer "+r.n)}); };
+  r:X.length?"":rpRaison(r),go:X.length?`<p class="ac-m">Il te manque ${X.length<3?joinFr(X.map(reLe)):X.length+" ingrédients"}</p>`:acGo("rec",r.id,"Voir la recette","Voir la recette, "+r.n)}); };
 // une fête qui approche : sa couleur, le verre d'un de ses cocktails, sa sélection au toucher
 function acFete(){ const A=occActive()[0]; if(!A) return ""; const o=A.o, R=occRecs(o), r=R.find(x=>status(x).ok)||R[0]; return acAff({k:"fete",n:o.n,d:occDaysLabel(A.days),col:o.c,g:reVerre(r),r:o.t,a:`data-a="occasion" data-id="${o.id}"`,go:acGo("occasion",o.id,"Voir les idées")}); }
 // sa feuille : ses cocktails, puis ce qui manque, en une phrase

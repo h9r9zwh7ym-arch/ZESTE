@@ -192,17 +192,6 @@ textarea.note{width:100%;min-height:84px;border:0;background:transparent;resize:
 .ov-bottom{flex:none;display:flex;gap:var(--z-s1);padding:var(--z-s1) var(--z-s2) var(--z-s1)}
 .ov-bottom .btn{height:58px;font-size:var(--z-fs-h);border-radius:var(--r-card)}
 .bm-count{font-size:var(--z-fs-l);color:var(--label2);font-weight:600;margin-bottom:var(--z-s1);}
-.bm-text{font-size:calc(28rem / 17);line-height:1.3;font-weight:600;letter-spacing:-.01em}
-.bm-list{margin-top:18px}
-.bm-item{display:flex;align-items:center;gap:var(--z-s2);padding:var(--z-s2) 0;border-bottom:.5px solid var(--sep);font-size:var(--z-fs-h);width:100%;text-align:left}
-.bm-item .ck{width:30px;height:30px;border-radius:15px;box-shadow:inset 0 0 0 2px var(--label3);flex:none;display:grid;place-items:center;color:var(--on-tint)}
-.bm-item.done .ck{background:var(--green);box-shadow:none}
-.bm-item.done .bn{color:var(--label2);text-decoration:line-through}
-.bm-item .bq{font-weight:700;min-width:88px}
-.timer{margin:28px auto 18px;width:210px;height:210px;position:relative;display:grid;place-items:center}
-.timer svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
-.timer .tv{font-size:calc(54rem / 17);font-weight:700;font-variant-numeric:tabular-nums}
-.timer .tl{position:absolute;bottom:52px;font-size:var(--z-fs-l);color:var(--label2)}
 .roul{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
 
 .roul .rn{font-size:calc(34rem / 17);font-weight:700;min-height:44px}
@@ -253,15 +242,9 @@ h2.sh{font-size:var(--z-fs-h);margin:34px 20px 4px}
 .stars button.pop:nth-child(2) svg{animation-delay:.04s}.stars button.pop:nth-child(3) svg{animation-delay:.08s}.stars button.pop:nth-child(4) svg{animation-delay:.12s}.stars button.pop:nth-child(5) svg{animation-delay:.16s}
 @keyframes spop{0%{transform:scale(.4)}60%{transform:scale(1.25)}100%{transform:none}}
 
-@keyframes tick{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:none}}
 
-/* d’une étape à l’autre : jamais d’écran vide, et la barre de progression ne bouge pas */
-.ov-body.fwd>:not(.bm-prog){animation:sfwd .26s cubic-bezier(.2,.8,.2,1)}
-.ov-body.back>:not(.bm-prog){animation:sback .26s cubic-bezier(.2,.8,.2,1)}
 @keyframes sfwd{from{opacity:.55;transform:translateX(18px)}}
 @keyframes sback{from{opacity:.55;transform:translateX(-18px)}}
-.timer.done{animation:tick .6s cubic-bezier(.3,1.6,.5,1) 2}
-.bm-item .ck{transition:background .2s,box-shadow .2s}
 
 /* ===== V3 : finitions ===== */
 .gh{margin:22px var(--z-s4) 7px}.gf{margin:var(--z-s1) var(--z-s4) 0}
@@ -274,14 +257,8 @@ h2.sh{font-size:var(--z-fs-h);margin:34px 20px 4px}
 @keyframes conf{0%{transform:translate(0,0) rotate(0);opacity:1}70%{opacity:1}100%{transform:translate(var(--x),calc(var(--y) + 260px)) rotate(var(--r));opacity:0}}
 .tabbar button svg{transition:transform .12s ease-out}.tabbar button:active svg{transform:scale(.9)}.tabbar button.bounce svg{animation:tb .22s cubic-bezier(.3,1.5,.5,1)}
 @keyframes tb{0%{transform:scale(.9)}65%{transform:scale(1.06)}100%{transform:none}}@media (prefers-reduced-motion:reduce){.tabbar button svg,.tabbar button:active svg,.tabbar button.bounce svg{transition:none;animation:none;transform:none}}
-.timer .shk{position:absolute;top:44px;width:26px;height:26px;color:var(--tint)}
-.timer .shk svg{width:100%;height:100%}
-.timer.run .shk{animation:shk .16s ease-in-out infinite alternate}
-@keyframes shk{from{transform:translateY(-3px) rotate(-14deg)}to{transform:translateY(3px) rotate(14deg)}}
-.timer .tv{margin-top:var(--z-s2)}
 .sheet-foot .btn.sec{background:var(--fill)}
 
-.timer .shk{top:34px;width:34px;height:34px}
 
 /* ===== V4 : quiz, rappels, découverte, vie ===== */
 .qz-prog{display:flex;gap:5px;flex:1;margin:0 var(--z-s2)}
@@ -328,9 +305,6 @@ h2.sh{font-size:var(--z-fs-h);margin:34px 20px 4px}
 .sheet.fresh .sheet-foot{animation:footin .5s cubic-bezier(.2,.8,.2,1) .3s both}
 @keyframes footin{from{transform:translateY(100%)}to{transform:none}}
 
-.bm-prog{display:flex;gap:4px;margin:2px 0 var(--z-s2)}
-.bm-prog i{flex:1;height:4px;border-radius:2px;background:var(--fill);transition:background .3s}
-.bm-prog i.done,.bm-prog i.now{background:var(--tint)}
 
 svg{min-width:0;min-height:0}
 #toast span{flex:1;min-width:0}
@@ -339,8 +313,6 @@ svg{min-width:0;min-height:0}
 
 /* ===== V7 : ta version, lexique, sans alcool, vie ===== */
 
-.bm-mine{display:inline-flex;align-items:center;gap:6px;font-size:var(--z-fs-l);font-weight:700;color:var(--tint);background:var(--tint-bg);border-radius:12px;padding:5px var(--z-s1);margin-top:var(--z-s2)}
-.bm-mine svg{width:16px;height:16px}
 .fb-chips{display:flex;flex-wrap:wrap;gap:var(--z-s1);justify-content:center}
 .fb-chips .chip{animation:qzin .4s cubic-bezier(.2,.8,.2,1) both}
 .fb-chips .chip:nth-child(2){animation-delay:.04s}.fb-chips .chip:nth-child(3){animation-delay:.08s}.fb-chips .chip:nth-child(4){animation-delay:.12s}.fb-chips .chip:nth-child(5){animation-delay:.16s}.fb-chips .chip:nth-child(6){animation-delay:.2s}.fb-chips .chip:nth-child(7){animation-delay:.24s}
@@ -480,19 +452,8 @@ body.sheet-open .tabbar{transform:translateY(100%)}
 .view.enter.from-l{animation:vinl .28s cubic-bezier(.2,.8,.2,1)}
 @keyframes vinr{from{opacity:.55;transform:translateX(18px)}}
 @keyframes vinl{from{opacity:.55;transform:translateX(-18px)}}
-.clink{position:fixed;inset:0;z-index:250;pointer-events:none}
 
-.ck-l,.ck-r{position:absolute;top:30%;width:120px;height:150px}
-.ck-l svg,.ck-r svg{width:100%;height:100%}
-.ck-l{left:calc(50% - 120px);transform-origin:100% 20%;animation:ckl 1.8s cubic-bezier(.3,1.1,.5,1) both}
-.ck-r{left:50%;transform-origin:0% 20%;animation:ckr 1.8s cubic-bezier(.3,1.1,.5,1) both}
-@keyframes ckl{0%{opacity:0;transform:translateX(-160px) rotate(-35deg)}28%{opacity:1;transform:translateX(-6px) rotate(-6deg)}34%{transform:translateX(6px) rotate(10deg)}46%{transform:translateX(0) rotate(4deg)}78%{opacity:1;transform:translateX(0) rotate(4deg)}100%{opacity:0;transform:translate(-20px,-30px) rotate(-6deg)}}
-@keyframes ckr{0%{opacity:0;transform:translateX(160px) rotate(35deg)}28%{opacity:1;transform:translateX(6px) rotate(6deg)}34%{transform:translateX(-6px) rotate(-10deg)}46%{transform:translateX(0) rotate(-4deg)}78%{opacity:1;transform:translateX(0) rotate(-4deg)}100%{opacity:0;transform:translate(20px,-30px) rotate(6deg)}}
 
-.ck-drops i{position:absolute;left:50%;top:calc(30% + 22px);width:7px;height:10px;margin:-5px 0 0 -3.5px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--c);opacity:0;transform:rotate(var(--a));animation:ckdrop .8s cubic-bezier(.2,.7,.3,1) .56s both}
-@keyframes ckdrop{0%{opacity:1;transform:rotate(var(--a)) translateY(0)}100%{opacity:0;transform:rotate(var(--a)) translateY(-95px)}}
-.ck-txt{position:absolute;left:0;right:0;top:calc(30% + 170px);text-align:center;animation:cktxt 1.8s cubic-bezier(.3,1.6,.5,1) both}
-@keyframes cktxt{0%,30%{opacity:0;transform:scale(.4)}45%{opacity:1;transform:scale(1.12)}55%{transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
 
 /* ===== FINALE : paramètres ===== */
 .set-ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none;color:#fff}
@@ -538,8 +499,6 @@ body.sheet-open .tabbar{transform:translateY(100%)}
 .rl-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:var(--z-s1);animation:vin .5s both}
 .rl-pills .pill.ok{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green)}
 .rl-ing{font-size:var(--z-fs-l);color:var(--label2);margin-top:var(--z-s1);animation:vin .5s .08s both}
-.rl-more{display:inline-flex;align-items:center;gap:4px;font-weight:600;font-size:var(--z-fs-b);margin-top:var(--z-s2);animation:vin .5s .15s both}
-.rl-more .chev{color:var(--tint)}
 .guide{padding:var(--z-s2)}
 .gd-top{font-size:var(--z-fs-b);line-height:1.4;margin-bottom:var(--z-s2)}
 .gd-bar{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px;margin-bottom:6px}
@@ -556,8 +515,6 @@ body.sheet-open .tabbar{transform:translateY(100%)}
 
 /* remuer : verre à mélange, cuillère qui tourne, glaçons qui suivent (aucun changement de taille) */
 
-@keyframes spoonturn{0%{transform:translateX(0) rotate(0)}25%{transform:translateX(24px) rotate(-5deg)}50%{transform:translateX(0) rotate(0)}75%{transform:translateX(-24px) rotate(5deg)}100%{transform:translateX(0) rotate(0)}}
-.timer.run .shk.stir{animation:spoonturn 1.1s linear infinite;transform-origin:50% 20%}
 
 /* ===== Trophées ===== */
 .trophies{grid-template-columns:repeat(3,1fr);gap:var(--z-s1)}
@@ -1071,17 +1028,6 @@ body.sheet-open{background:var(--bg)}
 }
 /* 1.85 : rotation — la pastille et la barre se posent sans animation pendant le changement d'orientation */
 .tabbar.tb-snap,.tabbar.tb-snap button,.tabbar.tb-snap button svg{transition:none!important}
-/* 1.86 : vague à « Préparer » : monte du bas (surface ondulée), couvre l'écran, puis repart par le haut */
-.wave-sweep{position:fixed;left:0;right:0;top:0;height:calc(100vh + 240px);z-index:120;pointer-events:none;transform:translateY(100vh);will-change:transform}
-.wave-sweep.up{transform:translateY(-120px);transition:transform .54s cubic-bezier(.45,.05,.3,1)}
-.wave-sweep.out{transform:translateY(calc(-100vh - 260px));transition:transform .62s cubic-bezier(.55,0,.35,1)}
-.wave-sweep svg{position:absolute;left:0;width:200%;height:120px;animation:wsx 1.2s linear infinite}
-.wave-sweep .ws-top{top:0}
-.wave-sweep .ws-bot{bottom:0;transform:scaleY(-1);animation-direction:reverse}
-.wave-sweep .ws-body{position:absolute;left:0;right:0;top:118px;bottom:118px}
-.wave-sweep .w1{opacity:.75}
-@keyframes wsx{to{translate:-50% 0}}
-@media (prefers-reduced-motion:reduce){.wave-sweep{display:none}}
 /* 1.86 : encoche sur les côtés (paysage) — mode préparation, vues, mini-verre */
 #overlay.open{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 @media (orientation:landscape) and (max-height:540px), (min-width:1000px){
@@ -1089,5 +1035,4 @@ body.sheet-open{background:var(--bg)}
 
 }
 
-#overlay.open.no-in{animation:none}
 .mo-ok{width:22px;height:22px;flex:none;display:grid;color:var(--label)}

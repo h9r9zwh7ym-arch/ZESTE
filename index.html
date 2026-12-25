@@ -156,17 +156,6 @@ textarea.note{width:100%;min-height:84px;border:0;background:transparent;resize:
 .ov-bottom{flex:none;display:flex;gap:var(--z-s1);padding:var(--z-s1) var(--z-s2) var(--z-s1)}
 .ov-bottom .btn{height:58px;font-size:var(--z-fs-h);border-radius:var(--r-card)}
 .bm-count{font-size:var(--z-fs-l);color:var(--label2);font-weight:600;margin-bottom:var(--z-s1);}
-.bm-text{font-size:calc(28rem / 17);line-height:1.3;font-weight:600;letter-spacing:-.01em}
-.bm-list{margin-top:18px}
-.bm-item{display:flex;align-items:center;gap:var(--z-s2);padding:var(--z-s2) 0;border-bottom:.5px solid var(--sep);font-size:var(--z-fs-h);width:100%;text-align:left}
-.bm-item .ck{width:30px;height:30px;border-radius:15px;box-shadow:inset 0 0 0 2px var(--label3);flex:none;display:grid;place-items:center;color:var(--on-tint)}
-.bm-item.done .ck{background:var(--green);box-shadow:none}
-.bm-item.done .bn{color:var(--label2);text-decoration:line-through}
-.bm-item .bq{font-weight:700;min-width:88px}
-.timer{margin:28px auto 18px;width:210px;height:210px;position:relative;display:grid;place-items:center}
-.timer svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
-.timer .tv{font-size:calc(54rem / 17);font-weight:700;font-variant-numeric:tabular-nums}
-.timer .tl{position:absolute;bottom:52px;font-size:var(--z-fs-l);color:var(--label2)}
 .roul{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
 .roul .rn{font-size:calc(34rem / 17);font-weight:700;min-height:44px}
 .roul .rs{color:var(--label2);font-size:var(--z-fs-b);min-height:20px}
@@ -201,13 +190,8 @@ h2.sh{font-size:var(--z-fs-h);margin:34px 20px 4px}
 .stars button.pop svg{animation:spop .45s cubic-bezier(.3,1.8,.5,1) both}
 .stars button.pop:nth-child(2) svg{animation-delay:.04s}.stars button.pop:nth-child(3) svg{animation-delay:.08s}.stars button.pop:nth-child(4) svg{animation-delay:.12s}.stars button.pop:nth-child(5) svg{animation-delay:.16s}
 @keyframes spop{0%{transform:scale(.4)}60%{transform:scale(1.25)}100%{transform:none}}
-@keyframes tick{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:none}}
-.ov-body.fwd>:not(.bm-prog){animation:sfwd .26s cubic-bezier(.2,.8,.2,1)}
-.ov-body.back>:not(.bm-prog){animation:sback .26s cubic-bezier(.2,.8,.2,1)}
 @keyframes sfwd{from{opacity:.55;transform:translateX(18px)}}
 @keyframes sback{from{opacity:.55;transform:translateX(-18px)}}
-.timer.done{animation:tick .6s cubic-bezier(.3,1.6,.5,1) 2}
-.bm-item .ck{transition:background .2s,box-shadow .2s}
 .gh{margin:22px var(--z-s4) 7px}.gf{margin:var(--z-s1) var(--z-s4) 0}
 .row .t.serif{font-size:var(--z-fs-b);letter-spacing:-.005em}
 .bl{transition:transform .6s cubic-bezier(.2,.8,.2,1)}
@@ -216,13 +200,7 @@ h2.sh{font-size:var(--z-fs-h);margin:34px 20px 4px}
 @keyframes conf{0%{transform:translate(0,0) rotate(0);opacity:1}70%{opacity:1}100%{transform:translate(var(--x),calc(var(--y) + 260px)) rotate(var(--r));opacity:0}}
 .tabbar button svg{transition:transform .12s ease-out}.tabbar button:active svg{transform:scale(.9)}.tabbar button.bounce svg{animation:tb .22s cubic-bezier(.3,1.5,.5,1)}
 @keyframes tb{0%{transform:scale(.9)}65%{transform:scale(1.06)}100%{transform:none}}@media (prefers-reduced-motion:reduce){.tabbar button svg,.tabbar button:active svg,.tabbar button.bounce svg{transition:none;animation:none;transform:none}}
-.timer .shk{position:absolute;top:44px;width:26px;height:26px;color:var(--tint)}
-.timer .shk svg{width:100%;height:100%}
-.timer.run .shk{animation:shk .16s ease-in-out infinite alternate}
-@keyframes shk{from{transform:translateY(-3px) rotate(-14deg)}to{transform:translateY(3px) rotate(14deg)}}
-.timer .tv{margin-top:var(--z-s2)}
 .sheet-foot .btn.sec{background:var(--fill)}
-.timer .shk{top:34px;width:34px;height:34px}
 .qz-prog{display:flex;gap:5px;flex:1;margin:0 var(--z-s2)}
 .qz-prog i{flex:1;height:4px;border-radius:2px;background:var(--fill);position:relative;overflow:hidden}
 .qz-prog i.done{background:var(--tint)}
@@ -260,15 +238,10 @@ h2.sh{font-size:var(--z-fs-h);margin:34px 20px 4px}
 .sheet.fresh .status{animation:vin .55s cubic-bezier(.2,.8,.2,1) .44s both}
 .sheet.fresh .sheet-foot{animation:footin .5s cubic-bezier(.2,.8,.2,1) .3s both}
 @keyframes footin{from{transform:translateY(100%)}to{transform:none}}
-.bm-prog{display:flex;gap:4px;margin:2px 0 var(--z-s2)}
-.bm-prog i{flex:1;height:4px;border-radius:2px;background:var(--fill);transition:background .3s}
-.bm-prog i.done,.bm-prog i.now{background:var(--tint)}
 svg{min-width:0;min-height:0}
 #toast span{flex:1;min-width:0}
 .sheet-head{transition:background .25s,box-shadow .25s}
 .sheet-head.scrolled{background:var(--bg);box-shadow:0 .5px 0 var(--sep)}
-.bm-mine{display:inline-flex;align-items:center;gap:6px;font-size:var(--z-fs-l);font-weight:700;color:var(--tint);background:var(--tint-bg);border-radius:12px;padding:5px var(--z-s1);margin-top:var(--z-s2)}
-.bm-mine svg{width:16px;height:16px}
 .fb-chips{display:flex;flex-wrap:wrap;gap:var(--z-s1);justify-content:center}
 .fb-chips .chip{animation:qzin .4s cubic-bezier(.2,.8,.2,1) both}
 .fb-chips .chip:nth-child(2){animation-delay:.04s}.fb-chips .chip:nth-child(3){animation-delay:.08s}.fb-chips .chip:nth-child(4){animation-delay:.12s}.fb-chips .chip:nth-child(5){animation-delay:.16s}.fb-chips .chip:nth-child(6){animation-delay:.2s}.fb-chips .chip:nth-child(7){animation-delay:.24s}
@@ -375,17 +348,6 @@ body.sheet-open .tabbar{transform:translateY(100%)}
 .view.enter.from-l{animation:vinl .28s cubic-bezier(.2,.8,.2,1)}
 @keyframes vinr{from{opacity:.55;transform:translateX(18px)}}
 @keyframes vinl{from{opacity:.55;transform:translateX(-18px)}}
-.clink{position:fixed;inset:0;z-index:250;pointer-events:none}
-.ck-l,.ck-r{position:absolute;top:30%;width:120px;height:150px}
-.ck-l svg,.ck-r svg{width:100%;height:100%}
-.ck-l{left:calc(50% - 120px);transform-origin:100% 20%;animation:ckl 1.8s cubic-bezier(.3,1.1,.5,1) both}
-.ck-r{left:50%;transform-origin:0% 20%;animation:ckr 1.8s cubic-bezier(.3,1.1,.5,1) both}
-@keyframes ckl{0%{opacity:0;transform:translateX(-160px) rotate(-35deg)}28%{opacity:1;transform:translateX(-6px) rotate(-6deg)}34%{transform:translateX(6px) rotate(10deg)}46%{transform:translateX(0) rotate(4deg)}78%{opacity:1;transform:translateX(0) rotate(4deg)}100%{opacity:0;transform:translate(-20px,-30px) rotate(-6deg)}}
-@keyframes ckr{0%{opacity:0;transform:translateX(160px) rotate(35deg)}28%{opacity:1;transform:translateX(6px) rotate(6deg)}34%{transform:translateX(-6px) rotate(-10deg)}46%{transform:translateX(0) rotate(-4deg)}78%{opacity:1;transform:translateX(0) rotate(-4deg)}100%{opacity:0;transform:translate(20px,-30px) rotate(6deg)}}
-.ck-drops i{position:absolute;left:50%;top:calc(30% + 22px);width:7px;height:10px;margin:-5px 0 0 -3.5px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--c);opacity:0;transform:rotate(var(--a));animation:ckdrop .8s cubic-bezier(.2,.7,.3,1) .56s both}
-@keyframes ckdrop{0%{opacity:1;transform:rotate(var(--a)) translateY(0)}100%{opacity:0;transform:rotate(var(--a)) translateY(-95px)}}
-.ck-txt{position:absolute;left:0;right:0;top:calc(30% + 170px);text-align:center;animation:cktxt 1.8s cubic-bezier(.3,1.6,.5,1) both}
-@keyframes cktxt{0%,30%{opacity:0;transform:scale(.4)}45%{opacity:1;transform:scale(1.12)}55%{transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
 .set-ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none;color:#fff}
 .set-ic svg{width:19px;height:19px}
 .set-in{border:0;background:transparent;text-align:right;outline:none;color:var(--label2);font-size:var(--z-fs-b);width:55%}
@@ -416,8 +378,6 @@ body.sheet-open .tabbar{transform:translateY(100%)}
 .rl-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:var(--z-s1);animation:vin .5s both}
 .rl-pills .pill.ok{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green)}
 .rl-ing{font-size:var(--z-fs-l);color:var(--label2);margin-top:var(--z-s1);animation:vin .5s .08s both}
-.rl-more{display:inline-flex;align-items:center;gap:4px;font-weight:600;font-size:var(--z-fs-b);margin-top:var(--z-s2);animation:vin .5s .15s both}
-.rl-more .chev{color:var(--tint)}
 .guide{padding:var(--z-s2)}
 .gd-top{font-size:var(--z-fs-b);line-height:1.4;margin-bottom:var(--z-s2)}
 .gd-bar{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px;margin-bottom:6px}
@@ -431,8 +391,6 @@ body.sheet-open .tabbar{transform:translateY(100%)}
 .gd-src{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:var(--z-s2);font-size:var(--z-fs-l);color:var(--label2)}
 .gd-src i{font-style:normal;background:var(--fill2);border-radius:var(--z-r-s);padding:3px var(--z-s1);color:var(--label);font-weight:600}
 .gd-foot{font-size:var(--z-fs-l);color:var(--label2);margin-top:var(--z-s1)}
-@keyframes spoonturn{0%{transform:translateX(0) rotate(0)}25%{transform:translateX(24px) rotate(-5deg)}50%{transform:translateX(0) rotate(0)}75%{transform:translateX(-24px) rotate(5deg)}100%{transform:translateX(0) rotate(0)}}
-.timer.run .shk.stir{animation:spoonturn 1.1s linear infinite;transform-origin:50% 20%}
 .trophies{grid-template-columns:repeat(3,1fr);gap:var(--z-s1)}
 .trophy{display:flex;flex-direction:column;align-items:center;padding:var(--z-s1) 6px var(--z-s1);border-radius:var(--r-card);transition:transform .2s cubic-bezier(.3,1.4,.5,1)}
 .trophy:active{transform:scale(.94)}
@@ -752,21 +710,10 @@ color-scheme:dark;
 .content{max-width:860px}
 }
 .tabbar.tb-snap,.tabbar.tb-snap button,.tabbar.tb-snap button svg{transition:none!important}
-.wave-sweep{position:fixed;left:0;right:0;top:0;height:calc(100vh + 240px);z-index:120;pointer-events:none;transform:translateY(100vh);will-change:transform}
-.wave-sweep.up{transform:translateY(-120px);transition:transform .54s cubic-bezier(.45,.05,.3,1)}
-.wave-sweep.out{transform:translateY(calc(-100vh - 260px));transition:transform .62s cubic-bezier(.55,0,.35,1)}
-.wave-sweep svg{position:absolute;left:0;width:200%;height:120px;animation:wsx 1.2s linear infinite}
-.wave-sweep .ws-top{top:0}
-.wave-sweep .ws-bot{bottom:0;transform:scaleY(-1);animation-direction:reverse}
-.wave-sweep .ws-body{position:absolute;left:0;right:0;top:118px;bottom:118px}
-.wave-sweep .w1{opacity:.75}
-@keyframes wsx{to{translate:-50% 0}}
-@media (prefers-reduced-motion:reduce){.wave-sweep{display:none}}
 #overlay.open{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 @media (orientation:landscape) and (max-height:540px), (min-width:1000px){
 .view{padding-right:env(safe-area-inset-right,0px)}
 }
-#overlay.open.no-in{animation:none}
 .mo-ok{width:22px;height:22px;flex:none;display:grid;color:var(--label)}
 :root{--fb-fond:#fff;--fb-tx:#000;--fb-doux:#66666C;--fb-s1:#F1F1F3;--fb-s2:#E6E6E9;--fb-jaune:#FFD63A;--fb-alerte:#C91B2D;--fb-sur-alerte:#fff;--fb-verre:rgba(110,116,128,.13);--fb-bord:rgba(0,0,0,.2);--fb-ombre:#ECECEF;--fb-police:ZesteUI,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fb-fond:#000;--fb-tx:#fff;--fb-doux:#9C9CA3;--fb-s1:#1B1B1E;--fb-s2:#2A2A2E;--fb-alerte:#FF4A5C;--fb-sur-alerte:#000;--fb-verre:rgba(255,255,255,.13);--fb-bord:rgba(255,255,255,.26);--fb-ombre:#1E1E21}}
@@ -1201,7 +1148,12 @@ body:not(.sheet-open):has(#v-labo.active,#v-today.active) #toast{--ty:-20px;bott
 .re-s li>span{flex:1;min-width:0}
 .re-s li.done{opacity:.45}
 .re-m{display:inline-block;padding:1px 9px;border-radius:11px;background:var(--fb-s1);font-size:calc(15rem / 17);font-weight:700;white-space:nowrap}
-.re-a{padding:6px 20px 8px 48px;font-size:calc(16rem / 17);line-height:1.4;font-weight:500;color:var(--fb-doux)}
+.re-mt{margin:0;padding:18px 20px 4px;font-size:calc(19rem / 17);line-height:1.42;font-weight:540;letter-spacing:-.01em;text-wrap:pretty}
+.re-mt b{font-weight:760;white-space:nowrap}
+.re-mt .term{text-decoration-color:var(--fb-doux)}
+.re-de{margin:0;padding:8px 20px 4px;line-height:1.4;font-weight:500;color:var(--fb-doux)}
+.re-de b{color:var(--fb-tx)}
+.re-a{padding:6px 20px 8px;font-size:calc(16rem / 17);line-height:1.4;font-weight:500;color:var(--fb-doux)}
 .re-a b{color:var(--fb-tx)}
 .re-v{padding:4px 12px 14px}
 .re-vb{flex:none;width:calc(112rem / 17);padding:0 5px;display:flex;flex-direction:column;align-items:center;text-align:center}
@@ -1216,13 +1168,14 @@ body:not(.sheet-open):has(#v-labo.active,#v-today.active) #toast{--ty:-20px;bott
 .re .sheet-foot>*{flex:1 1 0;min-height:54px;border-radius:27px;font-size:1rem;padding:0 10px}
 .re .sheet-foot .fb-ac{background:var(--fb-s1)}
 .re .sheet-foot .re-co{flex:0 0 54px;padding:0}
-.clink{z-index:85}
-.clink .ck-l,.clink .ck-r{top:20%}
-.clink .ck-drops i{top:calc(20% + 22px)}
-.clink::before{content:"";position:absolute;left:50%;top:calc(20% + 104px);width:min(340px,88vw);aspect-ratio:1;border-radius:50%;background:var(--fo);translate:-50% -50%;animation:ck-rond 1.8s cubic-bezier(.2,1.2,.4,1) both}
-@keyframes ck-rond{0%{opacity:0;transform:scale(.5)}22%,80%{opacity:1;transform:none}100%{opacity:0;transform:scale(.94)}}
-.clink .ck-txt{top:calc(20% + 158px);font-family:var(--fb-police);font-size:calc(40rem / 17);font-weight:760;font-stretch:108%;letter-spacing:-.035em;color:var(--fb-tx)}
-@media (max-height:640px){.clink{display:none}}
+.re-g{position:relative}
+.re-g .ck{position:absolute;inset:0;pointer-events:none;animation:ck-v 1.4s both}
+.re-g .ck .liq{animation:none}
+.re-g .ck i{position:absolute;right:4%;top:22%;width:6px;height:9px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--c);opacity:0;animation:ck-g .62s cubic-bezier(.15,.7,.3,1) .5s}
+.tchin>svg{transform-origin:70% 100%;animation:ck-m 1.4s both}
+@keyframes ck-v{0%{opacity:0;transform:translateX(-190%) rotate(-16deg);animation-timing-function:cubic-bezier(.5,0,.9,.6)}14%{opacity:1}36%{transform:translateX(-70%) rotate(9deg);animation-timing-function:cubic-bezier(.2,.8,.4,1)}56%{transform:translateX(-98%) rotate(-3deg)}76%{opacity:1;transform:translateX(-98%) rotate(-3deg);animation-timing-function:cubic-bezier(.5,0,.9,.6)}100%{opacity:0;transform:translateX(-170%) rotate(-12deg)}}
+@keyframes ck-m{0%,20%{transform:none}36%{transform:rotate(-8deg);animation-timing-function:cubic-bezier(.2,.8,.4,1)}52%{transform:rotate(5deg)}70%,100%{transform:none}}
+@keyframes ck-g{0%{opacity:1;transform:rotate(var(--a))}100%{opacity:0;transform:rotate(var(--a)) translateY(-52px)}}
 .rp-h{padding:30px 20px 10px;background:var(--fo)}
 .rp-h h2{padding-right:44px;font-size:calc(31rem / 17);line-height:1.04;font-weight:740;font-stretch:106%;letter-spacing:-.03em;overflow-wrap:break-word;text-wrap:balance}
 .rp-h p{padding-top:6px;font-weight:500}
@@ -1492,7 +1445,7 @@ const REC_RAW = [
 ["last_word","Last Word","sour","shake","coupe","none","#CFE08A",[["gin",22.5],["chartreuse",22.5],["maraschino",22.5],["citron_vert",22.5]],"Une cerise, facultative",{c:1,v:["division_bell","paper_plane","bijou"],h:"Servi au Detroit Athletic Club vers 1915, oublié pendant des décennies, puis ressuscité en 2004 par le barman Murray Stenson à Seattle. Il est devenu un symbole du renouveau des cocktails."}],
 ["corpse_reviver","Corpse Reviver n° 2","sour","shake","coupe","none","#F2E8B5",[["gin",30],["triple_sec",30],["lillet",30],["citron",30],["absinthe",1,"d"]],"Zeste d’orange",{c:1,h:"Publié en 1930 dans le Savoy Cocktail Book de Harry Craddock, qui précisait avec humour qu’en boire quatre à la suite ranimerait le cadavre… aussitôt."}],
 ["paper_plane","Paper Plane","sour","shake","coupe","none","#E89A4E",[["bourbon",30],["aperol",30],["amaro",30],["citron",30]],"Un petit avion en papier, si tu es d’humeur",{c:1,v:["last_word","boulevardier"],h:"Créé en 2008 par Sam Ross et nommé d’après la chanson « Paper Planes » de M.I.A. Quatre ingrédients à parts égales, comme le Last Word."}],
-["penicillin","Penicillin","sour","shake","rocks","big","#E5BE6A",[["scotch",60],["citron",22.5],["sirop_miel",22.5],["gingembre",3,"u"],["islay",7.5,"ml","float"]],"Gingembre confit",{c:1,v:["gold_rush","bees_knees"],h:"Imaginé en 2005 par Sam Ross au Milk & Honey de New York. Le scotch tourbé flotte à la surface : on le sent au nez avant de le goûter.",n:"La version de Sam Ross, son créateur, remplace le sirop de miel et le gingembre pilé par 22,5 ml de sirop miel-gingembre.",st:["Pile le gingembre frais au fond du shaker.","Ajoute le scotch, le jus de citron et le sirop de miel, puis beaucoup de glace.",["Secoue vigoureusement.",12],"Filtre finement dans le verre, sur la glace.","Verse le scotch tourbé doucement sur le dos d’une cuillère, pour qu’il reste en surface."]}],
+["penicillin","Penicillin","sour","shake","rocks","big","#E5BE6A",[["scotch",60],["citron",22.5],["sirop_miel",22.5],["gingembre",3,"u"],["islay",7.5,"ml","float"]],"Gingembre confit",{c:1,v:["gold_rush","bees_knees"],h:"Imaginé en 2005 par Sam Ross au Milk & Honey de New York. Le scotch tourbé flotte à la surface : on le sent au nez avant de le goûter.",n:"La version de Sam Ross, son créateur, remplace le sirop de miel et le gingembre pilé par 22,5 ml de sirop miel-gingembre.",st:"Pile le gingembre au fond du shaker. Ajoute le reste sauf le scotch tourbé et secoue 12 s avec beaucoup de glace. Filtre finement sur un gros glaçon, dans un tumbler. Termine par le scotch tourbé, sur le dos d’une cuillère."}],
 ["gold_rush","Gold Rush","sour","shake","rocks","big","#EBC064",[["bourbon",60],["citron",22.5],["sirop_miel",22.5]],"Zeste de citron",{c:1,v:["whisky_sour","penicillin","bees_knees","brown_derby"],h:"Un classique moderne du Milk & Honey de New York, au début des années 2000 : un whisky sour dont le sucre est remplacé par du miel."}],
 ["brown_derby","Brown Derby","sour","shake","coupe","none","#E4A95A",[["bourbon",45],["pamplemousse",30],["sirop_miel",15]],"Zeste de pamplemousse",{c:1,v:["gold_rush"],h:"Nommé d’après le célèbre restaurant hollywoodien en forme de chapeau melon, dans les années 1930."}],
 ["jack_rose","Jack Rose","sour","shake","coupe","none","#E27A7F",[["calvados",50],["citron",20],["grenadine",15]],"Tranche de pomme",{c:1,se:[9,10,11],v:["sidecar"],h:"Populaire au début du XXe siècle aux États-Unis, avec l’applejack. Hemingway en fait boire un à son héros dans « Le soleil se lève aussi »."}],
@@ -1519,7 +1472,7 @@ const REC_RAW = [
 ["paloma","Paloma","highball","build","highball","cubes","#F5C1B0",[["tequila",50],["citron_vert",5],["sel",1,"u"],["soda_pamplemousse",100,"ml","top"]],"Rondelle de citron vert",{c:1,v:["margarita"],h:"Au Mexique, elle est plus populaire que la Margarita. On l’attribue souvent à Don Javier Delgado Corona, du bar La Capilla à Tequila, mais son origine reste floue."}],
 ["tom_collins","Tom Collins","highball","shake","highball","cubes","#F4F1D8",[["gin",45],["citron",30],["sirop_sucre",15],["eau_gazeuse",60,"ml","top"]],"Rondelle de citron et cerise",{c:1,v:["gin_fizz"],h:"En 1874, un canular fait fureur à New York : on raconte à ses amis qu’un certain Tom Collins dit du mal d’eux dans le bar d’à côté. Le cocktail du même nom en profite pour devenir célèbre.",n:"À l’origine, on le faisait à l’Old Tom gin, un gin plus doux ; un London Dry donne la version moderne, plus sèche."}],
 ["gin_fizz","Gin Fizz","highball","shake","highball","none","#F4F2DE",[["gin",45],["citron",30],["sirop_sucre",10],["eau_gazeuse",60,"ml","top"]],"Rondelle de citron",{c:1,v:["ramos","tom_collins","french75"],h:"Les fizz étaient la boisson du matin à la mode à la fin du XIXe siècle. Contrairement au Collins, il se sert sans glaçons, dans un verre plus petit."}],
-["ramos","Ramos Gin Fizz","highball","shake","highball","none","#F7F4EA",[["gin",45],["creme",60],["citron",15],["citron_vert",15],["sirop_sucre",30],["blanc_oeuf",30],["fleur_oranger",3,"d"],["vanille",2,"gt"],["eau_gazeuse",30,"ml","top"]],"La mousse suffit",{c:1,v:["gin_fizz"],n:"Le secret : secouer très longtemps, au moins une minute, pour une mousse qui monte au-dessus du verre.",h:"Créé en 1888 par Henry C. Ramos à La Nouvelle-Orléans. Son bar employait des dizaines de « shaker boys » qui se relayaient pour secouer les cocktails.",st:["Verse tous les ingrédients sauf l’eau gazeuse dans le shaker, avec de la glace.",["Secoue longtemps, environ deux minutes.",120],"Filtre deux fois, puis reverse le tout dans le shaker, sans glace.",["Secoue encore vigoureusement, sans glace.",60],"Verse dans le verre et complète avec l’eau gazeuse."]}],
+["ramos","Ramos Gin Fizz","highball","shake","highball","none","#F7F4EA",[["gin",45],["creme",60],["citron",15],["citron_vert",15],["sirop_sucre",30],["blanc_oeuf",30],["fleur_oranger",3,"d"],["vanille",2,"gt"],["eau_gazeuse",30,"ml","top"]],"La mousse suffit",{c:1,v:["gin_fizz"],n:"Le secret : secouer très longtemps, au moins une minute, pour une mousse qui monte au-dessus du verre.",h:"Créé en 1888 par Henry C. Ramos à La Nouvelle-Orléans. Son bar employait des dizaines de « shaker boys » qui se relayaient pour secouer les cocktails.",st:"Secoue tout sauf l’eau gazeuse 2 min avec de la glace. Filtre deux fois, puis secoue encore 1 min sans glace. Verse dans un verre highball et complète avec l’eau gazeuse."}],
 ["french75","French 75","bulles","shake","flute","none","#F4E9B8",[["gin",30],["citron",15],["sirop_sucre",15],["champagne",60,"ml","top"]],"Zeste de citron",{c:1,v:["gin_fizz"],h:"Codifié au Harry’s New York Bar de Paris vers 1915 et nommé d’après le canon de 75 mm de l’armée française : il frappe aussi fort."}],
 ["kir","Kir","bulles","build","vin","none","#9A2A4A",[["cassis",10],["vin_blanc",90]],"Aucune",{c:1,v:["kir_royal"],h:"Nommé d’après Félix Kir, chanoine et maire de Dijon, qui le servait lors des réceptions officielles pour promouvoir le cassis et le vin blanc de sa région. Ici en version chasselas."}],
 ["kir_royal","Kir royal","bulles","build","flute","none","#B0304F",[["cassis",10],["champagne",90]],"Aucune",{c:1,v:["kir"],h:"La version festive du Kir, au champagne. Un crémant de Bourgogne reste fidèle à l’esprit de Dijon."}],
@@ -1533,7 +1486,7 @@ const REC_RAW = [
 ["old_pal","Old Pal","stirred","stir","coupe","none","#C4452C",[["rye",30],["campari",30],["vermouth_dry",30]],"Zeste de citron",{c:1,v:["boulevardier","negroni"],h:"Le cousin plus sec du Boulevardier, publié lui aussi par Harry MacElhone à Paris, en 1922."}],
 ["white_negroni","White Negroni","stirred","stir","rocks","big","#F1E6B0",[["gin",30],["lillet",30],["gentiane",30]],"Zeste de pamplemousse",{c:1,v:["negroni"],h:"Créé en 2001 par le barman britannique Wayne Collins à Bordeaux, pendant le salon Vinexpo, avec les ingrédients français qu’il avait sous la main."}],
 ["mezcal_negroni","Mezcal Negroni","stirred","stir","rocks","big","#9E2A1E",[["mezcal",30],["campari",30],["vermouth_rouge",30]],"Zeste d’orange",{v:["negroni"]}],
-["old_fashioned","Old Fashioned","stirred","build","rocks","cubes","#C97A2B",[["bourbon",45],["sucre",1,"u"],["angostura",2,"d"],["eau",2,"d"]],"Zeste d’orange et cerise à cocktail (ou rondelle d’orange)",{c:1,v:["rum_of","oaxaca_of","sazerac","manhattan"],h:"En 1806, un journal new-yorkais définit le « cocktail » : spiritueux, sucre, eau et bitters. Quand les recettes se sont compliquées, les clients ont demandé leur whisky « à l’ancienne ».",n:"L’IBA accepte le bourbon comme le rye. Beaucoup de bars remplacent le morceau de sucre par un peu de sirop et servent sur un gros glaçon.",st:["Pose le morceau de sucre au fond du verre et imbibe-le d’Angostura.","Ajoute quelques traits d’eau et écrase le sucre jusqu’à ce qu’il soit dissous.","Remplis le verre de glaçons et verse le whiskey.","Remue doucement."]}],
+["old_fashioned","Old Fashioned","stirred","build","rocks","cubes","#C97A2B",[["bourbon",45],["sucre",1,"u"],["angostura",2,"d"],["eau",2,"d"]],"Zeste d’orange et cerise à cocktail (ou rondelle d’orange)",{c:1,v:["rum_of","oaxaca_of","sazerac","manhattan"],h:"En 1806, un journal new-yorkais définit le « cocktail » : spiritueux, sucre, eau et bitters. Quand les recettes se sont compliquées, les clients ont demandé leur whisky « à l’ancienne ».",n:"L’IBA accepte le bourbon comme le rye. Beaucoup de bars remplacent le morceau de sucre par un peu de sirop et servent sur un gros glaçon.",st:"Au fond d’un tumbler, imbibe le sucre d’Angostura, ajoute l’eau et écrase jusqu’à ce qu’il soit dissous. Remplis de glaçons, verse le whiskey et remue doucement."}],
 ["rum_of","Rum Old Fashioned","stirred","stir","rocks","big","#B8662A",[["rhum_ambre",60],["sirop_sucre",7.5],["angostura",2,"d"]],"Zeste d’orange",{v:["old_fashioned"]}],
 ["oaxaca_of","Oaxaca Old Fashioned","stirred","stir","rocks","big","#D8A04A",[["tequila_repo",45],["mezcal",15],["sirop_agave",5],["angostura",2,"d"]],"Zeste d’orange flambé",{c:1,v:["old_fashioned"],h:"Créé en 2007 par Phil Ward au Death & Co de New York, il a lancé la vague du mezcal dans les bars du monde entier."}],
 ["manhattan","Manhattan","stirred","stir","coupe","none","#9E3A1E",[["rye",50],["vermouth_rouge",20],["angostura",1,"d"]],"Cerise à cocktail",{c:1,v:["rob_roy","martinez","toronto","vieux_carre","boulevardier"],h:"Né dans les années 1870 à New York. La légende l’attribue à une fête donnée au Manhattan Club par Jennie Churchill, la mère de Winston… qui était alors en Angleterre."}],
@@ -1542,7 +1495,7 @@ const REC_RAW = [
 ["vesper","Vesper","stirred","shake","martini","none","#F2EDC8",[["gin",45],["vodka",15],["lillet",7.5]],"Large zeste de citron",{c:1,v:["martini"],h:"Inventé par Ian Fleming dans « Casino Royale » (1953) : James Bond le veut « au shaker, pas à la cuillère » et le baptise d’après Vesper Lynd."}],
 ["martinez","Martinez","stirred","stir","coupe","none","#B5502A",[["gin",45],["vermouth_rouge",45],["maraschino",1,"bs"],["orange_bitters",2,"d"]],"Zeste de citron",{c:1,v:["martini","manhattan"],h:"L’ancêtre probable du Martini, apparu dans les années 1880. Une ville de Californie et le barman Jerry Thomas se disputent sa création."}],
 ["vieux_carre","Vieux Carré","stirred","stir","coupe","none","#8F3E1C",[["rye",30],["cognac",30],["vermouth_rouge",30],["benedictine",1,"bs"],["peychaud",2,"d"]],"Zeste d’orange et cerise à cocktail",{c:1,v:["manhattan"],h:"Créé en 1938 par Walter Bergeron, barman de l’hôtel Monteleone à La Nouvelle-Orléans, et nommé d’après le vieux quartier français de la ville.",n:"La recette publiée en 1938 à La Nouvelle-Orléans comptait aussi un trait d’Angostura, que l’IBA n’a pas retenu."}],
-["sazerac","Sazerac","stirred","stir","rocks","none","#B5552A",[["absinthe",1,"ml","rinse"],["cognac",50],["sucre",1,"u"],["peychaud",2,"d"]],"Zeste de citron",{c:1,v:["old_fashioned"],h:"L’un des plus anciens cocktails américains, né à La Nouvelle-Orléans au XIXe siècle. D’abord au cognac, il passe au rye quand le cognac devient difficile à obtenir ; on l’explique par la guerre de Sécession ou par le phylloxéra, qui ravage les vignes françaises. C’est le cocktail officiel de la ville depuis 2008.",n:"La recette de l’IBA est au cognac, comme la version d’origine. La version au rye, très répandue, notamment à La Nouvelle-Orléans, se fait avec la même dose de rye.",st:["Rince un verre old fashioned bien froid avec l’absinthe, remplis-le de glace pilée et mets-le de côté.","Dans un verre à mélange, écrase le morceau de sucre avec les bitters, ajoute le cognac et de la glace.",["Remue jusqu’à ce que le mélange soit bien froid.",30],"Vide le verre de sa glace et de l’excédent d’absinthe, puis filtre le cocktail dedans."]}],
+["sazerac","Sazerac","stirred","stir","rocks","none","#B5552A",[["absinthe",1,"ml","rinse"],["cognac",50],["sucre",1,"u"],["peychaud",2,"d"]],"Zeste de citron",{c:1,v:["old_fashioned"],h:"L’un des plus anciens cocktails américains, né à La Nouvelle-Orléans au XIXe siècle. D’abord au cognac, il passe au rye quand le cognac devient difficile à obtenir ; on l’explique par la guerre de Sécession ou par le phylloxéra, qui ravage les vignes françaises. C’est le cocktail officiel de la ville depuis 2008.",n:"La recette de l’IBA est au cognac, comme la version d’origine. La version au rye, très répandue, notamment à La Nouvelle-Orléans, se fait avec la même dose de rye.",st:"Rince un tumbler bien froid avec l’absinthe et garde-le rempli de glace pilée. À part, écrase le sucre avec le Peychaud’s, ajoute le cognac et de la glace, et remue 30 s. Vide le verre et filtre dedans."}],
 ["toronto","Toronto","stirred","stir","coupe","none","#8E3A1E",[["rye",60],["fernet",7.5],["sirop_sucre",7.5],["angostura",2,"d"]],"Zeste d’orange",{c:1,v:["manhattan"],h:"Publié dès 1922 sous le nom de Fernet Cocktail, puis associé à Toronto, où le Fernet-Branca était très apprécié."}],
 ["hanky_panky","Hanky Panky","stirred","stir","coupe","none","#7E2E1E",[["gin",45],["vermouth_rouge",45],["fernet",7.5]],"Zeste d’orange",{c:1,h:"Créé vers 1903 par Ada Coleman, cheffe barmaid du Savoy à Londres, pour l’acteur Charles Hawtrey qui voulait « quelque chose avec du punch »."}],
 ["bijou","Bijou","stirred","stir","coupe","none","#B07A2A",[["gin",30],["chartreuse",30],["vermouth_rouge",30],["orange_bitters",1,"d"]],"Cerise et zeste de citron",{c:1,v:["last_word"],h:"Publié par Harry Johnson en 1900. « Bijou » pour ses trois ingrédients, qui évoquaient le diamant, l’émeraude et le rubis."}],
@@ -1552,9 +1505,9 @@ const REC_RAW = [
 ["brandy_alexander","Brandy Alexander","dessert","shake","coupe","none","#D9B48A",[["cognac",30],["creme_cacao",30],["creme",30]],"Muscade râpée",{c:1,h:"Dérivé de l’Alexander au gin du début du XXe siècle, la version au cognac est devenue la plus populaire."}],
 ["irish_coffee","Irish Coffee","chaud","hot","tasse","none","#3A2418",[["cafe",120],["sucre_poudre",1,"bs"],["irish",50],["creme",50,"ml","float"]],"Aucune",{c:1,se:[11,12,1,2],n:"La crème doit être à peine fouettée : elle flotte sans couler et on boit le café chaud à travers. Le sucre peut être remplacé par du sirop de sucre.",h:"Imaginé dans les années 1940 par le chef Joe Sheridan à l’aéroport de Foynes, en Irlande, pour réchauffer des passagers transatlantiques. Le Buena Vista de San Francisco l’a rendu célèbre en Amérique."}],
 ["kafi_luz","Kafi Luz","chaud","hot","tasse","none","#8A5A36",[["cafe",150],["sirop_sucre",15],["williamine",30]],"Aucune",{c:1,s:1,se:[10,11,12,1,2,3],n:"Un café plutôt léger, c’est la tradition. Le kirsch ou une eau-de-vie de pomme marchent aussi.",h:"La tradition de Suisse centrale, autour de Lucerne : un café léger et sucré relevé d’eau-de-vie. La blague veut qu’on verse le café jusqu’à ne plus voir la pièce au fond de la tasse, puis le schnaps jusqu’à la revoir."}],
-["mint_julep","Mint Julep","herbes","mbuild","rocks","pilee","#D6C89A",[["bourbon",60],["menthe",4,"br"],["sucre_poudre",1,"bs"],["eau",10]],"Brin de menthe",{c:1,h:"La boisson du Kentucky Derby depuis près d’un siècle : il s’en sert plus de cent mille pendant le week-end de la course.",st:["Au fond du verre, idéalement une timbale à julep en métal, pile doucement la menthe avec le sucre et l’eau.","Remplis de glace pilée, puis verse le bourbon.","Remue longtemps, jusqu’à ce que l’extérieur du verre se couvre de givre."]}],
-["mojito","Mojito","herbes","mbuild","highball","cubes","#DDEEC4",[["rhum_blanc",45],["citron_vert",20],["menthe",6,"br"],["sucre_poudre",2,"bs"],["eau_gazeuse",60,"ml","top"]],"Brins de menthe et rondelle de citron vert",{c:1,v:["southside","caipirinha","queens_park","gin_gin_mule","daiquiri"],h:"Né à Cuba, peut-être d’un ancêtre appelé « El Draque » en l’honneur du corsaire Francis Drake. La Bodeguita del Medio, à La Havane, en a fait sa spécialité.",n:"Avec du sirop de sucre à la place du sucre, compte environ 15 ml.",st:["Dans le verre, mélange la menthe avec le sucre et le jus de citron vert, en pressant doucement.","Ajoute un trait d’eau gazeuse et remplis le verre de glaçons.","Verse le rhum, puis complète avec l’eau gazeuse.","Remue légèrement pour mélanger."]}],
-["caipirinha","Caipirinha","herbes","mbuild","rocks","pilee","#E3EDB5",[["cachaca",60],["citron_vert_fr",1,"u"],["sucre_poudre",4,"bs"]],"Aucune",{c:1,v:["caipiroska","mojito","daiquiri"],n:"Sans citron vert entier, environ 25 ml de jus de citron vert et 15 ml de sirop de sucre donnent un résultat proche, mais moins parfumé : les huiles du zeste manquent.",h:"Le cocktail national du Brésil. Il descendrait d’un remède contre la grippe espagnole à base de citron, d’ail et de miel… sans l’ail, heureusement.",st:["Coupe le citron vert en petits quartiers et mets-les dans le verre avec le sucre.","Pile doucement pour extraire le jus et dissoudre le sucre.","Remplis le verre de glace pilée, puis verse la cachaça.","Remue doucement pour mélanger."]}],
+["mint_julep","Mint Julep","herbes","mbuild","rocks","pilee","#D6C89A",[["bourbon",60],["menthe",4,"br"],["sucre_poudre",1,"bs"],["eau",10]],"Brin de menthe",{c:1,h:"La boisson du Kentucky Derby depuis près d’un siècle : il s’en sert plus de cent mille pendant le week-end de la course.",st:"Pile doucement la menthe avec le sucre et l’eau au fond d’une timbale à julep. Remplis de glace pilée, verse le bourbon et remue jusqu’à ce que l’extérieur se couvre de givre."}],
+["mojito","Mojito","herbes","mbuild","highball","cubes","#DDEEC4",[["rhum_blanc",45],["citron_vert",20],["menthe",6,"br"],["sucre_poudre",2,"bs"],["eau_gazeuse",60,"ml","top"]],"Brins de menthe et rondelle de citron vert",{c:1,v:["southside","caipirinha","queens_park","gin_gin_mule","daiquiri"],h:"Né à Cuba, peut-être d’un ancêtre appelé « El Draque » en l’honneur du corsaire Francis Drake. La Bodeguita del Medio, à La Havane, en a fait sa spécialité.",n:"Avec du sirop de sucre à la place du sucre, compte environ 15 ml.",st:"Presse doucement la menthe avec le sucre et le citron vert au fond d’un verre highball. Ajoute un trait d’eau gazeuse, remplis de glaçons, verse le rhum et complète avec l’eau gazeuse. Remue légèrement."}],
+["caipirinha","Caipirinha","herbes","mbuild","rocks","pilee","#E3EDB5",[["cachaca",60],["citron_vert_fr",1,"u"],["sucre_poudre",4,"bs"]],"Aucune",{c:1,v:["caipiroska","mojito","daiquiri"],n:"Sans citron vert entier, environ 25 ml de jus de citron vert et 15 ml de sirop de sucre donnent un résultat proche, mais moins parfumé : les huiles du zeste manquent.",h:"Le cocktail national du Brésil. Il descendrait d’un remède contre la grippe espagnole à base de citron, d’ail et de miel… sans l’ail, heureusement.",st:"Pile doucement le citron vert, coupé en petits quartiers, avec le sucre au fond d’un tumbler. Remplis de glace pilée, verse la cachaça et remue doucement."}],
 ["caipiroska","Caipiroska","herbes","mbuild","rocks","pilee","#E8EFC5",[["vodka",60],["citron_vert",25],["sirop_sucre",15]],"Quartiers de citron vert",{v:["caipirinha"]}],
 ["gin_basil_smash","Gin Basil Smash","herbes","mshake","coupe","none","#B7DB7E",[["gin",60],["citron",22.5],["sirop_sucre",22.5],["basilic",10,"f"]],"Feuille de basilic",{c:1,v:["southside"],h:"Créé en 2008 par Jörg Meyer au bar Le Lion de Hambourg. Un classique moderne devenu incontournable en Allemagne et en Suisse alémanique.",n:"On le voit aussi souvent servi sur glace, dans un verre old fashioned."}],
 ["queens_park","Queen’s Park Swizzle","herbes","mbuild","highball","pilee","#B8C87A",[["rhum_ambre",60],["citron_vert",22.5],["sirop_sucre",15],["menthe",8,"f"],["angostura",4,"d","float"]],"Branche de menthe",{c:1,v:["mojito"],n:"Les traits d’Angostura sur la glace pilée créent un dégradé rouge au-dessus du vert.",h:"Né dans les années 1920 à l’hôtel Queen’s Park de Port of Spain, à Trinidad. On le mélange en faisant tourner une baguette « swizzle » entre les paumes."}],
@@ -1564,7 +1517,7 @@ const REC_RAW = [
 ["jungle_bird","Jungle Bird","tiki","shake","rocks","cubes","#C8452E",[["rhum_brun",45],["campari",22.5],["ananas",45],["citron_vert",15],["sirop_sucre",15]],"Quartier d’ananas",{c:1,h:"Créé en 1978 au Hilton de Kuala Lumpur, en Malaisie, pour les clients de l’Aviary Bar, puis redécouvert par les barmen tiki dans les années 2000.",n:"L’IBA demande un rhum « blackstrap », très noir, et un sirop de sucre demerara."}],
 ["hurricane","Hurricane","tiki","shake","highball","cubes","#E8573A",[["rhum_jam",60],["sirop_passion",30],["citron",30]],"Rondelle d’orange et cerise",{c:1,h:"Né dans les années 1940 au Pat O’Brien’s de La Nouvelle-Orléans, servi dans un verre en forme de lampe-tempête.",n:"Les proportions de la recette d’origine, reconstituée par Jeff Berry : 2 parts de rhum, 1 de sirop de passion, 1 de citron, ici en demi-dose. Les versions modernes ajoutent souvent jus d’orange, grenadine et un second rhum."}],
 ["planters","Planter’s Punch","tiki","build","rocks","cubes","#D86A3A",[["rhum_jam",45],["citron_vert",15],["jus_canne",30]],"Zeste d’orange",{c:1,h:"Le punch des planteurs jamaïcains, codifié à la fin du XIXe siècle. Une vieille comptine en résume la recette : un d’acide, deux de sucré, trois de fort, quatre de faible.",n:"L’IBA laisse diluer au goût, avec de l’eau, de la glace ou des jus de fruits. Beaucoup de versions ajoutent jus d’orange, jus d’ananas, grenadine et Angostura."}],
-["pina_colada","Piña Colada","tiki","shake","highball","pilee","#F3E7C4",[["rhum_blanc",50],["creme_coco",30],["ananas",50]],"Tranche d’ananas et cerise à cocktail",{c:1,h:"Boisson officielle de Porto Rico depuis 1978. Le Caribe Hilton de San Juan revendique sa création en 1954 par Ramón « Monchito » Marrero, mais le restaurant Barrachina conteste.",n:"Historiquement, on ajoutait parfois quelques gouttes de citron vert. Quatre tranches d’ananas frais peuvent remplacer le jus.",st:["Mets tous les ingrédients dans un blender avec de la glace.","Mixe quelques secondes.","Verse dans un grand verre et sers avec des pailles."]}],
+["pina_colada","Piña Colada","tiki","shake","highball","pilee","#F3E7C4",[["rhum_blanc",50],["creme_coco",30],["ananas",50]],"Tranche d’ananas et cerise à cocktail",{c:1,h:"Boisson officielle de Porto Rico depuis 1978. Le Caribe Hilton de San Juan revendique sa création en 1954 par Ramón « Monchito » Marrero, mais le restaurant Barrachina conteste.",n:"Historiquement, on ajoutait parfois quelques gouttes de citron vert. Quatre tranches d’ananas frais peuvent remplacer le jus.",st:"Mixe tout quelques secondes au blender avec de la glace. Verse dans un grand verre, avec des pailles."}],
 ["painkiller","Painkiller","tiki","shake","highball","pilee","#E7C27A",[["rhum_brun",60],["ananas",120],["orange",30],["creme_coco",30]],"Muscade râpée",{c:1,v:["pina_colada"],h:"Né dans les années 1970 au Soggy Dollar Bar, aux îles Vierges britanniques, un bar de plage où l’on arrivait à la nage.",n:"La règle de Pusser’s : 4 parts d’ananas, 1 d’orange et 1 de crème de coco ; le rhum, de 60 à 120 ml, selon l’envie."}],
 ["el_diablo","El Diablo","highball","build","highball","cubes","#A8385A",[["tequila",45],["cassis",15],["citron_vert",15],["ginger_beer",90,"ml","top"]],"Quartier de citron vert",{c:1,v:["moscow_mule"],h:"Une création de Trader Vic dans les années 1940, d’abord baptisée « Mexican El Diablo »."}],
 ["mezcal_mule","Mezcal Mule","highball","build","mug","cubes","#E0D0A0",[["mezcal",45],["citron_vert",20],["sirop_agave",10],["ginger_beer",90,"ml","top"]],"Rondelle de citron vert",{v:["moscow_mule"]}],
@@ -1720,7 +1673,7 @@ REC_RAW.push(
 ["air_mail","Air Mail","bulles","shake","flute","none","#F0D890",[["rhum_ambre",30],["citron_vert",15],["sirop_miel",15],["champagne",60,"ml","top"]],"Zeste de citron vert",{c:1,v:["french75","old_cuban"],h:"Publié en 1949 dans un guide de cocktails du magazine Esquire, il célébrait le courrier aérien. Un French 75 au rhum et au miel."}],
 ["old_cuban","Old Cuban","herbes","mshake","coupe","none","#DCE3A8",[["rhum_ambre",45],["citron_vert",22.5],["sirop_sucre",30],["menthe",6,"f"],["angostura",2,"d"],["champagne",60,"ml","top"]],"Feuille de menthe",{c:1,v:["mojito","air_mail"],h:"Créé en 2001 par Audrey Saunders à New York : un Mojito chic, secoué et allongé au champagne."}],
 ["ti_punch","Ti’ Punch","stirred","build","rocks","none","#EEE8C0",[["rhum_agricole",50],["sirop_sucre",7.5],["citron_vert",5]],"Un petit disque de citron vert avec sa peau",{c:1,n:"Traditionnellement, chacun prépare le sien : on presse un disque de citron vert, on ajoute un peu de sirop de canne, puis le rhum, sans glace.",h:"Le rituel de l’apéritif en Martinique et en Guadeloupe. « Ti’ » veut dire petit en créole : un petit punch."}],
-["canchanchara","Canchánchara","sour","build","rocks","pilee","#E8D090",[["rhum_blanc",60],["citron_vert",15],["miel",15],["eau",50]],"Quartier de citron vert",{c:1,v:["daiquiri"],h:"L’un des plus vieux cocktails cubains, bu par les rebelles pendant les guerres d’indépendance du XIXe siècle, à Trinidad de Cuba.",n:"L’IBA demande de l’aguardiente cubaine, une eau-de-vie de canne rustique ; un rhum blanc de style cubain la remplace.",st:["Mélange le miel avec l’eau et le jus de citron vert, puis étale ce mélange au fond et sur les parois du verre.","Ajoute de la glace pilée, puis le rhum.","Remue énergiquement, du fond vers le haut."]}],
+["canchanchara","Canchánchara","sour","build","rocks","pilee","#E8D090",[["rhum_blanc",60],["citron_vert",15],["miel",15],["eau",50]],"Quartier de citron vert",{c:1,v:["daiquiri"],h:"L’un des plus vieux cocktails cubains, bu par les rebelles pendant les guerres d’indépendance du XIXe siècle, à Trinidad de Cuba.",n:"L’IBA demande de l’aguardiente cubaine, une eau-de-vie de canne rustique ; un rhum blanc de style cubain la remplace.",st:"Mélange le miel, l’eau et le citron vert, et étale le tout au fond et sur les parois d’un tumbler. Ajoute de la glace pilée et le rhum, puis remue énergiquement, du fond vers le haut."}],
 ["whiskey_smash","Whiskey Smash","herbes","mshake","rocks","cubes","#E0C878",[["bourbon",60],["citron",22.5],["sirop_sucre",15],["menthe",8,"f"]],"Branche de menthe",{c:1,v:["mint_julep","gin_basil_smash"],n:"Écrase plutôt trois quartiers de citron avec la menthe : les huiles du zeste changent tout.",h:"Un cousin du Julep déjà cité par Jerry Thomas en 1862, remis à la mode par Dale DeGroff au Rainbow Room de New York."}],
 ["eastside","Eastside","herbes","mshake","coupe","none","#D8EDC0",[["gin",60],["citron_vert",25],["sirop_sucre",20],["menthe",6,"f"],["concombre",3,"u"]],"Rondelle de concombre",{c:1,v:["southside"],h:"La version rafraîchie du Southside, au concombre, créée par George Delgado dans les années 2000."}],
 ["el_presidente","El Presidente","stirred","stir","coupe","none","#E6A060",[["rhum_blanc",45],["vermouth_blanc",22.5],["triple_sec",7.5],["grenadine",5]],"Zeste d’orange",{c:1,h:"Star des bars de La Havane dans les années 1920, nommé en l’honneur d’un président cubain de l’époque."}],
@@ -1816,19 +1769,19 @@ REC_RAW.push(
 ["gin_buck","Gin Buck","highball","build","highball","cubes","#EEE8C8",[["gin",45],["citron",15],["ginger_ale",120,"ml","top"]],"Quartier de citron",{c:1,v:["moscow_mule"]}],
 ["mojito_royal","Mojito royal","herbes","mbuild","highball","pilee","#E0ECC0",[["rhum_blanc",45],["citron_vert",20],["sirop_sucre",15],["menthe",8,"f"],["champagne",60,"ml","top"]],"Branche de menthe",{v:["mojito"]}],
 ["sloe_gin_fizz","Sloe Gin Fizz","highball","shake","highball","none","#C84A6A",[["sloe_gin",45],["citron",25],["sirop_sucre",10],["eau_gazeuse",60,"ml","top"]],"Rondelle de citron",{c:1,v:["gin_fizz"]}],
-["zombie","Zombie","tiki","shake","highball","pilee","#D8703A",[["rhum_jam",45],["rhum_ambre",45],["rhum_brun",30],["citron_vert",20],["falernum",15],["pamplemousse",10],["sirop_cannelle",5],["grenadine",1,"bs"],["angostura",1,"d"],["absinthe",6,"gt"]],"Branche de menthe",{c:1,n:"Le « Donn’s Mix » de l’IBA, c’est 2 parts de jus de pamplemousse pour 1 de sirop de cannelle : d’où les 10 ml et 5 ml ici. L’IBA précise un rhum doré de Porto Rico, un rhum demerara et du Pernod ; rhum ambré, rhum brun et absinthe les remplacent. Avec 12 cl de rhum, la limite de deux par personne n’était pas une blague.",h:"Créé en 1934 par Donn Beach, alias Don the Beachcomber, à Hollywood, qui limitait ses clients à deux par soirée. La recette est restée secrète pendant des décennies.",st:["Mets tous les ingrédients dans un blender avec environ 170 g de glace concassée.","Mixe quelques secondes, par impulsions.","Verse dans un grand verre."]}],
+["zombie","Zombie","tiki","shake","highball","pilee","#D8703A",[["rhum_jam",45],["rhum_ambre",45],["rhum_brun",30],["citron_vert",20],["falernum",15],["pamplemousse",10],["sirop_cannelle",5],["grenadine",1,"bs"],["angostura",1,"d"],["absinthe",6,"gt"]],"Branche de menthe",{c:1,n:"Le « Donn’s Mix » de l’IBA, c’est 2 parts de jus de pamplemousse pour 1 de sirop de cannelle : d’où les 10 ml et 5 ml ici. L’IBA précise un rhum doré de Porto Rico, un rhum demerara et du Pernod ; rhum ambré, rhum brun et absinthe les remplacent. Avec 12 cl de rhum, la limite de deux par personne n’était pas une blague.",h:"Créé en 1934 par Donn Beach, alias Don the Beachcomber, à Hollywood, qui limitait ses clients à deux par soirée. La recette est restée secrète pendant des décennies.",st:"Mixe tout quelques secondes au blender, par impulsions, avec environ 170 g de glace concassée. Verse dans un grand verre."}],
 ["navy_grog","Navy Grog","tiki","shake","rocks","pilee","#D89A50",[["rhum_jam",30],["rhum_ambre",30],["rhum_brun",30],["citron_vert",22.5],["pamplemousse",22.5],["sirop_miel",30],["eau_gazeuse",30,"ml","top"]],"Branche de menthe",{c:1,v:["grog"],h:"Une création de Don the Beachcomber vers 1941, que Richard Nixon commandait, dit-on, à chaque visite."}],
 ["fog_cutter","Fog Cutter","tiki","shake","highball","pilee","#EAB060",[["rhum_blanc",45],["cognac",30],["gin",15],["orange",30],["citron",30],["orgeat",15],["sherry",15,"ml","float"]],"Branche de menthe",{c:1,v:["scorpion"],h:"Une création de Trader Vic, qui écrivait avec humour : après deux, on ne voit même plus la pièce, alors le brouillard…"}],
 ["scorpion","Scorpion","tiki","shake","rocks","pilee","#F2B860",[["rhum_blanc",45],["cognac",30],["orange",45],["citron",30],["orgeat",15]],"Fleur comestible",{c:1,v:["fog_cutter"],h:"Popularisé par Trader Vic dans les années 1940, souvent servi en grand bol à partager avec de longues pailles."}],
 ["saturn","Saturn","tiki","shake","coupe","none","#F2C860",[["gin",45],["citron",15],["sirop_passion",15],["orgeat",7.5],["falernum",7.5]],"Zeste de citron en anneau",{c:1,h:"Créé en 1967 par J. « Popo » Galsini, il a remporté un concours international. L’un des rares tiki au gin."}],
-["missionary","Missionary’s Downfall","tiki","shake","vin","pilee","#D8E890",[["rhum_blanc",30],["peche",15],["citron_vert",15],["sirop_miel",30],["menthe",10,"f"],["ananas_fr",3,"u"]],"Brin de menthe et tranche d’ananas",{c:1,h:"Une création de Don the Beachcomber dans les années 1940, à l’origine passée au blender avec de la glace pilée.",st:["Mets tous les ingrédients dans un blender avec un demi-verre de glace pilée.","Mixe quelques secondes.","Verse dans un grand verre à pied."]}],
-["three_dots","Three Dots and a Dash","tiki","shake","vin","pilee","#E8A040",[["rhum_agricole",45],["rhum_ambre",15],["falernum",7.5],["allspice",7.5],["citron_vert",15],["orange",15],["sirop_miel",15],["angostura",2,"d"]],"Trois cerises et un bâtonnet d’ananas",{c:1,h:"Créé par Don the Beachcomber pendant la Seconde Guerre mondiale. Trois points et un tiret : la lettre V, pour victoire, en morse.",st:["Mets tous les ingrédients dans un blender avec environ 35 cl de glace pilée.","Mixe très brièvement.","Verse dans un verre à pied et complète avec de la glace pilée."]}],
+["missionary","Missionary’s Downfall","tiki","shake","vin","pilee","#D8E890",[["rhum_blanc",30],["peche",15],["citron_vert",15],["sirop_miel",30],["menthe",10,"f"],["ananas_fr",3,"u"]],"Brin de menthe et tranche d’ananas",{c:1,h:"Une création de Don the Beachcomber dans les années 1940, à l’origine passée au blender avec de la glace pilée.",st:"Mixe tout quelques secondes au blender avec un demi-verre de glace pilée. Verse dans un grand verre à pied."}],
+["three_dots","Three Dots and a Dash","tiki","shake","vin","pilee","#E8A040",[["rhum_agricole",45],["rhum_ambre",15],["falernum",7.5],["allspice",7.5],["citron_vert",15],["orange",15],["sirop_miel",15],["angostura",2,"d"]],"Trois cerises et un bâtonnet d’ananas",{c:1,h:"Créé par Don the Beachcomber pendant la Seconde Guerre mondiale. Trois points et un tiret : la lettre V, pour victoire, en morse.",st:"Mixe tout très brièvement au blender avec environ 35 cl de glace pilée. Verse dans un verre à pied et complète avec de la glace pilée."}],
 ["singapore_sling","Singapore Sling","tiki","shake","highball","cubes","#E8687A",[["gin",30],["cerise",15],["triple_sec",7.5],["benedictine",7.5],["ananas",120],["citron_vert",15],["grenadine",10],["angostura",1,"d"]],"Tranche d’ananas et cerise",{c:1,h:"Né vers 1915 au Long Bar de l’hôtel Raffles, à Singapour, attribué au barman Ngiam Tong Boon. La recette originale s’est perdue, et les versions se disputent encore."}],
 ["blue_lagoon","Blue Lagoon","highball","build","highball","cubes","#3A9AD8",[["vodka",40],["curacao_bleu",20],["limonade",120,"ml","top"]],"Rondelle de citron",{c:1,h:"Créé dans les années 1960 par Andy MacElhone, le fils de Harry, au Harry’s New York Bar de Paris."}],
 ["blue_hawaii","Blue Hawaii","tiki","shake","highball","pilee","#3AA8C8",[["rhum_blanc",30],["vodka",15],["curacao_bleu",15],["ananas",90],["citron",15],["sirop_sucre",10]],"Tranche d’ananas",{c:1,h:"Créé en 1957 par Harry Yee à Waikiki, pour promouvoir le curaçao bleu d’une marque néerlandaise."}],
-["suffering_bastard","Suffering Bastard","tiki","shake","highball","cubes","#E0C080",[["gin",30],["cognac",30],["citron_vert",15],["angostura",2,"d"],["ginger_beer",120,"ml","top"]],"Menthe et tranche d’orange",{c:1,h:"Créé en 1942 par Joe Scialom à l’hôtel Shepheard’s du Caire, comme remède à la gueule de bois des officiers britanniques.",st:["Verse le cognac, le gin, le citron vert et l’Angostura dans le shaker, avec de la glace.",["Secoue vigoureusement.",12],"Verse le tout dans le verre, glace comprise, sans filtrer.","Complète avec la ginger beer."]}],
-["chartreuse_swizzle","Chartreuse Swizzle","tiki","build","highball","pilee","#B8D870",[["chartreuse",45],["ananas",30],["citron_vert",22.5],["falernum",15]],"Branche de menthe et muscade",{c:1,h:"Créé en 2002 par Marcovaldo Dionysos à San Francisco pour un concours : il a fait entrer la Chartreuse dans le monde tiki.",st:["Verse la Chartreuse, le jus d’ananas, le citron vert et le falernum dans le verre.","Ajoute de la glace pilée et fais tourner vivement un bâton à swizzle, ou une cuillère de bar, entre tes mains.","Complète avec de la glace pilée."]}],
-["sherry_cobbler","Sherry Cobbler","bulles","shake","rocks","pilee","#E8C878",[["sherry",90],["sucre_poudre",1,"bs"],["orange_fr",2,"u"],["citron_fr",2,"u"]],"Fruits rouges frais et quarts de rondelle d’orange et de citron",{c:1,h:"Le cocktail le plus populaire d’Amérique dans les années 1840. On lui doit la généralisation de la paille, indispensable avec autant de glace pilée.",n:"L’IBA assemble deux xérès : 45 ml d’amontillado et 45 ml de palo cortado. On le sert traditionnellement dans une timbale à julep en métal.",st:["Mets le xérès, le sucre et les quarts de rondelle d’orange et de citron dans le shaker, avec de la glace.",["Secoue vivement.",10],"Filtre dans le verre rempli de glace pilée.","Sers avec des pailles."]}],
+["suffering_bastard","Suffering Bastard","tiki","shake","highball","cubes","#E0C080",[["gin",30],["cognac",30],["citron_vert",15],["angostura",2,"d"],["ginger_beer",120,"ml","top"]],"Menthe et tranche d’orange",{c:1,h:"Créé en 1942 par Joe Scialom à l’hôtel Shepheard’s du Caire, comme remède à la gueule de bois des officiers britanniques.",st:"Secoue tout sauf la ginger beer 12 s avec de la glace. Verse sans filtrer, glace comprise, dans un verre highball. Complète avec la ginger beer."}],
+["chartreuse_swizzle","Chartreuse Swizzle","tiki","build","highball","pilee","#B8D870",[["chartreuse",45],["ananas",30],["citron_vert",22.5],["falernum",15]],"Branche de menthe et muscade",{c:1,h:"Créé en 2002 par Marcovaldo Dionysos à San Francisco pour un concours : il a fait entrer la Chartreuse dans le monde tiki.",st:"Verse tout dans un verre highball avec de la glace pilée. Fais tourner vivement un bâton à swizzle, ou une cuillère de bar, entre tes mains. Complète avec de la glace pilée."}],
+["sherry_cobbler","Sherry Cobbler","bulles","shake","rocks","pilee","#E8C878",[["sherry",90],["sucre_poudre",1,"bs"],["orange_fr",2,"u"],["citron_fr",2,"u"]],"Fruits rouges frais et quarts de rondelle d’orange et de citron",{c:1,h:"Le cocktail le plus populaire d’Amérique dans les années 1840. On lui doit la généralisation de la paille, indispensable avec autant de glace pilée.",n:"L’IBA assemble deux xérès : 45 ml d’amontillado et 45 ml de palo cortado. On le sert traditionnellement dans une timbale à julep en métal.",st:"Secoue tout 10 s avec de la glace, fruits compris. Filtre dans un tumbler rempli de glace pilée et sers avec des pailles."}],
 ["porto_tonic","Porto tonic","highball","build","highball","cubes","#F0E0A8",[["porto_blanc",50],["tonic",100,"ml","top"]],"Rondelle de citron et menthe",{c:1,h:"L’apéritif d’été de Porto : du porto blanc allongé de tonic, servi très frais."}],
 ["sangria","Sangria","bulles","build","vin","cubes","#8A1A2A",[["vin_rouge",120],["orange",30],["triple_sec",15],["cognac",15],["sirop_sucre",10],["eau_gazeuse",30,"ml","top"]],"Morceaux d’orange, de pomme et de citron",{c:1,se:[6,7,8],n:"Prépare-la quelques heures à l’avance avec les fruits coupés : elle est meilleure le lendemain.",h:"Le punch espagnol au vin rouge, dont le nom vient de « sangre », le sang, pour sa couleur."}],
 ["bicicletta","Bicicletta","bulles","build","vin","cubes","#E0503A",[["campari",45],["vin_blanc",90],["eau_gazeuse",30]],"Rondelle d’orange",{c:1,v:["aperol_spritz"],h:"Le nom viendrait des vieux messieurs italiens qui zigzaguaient à vélo en rentrant de l’apéritif."}],
@@ -1998,7 +1951,7 @@ REC_RAW.push(
 ["honeymoon","Honeymoon","sour","shake","coupe","none","#E8B060",[["calvados",45],["benedictine",15],["triple_sec",10],["citron",15]],"Zeste d’orange",{c:1,v:["jack_rose","widows_kiss"],h:"Un classique des années 1910 à la pomme, servi au Brown Derby de Los Angeles."}],
 ["diamondback","Diamondback","stirred","stir","rocks","big","#C8A040",[["rye",45],["calvados",20],["chartreuse_jaune",20]],"Aucune",{c:1,h:"Un cocktail puissant du Lord Baltimore Hotel, publié en 1951."}],
 ["cameron_kick","Cameron’s Kick","sour","shake","coupe","none","#E0C080",[["scotch",30],["irish",30],["orgeat",15],["citron",15]],"Zeste de citron",{c:1,h:"Scotch et whiskey irlandais réunis, dans une recette de 1922 de Harry MacElhone."}],
-["pisco_punch","Pisco Punch","sour","shake","vin","none","#F2D890",[["pisco",60],["ananas",22.5],["sirop_sucre",15],["citron",15],["clou_girofle",3,"u"],["vin_blanc",30,"ml","top"]],"Quartier d’ananas",{c:1,v:["pisco_sour"],h:"La boisson phare du Bank Exchange de San Francisco à la fin du XIXe siècle.",st:["Écrase doucement les clous de girofle avec le sirop, au fond du shaker.","Ajoute le pisco, le jus d’ananas et le jus de citron, puis beaucoup de glace.",["Secoue vigoureusement.",12],"Filtre deux fois dans un grand verre à pied.","Verse le vin blanc par-dessus et remue doucement."]}],
+["pisco_punch","Pisco Punch","sour","shake","vin","none","#F2D890",[["pisco",60],["ananas",22.5],["sirop_sucre",15],["citron",15],["clou_girofle",3,"u"],["vin_blanc",30,"ml","top"]],"Quartier d’ananas",{c:1,v:["pisco_sour"],h:"La boisson phare du Bank Exchange de San Francisco à la fin du XIXe siècle.",st:"Écrase doucement les clous de girofle avec le sirop au fond du shaker. Ajoute le pisco, l’ananas et le citron, et secoue 12 s avec beaucoup de glace. Filtre deux fois dans un grand verre à pied, ajoute le vin blanc et remue doucement."}],
 ["dirty_shirley","Dirty Shirley","highball","build","highball","cubes","#F2A0A8",[["vodka",45],["grenadine",15,"ml","float"],["limonade",150,"ml","top"]],"Cerises",{v:["shirley_temple"],n:"La version adulte du Shirley Temple, revenue à la mode ces dernières années."}],
 ["spritz_peche","Spritz à la pêche","bulles","build","vin","cubes","#F5B888",[["peche",30],["prosecco",90],["eau_gazeuse",30,"ml","top"]],"Tranche de pêche",{se:[6,7,8,9],v:["aperol_spritz","bellini"]}],
 ["pickleback","Pickleback","shot","build","shot","none","#D8C890",[["irish",40],["saumure",30]],"Aucune",{v:["b52"],n:"Bois le whiskey, puis la saumure de cornichons juste après : le sel efface la brûlure. Surprenant et addictif."}],
@@ -2033,9 +1986,9 @@ SPIRIT_GROUP.old_tom="gin"; SPIRIT_GROUP.vodka_vanille="vodka";
 REC_RAW.push(
 ["angel_face","Angel Face","stirred","shake","coupe","none","#E8A860",[["gin",30],["abricot",30],["calvados",30]],"Aucune",{c:1,h:"Publié en 1930 dans le Savoy Cocktail Book de Harry Craddock. Trois spiritueux à parts égales : il est bien plus fort que son nom ne le laisse croire."}],
 ["casino","Casino","sour","shake","rocks","cubes","#F0EAD0",[["old_tom",40],["maraschino",10],["citron",10],["orange_bitters",2,"d"]],"Zeste de citron et cerise à cocktail",{c:1,v:["aviation"],h:"Il apparaît en 1909 dans « The Reminder » de Jacob Didier, puis chez Hugo Ensslin en 1916 et dans le Savoy Cocktail Book en 1930. Un cousin de l’Aviation, sans crème de violette."}],
-["dons_daiquiri","Don’s Special Daiquiri","tiki","shake","vin","pilee","#F2C860",[["rhum_jam",30],["rhum_blanc",15],["sirop_passion",15],["citron_vert",15],["sirop_miel",15]],"Demi-fruit de la passion",{c:1,v:["daiquiri"],n:"L’IBA demande un rhum doré jamaïcain et un rhum cubain : un rhum blanc léger de style cubain convient pour le second.",h:"Une création de Donn Beach, alias Don the Beachcomber, dérivée de son Mona Daiquiri de 1934, déjà au miel et au fruit de la passion.",st:["Mets tous les ingrédients dans un blender avec de la glace pilée.","Mixe quelques secondes.","Verse dans un verre à pied et complète avec de la glace pilée."]}],
+["dons_daiquiri","Don’s Special Daiquiri","tiki","shake","vin","pilee","#F2C860",[["rhum_jam",30],["rhum_blanc",15],["sirop_passion",15],["citron_vert",15],["sirop_miel",15]],"Demi-fruit de la passion",{c:1,v:["daiquiri"],n:"L’IBA demande un rhum doré jamaïcain et un rhum cubain : un rhum blanc léger de style cubain convient pour le second.",h:"Une création de Donn Beach, alias Don the Beachcomber, dérivée de son Mona Daiquiri de 1934, déjà au miel et au fruit de la passion.",st:"Mixe tout quelques secondes au blender avec de la glace pilée. Verse dans un verre à pied et complète avec de la glace pilée."}],
 ["grand_margarita","Grand Margarita","sour","shake","rocks","cubes","#F0D890",[["tequila",45],["grand_marnier",30],["citron_vert",15]],"Bord de sel et rondelle de citron vert",{c:1,v:["margarita","cadillac_margarita"]}],
-["iba_tiki","IBA Tiki","tiki","shake","highball","pilee","#F2C050",[["rhum_ambre",60],["amaretto",15],["frangelico",5],["maraschino",5,"gt"],["passion_puree",30],["ananas",90],["citron_vert",30],["gingembre",1,"u"]],"Agrumes et tranche d’ananas séchée",{c:1,n:"L’IBA précise deux rhums Havana Club, Profundo et Smoky, 30 ml de chaque : un rhum ambré les remplace ici.",st:["Pile une fine tranche de gingembre au fond du shaker.","Ajoute tous les autres ingrédients et de la glace.",["Secoue vigoureusement.",12],"Filtre dans un verre tiki, ou un grand verre, rempli de glace pilée."]}],
+["iba_tiki","IBA Tiki","tiki","shake","highball","pilee","#F2C050",[["rhum_ambre",60],["amaretto",15],["frangelico",5],["maraschino",5,"gt"],["passion_puree",30],["ananas",90],["citron_vert",30],["gingembre",1,"u"]],"Agrumes et tranche d’ananas séchée",{c:1,n:"L’IBA précise deux rhums Havana Club, Profundo et Smoky, 30 ml de chaque : un rhum ambré les remplace ici.",st:"Pile une fine tranche de gingembre au fond du shaker. Ajoute le reste et secoue 12 s avec de la glace. Filtre dans un verre tiki, ou un grand verre, rempli de glace pilée."}],
 ["illegal","Illegal","sour","shake","coupe","none","#EEEED8",[["mezcal",30],["rhum_jam",15],["falernum",15],["maraschino",1,"bs"],["citron_vert",22.5],["sirop_sucre",15],["blanc_oeuf",15,"ml","opt"]],"Aucune",{c:1,n:"L’IBA demande un rhum blanc jamaïcain « overproof », à plus de 60 % : un rhum jamaïcain classique en donne une version plus douce. Il peut aussi se servir sur glace, dans une tasse en terre cuite.",h:"Attribué au barman italien Samuele Ambrosi, qui l’a mis au point au début des années 2000."}],
 ["paradise","Paradise","sour","shake","coupe","none","#F2B048",[["gin",30],["abricot",20],["orange",15]],"Aucune",{c:1,h:"Il apparaît en 1922 dans le livre de Harry MacElhone, puis dans le Savoy Cocktail Book de Harry Craddock en 1930."}],
 ["russian_spring_punch","Russian Spring Punch","bulles","shake","highball","cubes","#C84A6A",[["vodka",25],["citron",25],["cassis",15],["sirop_sucre",10],["champagne",90,"ml","top"]],"Mûres, et rondelle de citron (facultative)",{c:1,v:["kir_royal"],h:"Créé dans les années 1980 à Londres par Dick Bradsell, pour une fête où chaque invité apportait son champagne. Il le décrivait comme un Kir royal renforcé, servi sur glace."}],
@@ -2413,59 +2366,6 @@ function shortN(id){ return ING[id].n.replace(/ \(.*\)/,""); }
 const FEM=/^(grenadine|vodka|tequila|cachaça|suze|chartreuse|bénédictine|liqueur|crème|grappa|williamine|bière|limonade|ginger beer|menthe|sauce|marmelade|purée|saumure|boisson|cerise|glace)/i;
 function art(id){ const n=lc(shortN(id)); if(/^[aeiouyéèêàâîïôœ]/i.test(n)) return "l’"+n; return (FEM.test(n)?"la ":"le ")+n; }
 function listN(items){ return joinFr(items.map(i=>art(i.id))); }
-const GNAME_SHORT={coupe:"coupe",flute:"flûte",martini:"verre",rocks:"verre",highball:"verre",vin:"verre",tasse:"verre",shot:"verre"};
-function buildSteps(r){
-const g=GLASSES[r.g]||"le verre", S2=[];
-const main=r.ing.filter(i=>!["top","float","rinse"].includes(i.r)), top=r.ing.filter(i=>i.r==="top"), flo=r.ing.filter(i=>i.r==="float"), rinse=r.ing.filter(i=>i.r==="rinse");
-if(r.st){ const L=r.st.map(s=>Array.isArray(s)?{t:s[0],timer:s[1]}:{t:s});
-if(r.gar && r.gar!=="Aucune") L.push({t:"Décore : "+lc(r.gar)+"."}); return L; }
-const herbs=main.filter(i=>i.u==="f"||i.u==="br"), liquids=main.filter(i=>i.u!=="f"&&i.u!=="br");
-const powder=liquids.some(i=>ING[i.id].bsml&&ING[i.id].cat==="frais");
-const egg=main.some(i=>i.id==="blanc_oeuf"||i.id==="creme"&&r.id==="ramos");
-const up=r.ice==="none";
-const serve= up? "dans "+g+" refroidi"+(["coupe","flute"].includes(r.g)?"e":"") : r.ice==="pilee"? "sur de la glace pilée, dans "+g : r.ice==="big"? "sur un gros glaçon, dans "+g : "sur de la glace fraîche, dans "+g;
-const fg=["coupe","flute"].includes(r.g); if(up && ["shake","stir","mshake"].includes(r.m)) S2.push({t:"Mets "+g+" au congélateur quelques minutes, ou remplis-"+(fg?"la":"le")+" de glace pour "+(fg?"la":"le")+" refroidir."});
-if(rinse.length) S2.push({t:(has(rinse[0].id)?"Rince ":"Si tu en as, rince ")+""+(up&&["shake","stir","mshake"].includes(r.m)?(fg?"la ":"le ")+(GNAME_SHORT[r.g]||"verre"):g)+" avec quelques gouttes "+de(lc(shortN(rinse[0].id)))+", puis jette l’excédent."});
-if(r.m==="shake"||r.m==="mshake"){
-if(r.m==="mshake"&&herbs.length) S2.push({t:"Écrase délicatement "+listN(herbs)+" au fond du shaker avec le sirop, sans trop insister."});
-S2.push({t:"Verse dans le shaker "+listN(liquids)+"."});
-if(powder) S2.push({t:"Remue sans glace jusqu’à ce que le sucre soit dissous."});
-if(egg) S2.push({t:"Ferme et secoue sans glace pour monter la mousse.",timer:10});
-S2.push({t:"Ajoute beaucoup de glace et secoue vigoureusement.",timer:r.id==="ramos"?60:12});
-S2.push({t:"Filtre "+serve+(up?", à travers une petite passoire pour une texture fine.":".")});
-} else if(r.m==="stir"){
-S2.push({t:"Verse dans un verre à mélange "+listN(liquids)+"."});
-S2.push({t:"Ajoute beaucoup de glace et remue doucement avec une cuillère de bar.",timer:30});
-S2.push({t:"Filtre "+serve+"."});
-} else if(r.m==="build"){
-if(!up) S2.push({t:"Remplis "+g+" de glace"+(r.ice==="pilee"?" pilée":"")+"."});
-S2.push({t:"Verse "+(up?"dans "+g+" ":"")+listN(liquids)+"."});
-if(!top.length&&!flo.length) S2.push({t:"Remue brièvement pour mélanger."});
-} else if(r.m==="mbuild"){
-S2.push({t:"Écrase délicatement "+(herbs.length?listN(herbs)+" ":"")+"au fond "+de(g)+" avec le sirop et le jus d’agrumes."});
-{ const rest=liquids.filter(i=>ING[i.id].cat!=="sirop"&&ING[i.id].cat!=="jus"); S2.push({t:(rest.length?"Ajoute "+listN(rest)+", puis remplis":"Remplis")+" de glace pilée."}); }
-S2.push({t:"Remue avec une cuillère de bar en faisant remonter les herbes."});
-} else if(r.m==="hot"){
-S2.push({t:"Réchauffe "+g+" avec de l’eau chaude, puis vide-le."});
-const base=liquids.slice().sort((x,y)=>mlOf(y)-mlOf(x))[0], coffee=liquids.some(i=>i.id==="cafe"||i.id==="espresso");
-if(coffee){ S2.push({t:"Verse le café chaud et le sucre, puis remue pour dissoudre."}); }
-else if(base&&base.id==="eau"){ S2.push({t:"Verse l’eau très chaude sur "+listN(liquids.filter(i=>i.id!=="eau"&&!ING[i.id].abv))+", puis remue."}); }
-else if(base){ const oth=liquids.filter(i=>i!==base&&!ING[i.id].abv); S2.push({t:"Chauffe doucement "+art(base.id)+(oth.length?" avec "+listN(oth):"")+", sans faire bouillir, puis verse dans le verre."}); }
-const alc=liquids.filter(i=>ING[i.id].abv>0&&i!==base);
-if(alc.length) S2.push({t:"Ajoute "+listN(alc)+", puis remue doucement."});
-} else if(r.m==="louche"){
-S2.push({t:"Verse l’absinthe dans "+g+"."});
-S2.push({t:"Pose éventuellement un morceau de sucre sur une cuillère à absinthe, au-dessus du verre."});
-S2.push({t:"Fais couler l’eau glacée très lentement, goutte à goutte, jusqu’à ce que l’absinthe se trouble."});
-}
-if(top.length) S2.push({t:"Complète avec "+listN(top)+(top.some(i=>ING[i.id].fizz)?", puis remue une seule fois pour garder les bulles.":".")});
-flo.forEach((i,k)=>{ const I=ING[i.id], last=k===flo.length-1;
-if(I.cat==="bitters") S2.push({t:"Dépose quelques gouttes "+de(lc(shortN(i.id)))+" sur le dessus."});
-else if(I.sug>=40) S2.push({t:"Termine en versant "+art(i.id)+" en filet : "+(FEM.test(lc(shortN(i.id)))?"elle":"il")+" coule doucement dans le verre et dessine un dégradé."});
-else S2.push({t:(last?"Termine avec ":"Verse ensuite ")+art(i.id)+", versé"+(FEM.test(lc(shortN(i.id)))?"e":"")+" doucement sur le dos d’une cuillère pour "+(i.id==="creme"?"qu’elle flotte":"rester en surface")+"."}); });
-if(r.gar && r.gar!=="Aucune" && !(/gouttes/i.test(r.gar)&&flo.some(i=>ING[i.id].cat==="bitters"))) S2.push({t:"Décore : "+lc(r.gar)+"."});
-return S2;
-}
 function de(n){ return /^[aeiouyéèêàâîïôhœ]/i.test(n)? "d’"+n : "de "+n; }
 let GID=0;
 function mix(c1,c2,t){ const a=parseInt(c1.slice(1),16),b=parseInt(c2.slice(1),16);
@@ -2786,7 +2686,7 @@ const TROPHIES=[
 ["alch","Alchimiste","Lance une préparation maison",1,()=>S.prepCount||(S.preps||[]).length],
 ["crea","Créateur","Enregistre une création du labo",1,()=>S.labSaved||0],
 ["loyal","Fidèle","Prépare 5 fois le même cocktail",5,()=>Math.max(0,...Object.values(S.hist.reduce((a,h)=>(a[h.id]=(a[h.id]||0)+1,a),{})))],
-["roul","Aventurier","Suis la roulette 3 fois",3,()=>S.roul||0],
+["roul","Aventurier","Suis la roulette 3 fois",3,()=>(S.roul||0)+S.hist.filter(h=>h.r).length],
 ["zero","Zéro degré","3 recettes sans alcool",3,()=>distinct().filter(id=>RMAP[id].na).length],
 ["night","Noctambule","Un cocktail entre minuit et 4 h",1,()=>S.hist.filter(h=>{const x=new Date(h.t).getHours();return x<4;}).length]
 ];
@@ -2856,29 +2756,8 @@ openSheet(()=>({title:"Toujours chez toi",body:`<p class="body" style="margin-bo
 function textSheet(title,text){
 openSheet(()=>({title,body:`<p class="body" style="margin-bottom:var(--z-s1)">Sélectionne le texte et copie-le, ou utilise le partage.</p><div class="group"><textarea class="note" readonly style="min-height:260px;font-size:calc(14rem / 17)" id="tt">${esc(text)}</textarea></div><div class="sp16"></div>${navigator.share?`<div class="btn-row"><button class="btn" data-a="sharetxt">${IC.share}Partager</button></div>`:""}`,after:el=>{ const t=el.querySelector("#tt"); setTimeout(()=>{t.focus();t.select();},300); el._text=text; }}));
 }
-let BM=null;
-function barMode(id){
-const r=RMAP[id]; BM={r,i:0,mult:1,done:{},timer:null,items:adjItems(r)};
-$("#overlay").classList.add("open"); paintBM();
-}
-function bmSteps(){ const r=BM.r; return [{t:"Prépare tout",list:1}].concat(buildSteps(r)).concat([{t:"Santé !",end:1}]); }
-function paintBM(){
-const r=BM.r, st=bmSteps(), s=st[BM.i], n=st.length;
-let body=`<div class="bm-prog">${st.map((_,k)=>`<i class="${k<BM.i?"done":k===BM.i?"now":""}"></i>`).join("")}</div><div class="bm-count">Étape ${BM.i+1} sur ${n}</div>`;
-if(s.list){ body+=`<div class="bm-text">Sors ${esc(GLASSES[r.g])}${r.ice!=="none"||["shake","stir","mshake"].includes(r.m)?" et de la glace":""}, puis réunis :</div>${getAdj(r.id)?`<div class="bm-mine">${IC.sparkle}Ta version ajustée</div>`:""}<div class="bm-list">${BM.items.map((it,k)=>`<button class="bm-item ${BM.done[k]?"done":""}" data-a="bmck" data-k="${k}"><span class="ck">${BM.done[k]?IC.check.replace("<svg","<svg width='18' height='18'"):""}</span><span class="bq">${fmtQ(it,BM.mult)}</span><span class="bn">${esc(ING[it.id].n)}${it.r==="opt"?" (facultatif)":""}</span></button>`).join("")}</div>`; }
-else if(s.end){ const rt=S.ratings[r.id]||0; body+=`<div style="text-align:center;margin-top:var(--z-s1)"><div class="rond fnd" style="${fondStyle(recFond(r))}">${reVerre(r,{pour:!BM.rate})}</div><div class="bm-text" style="font-size:calc(34rem / 17)">Santé !</div><p class="muted">Comment tu le trouves ?</p><div class="stars" style="justify-content:center">${[1,2,3,4,5].map(k=>`<button class="${k<=(BM.rate||rt)?"on":""}" data-a="bmrate" data-n="${k}" aria-label="${k} étoiles">${IC.star}</button>`).join("")}</div>${BM.rate?`<p class="muted" style="margin:18px 0 8px">Pour la prochaine fois, c’était…</p><div class="fb-chips">${[["s",-1,"Trop sucré"],["s",1,"Pas assez sucré"],["a",-1,"Trop acide"],["a",1,"Pas assez acide"],["f",-1,"Trop fort"],["f",1,"Trop léger"],["ok",0,"Parfait"]].map(([k,v,n])=>`<button class="chip ${BM.fb===k+v?"on":""}" data-a="bmfb" data-k="${k}" data-v="${v}">${n}</button>`).join("")}</div>`:""}</div>`; }
-else { body+=`<div class="bm-text">${termify(esc(s.t))}</div>`; if(s.timer){ const C=2*Math.PI*96; const left=BM.tleft==null?s.timer:BM.tleft; body+=`<div class="timer"><svg viewBox="0 0 210 210" aria-hidden="true"><circle cx="105" cy="105" r="96" fill="none" stroke="var(--fill)" stroke-width="10"/><circle id="tring" cx="105" cy="105" r="96" fill="none" stroke="var(--tint)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C*(left/s.timer)} ${C}"/></svg><div class="shk ${/remue/i.test(s.t)?"stir":""}" aria-hidden="true">${/remue/i.test(s.t)?'<svg viewBox="0 0 24 24"><path d="M12 2v15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="12" cy="19.5" rx="3" ry="2.5" fill="currentColor"/></svg>':IC.shaker}</div><div class="tv" id="tval">${Math.ceil(left)}</div><div class="tl">secondes</div></div><div style="display:flex;justify-content:center"><button class="btn small sec" data-a="bmtimer" data-s="${s.timer}">${BM.timer?"Recommencer":"Lancer le minuteur"}</button></div>`; } }
-const dir=BM.dir||""; BM.dir="";
-$("#overlay").innerHTML=`<div class="ov-top"><button class="close-x" data-a="bmclose" aria-label="Fermer">${IC.x}</button><div class="ot">${esc(r.n)}</div><div class="stepper"><button data-a="bmmult" data-d="-1" aria-label="Moins">${IC.minus}</button><span>${BM.mult}</span><button data-a="bmmult" data-d="1" aria-label="Plus">${IC.plus}</button></div></div><div class="ov-body ${dir}">${body}</div><div class="ov-bottom">${BM.i>0?`<button class="btn gray" data-a="bmnav" data-d="-1" style="flex:0 0 34%">Retour</button>`:""}${s.end?`<button class="btn" data-a="bmfinish">Terminer</button>`:`<button class="btn" data-a="bmnav" data-d="1">${BM.i===0?"C’est prêt":"Suivant"}</button>`}</div>`;
-}
-function bmTimer(sec){
-clearInterval(BM.timer); const t0=Date.now(); BM.tleft=sec;
-setTimeout(()=>{ const tm=document.querySelector(".timer"); if(tm) tm.classList.add("run"); },20);
-BM.timer=setInterval(()=>{ BM.tleft=Math.max(0,sec-(Date.now()-t0)/1000); const v=$("#tval"), rg=$("#tring"); if(v) v.textContent=Math.ceil(BM.tleft); if(rg){ const C=2*Math.PI*96; rg.setAttribute("stroke-dasharray",`${C*(BM.tleft/sec)} ${C}`);} if(BM.tleft<=0){ clearInterval(BM.timer); BM.timer=null; if(USE_LEGACY_VIBRATE&&navigator.vibrate) navigator.vibrate(200); if(v) v.innerHTML=IC.check; const tm=document.querySelector(".timer"); if(tm){ tm.classList.remove("run"); tm.classList.add("done"); } } },100);
-paintBM();
-}
-function closeOverlay(){ setTimeout(()=>{ if(dirty[TAB]&&!covered()) renderView(TAB); },0); if(BM&&BM.timer) clearInterval(BM.timer); BM=null; $("#overlay").classList.remove("open"); $("#overlay").innerHTML=""; }
-function logMade(id, rate, roul){ S.hist.push({id,t:Date.now()}); if(rate) S.ratings[id]=rate; if(roul) S.roul=(S.roul||0)+1; changed(); }
+function closeOverlay(){ setTimeout(()=>{ if(dirty[TAB]&&!covered()) renderView(TAB); },0); $("#overlay").classList.remove("open"); $("#overlay").innerHTML=""; }
+function logMade(id){ S.hist.push({id,t:Date.now()}); changed(); }
 let RL=null;
 function roulette(){
 const pool=tonight(); const L=pool.length?pool:RECS; RL={L,pick:null};
@@ -2886,7 +2765,7 @@ $("#overlay").classList.add("open"); spin();
 }
 function paintRL(r,spinning){
 const st=status(r), m=metricsR(r);
-$("#overlay").innerHTML=`<div class="ov-top"><button class="close-x" data-a="bmclose" aria-label="Fermer">${IC.x}</button><div class="ot">Surprends-moi</div><div style="width:32px"></div></div><div class="ov-body"><div class="roul ${spinning?"spin":""}"><button class="rg rond fnd" style="${fondStyle(recFond(r))}" ${spinning?'disabled aria-label="Tirage en cours"':`data-a="rlinfo" aria-label="Voir la recette"`}>${reVerre(r)}</button><button class="rn" ${spinning?"":`data-a="rlinfo"`}>${esc(r.n)}</button><div class="rs">${spinning?"":esc(reasons(r))}</div>${spinning?"":`<div class="rl-pills"><span class="pill">${esc(FAMILIES[r.fam])}</span><span class="pill">${m.abv<0.5?"Sans alcool":Math.round(m.abv)+" % d’alcool"}</span><span class="pill ${st.ok?"ok":""}">${st.ok?"Tu peux le faire":"Il manque "+esc(st.miss.map(x=>lc(shortN(x))).join(", "))}</span></div><div class="rl-ing">${esc(ingList(r))}</div><button class="link rl-more" data-a="rlinfo">Voir la recette ${IC.chev}</button>`}</div></div><div class="ov-bottom"><button class="btn gray" data-a="rlagain" style="flex:0 0 40%" ${spinning?"disabled":""}>Relancer</button><button class="btn" data-a="rlgo" ${spinning?"disabled":""}>Je le fais</button></div>`;
+$("#overlay").innerHTML=`<div class="ov-top"><button class="close-x" data-a="bmclose" aria-label="Fermer">${IC.x}</button><div class="ot">Surprends-moi</div><div style="width:32px"></div></div><div class="ov-body"><div class="roul ${spinning?"spin":""}"><button class="rg rond fnd" style="${fondStyle(recFond(r))}" ${spinning?'disabled aria-label="Tirage en cours"':`data-a="rlinfo" aria-label="Voir la recette"`}>${reVerre(r)}</button><button class="rn" ${spinning?"":`data-a="rlinfo"`}>${esc(r.n)}</button><div class="rs">${spinning?"":esc(reasons(r))}</div>${spinning?"":`<div class="rl-pills"><span class="pill">${esc(FAMILIES[r.fam])}</span><span class="pill">${m.abv<0.5?"Sans alcool":Math.round(m.abv)+" % d’alcool"}</span><span class="pill ${st.ok?"ok":""}">${st.ok?"Tu peux le faire":"Il manque "+esc(st.miss.map(x=>lc(shortN(x))).join(", "))}</span></div><div class="rl-ing">${esc(ingList(r))}</div>`}</div></div><div class="ov-bottom"><button class="btn gray" data-a="rlagain" style="flex:0 0 40%" ${spinning?"disabled":""}>Relancer</button><button class="btn" data-a="rlinfo" ${spinning?"disabled":""}>Voir la recette</button></div>`;
 }
 function spin(){
 const L=RL.L, w=L.map(r=>Math.max(.2,score(r)-1.5)), tot=w.reduce((a,b)=>a+b,0); let x=Math.random()*tot, pick=L[0];
@@ -2942,7 +2821,6 @@ const ACT={
 tab:(d)=>{ if(d.f){ CF.main=d.f; } dirty.cocktails=1; switchTab(d.t); },
 rec:(d)=>recSheet(d.id), ing:(d)=>ingSheet(d.id), closesheet:()=>closeSheet(),
 addsheet:()=>addSheet(), roulette:()=>roulette(),
-barmode:(d)=>{ closeAll(); barMode(d.id); },
 made:(d)=>{ POP={k:"made"+d.id,t:Date.now()}; logMade(d.id); toast("Ajouté à ton historique",{action:{label:"Annuler",fn:()=>{ const k=S.hist.map(h=>h.id).lastIndexOf(d.id); if(k>=0){ S.hist.splice(k,1); changed(); } }}}); },
 fav:(d)=>{ const i=S.fav.indexOf(d.id); if(i<0){ S.fav.push(d.id); POP={k:"fav"+d.id,t:Date.now()}; } else S.fav.splice(i,1); changed(); },
 rate:(d,t)=>{ const n=+d.n; S.rt=S.rt||{}; S.rt[d.id]=Date.now(); if(S.ratings[d.id]===n) delete S.ratings[d.id]; else { if(!S.ratings[d.id]) learnFrom(d.id,n); S.ratings[d.id]=n; POP={k:"rate"+d.id,t:Date.now()}; if(n===5){ const b=t.getBoundingClientRect(); confetti(b.left+b.width/2,b.top+b.height/2,RMAP[d.id].col); } } changed(); },
@@ -2978,14 +2856,8 @@ sharetxt:()=>{ const el=SHEETS[SHEETS.length-1].el; navigator.share({text:el._te
 unit:(d)=>{ S.settings.unit=d.u; changed(); },
 export:()=>exportData(), import:()=>importData(),
 bmclose:()=>{ RL=null; closeOverlay(); },
-bmnav:(d)=>{ if(BM.timer){clearInterval(BM.timer);BM.timer=null;} BM.tleft=null; BM.dir=+d.d>0?"fwd":"back"; BM.i=Math.max(0,Math.min(bmSteps().length-1,BM.i+(+d.d))); paintBM(); },
-bmck:(d)=>{ BM.done[d.k]=!BM.done[d.k]; paintBM(); },
-bmmult:(d)=>{ BM.mult=Math.max(1,Math.min(8,BM.mult+(+d.d))); paintBM(); },
-bmtimer:(d)=>bmTimer(+d.s),
-bmrate:(d,t)=>{ BM.rate=+d.n; if(BM.rate===5){ const b=t.getBoundingClientRect(); confetti(b.left+b.width/2,b.top,BM.r.col); } paintBM(); },
-bmfinish:()=>{ const id=BM.r.id, rate=BM.rate, rl=BM.fromRoul; if(rate&&!S.ratings[id]) learnFrom(id,rate); if(rate){ S.rt=S.rt||{}; S.rt[id]=Date.now(); } closeOverlay(); logMade(id,rate,rl); toast(rate?"Noté et ajouté à ton historique":"Ajouté à ton historique"); },
 rlagain:()=>spin(),
-rlinfo:()=>{ if(!RL||!RL.pick) return; const r=RL.pick; RL=null; closeOverlay(); recSheet(r.id); },
+rlinfo:()=>{ if(!RL||!RL.pick) return; const r=RL.pick; RL=null; closeOverlay(); recSheet(r.id).roul=1; },
 qzpick:(d)=>{ const q=QUIZ[QZ.i]; if(q.multi){ const L=QZ.a[q.id]=QZ.a[q.id]||[]; const k=L.indexOf(d.v); if(k<0) L.push(d.v); else L.splice(k,1); paintQuiz(); }
 else { QZ.a[q.id]=d.v; paintQuiz(); setTimeout(()=>{ if(QZ&&QUIZ[QZ.i]===q){ QZ.i++; QZ.dir="fwd"; paintQuiz(); } },320); } },
 qznav:(d)=>{ QZ.i=Math.max(0,QZ.i+(+d.d)); QZ.dir=+d.d>0?"fwd":"back"; paintQuiz(); },
@@ -2998,13 +2870,11 @@ snooze:(d,t)=>{ S.snooze=S.snooze||{}; S.snooze[d.id]=Date.now(); const card=t.c
 adj:(d)=>{ S.adj=S.adj||{}; const a=S.adj[d.id]=Object.assign({s:0,a:0,f:0},S.adj[d.id]||{}); a[d.k]=+d.v; if(!a.s&&!a.a&&!a.f) delete S.adj[d.id]; POP={k:"adj"+d.id+d.k,t:Date.now()}; const sh=SHEETS[SHEETS.length-1]; if(sh&&sh.setVer) sh.setVer(getAdj(d.id)?"mine":"orig"); changed(); },
 adjreset:(d)=>{ if(S.adj) delete S.adj[d.id]; changed(); toast("Retour à la recette originale"); },
 ver:(d)=>{ const sh=SHEETS[SHEETS.length-1]; if(sh&&sh.setVer) sh.setVer(d.v); },
-bmfb:(d)=>{ BM.fb=d.k+d.v; if(d.k!=="ok"){ S.adj=S.adj||{}; const a=S.adj[BM.r.id]=Object.assign({s:0,a:0,f:0},S.adj[BM.r.id]||{}); a[d.k]=Math.max(-2,Math.min(2,(a[d.k]||0)+(+d.v))); save(); toast("Ta version est ajustée pour la prochaine fois"); } paintBM(); },
 term:(d,t)=>showTerm(d.k,t),
 jiggle:(d,t)=>{ const g=t.querySelector("svg")||t; t.classList.remove("jig"); void t.offsetWidth; t.classList.add("jig"); const b=t.getBoundingClientRect(); bubbles(b.left+b.width/2,b.top+b.height*0.35); },
 setna:()=>{ S.settings.na=!S.settings.na; changed(); },
 stepck:(d,t)=>{ const li=t.closest("li"); if(li) li.classList.toggle("done"); },
-setname:()=>{},
-rlgo:()=>{ const r=RL.pick; RL=null; barMode(r.id); BM.fromRoul=1; }
+setname:()=>{}
 };
 document.addEventListener("click",e=>{ if(e.target.closest("label.hap")) return; const t=e.target.closest("[data-a]"); if(!t) return; const a=ACT[t.dataset.a]; if(a){ e.preventDefault(); a(t.dataset,t,e); } });
 document.addEventListener("input",e=>{
@@ -3131,7 +3001,6 @@ setvol:(d)=>{ S.price=S.price||{}; S.price[d.id]=Object.assign({},S.price[d.id]|
 setsplash:()=>{ S.settings.splash=S.settings.splash===false; changed(); }
 });
 const _made=ACT.made; ACT.made=(d,t)=>{ _made(d,t); clink(RMAP[d.id]); };
-const _bmf=ACT.bmfinish; ACT.bmfinish=(d,t)=>{ const r=BM&&BM.r; _bmf(d,t); if(r) setTimeout(()=>clink(r),120); };
 document.addEventListener("change",e=>{ const t=e.target; if(t.dataset&&t.dataset.price){ const id=t.dataset.price, v=parseFloat(String(t.value).replace(",",".")); S.price=S.price||{}; const p=S.price[id]=Object.assign({v:DEFVOL[ING[id].cat]||700},S.price[id]||{}); if(isFinite(v)&&v>0) p.p=Math.round(v*100)/100; else delete p.p; changed(); } });
 const LGLASS=[["coupe","Coupe",180],["martini","Martini",150],["rocks","Tumbler",300],["highball","Highball",350],["flute","Flûte",200],["vin","Verre à vin",450],["mug","Mug",400],["tasse","Irish coffee",250],["shot","Shot",50]];
 const LCAP=Object.fromEntries(LGLASS.map(x=>[x[0],x[2]]));
@@ -3484,17 +3353,17 @@ return api;
 })();
 (function(){
 const W=(k,f)=>{ const g=ACT[k]; if(!g) return; ACT[k]=(d,t)=>{ const r=g(d,t); try{ f(d||{},t); }catch(e){} return r; }; };
-["tab","lt","cmain","cmode2","tf","tsort","unit","unit2","setcur","setexplore","settheme","setfxp","qznav","bmnav","mapzoom","radpreset","radmine","filters","ver","mult","bmmult","mm","mixtype","mixglass","mixglassauto","showall","region","mapreg","lineage","cmode","setmoment","famgo","nafilter"].forEach(k=>W(k,()=>SND.tap()));
+["tab","lt","cmain","cmode2","tf","tsort","unit","unit2","setcur","setexplore","settheme","setfxp","qznav","mapzoom","radpreset","radmine","filters","ver","mult","mm","mixtype","mixglass","mixglassauto","showall","region","mapreg","lineage","cmode","setmoment","famgo","nafilter"].forEach(k=>W(k,()=>SND.tap()));
 ["setna","setctx","setsplash","nobasic"].forEach(k=>W(k,()=>SND.toggle(true)));
 W("setfx",(d)=>SND.toggle(FX(d.k)));
-W("stepck",(d,t)=>t&&t.classList.contains("done")?SND.check():SND.uncheck()); W("bmck",()=>SND.check());
+W("stepck",(d,t)=>t&&t.classList.contains("done")?SND.check():SND.uncheck());
 W("toggle",(d)=>d.id&&has(d.id)?SND.check():SND.remove()); W("addtoggle",(d)=>d.id&&has(d.id)?SND.check():SND.remove());
 ["rmstock","mixrm","delcustom","delprep","adjreset"].forEach(k=>W(k,()=>SND.remove()));
 W("fav",(d)=>S.fav.includes(d.id)?SND.pop(1.2):SND.remove());
 ["mixgar","city","qzpick","term","trophy","rlinfo","maprec"].forEach(k=>W(k,()=>SND.pop()));
-["rate","remind","bmrate"].forEach(k=>W(k,(d)=>SND.star(+d.n||3)));
+["rate","remind"].forEach(k=>W(k,(d)=>SND.star(+d.n||3)));
 W("mixfit",()=>SND.pour(0.4)); W("mixice",(d)=>d.v==="none"?SND.tap():SND.ice()); W("advdo",()=>SND.pop(1.3));
-W("made",()=>setTimeout(()=>SND.clink(),FX("clink")?520:0)); W("bmfinish",()=>setTimeout(()=>SND.clink(),120)); W("rlgo",()=>SND.clink());
+W("made",()=>setTimeout(()=>SND.clink(),FX("clink")?520:0));
 W("jiggle",()=>SND.clink()); W("mapfs",()=>SND.whoosh()); W("mapclose",()=>SND.whoosh(false)); W("adj",(d)=>SND.detent((+d.v+2)/4));
 const _os=openSheet; openSheet=function(r,o){ const s=_os(r,o); SND.sheet(); return s; };
 const _cf=confetti; confetti=function(x,y,c){ _cf(x,y,c); if(FX("confetti")) SND.sparkle(); };
@@ -3511,7 +3380,7 @@ document.addEventListener("pointermove",()=>{ if(typeof RADDRAG!=="undefined"&&R
 document.addEventListener("touchmove",()=>{ const p=document.getElementById("pull"); if(!p) return; if(p.classList.contains("armed")&&!p.dataset.snd){ p.dataset.snd=1; SND.select(); } else if(!p.classList.contains("armed")) delete p.dataset.snd; },{passive:true});
 Object.assign(ACT,{ setsound:()=>{ S.settings.sound=S.settings.sound===false; save(); if(S.settings.sound!==false) SND.test(); refreshSheets(); }, soundtest:()=>SND.test(), sndvol:(d)=>{ S.settings.vol=+d.v; save(); SND.clink(); refreshSheets(); } });
 })();
-const APP_VERSION="2.2";
+const APP_VERSION="2.3";
 const COPYRIGHT="© "+new Date().getFullYear()+" Yannick Wahler. Tous droits réservés.";
 const CTYPES=[["court","Cocktail court"],["long","Long drink"],["spritz","Spritz et bulles"],["shot","Shot"],["chaud","Chaud"],["sans","Sans alcool"]];
 function typeOf(r){
@@ -3624,11 +3493,11 @@ function perishing(r){ const T=S.opened||{}, now=Date.now(); let best=null; for(
 const _reasons=reasons; reasons=function(r){ const rt=S.ratings[r.id]; if(!(rt>=4)){ const p=perishing(r); if(p){ const n=lc(shortN(p[0])); return "Pour finir "+(/^[aeiouyéèêàâîïôœ]/i.test(n)?"ton ":FEM.test(n)?"ta ":"ton ")+n+" ouvert"+(FEM.test(n)?"e":"")+" "+p[1]; } } return _reasons(r); };
 function markOpened(id,silent){ S.opened=S.opened||{}; S.opened[id]=Date.now(); if(!silent){ const n=lc(shortN(id)), f=FEM.test(n); toast("Nouvelle bouteille "+de(n).replace(/^de /,"de ")+" débouchée : à finir dans les "+(PERISH[id][1]+1)+" jours pour garder les bulles"); } }
 const _logMade=logMade;
-logMade=function(id,rate,roul){ const r=RMAP[id];
+logMade=function(id){ const r=RMAP[id];
 if(r) r.ing.forEach(it=>{ if(!PERISH[it.id]||it.r==="opt"||!tracked(it.id)) return; const v=S.stock[it.id];
 if(v===4){ markOpened(it.id); S.stock[it.id]=3; }
 });
-_logMade(id,rate,roul); };
+_logMade(id); };
 function confirmSheet(o){
 const sh=openSheet(()=>({title:"",body:`<div class="cf-box"><div class="cf-ic ${o.danger?"danger":""}">${o.icon||IC.warn}</div><h2>${esc(o.title)}</h2><p>${o.html||esc(o.text||"")}</p><div class="cf-btns"><button class="btn ${o.danger?"danger-fill":""}" data-a="cfok">${esc(o.ok||"Confirmer")}</button><button class="btn gray" data-a="closesheet">${esc(o.cancel||"Annuler")}</button></div></div>`}),{short:true});
 sh.onOk=o.onOk;
@@ -3642,7 +3511,7 @@ if(!isObj(d.stock)) return null;
 const out=DEF();
 Object.entries(d.stock).forEach(([id,v])=>{ if(ING[id]&&num(v)) out.stock[id]=Math.max(0,Math.min(4,Math.round(v))); });
 if(isObj(d.ratings)) Object.entries(d.ratings).forEach(([id,v])=>{ if(num(v)&&v>=1&&v<=5) out.ratings[id]=Math.round(v); });
-if(Array.isArray(d.hist)) out.hist=d.hist.filter(h=>h&&typeof h.id==="string"&&num(h.t)).map(h=>{ const o={id:h.id,t:h.t}; if(num(h.m)&&h.m>1&&h.m<=99) o.m=Math.round(h.m); if(h.v==="mine") o.v="mine";
+if(Array.isArray(d.hist)) out.hist=d.hist.filter(h=>h&&typeof h.id==="string"&&num(h.t)).map(h=>{ const o={id:h.id,t:h.t}; if(num(h.m)&&h.m>1&&h.m<=99) o.m=Math.round(h.m); if(h.v==="mine") o.v="mine"; if(h.r) o.r=1;
 if(Array.isArray(h.x)) o.x=h.x.filter(x=>Array.isArray(x)&&typeof x[0]==="string"&&num(x[1])&&x[1]>0).map(x=>[x[0],x[1]]); if(num(h.dg)&&Math.abs(h.dg)<500) o.dg=h.dg; return o; });
 if(Array.isArray(d.fav)) out.fav=d.fav.filter(x=>typeof x==="string");
 if(Array.isArray(d.custom)) out.custom=d.custom.filter(r=>r&&typeof r.id==="string"&&typeof r.n==="string"&&Array.isArray(r.ing)&&r.ing.every(i=>i&&ING[i.id]&&num(i.q)));
@@ -3668,12 +3537,12 @@ onOk:()=>{ const avant=S; try{ S=clean; fixState(); buildRecipes(S.custom||[]); 
 rd.readAsText(f); };
 inp.click();
 }
-let WAKE=null;
-async function wakeOn(){ if(S.settings.wake===false||!("wakeLock" in navigator)) return; try{ WAKE=await navigator.wakeLock.request("screen"); }catch(e){ WAKE=null; } }
-function wakeOff(){ try{ WAKE&&WAKE.release(); }catch(e){} WAKE=null; }
-const _barMode=barMode; barMode=function(id){ _barMode(id); if(typeof BM!=="undefined"&&BM) BM.mult=S.settings.glasses||1; if(typeof paintBM==="function"&&BM) paintBM(); wakeOn(); };
-const _closeOverlay=closeOverlay; closeOverlay=function(){ wakeOff(); return _closeOverlay(); };
-document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&document.getElementById("overlay")?.classList.contains("open")&&BM) wakeOn(); applyAmbient(); });
+let WAKE=null, WAKE_N=0;
+const veille=()=>S.settings.wake!==false&&SHEETS.some(s=>s.recId)&&document.visibilityState==="visible";
+async function wakeOn(){ if(!("wakeLock" in navigator)||!veille()||WAKE&&!WAKE.released) return; const n=++WAKE_N; try{ const l=await navigator.wakeLock.request("screen"); if(n===WAKE_N&&veille()) WAKE=l; else l.release(); }catch(e){ WAKE=null; } }
+function wakeOff(){ if(veille()) return; WAKE_N++; try{ WAKE&&WAKE.release(); }catch(e){} WAKE=null; }
+{ const _cs=closeSheet; closeSheet=function(){ const r=_cs.apply(this,arguments); wakeOff(); return r; }; }
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") wakeOn(); applyAmbient(); });
 const _pending=pendingRatings; pendingRatings=function(){ return S.settings.remind===false?[]:_pending(); };
 const _tonightRaw=tonightRaw; tonightRaw=function(){ const L=_tonightRaw(); return S.settings.untested===true? L : L.filter(r=>!r.cr); };
 const HIDDEN=new Set();
@@ -3681,15 +3550,14 @@ function hid(k,n,d,g,f,tier,glyph){ TROPHIES.push([k,n,d,g,f]); HIDDEN.add(k); T
 hid("early","Lève-tôt","Un cocktail préparé entre 5 h et 9 h du matin",1,()=>S.hist.some(h=>{ const x=new Date(h.t).getHours(); return x>=5&&x<9; })?1:0,"silver","cal");
 hid("globe","Globe-trotter","Découvre 10 villes sur la carte du monde",10,()=>(S.citiesSeen||[]).length,"silver","fork");
 hid("genealogy","Généalogiste","Explore toutes les lignées de cocktails",LINEAGES.length,()=>(S.linSeen||[]).length,"gold","book");
-hid("handsfree","Mains dans le shaker","Termine 3 préparations en mode barman",3,()=>S.bmDone||0,"bronze","glass");
+hid("handsfree","Mains dans le shaker","Prépare 3 cocktails au shaker",3,()=>Math.max(S.bmDone||0,S.hist.filter(h=>/shake/.test((RMAP[h.id]||{}).m)).length),"bronze","glass");
 hid("second","Seconde chance","Passe la note d’un cocktail de 2 étoiles ou moins à 5 étoiles",1,()=>S.secondChance?1:0,"gold","star");
-hid("fate","Coup du destin","Donne 5 étoiles à un cocktail tiré par la roulette",1,()=>S.fate?1:0,"silver","dice");
+hid("fate","Coup du destin","Donne 5 étoiles à un cocktail tiré par la roulette",1,()=>S.fate||S.hist.some(h=>h.r&&S.ratings[h.id]===5)?1:0,"silver","dice");
 hid("bubbles","Pas une bulle de perdue","Termine une bouteille pétillante dans les jours qui suivent son ouverture",1,()=>S.bubbleSaved?1:0,"silver","bottle");
 hid("sober","Soirée zéro degré","Prépare 3 recettes sans alcool différentes le même jour",3,()=>{ const by={}; S.hist.forEach(h=>{ const r=RMAP[h.id]; if(r&&r.na){ const k=new Date(h.t).toDateString(); (by[k]=by[k]||new Set()).add(h.id); } }); return Math.max(0,...Object.values(by).map(s=>s.size)); },"silver","leaf");
 (function(){
 const W=(k,f,before)=>{ const g=ACT[k]; if(!g) return; ACT[k]=(d,t)=>{ let b; try{ b=before&&before(d||{}); }catch(e){} const r=g(d,t); try{ f(d||{},b); }catch(e){} return r; }; };
 W("rate",(d,b)=>{ if(b!=null&&b<=2&&+d.n===5){ S.secondChance=1; save(); checkTrophies(); } },(d)=>S.ratings[d.id]);
-W("bmfinish",(d,b)=>{ S.bmDone=(S.bmDone||0)+1; if(b&&b.roul&&b.rate===5) S.fate=1; save(); checkTrophies(); },()=>({roul:BM&&BM.fromRoul,rate:BM&&BM.rate}));
 W("lineage",(d)=>{ S.linSeen=S.linSeen||[]; if(!S.linSeen.includes(+d.i)) { S.linSeen.push(+d.i); save(); checkTrophies(); } });
 W("cmode2",(d)=>{ if(d.v==="tree"){ S.linSeen=S.linSeen||[]; if(!S.linSeen.includes(TREE_I)){ S.linSeen.push(TREE_I); save(); } } });
 const seeCity=i=>{ S.citiesSeen=S.citiesSeen||[]; if(!S.citiesSeen.includes(i)){ S.citiesSeen.push(i); save(); checkTrophies(); } };
@@ -3938,7 +3806,7 @@ reco:["Suggestions","reco",()=>{ const s=S.settings;
 return `<div class="group">${srow("reco","Style","")}<div class="row set-sub">${sseg("explore",String(s.explore),[["0","Valeurs sûres"],["1","Équilibré"],["2","Aventurier"]],"setexplore")}</div>${srow("ctx","Selon le moment",sw(s.ctx!==false,"setctx","Suggestions selon le moment"))}${s.ctx!==false?srow("clock","Moment",`<span class="val">${MOMENTS[s.moment]||"Auto"}</span>`,"momentsheet"):""}${srow("na","Inclure le sans alcool",sw(!!s.na,"setna","Inclure le sans alcool"))}${srow("star","Rappels « Alors, ce … ? »",sw(s.remind!==false,"setremind","Rappels de note"))}${srow("quiz","Inclure les créations à tester",sw(s.untested===true,"setuntested","Inclure les créations à tester"))}</div><div class="gf">${["Valeurs sûres : surtout des cocktails proches de ce que tu aimes déjà.","Équilibré : tes favoris, avec une découverte de temps en temps.","Aventurier : davantage de découvertes hors de tes habitudes."][s.explore]}</div><div class="sp16"></div><div class="group">${srow("brain","Réinitialiser l’apprentissage","","resetlearn")}</div>`; },
 ()=>["Valeurs sûres","Équilibré","Aventurier"][S.settings.explore]||""],
 bar:["Bar et recettes","unit",()=>{ const s=S.settings;
-return `<div class="group">${srow("unit","Unités","")}<div class="row set-sub">${sseg("unit",s.unit,[["cl","Centilitres"],["ml","Millilitres"]],"unit2")}</div>${srow("money","Devise","")}<div class="row set-sub">${sseg("cur",s.cur||"CHF",[["CHF","Franc suisse"],["EUR","Euro"]],"setcur")}</div>${srow("unit","Verres par défaut","")}<div class="row set-sub">${sseg("glasses",String(s.glasses||1),[["1","1 verre"],["2","2 verres"],["4","4 verres"]],"setglasses")}</div>${srow("clock","Écran allumé en préparation",sw(s.wake!==false,"setwake","Écran allumé en préparation"))}</div>`; },
+return `<div class="group">${srow("unit","Unités","")}<div class="row set-sub">${sseg("unit",s.unit,[["cl","Centilitres"],["ml","Millilitres"]],"unit2")}</div>${srow("money","Devise","")}<div class="row set-sub">${sseg("cur",s.cur||"CHF",[["CHF","Franc suisse"],["EUR","Euro"]],"setcur")}</div>${srow("unit","Verres par défaut","")}<div class="row set-sub">${sseg("glasses",String(s.glasses||1),[["1","1 verre"],["2","2 verres"],["4","4 verres"]],"setglasses")}</div>${srow("clock","Écran allumé sur une recette",sw(s.wake!==false,"setwake","Écran allumé en préparation"))}</div>`; },
 ()=>S.settings.unit==="ml"?"Millilitres":"Centilitres"],
 data:["Données","up",()=>`<div class="group">${srow("up","Exporter une sauvegarde","","export")}${srow("down","Importer une sauvegarde","","import")}</div><div class="gf">Ton bar, tes notes et ton historique se synchronisent avec ton compte quand c’est possible, et restent aussi sur cet appareil.</div><div class="sp16"></div><div class="group">${srow("trash",`<span style="color:var(--red)">Tout réinitialiser</span>`,"","reset")}</div>`,
 ()=>""]
@@ -4158,8 +4026,7 @@ Object.entries(G.p||{}).forEach(([id,n])=>{ if(RMAP[id]&&!T[id]) T[id]={v:Math.m
 Object.entries(G.r||{}).forEach(([id,n])=>{ if(RMAP[id]&&!T[id]) T[id]={v:-Math.min(1,RECO2.rejV*Math.min(n,2)),w:Math.min(0.4,RECO2.rejW*Math.min(n,2)),sig:"r"}; });
 return T; }; }
 function sigAdd(k,id){ S.sig=S.sig||{}; const m=S.sig[k]=S.sig[k]||{}; m[id]=Math.min(9,(m[id]||0)+1); MODEL=null; save(); }
-{ const _bm=ACT.barmode; ACT.barmode=function(d,t){ if(t&&t.closest&&t.closest(".sheet")&&d&&d.id&&RMAP[d.id]) sigAdd("p",d.id); return _bm.apply(this,arguments); };
-let RL_T=0; const _sp=spin; spin=function(){ RL_T=Date.now(); return _sp.apply(this,arguments); };
+{ let RL_T=0; const _sp=spin; spin=function(){ RL_T=Date.now(); return _sp.apply(this,arguments); };
 const _bc=ACT.bmclose; ACT.bmclose=function(){ if(typeof RL!=="undefined"&&RL&&RL.pick&&Date.now()-RL_T<10000) sigAdd("r",RL.pick.id); return _bc.apply(this,arguments); }; }
 function cleanSig(x){ const out={}; if(x&&typeof x==="object") for(const k of ["p","r"]){ const m=x[k]; if(m&&typeof m==="object"){ const o={}; for(const id in m) if(RMAP[id]&&typeof m[id]==="number"&&m[id]>0) o[id]=Math.min(9,Math.round(m[id])); if(Object.keys(o).length) out[k]=o; } } return out; }
 { const _hs=healState; healState=function(){ const r=_hs.apply(this,arguments); if(S){ const c=cleanSig(S.sig); if(Object.keys(c).length) S.sig=c; else delete S.sig; } return r; };
@@ -4548,12 +4415,11 @@ rwOuvre({slides,D,quarter:{y,q},lab:{head:"Mes 3 mois Zeste",title:cap(TRIM[q].r
 Object.assign(ACT,{ rwquarter:d=>openQuarterRewind(+d.y,+d.q) });
 let MADE_CTX=null;
 { const W=(k,ctx)=>{ const g=ACT[k]; if(!g) return; ACT[k]=(d,t)=>{ MADE_CTX=ctx(d||{}); try{ return g(d,t); } finally { MADE_CTX=null; } }; };
-W("made",d=>{ const sh=[...SHEETS].reverse().find(s=>s.recId===d.id); return sh? {m:sh._mult||1, v:sh._ver==="mine"&&getAdj(d.id)?"mine":""} : null; });
-W("bmfinish",()=>BM&&BM.r? {m:BM.mult||1, v:getAdj(BM.r.id)?"mine":""} : null);
+W("made",d=>{ const sh=[...SHEETS].reverse().find(s=>s.recId===d.id); return sh? {m:sh._mult||1, v:sh._ver==="mine"&&getAdj(d.id)?"mine":"",r:sh.roul} : null; });
 }
 { const _lm=logMade;
 logMade=function(id){ const n=S.hist.length, c=MADE_CTX; const r=_lm.apply(this,arguments);
-const h=S.hist[n]; if(h&&h.id===id&&c&&(c.m>1||c.v)){ if(c.m>1) h.m=c.m; if(c.v) h.v=c.v; save(); }
+const h=S.hist[n]; if(h&&h.id===id&&c&&(c.m>1||c.v||c.r)){ if(c.m>1) h.m=c.m; if(c.r) h.r=1; if(c.v) h.v=c.v; save(); }
 return r; };
 }
 function bacGramsOf(h){ const r=RMAP[h.id]; if(!r||r.na) return 0;
@@ -4579,7 +4445,7 @@ openSheet(()=>{ const st=status(r), m=metricsR(r);
 const ing=r.ing.filter(i=>i.r!=="rinse").map(it=>`<div class="pk-i ${!has(it.id)&&it.r!=="opt"?"miss":""}"><b>${termify(esc(fmtQ(it)))}</b><span>${esc(ING[it.id].n)}${it.r==="opt"?" (facultatif)":""}</span></div>`).join("");
 return {title:"",body:`<div class="peek"><div class="pk-g rond fnd" style="${fondStyle(recFond(r))}">${reVerre(r)}</div><h1>${esc(r.n)}</h1><div class="pk-s">${esc([METH[r.m],lc(GNAME[r.g]||""),Math.round(m.abv)>0?Math.round(m.abv)+" %":"sans alcool"].filter(Boolean).join(", "))}</div>
       <div class="status ${st.ok?"ok":"no"}">${st.ok?IC.checkc+"<span>Tu as tout ce qu’il faut.</span>":IC.warn+`<span>Il te manque ${esc(st.miss.map(x=>lc(shortN(x))).join(", "))}.</span>`}</div><div class="card pk-list">${ing}</div></div>`,
-foot:`<button class="btn sec" data-a="peekopen" data-id="${id}">Voir la recette</button><button class="btn" data-a="barmode" data-id="${id}">${IC.play}Préparer</button>`}; },{short:true}); }
+foot:`<button class="btn sec" data-a="peekopen" data-id="${id}">Voir la recette</button><button class="btn" data-a="servc" data-id="${id}">Je me sers</button>`}; },{short:true}); }
 Object.assign(ACT,{ peekopen:d=>{ closeAll(); setTimeout(()=>recSheet(d.id),60); } });
 { const W=(k,f)=>{ const g=ACT[k]; if(!g) return; ACT[k]=(d,t)=>{ const undo=f(d||{}); const r=g(d,t); try{ const u=undo&&undo(); if(u) toast(u[0],{action:{label:"Annuler",fn:u[1]}}); }catch(e){} return r; }; };
 W("rate",d=>{ const old=S.ratings[d.id], n=+d.n; return ()=> old===n&&!S.ratings[d.id]? ["Note retirée",()=>{ S.ratings[d.id]=old; changed(); }] : null; });
@@ -4590,7 +4456,6 @@ W("bacrm",d=>{ const x=(S.drinks||[]).find(y=>y.id===d.id); return ()=> x? ["Boi
 }
 Object.assign(GNAME,{nick:"Nick & Nora",julep:"Julep",hurricane:"Hurricane",tiki:"Tiki"});
 Object.assign(GLASSES,{nick:"un verre Nick & Nora",julep:"une timbale à julep",hurricane:"un verre hurricane",tiki:"une chope tiki"});
-Object.assign(GNAME_SHORT,{nick:"verre",julep:"timbale",hurricane:"verre",tiki:"chope"});
 [["nick","Nick & Nora",150],["julep","Julep",350],["hurricane","Hurricane",450],["tiki","Tiki",450]].forEach(x=>{ if(!LGLASS.some(y=>y[0]===x[0])){ LGLASS.push(x); LCAP[x[0]]=x[2]; } });
 const GLASS_FIX={nick:["martinez","last_word","hanky_panky","bijou","tuxedo"],julep:["mint_julep"],hurricane:["hurricane","pina_colada"],tiki:["zombie","scorpion","painkiller","fog_cutter","navy_grog"]};
 function applyGlassFix(){ Object.entries(GLASS_FIX).forEach(([g,ids])=>ids.forEach(id=>{ const r=RMAP[id]; if(r&&r.g!==g){ r.g=g; delete r._m; delete r._sh; } })); }
@@ -4624,19 +4489,6 @@ const y=v.scrollTop, k=Math.max(0,Math.min(1,1-(y-10)/24)), o=y<=10?"":k.toFixed
 h.closest(".fb-h").style.opacity=o; }
 document.addEventListener("scroll",e=>{ fadeLargeTitle(e.target); },{capture:true,passive:true});
 { const _rv=renderView; renderView=function(t){ const r=_rv.apply(this,arguments); try{ fadeLargeTitle(document.getElementById("v-"+t)); }catch(e){} return r; }; }
-function waveSweep(col,mid){ if(!(typeof FX==="function"&&FX("live"))||REDUCED.matches){ mid(); return; }
-const light=mix(col,"#ffffff",.22);
-const wave=(amp,len,y)=>{ let d=`M0 ${y}`; for(let x=0;x<2400;x+=len) d+=` q${len/4} ${-amp} ${len/2} 0 t${len/2} 0`; return d+` V120 H0Z`; };
-const svg=cls=>`<svg class="${cls}" viewBox="0 0 2400 120" preserveAspectRatio="none"><path class="w1" d="${wave(22,300,52)}" fill="${light}"/><path class="w2" d="${wave(30,400,66)}" fill="${col}"/></svg>`;
-const el=document.createElement("div"); el.className="wave-sweep"; el.setAttribute("aria-hidden","true");
-el.innerHTML=svg("ws-top")+`<div class="ws-body" style="background:${col}"></div>`+svg("ws-bot");
-document.body.appendChild(el);
-if(typeof SND!=="undefined"&&SND.pour) try{ SND.pour(0.9); }catch(e){}
-void el.getBoundingClientRect(); el.classList.add("up");
-setTimeout(()=>{ const ov=document.getElementById("overlay"); if(ov) ov.classList.add("no-in"); try{ mid(); }catch(e){} el.classList.add("out"); },540);
-setTimeout(()=>el.remove(),1250); }
-{ const g=ACT.barmode; if(g) ACT.barmode=(d,t)=>{ const r=RMAP[d&&d.id]; if(!r) return g(d,t); if(document.querySelector(".wave-sweep")) return;  waveSweep(recFond(r),()=>{ closeAll(); g(d,t); }); }; }
-{ const _c=closeOverlay; closeOverlay=function(){ const r=_c.apply(this,arguments); document.getElementById("overlay").classList.remove("no-in"); return r; }; }
 const FICHE_DE={};
 (t=>Object.keys(t).forEach(k=>t[k].split(" ").forEach(v=>{ FICHE_DE[v]=k; })))({
 whisky_sour:"gin_sour aperol_sour bourbon_renewal whiskey_smash ward8 midnight_stinger new_york_sour",
@@ -4897,7 +4749,7 @@ function frequents(){ return memo("frequents",()=>{ const c={}, now=Date.now(), 
 S.hist.slice(-600).forEach(h=>{ if(RMAP[h.id]) add("c:"+h.id,h.t); }); (S.drinks||[]).forEach(d=>{ if(d.i&&ING[d.i]) add("s:"+d.i,d.t); });
 return Object.keys(c).sort((a,b)=>c[b]-c[a]).map(k=>({k:k[0],id:k.slice(2)})); }); }
 { const _t=toast; toast=function(m,o){ if(JOUR_MUET&&!(o&&o.trophy)) return; return _t.apply(this,arguments); }; }
-["made","bmfinish"].forEach(k=>{ const g=ACT[k]; ACT[k]=(d,t,e)=>{ JOUR=null; JOUR_MUET++; let r; try{ r=g(d,t,e); } finally{ JOUR_MUET--; } if(JOUR) recuShow(JOUR); return r; }; });
+{ const g=ACT.made; ACT.made=(d,t,e)=>{ JOUR=null; JOUR_MUET++; let r; try{ r=g(d,t,e); } finally{ JOUR_MUET--; } if(JOUR) recuShow(JOUR); return r; }; }
 { const _bg=bacGramsOf; bacGramsOf=function(h){ const g=_bg(h); return g>0&&typeof h.dg==="number"&&isFinite(h.dg)?Math.max(0,g+h.dg):g; }; }
 { const _dl=drinkLabel; drinkLabel=function(d){ return d.i&&ING[d.i]? (d.n||caveType(d.i))+", "+fmtMl(d.ml) : _dl(d); }; }
 { const _rm=ACT.bacrm; ACT.bacrm=(d,t)=>{ const e=(S.drinks||[]).find(y=>y.id===d.id); if(!e||!e.i) return _rm(d,t);
@@ -5569,16 +5421,36 @@ function reNb(r,sh){ const n=sh._mult, b=(d,t,i,off)=>`<button class="rc-p" data
 return `<span class="rc-n">${b(-1,"Un verre de moins",RC_MOINS,n<2)}<b aria-live="polite">${fbS(n,"verre")}</b>${b(1,"Un verre de plus",RC_PLUS,n>7)}</span>`; }
 const reVer=(r,sh)=>getAdj(r.id)?`<span class="rc-n">${[["mine","Ta version"],["orig","Originale"]].map(([k,t])=>`<button data-a="ver" data-v="${k}" aria-pressed="${sh._ver===k}">${t}</button>`).join("")}</span>`:"";
 const reIngs=(r,sh)=>{ const st=status(r), o=r.ing, L=reItems(r,sh); return o.map(i=>reIng(L.find(x=>x.id===i.id&&x.r===i.r)||i,sh._mult,st)).join(""); };
-function reEtapes(r){ const vus=new Set(); return buildSteps(r).map(s=>`<li data-a="stepck"><span>${termify(esc(s.t)).replace(/<span class="term"[^>]*data-k="([^"]+)"[^>]*>([^<]*)<\/span>/g,(m,k,t)=>{ if(vus.has(k)) return t; vus.add(k); return m; })}${s.timer?` <b class="re-m">${s.timer<60?s.timer+" s":s.timer/60+" min"}</b>`:""}</span></li>`).join(""); }
-const rePied=id=>{ const f=S.fav.includes(id); return `<button class="fb-ac re-co" data-a="fav" data-id="${id}" aria-label="Favori" aria-pressed="${f}">${RE_COEUR(f)}</button><button class="fb-ac" data-a="made" data-id="${id}">Je me sers</button><button class="fb-go" data-a="barmode" data-id="${id}">Préparer</button>`; };
+function methode(r){ if(r.st) return r.st; const g=GLASSES[r.g]||"un verre";
+const R=k=>r.ing.filter(i=>i.r===k), top=R("top"), flo=R("float"), rin=R("rinse")[0], M=r.ing.filter(i=>!["top","float","rinse"].includes(i.r)), H=r.m==="mshake"||r.m==="mbuild"||r.m==="build"?M.filter(i=>i.u==="f"||i.u==="br"):[], L=M.filter(i=>!H.includes(i)), herbes=listN(H).replace(/ (fraîche|frais)\b/g,"");
+const pur=r.ice==="none", froid=["shake","stir","mshake"].includes(r.m), le=rin&&froid, ou=pur?"dans "+(le?"le verre":g+(froid?(/^une /.test(g)?" bien froide":" bien froid"):"")):(r.ice==="pilee"?"sur de la glace pilée":r.ice==="big"?"sur un gros glaçon":"sur de la glace")+", dans "+(le?"le verre":g);
+const part=top.length||flo.length, tout=!part?"":L.length<4?listN(L):"tout sauf "+listN(top.concat(flo)), X=L.filter(i=>ING[i.id].cat==="sirop"||ING[i.id].bsml&&ING[i.id].cat==="frais"), doux=X.length?" avec "+listN(X):"";
+const O=[rin&&"Rince "+g+" avec quelques gouttes "+de(lc(shortN(rin.id)))+(has(rin.id)?"":", si tu en as,")+" et jette le reste."];
+if(r.m==="shake"||r.m==="mshake"){ const oeuf=M.find(i=>i.id==="blanc_oeuf"), mousse=oeuf&&oeuf.r!=="opt";
+if(H.length) O.push("Écrase doucement "+herbes+doux+" au fond du shaker.");
+if(L.some(i=>ING[i.id].bsml&&ING[i.id].cat==="frais")) O.push("Remue d’abord sans glace pour dissoudre le sucre.");
+const Z=H.length?"Ajoute "+(part?listN(L.filter(i=>!X.includes(i))):"le reste")+(mousse?", secoue ":part?", puis secoue ":" et secoue "):"Secoue "+(tout?tout+" ":"");
+O.push(Z+(mousse?"10 s sans glace pour la mousse, puis ":"")+"12 s avec beaucoup de glace"+(oeuf&&!mousse?", après 10 s sans glace si tu mets le blanc d’œuf.":"."),"Filtre "+ou+"."); }
+else if(r.m==="stir") O.push("Remue "+(tout?tout+" ":"")+"30 s avec beaucoup de glace.","Filtre "+ou+".");
+else if(r.m==="build") O.push(H.length?"Mets "+herbes+" dans "+g+(pur?"":r.ice==="pilee"?" avec de la glace pilée":" avec de la glace")+", puis verse "+(part?listN(L):"le reste et remue doucement")+".":"Verse "+(tout||"tout")+" "+ou+(part?"":(pur?"":",")+" et remue"+(L.some(i=>ING[i.id].fizz)?" doucement":""))+".");
+else if(r.m==="mbuild"){ const D=L.filter(i=>["sirop","jus"].includes(ING[i.id].cat)), Y=L.filter(i=>!D.includes(i)), bas=" au fond du verre.";
+O.push(H.length?"Écrase doucement "+herbes+(D.length?" avec "+listN(D):"")+bas:D.length?"Mélange "+listN(D)+bas:"",(Y.length?"Ajoute "+listN(Y)+", remplis":"Remplis")+" de glace pilée et remue."); }
+else if(r.m==="hot"){ const B=L.slice().sort((a,b)=>mlOf(b)-mlOf(a))[0], cafe=L.some(i=>i.id==="cafe"||i.id==="espresso"), A=L.filter(i=>ING[i.id].abv>0&&i!==B), X=L.filter(i=>i!==B&&!ING[i.id].abv);
+O.push(cafe?"Verse le café chaud et le sucre dans "+g+" chaud, et remue.":B&&B.id==="eau"?"Verse l’eau très chaude sur "+listN(X)+", dans "+g+" chaud.":B?"Chauffe "+art(B.id)+(X.length?" avec "+listN(X):"")+" sans faire bouillir, et verse dans "+g+" chaud.":"",A.length?"Ajoute "+listN(A)+" et remue.":""); }
+else if(r.m==="louche") O.push("Verse l’absinthe dans "+g+".","Fais couler l’eau glacée goutte à goutte, sur un sucre si tu aimes, jusqu’à ce qu’elle se trouble.");
+if(top.length) O.push("Complète avec "+listN(top)+(!flo.length&&top.some(i=>ING[i.id].fizz)?" et remue une seule fois.":"."));
+flo.forEach((i,k)=>{ const I=ING[i.id], n=art(i.id); O.push(I.cat==="bitters"?"Dépose quelques gouttes "+de(lc(shortN(i.id)))+" sur le dessus.":I.sug>=40?"Termine par "+n+", en filet, pour le dégradé.":(k<flo.length-1?"Ajoute ":"Termine par ")+n+", sur le dos d’une cuillère."); });
+return O.filter(Boolean).join(" "); }
+const reMethode=r=>{ const vus=new Set(); return `<p class="re-mt">${termify(esc(methode(r))).replace(/<span class="term"[^>]*data-k="([^"]+)"[^>]*>([^<]*)<\/span>/g,(m,k,t)=>{ if(vus.has(k)) return t; vus.add(k); return m; }).replace(/\b\d+ (?:s|min)\b/g,"<b>$&</b>")}</p>${r.gar&&!/^aucune/i.test(r.gar)?`<p class="re-de"><b>Décor</b> ${esc(r.gar)}</p>`:""}`; };
+const rePied=id=>{ const f=S.fav.includes(id); return `<button class="fb-ac re-co" data-a="fav" data-id="${id}" aria-label="Favori" aria-pressed="${f}">${RE_COEUR(f)}</button><button class="fb-go" data-a="made" data-id="${id}">Je me sers</button>`; };
 function recSheet(id){ const r=RMAP[id]; if(!r) return; S.opens=S.opens||{}; S.opens[id]=(S.opens[id]||0)+1; save();
 const e={_mult:S.settings.glasses||1,_ver:getAdj(id)?"mine":"orig"}, [c,c2]=RE_COL(r.ing.length); const aj=()=>JSON.stringify(getAdj(id)||0); let adj=aj();
 const sh=feuille(()=>{ const V=reVas(r); return {title:r.n,foot:rePied(id),body:`<div class="re-h"><div class="re-c"><div class="re-t"><h2 style="--f:${reTaille(r.n)}">${esc(r.n)}</h2><div class="re-p">${reSous(r,e)}</div><div class="re-n">${reNb(r,e)}</div></div><div class="re-g dg" data-a="jiggle">${reVerre(r)}</div></div><div class="re-n re-ve">${reVer(r,e)}</div><h3 class="fb-sr">Ingrédients</h3><div class="re-i${c>4?" pt":""}" style="--c:${c};--c2:${c2}">${reIngs(r,e)}</div></div>
-<h3 class="fb-sr">Préparation</h3><ol class="re-s">${reEtapes(r)}</ol>${r.tip?`<p class="re-a"><b>Astuce</b> ${esc(r.tip)}</p>`:""}${V?`<h3 class="fa-h">Change une bouteille, change de cocktail</h3><div class="fb-vs re-v">${V}</div>`:""}<button class="re-pl" data-a="recplus" data-id="${id}"><span>En savoir plus<small>Ta note, ta version, histoire, goût</small></span>${FB_VA}</button>`}; },
+<h3 class="fb-sr">Préparation</h3>${reMethode(r)}${r.tip?`<p class="re-a"><b>Astuce</b> ${esc(r.tip)}</p>`:""}${V?`<h3 class="fa-h">Change une bouteille, change de cocktail</h3><div class="fb-vs re-v">${V}</div>`:""}<button class="re-pl" data-a="recplus" data-id="${id}"><span>En savoir plus<small>Ta note, ta version, histoire, goût</small></span>${FB_VA}</button>`}; },
 el=>{ if(!RMAP[id]){ setTimeout(()=>{ if(SHEETS[SHEETS.length-1]===sh) closeSheet(); },0); return; }
 const a=aj(), q=(s,h)=>{ const x=el.querySelector(s); if(x&&x.dataset.h!==h){ x.innerHTML=h; x.dataset.h=h; } }; if(a!==adj){ adj=a; sh._ver=getAdj(id)?"mine":"orig"; }
 q(".re-p",reSous(r,sh)); q(".re-t .re-n",reNb(r,sh)); q(".re-ve",reVer(r,sh)); q(".re-i",reIngs(r,sh)); q(".re-v",reVas(r)); q(".sheet-foot",rePied(id)); },"re");
-sh.el.classList.add("fnd"); sh.el.style.cssText+=";"+fondStyle(recFond(r)); sh.el.setAttribute("aria-label",r.n); reTitre(sh); Object.assign(sh,e,{recId:id,setMult:d=>{ sh._mult=Math.max(1,Math.min(8,sh._mult+d)); paintSheet(sh); },setVer:v=>{ sh._ver=v; paintSheet(sh); }}); return sh; }
+sh.el.classList.add("fnd"); sh.el.style.cssText+=";"+fondStyle(recFond(r)); sh.el.setAttribute("aria-label",r.n); reTitre(sh); Object.assign(sh,e,{recId:id,setMult:d=>{ sh._mult=Math.max(1,Math.min(8,sh._mult+d)); paintSheet(sh); },setVer:v=>{ sh._ver=v; paintSheet(sh); }}); wakeOn(); return sh; }
 const RE_AXE={s:["Sucre","Bien moins sucré","Un peu moins sucré","Un peu plus sucré","Bien plus sucré","Moins sucré","Plus sucré"],a:["Acidité","Bien moins acide","Un peu moins acide","Un peu plus acide","Bien plus acide","Moins acide","Plus acide"],f:["Force","Bien plus léger","Un peu plus léger","Un peu plus fort","Bien plus fort","Plus léger","Plus fort"]};
 const rpEtoiles=r=>{ const n=S.ratings[r.id]||0, p=popOn("rate"+r.id); return [1,2,3,4,5].map(k=>`<button class="${k<=n?"on":""}${p&&k<=n?" pop":""}" data-a="rate" data-id="${r.id}" data-n="${k}" aria-label="${fbS(k,"étoile")}" aria-pressed="${k<=n}">${IC.star}</button>`).join(""); };
 function rpVersion(r){ const A=(S.adj||{})[r.id]||{}, D=getAdj(r.id)?adjItems(r).filter(i=>i.orig!=null&&Math.abs(i.q-i.orig)>.01):[];
@@ -5596,12 +5468,9 @@ return {title:r.n,body:`<div class="rp-h"><h2>${esc(r.n)}</h2><p>${esc([FAMILIES
 el=>{ const r=RMAP[id]; if(!r) return; const q=(s,h)=>{ const x=el.querySelector(s); if(x&&x.dataset.h!==h){ x.innerHTML=h; x.dataset.h=h; } }; q(".rp-e",rpEtoiles(r)); q(".rp-v",rpVersion(r)); q(".rp-i",rpChiffres(r)); },"replus");
 const r=RMAP[id]; sh.el.classList.add("fnd"); sh.el.style.cssText+=";"+fondStyle(recFond(r)); sh.el.setAttribute("aria-label",r.n+", en savoir plus"); reTitre(sh); return sh; }
 Object.assign(ACT,{ recplus:d=>{ recPlus(d.id); } });
-let RE_PREP=null;
-{ const g=ACT.barmode; ACT.barmode=function(d){ const f=[...SHEETS].reverse().find(s=>s.recId===d.id&&s._mult); RE_PREP=f?{id:d.id,m:f._mult,o:f._ver==="orig"&&!!getAdj(d.id)}:null; return g.apply(this,arguments); }; }
-{ const g=barMode; barMode=function(id){ const p=RE_PREP; RE_PREP=null; g(id); if(!BM||!p||p.id!==id) return; BM.mult=p.m; if(p.o){ BM.items=RMAP[id].ing; BM.orig=1; } paintBM(); }; }
-{ const _ga=getAdj; getAdj=function(id){ return BM&&BM.orig&&BM.r.id===id?null:_ga(id); }; }
-function clink(r){ if(!FX("clink")||SHEETS.length) return; const el=document.createElement("div"); el.className="clink fnd"; el.setAttribute("aria-hidden","true"); el.style.cssText=fondStyle(recFond(r));
-el.innerHTML=`<div class="ck-l">${gvSVG(r)}</div><div class="ck-r">${gvSVG(r)}</div><div class="ck-drops">${[...Array(12)].map((_,k)=>`<i style="--a:${k*30}deg;--c:${r.col}"></i>`).join("")}</div><div class="ck-txt">Santé !</div>`; document.body.appendChild(el); setTimeout(()=>el.remove(),1900); }
+function clink(r){ const sh=SHEETS[SHEETS.length-1], g=sh&&sh.recId===r.id&&sh.el.querySelector(".re-g"); if(!g||!FX("clink")) return; const v=g.querySelector(".ck"); if(v) v.remove(); g.classList.remove("tchin"); void g.offsetWidth;
+const e=document.createElement("span"); e.className="ck"; e.setAttribute("aria-hidden","true"); e.innerHTML=reVerre(r)+[-62,-28,8,40].map(a=>`<i style="--a:${a}deg"></i>`).join(""); e.style.setProperty("--c",r.col);
+g.append(e); g.classList.add("tchin"); setTimeout(()=>{ if(e.isConnected){ e.remove(); g.classList.remove("tchin"); } },1500); }
 const AC={p:null,vus:new Set(),io:null,x:0,t:0,tm:0};
 function acListe(){ return memo("acListe"+currentMomentKey(),()=>{ const L=fbFiches(tonight()), out=[]; for(const r of L){ if(out.length>4) break; if(!out.some(x=>reEcart(x,r).k<3)) out.push(r); }
 for(const r of L){ if(out.length>2) break; if(!out.includes(r)) out.push(r); } return out; }); }
@@ -5612,7 +5481,7 @@ const acGo=(a,id,t,lab)=>`<button class="ac-go" data-a="${a}"${id?` data-id="${i
 const acAff=o=>`<article class="ac-p${o.col?" fnd":""}" data-k="${o.k}"${o.id?` data-id="${o.id}"`:""}${o.col?` style="${fondStyle(o.col)}"`:""}><h2 style="--f:${acTaille(o.n)}"><button ${o.a}>${esc(o.n)}</button></h2><p class="ac-d">${esc(o.d)}</p><div class="ac-g">${o.g}</div>${o.r?`<p class="ac-r">${esc(o.r)}</p>`:""}${o.go||""}</article>`;
 const acDedans=r=>{ const t=joinFr([...new Set(r.ing.filter(i=>i.r!=="opt"&&i.id!=="eau").map(i=>reMin(i.id)))]); return t.charAt(0).toUpperCase()+t.slice(1); };
 const acRec=r=>{ const X=status(r).miss; return acAff({k:r.id,id:r.id,n:r.n,d:acDedans(r),col:recFond(r),g:reVerre(r),a:`data-a="rec" data-id="${r.id}"`,
-r:X.length?"":rpRaison(r),go:X.length?`<p class="ac-m">Il te manque ${X.length<3?joinFr(X.map(reLe)):X.length+" ingrédients"}</p>`:acGo("barmode",r.id,"Préparer","Préparer "+r.n)}); };
+r:X.length?"":rpRaison(r),go:X.length?`<p class="ac-m">Il te manque ${X.length<3?joinFr(X.map(reLe)):X.length+" ingrédients"}</p>`:acGo("rec",r.id,"Voir la recette","Voir la recette, "+r.n)}); };
 function acFete(){ const A=occActive()[0]; if(!A) return ""; const o=A.o, R=occRecs(o), r=R.find(x=>status(x).ok)||R[0]; return acAff({k:"fete",n:o.n,d:occDaysLabel(A.days),col:o.c,g:reVerre(r),r:o.t,a:`data-a="occasion" data-id="${o.id}"`,go:acGo("occasion",o.id,"Voir les idées")}); }
 function occasionSheet(id){ const o=OCCASIONS.find(x=>x.id===id); if(!o) return; const A=occActive().find(x=>x.o.id===id), d=A?A.days:Math.round((occNext(o)-new Date().setHours(0,0,0,0))/864e5);
 const sh=feuille(()=>{ const R=occRecs(o), X=[...new Set(R.flatMap(r=>status(r).miss))]; return {title:o.n,body:`<div class="rp-h"><h2>${esc(o.n)}</h2><p>${esc(occDaysLabel(d).replace(/\s*!$/,""))}. ${esc(o.t)}</p></div><div class="fa-v ac-fv">${R.map(r=>fbV(r,seManque(r))).join("")}</div>${X.length?`<p class="fa-p">Pour tous les faire, il te manque ${joinFr(X.map(reLe))}.</p>`:""}`}; },null,"replus");
@@ -5922,9 +5791,8 @@ function rwSave(){ return RW&&imEnvoie(imRewind,(RW.lab&&RW.lab.file)||"zeste-re
 Object.assign(ACT,{ sharecard:d=>{ const r=RMAP[d.id]; if(r) imEnvoie(()=>imRecette(r),imFichier(r.n),r.n); } });
 const FX_LIST=[
 ["splash","Animation de lancement","Le zeste se déroule une demi-seconde à l’ouverture"],
-["live","Vague de couleur","La couleur du cocktail recouvre l’écran quand tu touches « Préparer »"],
 ["tilt","Verre inclinable","Fais pencher le verre du bout du doigt, le liquide reste à niveau"],
-["clink","Trinquer","Deux verres qui trinquent quand tu indiques avoir préparé un cocktail"],
+["clink","Trinquer","Un second verre vient trinquer quand tu touches « Je me sers »"],
 ["confetti","Confettis et cœurs","Pour les coups de cœur, les favoris et les trophées"],
 ["slide","Transitions directionnelles","Les onglets glissent dans le sens de ta navigation"],
 ["reveal","Apparition au défilement","Les sections arrivent en douceur quand tu changes d’onglet"],
@@ -6033,7 +5901,7 @@ settings:()=>settingsSheet(), fxsheet:()=>fxSheet(), momentsheet:()=>momentSheet
 settheme:(d)=>{ S.settings.theme=d.v; applyTheme(); changed(); },
 setfxp:(d)=>{ S.settings.fx=Object.assign({},FX_PRESETS[d.v]); applyFx(); changed(); toast("Animations : "+{complet:"complètes",standard:"standard",reduit:"réduites"}[d.v]); },
 setfx:(d)=>{ S.settings.fx=S.settings.fx||{}; S.settings.fx[d.k]=!FX(d.k); if(S.settings.fx[d.k]) delete S.settings.fx[d.k]; applyFx(); changed(); if(typeof SND!=="undefined"&&SND.toggle) SND.toggle(FX(d.k)); },
-fxpreview:()=>{ closeAll(); setTimeout(()=>{ switchTab("today"); AC.vus.clear(); acVoir(); if(FX("clink")) setTimeout(()=>clink(tonight()[0]||RMAP.negroni),1500); },450); },
+fxpreview:()=>{ closeAll(); setTimeout(()=>{ switchTab("today"); AC.vus.clear(); acVoir(); if(FX("clink")) setTimeout(()=>{ if(SHEETS.length) return; const r=tonight()[0]||RMAP.negroni; recSheet(r.id); setTimeout(()=>clink(r),800); },1500); },450); },
 setexplore:(d)=>{ S.settings.explore=+d.v; changed(); },
 setctx:()=>{ S.settings.ctx=S.settings.ctx===false; changed(); },
 setcur:(d)=>{ S.settings.cur=d.v; changed(); },

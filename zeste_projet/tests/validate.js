@@ -13,7 +13,7 @@ d.REC_RAW.forEach(r=>{const [id,nm,fam,m,g,ice,col,ing,gar,x]=r;
   ing.forEach(([i,q,u,ro])=>{if(!ING[i])err(id+' : ingrédient inconnu '+i);if(!(q>0))err(id+' : quantité '+q+' pour '+i);
     if(u&&!U.includes(u))err(id+' : unité '+u);if(ro&&!R.includes(ro))err(id+' : rôle '+ro);
     const k=i+'|'+(ro||'');if(seen.has(k))err(id+' : '+i+' en double');seen.add(k);});
-  if(x&&x.st&&!Array.isArray(x.st))err(id+' : st doit être une liste');
+  if(x&&x.st&&!(typeof x.st==='string'&&/\.$/.test(x.st)&&x.st.length<=260))err(id+' : st doit être une courte phrase');
 });
 d.REC_RAW.forEach(r=>((r[9]||{}).v||[]).forEach(v=>{if(!ids.has(v))err(r[0]+' : variante inconnue '+v);}));
 console.log(d.ING_RAW.length+' ingrédients, '+d.REC_RAW.length+' recettes : '+(n?n+' erreur(s)':'aucune erreur'));

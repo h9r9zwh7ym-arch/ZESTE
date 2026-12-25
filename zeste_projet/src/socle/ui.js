@@ -175,7 +175,7 @@ const TROPHIES=[
  ["alch","Alchimiste","Lance une préparation maison",1,()=>S.prepCount||(S.preps||[]).length],
  ["crea","Créateur","Enregistre une création du labo",1,()=>S.labSaved||0],
  ["loyal","Fidèle","Prépare 5 fois le même cocktail",5,()=>Math.max(0,...Object.values(S.hist.reduce((a,h)=>(a[h.id]=(a[h.id]||0)+1,a),{})))],
- ["roul","Aventurier","Suis la roulette 3 fois",3,()=>S.roul||0],
+ ["roul","Aventurier","Suis la roulette 3 fois",3,()=>(S.roul||0)+S.hist.filter(h=>h.r).length],
  ["zero","Zéro degré","3 recettes sans alcool",3,()=>distinct().filter(id=>RMAP[id].na).length],
  ["night","Noctambule","Un cocktail entre minuit et 4 h",1,()=>S.hist.filter(h=>{const x=new Date(h.t).getHours();return x<4;}).length]
 ];
@@ -263,30 +263,9 @@ function textSheet(title,text){
 }
 
 
-// ================= MODE BARMAN & ROULETTE =================
-let BM=null;
-function barMode(id){
-  const r=RMAP[id]; BM={r,i:0,mult:1,done:{},timer:null,items:adjItems(r)};
-  $("#overlay").classList.add("open"); paintBM();
-}
-function bmSteps(){ const r=BM.r; return [{t:"Prépare tout",list:1}].concat(buildSteps(r)).concat([{t:"Santé !",end:1}]); }
-function paintBM(){
-  const r=BM.r, st=bmSteps(), s=st[BM.i], n=st.length;
-  let body=`<div class="bm-prog">${st.map((_,k)=>`<i class="${k<BM.i?"done":k===BM.i?"now":""}"></i>`).join("")}</div><div class="bm-count">Étape ${BM.i+1} sur ${n}</div>`;
-  if(s.list){ body+=`<div class="bm-text">Sors ${esc(GLASSES[r.g])}${r.ice!=="none"||["shake","stir","mshake"].includes(r.m)?" et de la glace":""}, puis réunis :</div>${getAdj(r.id)?`<div class="bm-mine">${IC.sparkle}Ta version ajustée</div>`:""}<div class="bm-list">${BM.items.map((it,k)=>`<button class="bm-item ${BM.done[k]?"done":""}" data-a="bmck" data-k="${k}"><span class="ck">${BM.done[k]?IC.check.replace("<svg","<svg width='18' height='18'"):""}</span><span class="bq">${fmtQ(it,BM.mult)}</span><span class="bn">${esc(ING[it.id].n)}${it.r==="opt"?" (facultatif)":""}</span></button>`).join("")}</div>`; }
-  else if(s.end){ const rt=S.ratings[r.id]||0; body+=`<div style="text-align:center;margin-top:var(--z-s1)"><div class="rond fnd" style="${fondStyle(recFond(r))}">${reVerre(r,{pour:!BM.rate})}</div><div class="bm-text" style="font-size:calc(34rem / 17)">Santé !</div><p class="muted">Comment tu le trouves ?</p><div class="stars" style="justify-content:center">${[1,2,3,4,5].map(k=>`<button class="${k<=(BM.rate||rt)?"on":""}" data-a="bmrate" data-n="${k}" aria-label="${k} étoiles">${IC.star}</button>`).join("")}</div>${BM.rate?`<p class="muted" style="margin:18px 0 8px">Pour la prochaine fois, c’était…</p><div class="fb-chips">${[["s",-1,"Trop sucré"],["s",1,"Pas assez sucré"],["a",-1,"Trop acide"],["a",1,"Pas assez acide"],["f",-1,"Trop fort"],["f",1,"Trop léger"],["ok",0,"Parfait"]].map(([k,v,n])=>`<button class="chip ${BM.fb===k+v?"on":""}" data-a="bmfb" data-k="${k}" data-v="${v}">${n}</button>`).join("")}</div>`:""}</div>`; }
-  else { body+=`<div class="bm-text">${termify(esc(s.t))}</div>`; if(s.timer){ const C=2*Math.PI*96; const left=BM.tleft==null?s.timer:BM.tleft; body+=`<div class="timer"><svg viewBox="0 0 210 210" aria-hidden="true"><circle cx="105" cy="105" r="96" fill="none" stroke="var(--fill)" stroke-width="10"/><circle id="tring" cx="105" cy="105" r="96" fill="none" stroke="var(--tint)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C*(left/s.timer)} ${C}"/></svg><div class="shk ${/remue/i.test(s.t)?"stir":""}" aria-hidden="true">${/remue/i.test(s.t)?'<svg viewBox="0 0 24 24"><path d="M12 2v15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="12" cy="19.5" rx="3" ry="2.5" fill="currentColor"/></svg>':IC.shaker}</div><div class="tv" id="tval">${Math.ceil(left)}</div><div class="tl">secondes</div></div><div style="display:flex;justify-content:center"><button class="btn small sec" data-a="bmtimer" data-s="${s.timer}">${BM.timer?"Recommencer":"Lancer le minuteur"}</button></div>`; } }
-  const dir=BM.dir||""; BM.dir="";
-  $("#overlay").innerHTML=`<div class="ov-top"><button class="close-x" data-a="bmclose" aria-label="Fermer">${IC.x}</button><div class="ot">${esc(r.n)}</div><div class="stepper"><button data-a="bmmult" data-d="-1" aria-label="Moins">${IC.minus}</button><span>${BM.mult}</span><button data-a="bmmult" data-d="1" aria-label="Plus">${IC.plus}</button></div></div><div class="ov-body ${dir}">${body}</div><div class="ov-bottom">${BM.i>0?`<button class="btn gray" data-a="bmnav" data-d="-1" style="flex:0 0 34%">Retour</button>`:""}${s.end?`<button class="btn" data-a="bmfinish">Terminer</button>`:`<button class="btn" data-a="bmnav" data-d="1">${BM.i===0?"C’est prêt":"Suivant"}</button>`}</div>`;
-}
-function bmTimer(sec){
-  clearInterval(BM.timer); const t0=Date.now(); BM.tleft=sec;
-  setTimeout(()=>{ const tm=document.querySelector(".timer"); if(tm) tm.classList.add("run"); },20);
-  BM.timer=setInterval(()=>{ BM.tleft=Math.max(0,sec-(Date.now()-t0)/1000); const v=$("#tval"), rg=$("#tring"); if(v) v.textContent=Math.ceil(BM.tleft); if(rg){ const C=2*Math.PI*96; rg.setAttribute("stroke-dasharray",`${C*(BM.tleft/sec)} ${C}`);} if(BM.tleft<=0){ clearInterval(BM.timer); BM.timer=null; if(USE_LEGACY_VIBRATE&&navigator.vibrate) navigator.vibrate(200); if(v) v.innerHTML=IC.check; const tm=document.querySelector(".timer"); if(tm){ tm.classList.remove("run"); tm.classList.add("done"); } } },100);
-  paintBM();
-}
-function closeOverlay(){ setTimeout(()=>{ if(dirty[TAB]&&!covered()) renderView(TAB); },0); if(BM&&BM.timer) clearInterval(BM.timer); BM=null; $("#overlay").classList.remove("open"); $("#overlay").innerHTML=""; }
-function logMade(id, rate, roul){ S.hist.push({id,t:Date.now()}); if(rate) S.ratings[id]=rate; if(roul) S.roul=(S.roul||0)+1; changed(); }
+// ================= ROULETTE =================
+function closeOverlay(){ setTimeout(()=>{ if(dirty[TAB]&&!covered()) renderView(TAB); },0); $("#overlay").classList.remove("open"); $("#overlay").innerHTML=""; }
+function logMade(id){ S.hist.push({id,t:Date.now()}); changed(); }
 
 let RL=null;
 function roulette(){
@@ -295,7 +274,7 @@ function roulette(){
 }
 function paintRL(r,spinning){
   const st=status(r), m=metricsR(r);
-  $("#overlay").innerHTML=`<div class="ov-top"><button class="close-x" data-a="bmclose" aria-label="Fermer">${IC.x}</button><div class="ot">Surprends-moi</div><div style="width:32px"></div></div><div class="ov-body"><div class="roul ${spinning?"spin":""}"><button class="rg rond fnd" style="${fondStyle(recFond(r))}" ${spinning?'disabled aria-label="Tirage en cours"':`data-a="rlinfo" aria-label="Voir la recette"`}>${reVerre(r)}</button><button class="rn" ${spinning?"":`data-a="rlinfo"`}>${esc(r.n)}</button><div class="rs">${spinning?"":esc(reasons(r))}</div>${spinning?"":`<div class="rl-pills"><span class="pill">${esc(FAMILIES[r.fam])}</span><span class="pill">${m.abv<0.5?"Sans alcool":Math.round(m.abv)+" % d’alcool"}</span><span class="pill ${st.ok?"ok":""}">${st.ok?"Tu peux le faire":"Il manque "+esc(st.miss.map(x=>lc(shortN(x))).join(", "))}</span></div><div class="rl-ing">${esc(ingList(r))}</div><button class="link rl-more" data-a="rlinfo">Voir la recette ${IC.chev}</button>`}</div></div><div class="ov-bottom"><button class="btn gray" data-a="rlagain" style="flex:0 0 40%" ${spinning?"disabled":""}>Relancer</button><button class="btn" data-a="rlgo" ${spinning?"disabled":""}>Je le fais</button></div>`;
+  $("#overlay").innerHTML=`<div class="ov-top"><button class="close-x" data-a="bmclose" aria-label="Fermer">${IC.x}</button><div class="ot">Surprends-moi</div><div style="width:32px"></div></div><div class="ov-body"><div class="roul ${spinning?"spin":""}"><button class="rg rond fnd" style="${fondStyle(recFond(r))}" ${spinning?'disabled aria-label="Tirage en cours"':`data-a="rlinfo" aria-label="Voir la recette"`}>${reVerre(r)}</button><button class="rn" ${spinning?"":`data-a="rlinfo"`}>${esc(r.n)}</button><div class="rs">${spinning?"":esc(reasons(r))}</div>${spinning?"":`<div class="rl-pills"><span class="pill">${esc(FAMILIES[r.fam])}</span><span class="pill">${m.abv<0.5?"Sans alcool":Math.round(m.abv)+" % d’alcool"}</span><span class="pill ${st.ok?"ok":""}">${st.ok?"Tu peux le faire":"Il manque "+esc(st.miss.map(x=>lc(shortN(x))).join(", "))}</span></div><div class="rl-ing">${esc(ingList(r))}</div>`}</div></div><div class="ov-bottom"><button class="btn gray" data-a="rlagain" style="flex:0 0 40%" ${spinning?"disabled":""}>Relancer</button><button class="btn" data-a="rlinfo" ${spinning?"disabled":""}>Voir la recette</button></div>`;
 }
 
 function spin(){
@@ -357,7 +336,6 @@ const ACT={
   tab:(d)=>{ if(d.f){ CF.main=d.f; } dirty.cocktails=1; switchTab(d.t); },
   rec:(d)=>recSheet(d.id), ing:(d)=>ingSheet(d.id), closesheet:()=>closeSheet(),
   addsheet:()=>addSheet(), roulette:()=>roulette(),
-  barmode:(d)=>{ closeAll(); barMode(d.id); },
   made:(d)=>{ POP={k:"made"+d.id,t:Date.now()}; logMade(d.id); toast("Ajouté à ton historique",{action:{label:"Annuler",fn:()=>{ const k=S.hist.map(h=>h.id).lastIndexOf(d.id); if(k>=0){ S.hist.splice(k,1); changed(); } }}}); },
   fav:(d)=>{ const i=S.fav.indexOf(d.id); if(i<0){ S.fav.push(d.id); POP={k:"fav"+d.id,t:Date.now()}; } else S.fav.splice(i,1); changed(); },
   rate:(d,t)=>{ const n=+d.n; S.rt=S.rt||{}; S.rt[d.id]=Date.now(); if(S.ratings[d.id]===n) delete S.ratings[d.id]; else { if(!S.ratings[d.id]) learnFrom(d.id,n); S.ratings[d.id]=n; POP={k:"rate"+d.id,t:Date.now()}; if(n===5){ const b=t.getBoundingClientRect(); confetti(b.left+b.width/2,b.top+b.height/2,RMAP[d.id].col); } } changed(); },
@@ -393,14 +371,8 @@ const ACT={
   unit:(d)=>{ S.settings.unit=d.u; changed(); },
   export:()=>exportData(), import:()=>importData(),
   bmclose:()=>{ RL=null; closeOverlay(); },
-  bmnav:(d)=>{ if(BM.timer){clearInterval(BM.timer);BM.timer=null;} BM.tleft=null; BM.dir=+d.d>0?"fwd":"back"; BM.i=Math.max(0,Math.min(bmSteps().length-1,BM.i+(+d.d))); paintBM(); },
-  bmck:(d)=>{ BM.done[d.k]=!BM.done[d.k]; paintBM(); },
-  bmmult:(d)=>{ BM.mult=Math.max(1,Math.min(8,BM.mult+(+d.d))); paintBM(); },
-  bmtimer:(d)=>bmTimer(+d.s),
-  bmrate:(d,t)=>{ BM.rate=+d.n; if(BM.rate===5){ const b=t.getBoundingClientRect(); confetti(b.left+b.width/2,b.top,BM.r.col); } paintBM(); },
-  bmfinish:()=>{ const id=BM.r.id, rate=BM.rate, rl=BM.fromRoul; if(rate&&!S.ratings[id]) learnFrom(id,rate); if(rate){ S.rt=S.rt||{}; S.rt[id]=Date.now(); } closeOverlay(); logMade(id,rate,rl); toast(rate?"Noté et ajouté à ton historique":"Ajouté à ton historique"); },
   rlagain:()=>spin(),
-  rlinfo:()=>{ if(!RL||!RL.pick) return; const r=RL.pick; RL=null; closeOverlay(); recSheet(r.id); },
+  rlinfo:()=>{ if(!RL||!RL.pick) return; const r=RL.pick; RL=null; closeOverlay(); recSheet(r.id).roul=1; },
   qzpick:(d)=>{ const q=QUIZ[QZ.i]; if(q.multi){ const L=QZ.a[q.id]=QZ.a[q.id]||[]; const k=L.indexOf(d.v); if(k<0) L.push(d.v); else L.splice(k,1); paintQuiz(); }
     else { QZ.a[q.id]=d.v; paintQuiz(); setTimeout(()=>{ if(QZ&&QUIZ[QZ.i]===q){ QZ.i++; QZ.dir="fwd"; paintQuiz(); } },320); } },
   qznav:(d)=>{ QZ.i=Math.max(0,QZ.i+(+d.d)); QZ.dir=+d.d>0?"fwd":"back"; paintQuiz(); },
@@ -413,13 +385,11 @@ const ACT={
   adj:(d)=>{ S.adj=S.adj||{}; const a=S.adj[d.id]=Object.assign({s:0,a:0,f:0},S.adj[d.id]||{}); a[d.k]=+d.v; if(!a.s&&!a.a&&!a.f) delete S.adj[d.id]; POP={k:"adj"+d.id+d.k,t:Date.now()}; const sh=SHEETS[SHEETS.length-1]; if(sh&&sh.setVer) sh.setVer(getAdj(d.id)?"mine":"orig"); changed(); },
   adjreset:(d)=>{ if(S.adj) delete S.adj[d.id]; changed(); toast("Retour à la recette originale"); },
   ver:(d)=>{ const sh=SHEETS[SHEETS.length-1]; if(sh&&sh.setVer) sh.setVer(d.v); },
-  bmfb:(d)=>{ BM.fb=d.k+d.v; if(d.k!=="ok"){ S.adj=S.adj||{}; const a=S.adj[BM.r.id]=Object.assign({s:0,a:0,f:0},S.adj[BM.r.id]||{}); a[d.k]=Math.max(-2,Math.min(2,(a[d.k]||0)+(+d.v))); save(); toast("Ta version est ajustée pour la prochaine fois"); } paintBM(); },
   term:(d,t)=>showTerm(d.k,t),
   jiggle:(d,t)=>{ const g=t.querySelector("svg")||t; t.classList.remove("jig"); void t.offsetWidth; t.classList.add("jig"); const b=t.getBoundingClientRect(); bubbles(b.left+b.width/2,b.top+b.height*0.35); },
   setna:()=>{ S.settings.na=!S.settings.na; changed(); },
   stepck:(d,t)=>{ const li=t.closest("li"); if(li) li.classList.toggle("done"); },
-  setname:()=>{},
-  rlgo:()=>{ const r=RL.pick; RL=null; barMode(r.id); BM.fromRoul=1; }
+  setname:()=>{}
 };
 document.addEventListener("click",e=>{ if(e.target.closest("label.hap")) return; const t=e.target.closest("[data-a]"); if(!t) return; const a=ACT[t.dataset.a]; if(a){ e.preventDefault(); a(t.dataset,t,e); } });
 document.addEventListener("input",e=>{

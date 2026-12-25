@@ -1,9 +1,8 @@
 // ================= VERSION FINALE =================
 const FX_LIST=[
  ["splash","Animation de lancement","Le zeste se déroule une demi-seconde à l’ouverture"],
- ["live","Vague de couleur","La couleur du cocktail recouvre l’écran quand tu touches « Préparer »"],
  ["tilt","Verre inclinable","Fais pencher le verre du bout du doigt, le liquide reste à niveau"],
- ["clink","Trinquer","Deux verres qui trinquent quand tu indiques avoir préparé un cocktail"],
+ ["clink","Trinquer","Un second verre vient trinquer quand tu touches « Je me sers »"],
  ["confetti","Confettis et cœurs","Pour les coups de cœur, les favoris et les trophées"],
  ["slide","Transitions directionnelles","Les onglets glissent dans le sens de ta navigation"],
  ["reveal","Apparition au défilement","Les sections arrivent en douceur quand tu changes d’onglet"],
@@ -133,7 +132,7 @@ Object.assign(ACT,{
   settheme:(d)=>{ S.settings.theme=d.v; applyTheme(); changed(); },
   setfxp:(d)=>{ S.settings.fx=Object.assign({},FX_PRESETS[d.v]); applyFx(); changed(); toast("Animations : "+{complet:"complètes",standard:"standard",reduit:"réduites"}[d.v]); },
   setfx:(d)=>{ S.settings.fx=S.settings.fx||{}; S.settings.fx[d.k]=!FX(d.k); if(S.settings.fx[d.k]) delete S.settings.fx[d.k]; applyFx(); changed(); if(typeof SND!=="undefined"&&SND.toggle) SND.toggle(FX(d.k)); },   // (1.70) son de sound.js, perdu car défini ici après lui
-  fxpreview:()=>{ closeAll(); setTimeout(()=>{ switchTab("today"); AC.vus.clear(); acVoir(); if(FX("clink")) setTimeout(()=>clink(tonight()[0]||RMAP.negroni),1500); },450); },
+  fxpreview:()=>{ closeAll(); setTimeout(()=>{ switchTab("today"); AC.vus.clear(); acVoir(); if(FX("clink")) setTimeout(()=>{ if(SHEETS.length) return; const r=tonight()[0]||RMAP.negroni; recSheet(r.id); setTimeout(()=>clink(r),800); },1500); },450); },
   setexplore:(d)=>{ S.settings.explore=+d.v; changed(); },
   setctx:()=>{ S.settings.ctx=S.settings.ctx===false; changed(); },
   setcur:(d)=>{ S.settings.cur=d.v; changed(); },

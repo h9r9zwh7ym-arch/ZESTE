@@ -342,63 +342,10 @@ function lc(n){ return /^(Suze|Pimm|Picon|Amer Picon|Jägermeister|Malibu|Passo�
 function ingList(r){ return r.ing.filter(i=>i.r!=="rinse"&&i.r!=="opt"&&!ING[i.id].basic&&(ING[i.id].abv>0||ING[i.id].cat==="sirop"||ING[i.id].cat==="soft")).slice(0,3).map(i=>shortN(i.id)).join(", "); }
 function shortN(id){ return ING[id].n.replace(/ \(.*\)/,""); }
 
-// ---------- Étapes ----------
+// ---------- Les mots ----------
 const FEM=/^(grenadine|vodka|tequila|cachaça|suze|chartreuse|bénédictine|liqueur|crème|grappa|williamine|bière|limonade|ginger beer|menthe|sauce|marmelade|purée|saumure|boisson|cerise|glace)/i;
 function art(id){ const n=lc(shortN(id)); if(/^[aeiouyéèêàâîïôœ]/i.test(n)) return "l’"+n; return (FEM.test(n)?"la ":"le ")+n; }
 function listN(items){ return joinFr(items.map(i=>art(i.id))); }
-const GNAME_SHORT={coupe:"coupe",flute:"flûte",martini:"verre",rocks:"verre",highball:"verre",vin:"verre",tasse:"verre",shot:"verre"};
-function buildSteps(r){
-  const g=GLASSES[r.g]||"le verre", S2=[];
-  const main=r.ing.filter(i=>!["top","float","rinse"].includes(i.r)), top=r.ing.filter(i=>i.r==="top"), flo=r.ing.filter(i=>i.r==="float"), rinse=r.ing.filter(i=>i.r==="rinse");
-  if(r.st){ const L=r.st.map(s=>Array.isArray(s)?{t:s[0],timer:s[1]}:{t:s});
-    if(r.gar && r.gar!=="Aucune") L.push({t:"Décore : "+lc(r.gar)+"."}); return L; }
-  const herbs=main.filter(i=>i.u==="f"||i.u==="br"), liquids=main.filter(i=>i.u!=="f"&&i.u!=="br");
-  const powder=liquids.some(i=>ING[i.id].bsml&&ING[i.id].cat==="frais");
-  const egg=main.some(i=>i.id==="blanc_oeuf"||i.id==="creme"&&r.id==="ramos");
-  const up=r.ice==="none";
-  const serve= up? "dans "+g+" refroidi"+(["coupe","flute"].includes(r.g)?"e":"") : r.ice==="pilee"? "sur de la glace pilée, dans "+g : r.ice==="big"? "sur un gros glaçon, dans "+g : "sur de la glace fraîche, dans "+g;
-  const fg=["coupe","flute"].includes(r.g); if(up && ["shake","stir","mshake"].includes(r.m)) S2.push({t:"Mets "+g+" au congélateur quelques minutes, ou remplis-"+(fg?"la":"le")+" de glace pour "+(fg?"la":"le")+" refroidir."});
-  if(rinse.length) S2.push({t:(has(rinse[0].id)?"Rince ":"Si tu en as, rince ")+""+(up&&["shake","stir","mshake"].includes(r.m)?(fg?"la ":"le ")+(GNAME_SHORT[r.g]||"verre"):g)+" avec quelques gouttes "+de(lc(shortN(rinse[0].id)))+", puis jette l’excédent."});
-  if(r.m==="shake"||r.m==="mshake"){
-    if(r.m==="mshake"&&herbs.length) S2.push({t:"Écrase délicatement "+listN(herbs)+" au fond du shaker avec le sirop, sans trop insister."});
-    S2.push({t:"Verse dans le shaker "+listN(liquids)+"."});
-    if(powder) S2.push({t:"Remue sans glace jusqu’à ce que le sucre soit dissous."});
-    if(egg) S2.push({t:"Ferme et secoue sans glace pour monter la mousse.",timer:10});
-    S2.push({t:"Ajoute beaucoup de glace et secoue vigoureusement.",timer:r.id==="ramos"?60:12});
-    S2.push({t:"Filtre "+serve+(up?", à travers une petite passoire pour une texture fine.":".")});
-  } else if(r.m==="stir"){
-    S2.push({t:"Verse dans un verre à mélange "+listN(liquids)+"."});
-    S2.push({t:"Ajoute beaucoup de glace et remue doucement avec une cuillère de bar.",timer:30});
-    S2.push({t:"Filtre "+serve+"."});
-  } else if(r.m==="build"){
-    if(!up) S2.push({t:"Remplis "+g+" de glace"+(r.ice==="pilee"?" pilée":"")+"."});
-    S2.push({t:"Verse "+(up?"dans "+g+" ":"")+listN(liquids)+"."});
-    if(!top.length&&!flo.length) S2.push({t:"Remue brièvement pour mélanger."});
-  } else if(r.m==="mbuild"){
-    S2.push({t:"Écrase délicatement "+(herbs.length?listN(herbs)+" ":"")+"au fond "+de(g)+" avec le sirop et le jus d’agrumes."});
-    { const rest=liquids.filter(i=>ING[i.id].cat!=="sirop"&&ING[i.id].cat!=="jus"); S2.push({t:(rest.length?"Ajoute "+listN(rest)+", puis remplis":"Remplis")+" de glace pilée."}); }
-    S2.push({t:"Remue avec une cuillère de bar en faisant remonter les herbes."});
-  } else if(r.m==="hot"){
-    S2.push({t:"Réchauffe "+g+" avec de l’eau chaude, puis vide-le."});
-    const base=liquids.slice().sort((x,y)=>mlOf(y)-mlOf(x))[0], coffee=liquids.some(i=>i.id==="cafe"||i.id==="espresso");
-    if(coffee){ S2.push({t:"Verse le café chaud et le sucre, puis remue pour dissoudre."}); }
-    else if(base&&base.id==="eau"){ S2.push({t:"Verse l’eau très chaude sur "+listN(liquids.filter(i=>i.id!=="eau"&&!ING[i.id].abv))+", puis remue."}); }
-    else if(base){ const oth=liquids.filter(i=>i!==base&&!ING[i.id].abv); S2.push({t:"Chauffe doucement "+art(base.id)+(oth.length?" avec "+listN(oth):"")+", sans faire bouillir, puis verse dans le verre."}); }
-    const alc=liquids.filter(i=>ING[i.id].abv>0&&i!==base);
-    if(alc.length) S2.push({t:"Ajoute "+listN(alc)+", puis remue doucement."});
-  } else if(r.m==="louche"){
-    S2.push({t:"Verse l’absinthe dans "+g+"."});
-    S2.push({t:"Pose éventuellement un morceau de sucre sur une cuillère à absinthe, au-dessus du verre."});
-    S2.push({t:"Fais couler l’eau glacée très lentement, goutte à goutte, jusqu’à ce que l’absinthe se trouble."});
-  }
-  if(top.length) S2.push({t:"Complète avec "+listN(top)+(top.some(i=>ING[i.id].fizz)?", puis remue une seule fois pour garder les bulles.":".")});
-  flo.forEach((i,k)=>{ const I=ING[i.id], last=k===flo.length-1;
-    if(I.cat==="bitters") S2.push({t:"Dépose quelques gouttes "+de(lc(shortN(i.id)))+" sur le dessus."});
-    else if(I.sug>=40) S2.push({t:"Termine en versant "+art(i.id)+" en filet : "+(FEM.test(lc(shortN(i.id)))?"elle":"il")+" coule doucement dans le verre et dessine un dégradé."});
-    else S2.push({t:(last?"Termine avec ":"Verse ensuite ")+art(i.id)+", versé"+(FEM.test(lc(shortN(i.id)))?"e":"")+" doucement sur le dos d’une cuillère pour "+(i.id==="creme"?"qu’elle flotte":"rester en surface")+"."}); });
-  if(r.gar && r.gar!=="Aucune" && !(/gouttes/i.test(r.gar)&&flo.some(i=>ING[i.id].cat==="bitters"))) S2.push({t:"Décore : "+lc(r.gar)+"."});
-  return S2;
-}
 function de(n){ return /^[aeiouyéèêàâîïôhœ]/i.test(n)? "d’"+n : "de "+n; }
 
 // ---------- SVG ----------

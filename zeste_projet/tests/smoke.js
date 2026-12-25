@@ -8,7 +8,7 @@ const {chromium}=require('playwright'),path=require('path');
   await p.goto('file://'+path.resolve(__dirname,'..','dist','zeste.html'));await p.waitForTimeout(1500);
   const res=await p.evaluate(()=>{const bad=[];
     for(const r of RECS){try{
-      const st=buildSteps(r); if(!st.length||st.some(s=>!s.t||/undefined|NaN/.test(s.t))) bad.push(r.id+' : étapes '+JSON.stringify(st));
+      const st=methode(r); if(!st||/undefined|NaN/.test(st)) bad.push(r.id+' : méthode '+st);
       r.ing.forEach(i=>{const q=fmtQ(i); if(/undefined|NaN/.test(q)) bad.push(r.id+' : quantité '+q);});
       const c=calc(r.ing,r.m,r.ice); if(!(c.vol>0)||!isFinite(c.abv)) bad.push(r.id+' : calc '+JSON.stringify(c));
       if(!glassSVG(r)) bad.push(r.id+' : pas de dessin');

@@ -40,7 +40,7 @@ require('../page.js')("Verres notés",async({page,ok,eq})=>{
     eq(await p.evaluate(()=>{ S.drinks[0].t-=50*36e5; ACT.bacadd(); ACT.bacconfirm(); return S.drinks.map(x=>x.i||"main"); }),["bourbon","main"],"un verre sec reste dans le journal après 30 h"); await p.close(); }
   // les boutons existants et le pas à pas passent par la cave, une seule fois
   { const p=await page({stock:{gin:4,campari:4,vermouth_rouge:4}});
-    eq(await p.evaluate(()=>{ ACT.made({id:"negroni"}); const a=caveSum("gin"); document.querySelector("#toast .tbtn, #recu [data-a=verreundo]").click(); const b=caveSum("gin"); barMode("negroni"); BM.mult=2; ACT.bmfinish(); return [a,b,caveSum("gin"),S.hist.length,S.hist[0].m]; }),[670,700,640,1,2],"« Je l’ai fait » et fin du pas à pas"); await p.close(); }
+    eq(await p.evaluate(()=>{ ACT.made({id:"negroni"}); const a=caveSum("gin"); document.querySelector("#toast .tbtn, #recu [data-a=verreundo]").click(); const b=caveSum("gin"); const sh=recSheet("negroni"); sh.setMult(2-sh._mult); ACT.made({id:"negroni"}); closeAll(); return [a,b,caveSum("gin"),S.hist.length,S.hist[0].m]; }),[670,700,640,1,2],"« Je me sers » : un verre, puis deux"); await p.close(); }
   // bulles : débouchées au premier verre, sans fausse annonce
   { const p=await page({stock:{prosecco:4,campari:4,vermouth_rouge:4}});
     eq(await p.evaluate(()=>{ servirCocktail("sbagliato"); return [caveSum("prosecco"),S.stock.prosecco,keepLeft("prosecco")]; }),[720,3,3],"prosecco débouché, compté au centilitre"); await p.close(); }

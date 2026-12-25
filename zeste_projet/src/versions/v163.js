@@ -35,14 +35,13 @@ Object.assign(ACT,{
 function cleanDuels(x){ return Array.isArray(x)? x.filter(d=>d&&typeof d==="object"&&RMAP[d.a]&&RMAP[d.b]&&(d.w===d.a||d.w===d.b)&&d.a!==d.b).slice(-300).map(d=>({a:d.a,b:d.b,w:d.w,t:typeof d.t==="number"&&isFinite(d.t)?d.t:0})) : []; }
 { const _hs=healState; healState=function(){ const r=_hs.apply(this,arguments); if(S){ S.duels=cleanDuels(S.duels); } return r; };
   const _sb=sanitizeBackup; sanitizeBackup=function(d){ const out=_sb(d); if(out){ const c=cleanDuels(d&&d.duels); if(c.length) out.duels=c; else delete out.duels; } return out; }; }
-// --- signaux implicites (S.sig) : fiche ouverte puis « Préparer » (+), « Surprends-moi » écarté tout de suite (− faible) ; jamais plus fort qu'une note ---
+// --- signaux implicites (S.sig) : « Surprends-moi » écarté tout de suite (− faible) ; p : les anciens « Préparer » (jusqu'à la 2.2), encore lus ; jamais plus fort qu'une note ---
 { const _ts=trainSet; trainSet=function(){ const T=_ts(), G=S.sig||{};
     Object.entries(G.p||{}).forEach(([id,n])=>{ if(RMAP[id]&&!T[id]) T[id]={v:Math.min(1,RECO2.prepV*(1+0.25*Math.min(n-1,2))),w:Math.min(0.5,RECO2.prepW),sig:"p"}; });
     Object.entries(G.r||{}).forEach(([id,n])=>{ if(RMAP[id]&&!T[id]) T[id]={v:-Math.min(1,RECO2.rejV*Math.min(n,2)),w:Math.min(0.4,RECO2.rejW*Math.min(n,2)),sig:"r"}; });
     return T; }; }
 function sigAdd(k,id){ S.sig=S.sig||{}; const m=S.sig[k]=S.sig[k]||{}; m[id]=Math.min(9,(m[id]||0)+1); MODEL=null; save(); }
-{ const _bm=ACT.barmode; ACT.barmode=function(d,t){ if(t&&t.closest&&t.closest(".sheet")&&d&&d.id&&RMAP[d.id]) sigAdd("p",d.id); return _bm.apply(this,arguments); };
-  let RL_T=0; const _sp=spin; spin=function(){ RL_T=Date.now(); return _sp.apply(this,arguments); };
+{ let RL_T=0; const _sp=spin; spin=function(){ RL_T=Date.now(); return _sp.apply(this,arguments); };
   const _bc=ACT.bmclose; ACT.bmclose=function(){ if(typeof RL!=="undefined"&&RL&&RL.pick&&Date.now()-RL_T<10000) sigAdd("r",RL.pick.id); return _bc.apply(this,arguments); }; }
 function cleanSig(x){ const out={}; if(x&&typeof x==="object") for(const k of ["p","r"]){ const m=x[k]; if(m&&typeof m==="object"){ const o={}; for(const id in m) if(RMAP[id]&&typeof m[id]==="number"&&m[id]>0) o[id]=Math.min(9,Math.round(m[id])); if(Object.keys(o).length) out[k]=o; } } return out; }
 { const _hs=healState; healState=function(){ const r=_hs.apply(this,arguments); if(S){ const c=cleanSig(S.sig); if(Object.keys(c).length) S.sig=c; else delete S.sig; } return r; };

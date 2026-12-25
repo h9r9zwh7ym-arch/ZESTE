@@ -44,7 +44,7 @@ const {chromium}=require('playwright'); const path=require('path');
   await q(()=>closeAll()); await p.waitForTimeout(400);
   // Fiche recette : ingrédients, préparation, puis ton avis ; la garniture n'est pas répétée
   await q(()=>recSheet("negroni")); await p.waitForTimeout(700);
-  const rs=await q(()=>{ const hs=[...document.querySelectorAll('.sheet h3')].map(h=>h.childNodes[0].textContent.trim()); const txt=document.querySelector('.sheet').textContent; recPlus("negroni"); return {hs, gar:(txt.match(/demi-rondelle d’orange/g)||[]).length, avis:/étoile/.test(document.querySelector('.sheet').innerHTML), plus:!!document.querySelector('.sheet.replus [data-a="rate"]')&&!!document.querySelector('.sheet.replus textarea.note')}; });
+  const rs=await q(()=>{ const hs=[...document.querySelectorAll('.sheet h3')].map(h=>h.childNodes[0].textContent.trim()); const txt=document.querySelector('.sheet').textContent; recPlus("negroni"); return {hs, gar:(txt.match(/demi-rondelle d’orange/gi)||[]).length, avis:/étoile/.test(document.querySelector('.sheet').innerHTML), plus:!!document.querySelector('.sheet.replus [data-a="rate"]')&&!!document.querySelector('.sheet.replus textarea.note')}; });
   const ix=k=>rs.hs.indexOf(k);
   if(!(ix("Ingrédients")===0&&ix("Préparation")===1)||rs.gar!==1||rs.avis||!rs.plus) fail.push('fiche recette : '+JSON.stringify(rs));
   if(errs.length) fail.push('erreurs JS : '+errs.join(' | '));

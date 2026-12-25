@@ -1,18 +1,17 @@
 // ================= ZESTE 1.76 : alcoolémie juste =================
 // Jusqu'ici, chaque « Je l'ai fait » comptait un verre de la recette d'origine, quels que soient le nombre de verres choisi
-// dans la fiche (ou dans le mode barman) et « Ta version » (plus fort, plus léger…). L'entrée de l'historique garde
+// dans la fiche et « Ta version » (plus fort, plus léger…). L'entrée de l'historique garde
 // maintenant m (nombre de verres) et v:"mine" (ta version), et l'estimation en tient compte.
 // Le nombre de verres ne change pas les compteurs (historique, trophées, récaps) : une préparation reste une entrée.
 
-// 2. Au moment de « Je l'ai fait » (fiche) ou de la fin du mode barman : on note le contexte, logMade l'attache
+// 2. Au moment de « Je l'ai fait » (fiche) : on note le contexte, logMade l'attache
 let MADE_CTX=null;
 { const W=(k,ctx)=>{ const g=ACT[k]; if(!g) return; ACT[k]=(d,t)=>{ MADE_CTX=ctx(d||{}); try{ return g(d,t); } finally { MADE_CTX=null; } }; };
-  W("made",d=>{ const sh=[...SHEETS].reverse().find(s=>s.recId===d.id); return sh? {m:sh._mult||1, v:sh._ver==="mine"&&getAdj(d.id)?"mine":""} : null; });
-  W("bmfinish",()=>BM&&BM.r? {m:BM.mult||1, v:getAdj(BM.r.id)?"mine":""} : null);
+  W("made",d=>{ const sh=[...SHEETS].reverse().find(s=>s.recId===d.id); return sh? {m:sh._mult||1, v:sh._ver==="mine"&&getAdj(d.id)?"mine":"",r:sh.roul} : null; });
 }
 { const _lm=logMade;
   logMade=function(id){ const n=S.hist.length, c=MADE_CTX; const r=_lm.apply(this,arguments);
-    const h=S.hist[n]; if(h&&h.id===id&&c&&(c.m>1||c.v)){ if(c.m>1) h.m=c.m; if(c.v) h.v=c.v; save(); }
+    const h=S.hist[n]; if(h&&h.id===id&&c&&(c.m>1||c.v||c.r)){ if(c.m>1) h.m=c.m; if(c.r) h.r=1; if(c.v) h.v=c.v; save(); }
     return r; };
 }
 // 3. L'estimation : grammes d'alcool × nombre de verres, d'après ta version si c'est elle qui a été préparée

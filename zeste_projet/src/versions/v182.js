@@ -1,5 +1,5 @@
 // ================= ZESTE 1.78 : gestes et « Annuler » cohérent =================
-// 1. Appui long sur un cocktail (tuile, ligne, mini-tuile) : aperçu rapide (verre, ingrédients, Voir / Préparer).
+// 1. Appui long sur un cocktail (tuile, ligne, mini-tuile) : aperçu rapide (verre, ingrédients, Voir la recette / Je me sers).
 // 2. « Annuler » après les retraits qui n'en avaient pas : note retirée, ingrédient du Labo, création supprimée,
 //    préparation maison retirée, boisson retirée de l'alcoolémie.
 
@@ -19,7 +19,7 @@ function recPeek(id){ const r=RMAP[id]; if(!r) return;
     const ing=r.ing.filter(i=>i.r!=="rinse").map(it=>`<div class="pk-i ${!has(it.id)&&it.r!=="opt"?"miss":""}"><b>${termify(esc(fmtQ(it)))}</b><span>${esc(ING[it.id].n)}${it.r==="opt"?" (facultatif)":""}</span></div>`).join("");
     return {title:"",body:`<div class="peek"><div class="pk-g rond fnd" style="${fondStyle(recFond(r))}">${reVerre(r)}</div><h1>${esc(r.n)}</h1><div class="pk-s">${esc([METH[r.m],lc(GNAME[r.g]||""),Math.round(m.abv)>0?Math.round(m.abv)+" %":"sans alcool"].filter(Boolean).join(", "))}</div>
       <div class="status ${st.ok?"ok":"no"}">${st.ok?IC.checkc+"<span>Tu as tout ce qu’il faut.</span>":IC.warn+`<span>Il te manque ${esc(st.miss.map(x=>lc(shortN(x))).join(", "))}.</span>`}</div><div class="card pk-list">${ing}</div></div>`,
-      foot:`<button class="btn sec" data-a="peekopen" data-id="${id}">Voir la recette</button><button class="btn" data-a="barmode" data-id="${id}">${IC.play}Préparer</button>`}; },{short:true}); }
+      foot:`<button class="btn sec" data-a="peekopen" data-id="${id}">Voir la recette</button><button class="btn" data-a="servc" data-id="${id}">Je me sers</button>`}; },{short:true}); }
 Object.assign(ACT,{ peekopen:d=>{ closeAll(); setTimeout(()=>recSheet(d.id),60); } });
 
 // ---------- 2. « Annuler » ----------

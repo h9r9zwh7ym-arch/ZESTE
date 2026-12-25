@@ -47,9 +47,9 @@ function frequents(){ return memo("frequents",()=>{ const c={}, now=Date.now(), 
   S.hist.slice(-600).forEach(h=>{ if(RMAP[h.id]) add("c:"+h.id,h.t); }); (S.drinks||[]).forEach(d=>{ if(d.i&&ING[d.i]) add("s:"+d.i,d.t); });
   return Object.keys(c).sort((a,b)=>c[b]-c[a]).map(k=>({k:k[0],id:k.slice(2)})); }); }
 
-// ---------- noté depuis une recette ou la préparation : le reçu (servir.js) remplace les messages d'origine ----------
+// ---------- noté depuis une recette : le reçu (servir.js) remplace les messages d'origine ----------
 { const _t=toast; toast=function(m,o){ if(JOUR_MUET&&!(o&&o.trophy)) return; return _t.apply(this,arguments); }; }
-["made","bmfinish"].forEach(k=>{ const g=ACT[k]; ACT[k]=(d,t,e)=>{ JOUR=null; JOUR_MUET++; let r; try{ r=g(d,t,e); } finally{ JOUR_MUET--; } if(JOUR) recuShow(JOUR); return r; }; });
+{ const g=ACT.made; ACT.made=(d,t,e)=>{ JOUR=null; JOUR_MUET++; let r; try{ r=g(d,t,e); } finally{ JOUR_MUET--; } if(JOUR) recuShow(JOUR); return r; }; }
 
 // ---------- l'alcoolémie connaît les verres secs, et le degré des bouteilles d'un cocktail ----------
 { const _bg=bacGramsOf; bacGramsOf=function(h){ const g=_bg(h); return g>0&&typeof h.dg==="number"&&isFinite(h.dg)?Math.max(0,g+h.dg):g; }; }

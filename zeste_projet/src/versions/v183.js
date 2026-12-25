@@ -4,7 +4,6 @@
 // Ils sont proposés au Labo et attribués aux recettes qui y sont servies traditionnellement.
 Object.assign(GNAME,{nick:"Nick & Nora",julep:"Julep",hurricane:"Hurricane",tiki:"Tiki"});
 Object.assign(GLASSES,{nick:"un verre Nick & Nora",julep:"une timbale à julep",hurricane:"un verre hurricane",tiki:"une chope tiki"});
-Object.assign(GNAME_SHORT,{nick:"verre",julep:"timbale",hurricane:"verre",tiki:"chope"});
 // Labo : choix et contenances (Nick & Nora 15 cl, julep 35 cl, hurricane 45 cl, tiki 45 cl)
 [["nick","Nick & Nora",150],["julep","Julep",350],["hurricane","Hurricane",450],["tiki","Tiki",450]].forEach(x=>{ if(!LGLASS.some(y=>y[0]===x[0])){ LGLASS.push(x); LCAP[x[0]]=x[2]; } });
 // Recettes servies traditionnellement dans ces verres

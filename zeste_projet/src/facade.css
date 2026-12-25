@@ -459,7 +459,12 @@ body:not(.sheet-open):has(#v-labo.active,#v-today.active) #toast{--ty:-20px;bott
 .re-s li>span{flex:1;min-width:0}
 .re-s li.done{opacity:.45}
 .re-m{display:inline-block;padding:1px 9px;border-radius:11px;background:var(--fb-s1);font-size:calc(15rem / 17);font-weight:700;white-space:nowrap}
-.re-a{padding:6px 20px 8px 48px;font-size:calc(16rem / 17);line-height:1.4;font-weight:500;color:var(--fb-doux)}
+.re-mt{margin:0;padding:18px 20px 4px;font-size:calc(19rem / 17);line-height:1.42;font-weight:540;letter-spacing:-.01em;text-wrap:pretty}
+.re-mt b{font-weight:760;white-space:nowrap}
+.re-mt .term{text-decoration-color:var(--fb-doux)}
+.re-de{margin:0;padding:8px 20px 4px;line-height:1.4;font-weight:500;color:var(--fb-doux)}
+.re-de b{color:var(--fb-tx)}
+.re-a{padding:6px 20px 8px;font-size:calc(16rem / 17);line-height:1.4;font-weight:500;color:var(--fb-doux)}
 .re-a b{color:var(--fb-tx)}
 .re-v{padding:4px 12px 14px}
 .re-vb{flex:none;width:calc(112rem / 17);padding:0 5px;display:flex;flex-direction:column;align-items:center;text-align:center}
@@ -474,14 +479,15 @@ body:not(.sheet-open):has(#v-labo.active,#v-today.active) #toast{--ty:-20px;bott
 .re .sheet-foot>*{flex:1 1 0;min-height:54px;border-radius:27px;font-size:1rem;padding:0 10px}
 .re .sheet-foot .fb-ac{background:var(--fb-s1)}
 .re .sheet-foot .re-co{flex:0 0 54px;padding:0}
-/* « Santé ! », à la fin de « Préparer » */
-.clink{z-index:85}
-.clink .ck-l,.clink .ck-r{top:20%}
-.clink .ck-drops i{top:calc(20% + 22px)}
-.clink::before{content:"";position:absolute;left:50%;top:calc(20% + 104px);width:min(340px,88vw);aspect-ratio:1;border-radius:50%;background:var(--fo);translate:-50% -50%;animation:ck-rond 1.8s cubic-bezier(.2,1.2,.4,1) both}
-@keyframes ck-rond{0%{opacity:0;transform:scale(.5)}22%,80%{opacity:1;transform:none}100%{opacity:0;transform:scale(.94)}}
-.clink .ck-txt{top:calc(20% + 158px);font-family:var(--fb-police);font-size:calc(40rem / 17);font-weight:760;font-stretch:108%;letter-spacing:-.035em;color:var(--fb-tx)}
-@media (max-height:640px){.clink{display:none}}
+/* trinquer : un second verre vient toucher celui de la fiche (« Je me sers ») */
+.re-g{position:relative}
+.re-g .ck{position:absolute;inset:0;pointer-events:none;animation:ck-v 1.4s both}
+.re-g .ck .liq{animation:none}
+.re-g .ck i{position:absolute;right:4%;top:22%;width:6px;height:9px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--c);opacity:0;animation:ck-g .62s cubic-bezier(.15,.7,.3,1) .5s}
+.tchin>svg{transform-origin:70% 100%;animation:ck-m 1.4s both}
+@keyframes ck-v{0%{opacity:0;transform:translateX(-190%) rotate(-16deg);animation-timing-function:cubic-bezier(.5,0,.9,.6)}14%{opacity:1}36%{transform:translateX(-70%) rotate(9deg);animation-timing-function:cubic-bezier(.2,.8,.4,1)}56%{transform:translateX(-98%) rotate(-3deg)}76%{opacity:1;transform:translateX(-98%) rotate(-3deg);animation-timing-function:cubic-bezier(.5,0,.9,.6)}100%{opacity:0;transform:translateX(-170%) rotate(-12deg)}}
+@keyframes ck-m{0%,20%{transform:none}36%{transform:rotate(-8deg);animation-timing-function:cubic-bezier(.2,.8,.4,1)}52%{transform:rotate(5deg)}70%,100%{transform:none}}
+@keyframes ck-g{0%{opacity:1;transform:rotate(var(--a))}100%{opacity:0;transform:rotate(var(--a)) translateY(-52px)}}
 /* en savoir plus */
 .rp-h{padding:30px 20px 10px;background:var(--fo)}
 .rp-h h2{padding-right:44px;font-size:calc(31rem / 17);line-height:1.04;font-weight:740;font-stretch:106%;letter-spacing:-.03em;overflow-wrap:break-word;text-wrap:balance}

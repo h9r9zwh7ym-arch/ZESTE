@@ -160,3 +160,13 @@ Chaque ligne dit ce qui a été décidé, pourquoi, puis (en italique) ce que co
 - **La dose d'un verre sec n'est plus écrite dans « Derniers verres », seulement sa date.** Elle compte toujours dans l'alcoolémie. *Si faux : pfVerre.*
 - **La ligne pointillée « moyenne des cocktails » n'est plus sur le dessin du goût du Profil.** Rien ne l'expliquait. *Si faux : pfGout.*
 - **Médaille qui rebondit et dessin du goût qui se déploie : retirés.** Une animation ne répond plus qu'à un toucher. *Coût nul si faux.*
+
+## Version 2.3 : plus de « Préparer » pas à pas
+
+- **L'écran « Préparer » est supprimé, pas redessiné.** La fiche montre déjà le verre et les doses ; il répétait tout. *Si faux : à reconstruire, mais plus sous forme d'étapes.*
+- **« Je me sers » devient le bouton principal de la fiche.** *Si faux : rePied dans recette.js.*
+- **Sur les affiches d'Aujourd'hui, le bouton est « Voir la recette », pas « Je me sers ».** Noter un verre d'un toucher sans avoir vu les doses serait trop facile à faire par erreur. *Si faux : une ligne dans accueil.js.*
+- **Plus de minuteur.** La durée (12 s, 30 s) est écrite en gras dans la phrase. *Coût faible si faux.*
+- **La vague de couleur et son réglage sont partis avec « Préparer ».** *Si faux : v188.js est dans l'historique.*
+- **La note après dégustation (« trop sucré », « pas assez acide ») n'est plus demandée à la fin.** Le rappel de l'accueil et « Ta version », dans « En savoir plus », font ce travail. *Si faux : à rebrancher sur le reçu.*
+- **Le blanc d'œuf facultatif est dit comme tel** : la mousse sans glace n'est demandée que si on en met.

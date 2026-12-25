@@ -47,7 +47,7 @@ RECS.forEach(r=>{ const m=metricsR(r), p=profileR(r);
   if(r.na) B(m.abv<0.5, r.id+" na mais "+m.abv.toFixed(2)+" %");
   const pr=predict(r), lp=likeProb(r), mp=matchPct(r); B(fin(pr)&&pr>=0.5&&pr<=5.5, r.id+" predict "+pr); B(fin(lp)&&lp>=0&&lp<=1, r.id+" likeProb "+lp); B(fin(mp)&&mp>=0&&mp<=100, r.id+" match "+mp);
   for(const mult of [1,2,3]){ const c=costOf(r.ing,mult); B(fin(c.tot)&&c.tot>=0, r.id+" coût "+c.tot); r.ing.forEach(i=>{ const f=fmtQ(i,mult); B(!txtBad(f), r.id+" fmtQ "+f); }); }
-  const steps=buildSteps(r); steps.forEach(s=>B(!txtBad(JSON.stringify(s)), r.id+" étape "+JSON.stringify(s).slice(0,80)));
+  B(!txtBad(methode(r)), r.id+" méthode "+methode(r).slice(0,80));
   const ai=adjItems(r,{s:2,a:-2,f:2}); B(ai.every(i=>fin(i.q)&&i.q>0), r.id+" adj"); const ma=calc(ai,r.m,r.ice); B(fin(ma.abv), r.id+" adj abv");
   B(!txtBad(reasons(r)||""), r.id+" raison "+reasons(r));
 });
