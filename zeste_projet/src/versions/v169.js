@@ -58,7 +58,7 @@ function zLsBytes(){ try{ let n=0; for(let i=0;i<localStorage.length;i++){ const
 function zBytes(b){ return b<1024? b+" o" : b<1024*1024? num(Math.round(b/1024))+" Ko" : num(Math.round(b/1024/1024*10)/10)+" Mo"; }
 function zStandalone(){ try{ return !!(navigator.standalone||(matchMedia&&matchMedia("(display-mode: standalone)").matches)); }catch(e){ return false; } }
 function zIcon(k,n){ if(!ICS[k]) ICS[k]=[ICS.up[0],lu(n)]; return k; }
-function storageBody(){ const u=zLsBytes(), pct=Math.min(100,u/LS_QUOTA*100), nb=Object.values(S.stock||{}).filter(v=>v>0).length, nr=Object.keys(S.ratings||{}).length, nh=(S.hist||[]).length;
+function storageBody(){ const u=zLsBytes(), pct=Math.min(100,u/LS_QUOTA*100), nb=barCount(), nr=Object.keys(S.ratings||{}).length, nh=carnetVerres().length;
   return `<div class="card sto-card"><b>${zBytes(u)} sur ~5 Mo</b><span>${nb} bouteille${nb>1?"s":""}, ${nr} note${nr>1?"s":""}, ${nh} verre${nh>1?"s":""}</span><div class="ls-bar sto-bar"><i style="width:${Math.max(1.5,pct).toFixed(1)}%"></i></div></div>
     <div class="sp16"></div><div class="group">
       ${srow(zIcon("disk","hard-drive"),`Copie de secours<div class="s sto-s">Une seconde copie, compressée, au cas où.</div>`,`<span class="val" id="sto-idb">–</span>`)}

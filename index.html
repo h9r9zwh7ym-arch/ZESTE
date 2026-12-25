@@ -2661,7 +2661,7 @@ for(let k=S.hist.length-1;k>=0;k--){ const h=S.hist[k]; if(now-h.t>6*864e5) brea
 return out; }
 function monthName(m){ return ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"][m-1]; }
 function rel(t){ const d0=new Date(); d0.setHours(0,0,0,0); const d=Math.floor((d0.getTime()-new Date(t).setHours(0,0,0,0))/864e5); if(d<=0) return "Aujourd’hui"; if(d===1) return "Hier"; if(d<7) return "Il y a "+d+" jours"; const x=new Date(t); return x.getDate()+" "+monthName(x.getMonth()+1); }
-function barCount(){ return Object.keys(S.stock).filter(id=>ING[id]&&!ING[id].basic&&tracked(id)&&S.stock[id]>0).length; }
+function barCount(d){ d=d||S; return d.bottles?d.bottles.filter(b=>b.q>0).length:Object.keys(d.stock).filter(id=>d.stock[id]>0&&caveHas(id)).length; }
 const METH={shake:"Shaker",mshake:"Shaker",stir:"Mélangé",build:"Construit",mbuild:"Écrasé",hot:"Chaud",louche:"Fontaine"};
 const GNAME={coupe:"Coupe",martini:"Martini",rocks:"Tumbler",highball:"Highball",flute:"Flûte",vin:"Verre à vin",mug:"Mug",tasse:"Irish coffee",shot:"Shot"};
 function renderAll(){ Object.keys(dirty).forEach(k=>dirty[k]=1); renderView(TAB); }
@@ -2826,8 +2826,8 @@ const TROPHIES=[
 ["hist","Historien","15 grands classiques",15,()=>distinct().filter(id=>RMAP[id].c).length],
 ["critic","Critique","Note 10 cocktails",10,()=>rated().length],
 ["palate","Palais affûté","Note 30 cocktails",30,()=>rated().length],
-["bar15","Bar bien garni","15 bouteilles ouvertes",15,()=>barCount()],
-["bar30","Cave de collection","30 bouteilles ouvertes",30,()=>barCount()],
+["bar15","Bar bien garni","15 bouteilles dans ton bar",15,()=>barCount()],
+["bar30","Cave de collection","30 bouteilles dans ton bar",30,()=>barCount()],
 ["alch","Alchimiste","Lance une préparation maison",1,()=>S.prepCount||(S.preps||[]).length],
 ["crea","Créateur","Enregistre une création du labo",1,()=>S.labSaved||0],
 ["loyal","Fidèle","Prépare 5 fois le même cocktail",5,()=>Math.max(0,...Object.values(S.hist.reduce((a,h)=>(a[h.id]=(a[h.id]||0)+1,a),{})))],
@@ -3775,7 +3775,7 @@ const rd=new FileReader();
 rd.onerror=()=>toast("Impossible de lire ce fichier");
 rd.onload=()=>{ let d=null; try{ d=JSON.parse(String(rd.result).replace(/^\uFEFF/,"")); }catch(e){ toast("Ce fichier n’est pas une sauvegarde Zeste valide"); return; }
 const clean=sanitizeBackup(d); if(!clean){ toast("Ce fichier n’est pas une sauvegarde Zeste valide"); return; }
-const nb=clean.bottles?clean.bottles.filter(b=>b.q>0).length:Object.keys(clean.stock).filter(id=>clean.stock[id]>0&&caveHas(id)).length, nr=Object.keys(clean.ratings).length, nh=clean.hist.length;
+const nb=barCount(clean), nr=Object.keys(clean.ratings).length, nh=clean.hist.length;
 confirmSheet({title:"Restaurer cette sauvegarde ?",icon:ICS.down[1].replace(/#fff/g,"currentColor"),html:`Elle contient <b>${nb} bouteille${nb>1?"s":""}</b>, <b>${nr} note${nr>1?"s":""}</b> et <b>${nh} cocktail${nh>1?"s":""} préparé${nh>1?"s":""}</b>. Tes données actuelles seront remplacées.`,ok:"Restaurer",
 onOk:()=>{ const avant=S; try{ S=clean; fixState(); buildRecipes(S.custom||[]); MODEL=null; closeAll(); applyTheme(); applyFx(); Object.keys(dirty).forEach(k=>dirty[k]=1); changed(); toast("Sauvegarde restaurée"); }catch(e){ S=avant; SREV++; toast("La restauration a échoué, tes données n’ont pas été modifiées"); } } }); };
 rd.readAsText(f); };
@@ -4646,7 +4646,7 @@ function zLsBytes(){ try{ let n=0; for(let i=0;i<localStorage.length;i++){ const
 function zBytes(b){ return b<1024? b+" o" : b<1024*1024? num(Math.round(b/1024))+" Ko" : num(Math.round(b/1024/1024*10)/10)+" Mo"; }
 function zStandalone(){ try{ return !!(navigator.standalone||(matchMedia&&matchMedia("(display-mode: standalone)").matches)); }catch(e){ return false; } }
 function zIcon(k,n){ if(!ICS[k]) ICS[k]=[ICS.up[0],lu(n)]; return k; }
-function storageBody(){ const u=zLsBytes(), pct=Math.min(100,u/LS_QUOTA*100), nb=Object.values(S.stock||{}).filter(v=>v>0).length, nr=Object.keys(S.ratings||{}).length, nh=(S.hist||[]).length;
+function storageBody(){ const u=zLsBytes(), pct=Math.min(100,u/LS_QUOTA*100), nb=barCount(), nr=Object.keys(S.ratings||{}).length, nh=carnetVerres().length;
 return `<div class="card sto-card"><b>${zBytes(u)} sur ~5 Mo</b><span>${nb} bouteille${nb>1?"s":""}, ${nr} note${nr>1?"s":""}, ${nh} verre${nh>1?"s":""}</span><div class="ls-bar sto-bar"><i style="width:${Math.max(1.5,pct).toFixed(1)}%"></i></div></div>
     <div class="sp16"></div><div class="group">
       ${srow(zIcon("disk","hard-drive"),`Copie de secours<div class="s sto-s">Une seconde copie, compressée, au cas où.</div>`,`<span class="val" id="sto-idb">–</span>`)}
@@ -5628,7 +5628,7 @@ return {col:btFond(id,b.n),html:(pile? `<div class="fb-ct pile"><div class="fb-c
 const fbCourt=b=>{ const n=caveGlasses(b.q,b.id); return b.q<=0?"vide":n<1?"un fond":fbS(n,"verre"); };
 const fbCo=(P,k)=>`<section class="fb-co fnd${k?" "+k:""}" style="${fondStyle(P.col)}" aria-label="Ce que tu as touché">${P.html}</section>`;
 const FB_REPOS=()=>ACT.fbsers?`<div class="fb-re"><button class="fb-go" data-a="fbsers">Je me sers</button></div>`:"";
-const fbSous=()=>{ const n=S.bottles.filter(b=>b.q>0).length; return n>1?`avec tes ${n} bouteilles`:n?"avec ta bouteille":"Ajoute tes bouteilles, le reste suit."; };
+const fbSous=()=>{ const n=barCount(); return n>1?`avec tes ${n} bouteilles`:n?"avec ta bouteille":"Ajoute tes bouteilles, le reste suit."; };
 function vBar(){ caveSync(); FB.vus=[]; const ids=fbIds();
 FB.sel=FB.sel.filter((id,k,a)=>S.stock[id]!==undefined&&(a.length<2||has(id))); if(FB.idee&&(S.stock[FB.idee]!==undefined||!idees())) FB.idee="";
 const plus=`<button class="fb-plusb" data-a="addsheet" aria-label="Ajouter une bouteille">${FB_PLUS}</button>`, I=fbIdees().slice(0,ids.length?3:6);
@@ -6270,7 +6270,7 @@ const TIER_TROPHIES=[
 {key:"tier_verres",n:"Habitué de bar",d:"Cocktails préparés au total",u:["cocktail préparé","cocktails préparés"],glyph:"glass",metric:()=>S.hist.length,tiers:[["bronze",1],["silver",10],["gold",50],["plat",100]]},
 {key:"tier_recettes",n:"Explorateur",d:"Recettes différentes préparées",u:["recette différente","recettes différentes"],glyph:"book",metric:()=>distinct().length,tiers:[["bronze",10],["silver",30],["gold",50],["plat",100]]},
 {key:"tier_notes",n:"Palais averti",d:"Cocktails notés",u:["cocktail noté","cocktails notés"],glyph:"star",metric:()=>rated().length,tiers:[["bronze",10],["silver",30],["gold",60],["plat",100]]},
-{key:"tier_bar",n:"Cave bien garnie",d:"Bouteilles ouvertes dans ton bar",u:["bouteille ouverte","bouteilles ouvertes"],glyph:"bottle",metric:()=>barCount(),tiers:[["bronze",5],["silver",15],["gold",30],["plat",50]]}
+{key:"tier_bar",n:"Cave bien garnie",d:"Bouteilles dans ton bar",u:["bouteille","bouteilles"],glyph:"bottle",metric:()=>barCount(),tiers:[["bronze",5],["silver",15],["gold",30],["plat",50]]}
 ];
 const TIER_SUBSUMED=new Set(["first","ten","fifty","hundred","d10","d30","d50","d100","critic","palate","palate60","bar15","bar30"]);
 for(let i=TROPHIES.length-1;i>=0;i--) if(TIER_SUBSUMED.has(TROPHIES[i][0])) TROPHIES.splice(i,1);

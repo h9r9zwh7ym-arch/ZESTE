@@ -55,5 +55,10 @@ require('../page.js')("Cave",async({page,ok,eq})=>{
     ok(await p.evaluate(()=>{ caveAdd("gin"); return glassesLeft("gin")===32; }),"deux gins pleins ne donnent pas le double de verres");
     eq(await p.evaluate(()=>[caveGlasses(700,"islay"),caveGlasses(750,"poire")]),[17,7],"alcool presque absent des recettes : un verre sec sert de mesure");
     eq(await p.evaluate(()=>{ const [a,b]=caveOf("gin"); caveDel(b.u); a.p=70; a.v=1000; caveDerive("gin"); return Math.round(unitPrice("gin")*1000); }),70,"prix au litre : celui de la bouteille en cours"); await p.close(); }
+  // 8. un seul compte partout : chaque bouteille qui a encore quelque chose (ni les vides, ni les softs), et tous les verres, secs compris
+  { const p=await page({stock:{gin:4,campari:4,cognac:0,tonic:1,menthe:1}});
+    const r=await p.evaluate(()=>{ const net=e=>e.textContent.replace(/\s+/g," ").trim(); checkTrophies=()=>{}; ["Larusée Bleue","Bombay Sapphire"].forEach(n=>caveAdd("gin",{n})); servirCocktail("negroni"); servirSec(caveOf("gin")[1].u); switchTab("bar");
+      ACT.storage({}); const sto=net(SHEETS[SHEETS.length-1].el.querySelector(".sto-card span")); return [net(document.querySelector("#v-bar .fb-h p")),barCount(),sto]; });
+    eq(r,["avec tes 4 bouteilles",4,"4 bouteilles, 0 note, 2 verres"],"compte des bouteilles et des verres (Bar, trophées, stockage)"); await p.close(); }
   return "ancien bar repris sans perte, plusieurs bouteilles par alcool, anciens écrans alignés, dates d’ouverture par bouteille, données abîmées réparées, sauvegardes dans les deux sens, verres restants exacts.";
 });

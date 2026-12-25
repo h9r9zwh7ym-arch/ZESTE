@@ -39,7 +39,8 @@ function pendingRatings(){ const now=Date.now(), sn=S.snooze||{}, seen=new Set()
   return out; }
 function monthName(m){ return ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"][m-1]; }
 function rel(t){ const d0=new Date(); d0.setHours(0,0,0,0); const d=Math.floor((d0.getTime()-new Date(t).setHours(0,0,0,0))/864e5); if(d<=0) return "Aujourd’hui"; if(d===1) return "Hier"; if(d<7) return "Il y a "+d+" jours"; const x=new Date(t); return x.getDate()+" "+monthName(x.getMonth()+1); }
-function barCount(){ return Object.keys(S.stock).filter(id=>ING[id]&&!ING[id].basic&&tracked(id)&&S.stock[id]>0).length; }
+// (2.0) le nombre de bouteilles, le même partout : celles qui ont encore quelque chose, ni softs ni frais ; d : une sauvegarde, même ancienne
+function barCount(d){ d=d||S; return d.bottles?d.bottles.filter(b=>b.q>0).length:Object.keys(d.stock).filter(id=>d.stock[id]>0&&caveHas(id)).length; }
 const METH={shake:"Shaker",mshake:"Shaker",stir:"Mélangé",build:"Construit",mbuild:"Écrasé",hot:"Chaud",louche:"Fontaine"};
 const GNAME={coupe:"Coupe",martini:"Martini",rocks:"Tumbler",highball:"Highball",flute:"Flûte",vin:"Verre à vin",mug:"Mug",tasse:"Irish coffee",shot:"Shot"};
 
@@ -223,8 +224,8 @@ const TROPHIES=[
  ["hist","Historien","15 grands classiques",15,()=>distinct().filter(id=>RMAP[id].c).length],
  ["critic","Critique","Note 10 cocktails",10,()=>rated().length],
  ["palate","Palais affûté","Note 30 cocktails",30,()=>rated().length],
- ["bar15","Bar bien garni","15 bouteilles ouvertes",15,()=>barCount()],
- ["bar30","Cave de collection","30 bouteilles ouvertes",30,()=>barCount()],
+ ["bar15","Bar bien garni","15 bouteilles dans ton bar",15,()=>barCount()],
+ ["bar30","Cave de collection","30 bouteilles dans ton bar",30,()=>barCount()],
  ["alch","Alchimiste","Lance une préparation maison",1,()=>S.prepCount||(S.preps||[]).length],
  ["crea","Créateur","Enregistre une création du labo",1,()=>S.labSaved||0],
  ["loyal","Fidèle","Prépare 5 fois le même cocktail",5,()=>Math.max(0,...Object.values(S.hist.reduce((a,h)=>(a[h.id]=(a[h.id]||0)+1,a),{})))],

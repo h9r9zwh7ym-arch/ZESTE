@@ -102,7 +102,7 @@ const fbCo=(P,k)=>`<section class="fb-co fnd${k?" "+k:""}" style="${fondStyle(P.
 const FB_REPOS=()=>ACT.fbsers?`<div class="fb-re"><button class="fb-go" data-a="fbsers">Je me sers</button></div>`:"";
 
 // ---------- la vue ----------
-const fbSous=()=>{ const n=S.bottles.filter(b=>b.q>0).length; return n>1?`avec tes ${n} bouteilles`:n?"avec ta bouteille":"Ajoute tes bouteilles, le reste suit."; };
+const fbSous=()=>{ const n=barCount(); return n>1?`avec tes ${n} bouteilles`:n?"avec ta bouteille":"Ajoute tes bouteilles, le reste suit."; };
 function vBar(){ caveSync(); FB.vus=[]; const ids=fbIds();
   FB.sel=FB.sel.filter((id,k,a)=>S.stock[id]!==undefined&&(a.length<2||has(id))); if(FB.idee&&(S.stock[FB.idee]!==undefined||!idees())) FB.idee="";
   const plus=`<button class="fb-plusb" data-a="addsheet" aria-label="Ajouter une bouteille">${FB_PLUS}</button>`, I=fbIdees().slice(0,ids.length?3:6);

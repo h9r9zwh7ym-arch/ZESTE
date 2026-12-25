@@ -86,7 +86,7 @@ _Générée par `tools/carte.js` à partir des sources (ne pas modifier à la ma
 | `donnees/data_drinks.js` | 54 | ---------- NOUVELLES BOISSONS (1.68) : tonics aromatisés, softs, sans alcool, alcools ---- |  |
 | `socle/core.js` | 489 | MOTEUR |  |
 | `socle/icons.js` | 112 | 1.30 : système d'icônes |  |
-| `socle/ui.js` | 547 | ÉTAT & SAUVEGARDE |  |
+| `socle/ui.js` | 548 | ÉTAT & SAUVEGARDE |  |
 | `socle/ui10.js` | 108 | V10 |  ; actions : rewind, made, bmfinish |
 | `socle/labo2.js` | 108 | LE LABO : le moteur |  |
 | `socle/trophies.js` | 83 | TROPHÉES : niveaux, médailles et célébrations |  ; actions : trophy |
@@ -95,7 +95,7 @@ _Générée par `tools/carte.js` à partir des sources (ne pas modifier à la ma
 | `socle/sound.js` | 112 | SONS 2.0 (synthétisés, aucun fichier) | ~openSheet, ~confetti, ~paintRL, ~showTrophy, ~rwShow, ~openServe ; actions : setsound, setfx, stepck, bmck, toggle, addtoggle, fav, mixfit |
 | `versions/v117.js` | 102 | ZESTE 1.17 | ~filtered, ~nFilters ; actions : advdo, mapfs, famgo, resetf |
 | `versions/v118.js` | 34 | ZESTE 1.18 | ~reasons, ~logMade |
-| `versions/v120.js` | 180 | ZESTE 1.20 | ~barMode, ~closeOverlay, ~pendingRatings, ~tonightRaw, ~mfSelect, ~medal, ~trophySheet, ~labScore, ~labSummary, ~paintQuiz ; actions : rwmonth, rate, bmfinish, lineage, cmode2, city, cfok, reset |
+| `versions/v120.js` | 179 | ZESTE 1.20 | ~barMode, ~closeOverlay, ~pendingRatings, ~tonightRaw, ~mfSelect, ~medal, ~trophySheet, ~labScore, ~labSummary, ~paintQuiz ; actions : rwmonth, rate, bmfinish, lineage, cmode2, city, cfok, reset |
 | `versions/v122.js` | 22 | 1.22 | ~applyTheme ; actions : settxt |
 | `versions/v123.js` | 30 | OCCASIONS |  ; actions : occasion |
 | `versions/v124.js` | 92 | ALCOOLÉMIE (indicative) |  ; actions : bacdetail, setsex |

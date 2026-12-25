@@ -7,7 +7,7 @@ const TIER_TROPHIES=[
  {key:"tier_verres",n:"Habitué de bar",d:"Cocktails préparés au total",u:["cocktail préparé","cocktails préparés"],glyph:"glass",metric:()=>S.hist.length,tiers:[["bronze",1],["silver",10],["gold",50],["plat",100]]},
  {key:"tier_recettes",n:"Explorateur",d:"Recettes différentes préparées",u:["recette différente","recettes différentes"],glyph:"book",metric:()=>distinct().length,tiers:[["bronze",10],["silver",30],["gold",50],["plat",100]]},
  {key:"tier_notes",n:"Palais averti",d:"Cocktails notés",u:["cocktail noté","cocktails notés"],glyph:"star",metric:()=>rated().length,tiers:[["bronze",10],["silver",30],["gold",60],["plat",100]]},
- {key:"tier_bar",n:"Cave bien garnie",d:"Bouteilles ouvertes dans ton bar",u:["bouteille ouverte","bouteilles ouvertes"],glyph:"bottle",metric:()=>barCount(),tiers:[["bronze",5],["silver",15],["gold",30],["plat",50]]}
+ {key:"tier_bar",n:"Cave bien garnie",d:"Bouteilles dans ton bar",u:["bouteille","bouteilles"],glyph:"bottle",metric:()=>barCount(),tiers:[["bronze",5],["silver",15],["gold",30],["plat",50]]}
 ];
 const TIER_SUBSUMED=new Set(["first","ten","fifty","hundred","d10","d30","d50","d100","critic","palate","palate60","bar15","bar30"]);
 for(let i=TROPHIES.length-1;i>=0;i--) if(TIER_SUBSUMED.has(TROPHIES[i][0])) TROPHIES.splice(i,1);

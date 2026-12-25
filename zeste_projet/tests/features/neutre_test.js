@@ -50,6 +50,8 @@ require('../page.js')("Reste de l'app", async({page,ok,eq})=>{
     eq(await p.evaluate(()=>[...document.querySelectorAll('meta[name="theme-color"]')].filter(m=>!m.media||matchMedia(m.media).matches).map(m=>m.content.toUpperCase())),[att],`barre d’état, iPhone ${sys}, réglage ${choix}`); await p.close(); }));
   // 3) l'accueil prend la couleur de la boisson ; interrupteurs, fête et carte du monde restent lisibles et neutres
   await Promise.all(["light","dark"].map(async theme=>{ const p=await page(seme(),{colorScheme:theme}), w=theme==="light"?"clair":"sombre", k=theme==="light"?["l","pl"]:["d","pd"];
+    // le matin, l'accueil ne propose rien à boire : on fixe le soir, sinon le test dépendrait de l'heure
+    await p.evaluate(()=>ACT.setmoment({v:"soir"})); ok(await p.evaluate(()=>document.querySelectorAll('#v-today .ac-p [data-a="rec"]').length)>1,w+" : aucune affiche à mesurer sur l’accueil");
     const RGB=`(h=>{ const n=parseInt(h.slice(1),16); return "rgb("+[n>>16&255,n>>8&255,n&255].join(", ")+")"; })`;
     eq(await p.evaluate(([k,RGB])=>{ const f=eval(RGB); return [...document.querySelectorAll('#v-today .ac-p [data-a="rec"]')].map(b=>[b.closest(".ac-p"),RMAP[b.dataset.id]]).filter(([e,r])=>getComputedStyle(e).backgroundColor!==f(fondDe(recFond(r))[k[0]])).map(([e,r])=>r.id); },[k,RGB]),[],w+" : affiches de l’accueil pas à la couleur de leur cocktail");
     const L=`(c=>{ const f=x=>{ x/=255; return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4); }, v=c.match(/[\\d.]+/g).map(Number); return .2126*f(v[0])+.7152*f(v[1])+.0722*f(v[2]); })`;
