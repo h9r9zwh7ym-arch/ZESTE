@@ -31,10 +31,3 @@ function openQuarterRewind(y,q){
 Object.assign(ACT,{ rwquarter:d=>openQuarterRewind(+d.y,+d.q) });
 // Accueil, sous la suggestion du soir (les récaps du mois vivent au Profil depuis la 1.38 ; celui-ci n'est là que 10 jours) :
 // du 1er au 10 du mois qui suit un trimestre
-// Profil > Tes récaps : le dernier trimestre écoulé, sinon le trimestre en cours (au moins 3 verres)
-{ const _rr=recapRows;
-  recapRows=function(){ const h=_rr(), now=new Date(), cq={y:now.getFullYear(),q:Math.floor(now.getMonth()/3)}, lq=lastQuarter(now);
-    const t=quarterEligible(lq.y,lq.q)? lq : quarterEligible(cq.y,cq.q)? cq : null; if(!t) return h;
-    const cur=t===cq, n=quarterCount(t.y,t.q);
-    return h+prow("sparkles","Tes 3 derniers mois",`${n} cocktails, ${TRIM[t.q]} ${t.y}${cur?" jusqu’ici":""}`,"","rwquarter",`data-y="${t.y}" data-q="${t.q}"`); };
-}

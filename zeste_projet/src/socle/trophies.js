@@ -67,13 +67,6 @@ function showTrophy(){
   const close=()=>{ el.classList.remove("open"); el.classList.add("out"); setTimeout(()=>{ el.remove(); TRO_SHOW=false; setTimeout(showTrophy,250); },380); };
   el.addEventListener("click",close); setTimeout(()=>{ if(el.isConnected) close(); },6500);
 }
-// Grille des trophées du profil, triée par niveau
-function trophyGrid(){
-  const got=S.tro||[], order=TROPHIES.slice().sort((a,b)=>(got.includes(b[0])-got.includes(a[0]))||(TIER_RANK[tierOf(a[0])]-TIER_RANK[tierOf(b[0])]));
-  const cnt=t=>TROPHIES.filter(x=>tierOf(x[0])===t&&got.includes(x[0])).length+"/"+TROPHIES.filter(x=>tierOf(x[0])===t).length;
-  return `<h2 class="sh">Trophées<span class="more" style="color:var(--label2)">${got.length} sur ${TROPHIES.length}</span></h2><div class="tro-tiers">${Object.entries(TIERS).map(([t,v])=>`<span class="tt t-${t}"><i></i>${v.n} ${cnt(t)}</span>`).join("")}</div>
-  <div class="trophies">${order.map(([k,n,d,g,f])=>{ const on=got.includes(k), [v,G]=troProgress(k); return `<button class="trophy ${on?"":"locked"} t-${tierOf(k)}" data-a="trophy" data-k="${k}">${medal(k,on,on?null:v/G)}<div class="tn">${esc(n)}</div><div class="tp">${on?TIERS[tierOf(k)].n:v+" / "+g}</div></button>`; }).join("")}</div>`;
-}
 function trophySheet(k){
   const T=TROPHIES.find(x=>x[0]===k), on=(S.tro||[]).includes(k), [v,G]=troProgress(k), tr=tierOf(k), when=(S.troT||{})[k];
   openSheet(()=>({title:"",body:`<div class="ts-hero t-${tr} ${on?"on":""}"><div class="ts-m">${medal(k,on,on?null:v/G)}</div><span class="tp-tier">${TIERS[tr].n}</span><h1>${esc(T[1])}</h1><p>${esc(T[2])}</p></div>

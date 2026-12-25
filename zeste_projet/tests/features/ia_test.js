@@ -15,7 +15,7 @@ const {chromium}=require('playwright'); const path=require('path');
   await q(()=>switchTab("cocktails")); await p.waitForTimeout(600);
   if(await q(()=>!!document.querySelector('#v-cocktails [data-a="cmain"][data-v="na"]'))) fail.push('cocktails : puce « 0 % » encore là');
   await q(()=>ACT.nafilter()); await p.waitForTimeout(600);
-  const na=await q(()=>({type:CF.type.slice(),banner:!!document.querySelector('#v-cocktails .na-banner'),all:filtered().every(r=>typeOf(r)==="sans")}));
+  const na=await q(()=>({type:CF.type.slice(),banner:document.querySelector('#v-cocktails [data-a="cxsans"]').getAttribute('aria-pressed')==="true",all:filtered().every(r=>typeOf(r)==="sans")}));
   if(na.type.join()!=="sans"||!na.banner||!na.all) fail.push('sans alcool : '+JSON.stringify(na));
   await q(()=>filterSheet()); await p.waitForTimeout(500);
   const dup=await q(()=>[...document.querySelectorAll('.sheet [data-g="fam"]')].map(b=>b.dataset.k).filter(k=>["bulles","chaud","shot","na"].includes(k)));

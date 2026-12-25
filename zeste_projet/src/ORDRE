@@ -36,23 +36,19 @@ versions/v127.js
 versions/v137.js
 versions/v138.js
 versions/v139.js
-versions/v140.js
 versions/v141.js
 versions/v142.js
 versions/v144.js
-versions/v151.js
 versions/v155.js
 versions/v156.js
 versions/v158.js
 versions/v160.js
 versions/v161.js
-versions/v162.js
 versions/v163.js
 versions/v165.js
 versions/v166.js
 versions/v167.js
 versions/v169.js
-versions/v170.js
 versions/v171.js
 versions/v172.js
 versions/v173.js
@@ -78,6 +74,8 @@ facade/ajout.js
 facade/servir.js
 facade/recette.js
 facade/accueil.js
+facade/cocktails.js
+facade/profil.js
 facade/labo.js
 facade/partage.js
 # — fin du socle : réglages, réparation des données, démarrage

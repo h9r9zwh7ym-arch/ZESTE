@@ -320,22 +320,6 @@ function tasteStyle(){ const M=getModel(); if(M.n<2) return null;
   const d=M.DIR.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]); const N=["Gourmand","Fan d’acidité","Amateur d’amers","Amateur de spiritueux","Fruité","Herboriste","Épicé","Boisé"];
   const A=["gourmand","acidulé","amer","puissant","fruité","herbacé","épicé","boisé"];
   if(d[0][0]<0.005) return null; return N[d[0][1]]+(d[1][0]>0.005?", tendance "+A[d[1][1]]:""); }
-function tasteVector(){
-  const R=rated(); if(R.length<3) return null; const avg=Array(8).fill(0);
-  RECS.forEach(r=>profileR(r).slice(0,8).forEach((v,i)=>avg[i]+=v/RECS.length));
-  const t=Array(8).fill(0); let w=0;
-  R.forEach(([id,rt])=>{ const p=profileR(RMAP[id]); const k=rt-2.5; w+=Math.abs(k); p.slice(0,8).forEach((v,i)=>t[i]+=k*(v-avg[i])); });
-  const liked=Array(8).fill(0); let lw=0;
-  R.forEach(([id,rt])=>{ if(rt>=4){ const p=profileR(RMAP[id]); lw+=rt-3; p.slice(0,8).forEach((v,i)=>liked[i]+=(rt-3)*v); } });
-  return {dir:t.map(x=>x/(w||1)), liked: lw? liked.map(x=>x/lw) : null};
-}
-function tasteSentence(){
-  const tv=tasteVector(); if(!tv) return "";
-  const s=tv.dir.map((v,i)=>[v,DIMS[i].toLowerCase()]).sort((a,b)=>b[0]-a[0]);
-  const plus=s.filter(x=>x[0]>0.03).slice(0,3).map(x=>x[1]), minus=s.filter(x=>x[0]<-0.03).slice(-2).reverse().map(x=>x[1]);
-  let out=""; if(plus.length) out+="Tu aimes ce qui est "+joinFr(plus); if(minus.length) out+=(out?", un peu moins ce qui est ":"Tu aimes moins ce qui est ")+joinFr(minus);
-  return out? out+".":"";
-}
 function joinFr(a){ return a.length<2? a.join("") : a.slice(0,-1).join(", ")+" et "+a[a.length-1]; }
 
 // ---------- Mise en forme ----------

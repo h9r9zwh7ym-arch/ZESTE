@@ -10,17 +10,15 @@ const {chromium}=require('playwright'); const path=require('path');
       stock:{gin:3,campari:2,vermouth_rouge:2,rhum_blanc:2,tequila:2,triple_sec:1,citron_vert:2,citron:2,sirop_sucre:1,angostura:1,whisky_bourbon:2,prosecco:1,aperol:2,eau_gazeuse:2,tonic:2,vodka:2},
       ratings:{negroni:5,aperol_spritz:4,daiquiri:5,gin_tonic:4,margarita:3,mojito:4,old_fashioned:5,whiskey_sour:4},hist})); });
   await p.goto('file://'+path.join(__dirname,'../../dist/zeste.html')); await p.waitForTimeout(3000);
-  const choices=sel=>p.evaluate(sel=>{ const R=document.querySelector(sel); if(!R) return -1; const vis=e=>{ const r=e.getBoundingClientRect(); return r.width>0&&r.height>0&&!e.closest('[hidden]')&&!(e.closest('details:not([open])')&&!e.closest('summary')); }; // (1.50) le contenu d'un <details> fermé n'est pas à l'écran
+  const choices=sel=>p.evaluate(sel=>{ const R=document.querySelector(sel); if(!R) return -1; const vis=e=>{ const r=e.getBoundingClientRect(); return r.width>0&&r.height>0&&!(e.closest('.cx-ra')&&r.left>=innerWidth)&&!e.closest('[hidden]')&&!(e.closest('details:not([open])')&&!e.closest('summary')); }; // (1.50) le contenu d'un <details> fermé n'est pas à l'écran
     const els=[...R.querySelectorAll('button, [data-a], input, select, [role=button]')].filter(vis); return els.filter(e=>!els.some(q=>q!==e&&q.contains(e))).length; },sel);
   const top='.sheet:last-of-type .sheet-body';
   const budget=async(n,sel,max)=>{ const c=await choices(sel); if(c<0||c>max) fail.push(`${n} : ${c} choix (budget ${max})`); return c; };
   const res={};
   for(const t of ["today","bar","labo","profil"]){ await p.evaluate(t=>switchTab(t),t); await p.waitForTimeout(900); res[t]=await budget(t,'#v-'+t,{today:22,bar:24,labo:24,profil:32}[t]); }
   // (2.0) labo 58 → 24 : les bouteilles, le frais, deux boutons ; accueil 36 → 22 : le dé, une ligne (6 choix au plus), l'alcoolémie, et deux choix par affiche (5 idées, une fête, le trimestre, tout voir au plus)
-  // Profil : trophées en résumé (6 au plus) puis la collection complète en feuille ; listes de 3 qui se déplient
-  const prof=await p.evaluate(()=>({tro:document.querySelectorAll('#v-profil .trophies .trophy').length, best:document.querySelectorAll('#v-profil .group .row.tap[data-a="rec"]').length, more:document.querySelectorAll('#v-profil [data-a="more"]').length, guide:!!document.querySelector('#v-profil .gd-more[hidden]')}));
-  if(prof.tro>6) fail.push('profil : '+prof.tro+' trophées affichés au lieu d’un résumé');
-  // (1.39 : mieux notés et historique sont dans « Ton carnet », en feuilles)
+  // (2.2) les rangées qui glissent ne comptent que ce qu'elles montrent, et s'arrêtent à 8 éléments et un bouton
+  const lg=await p.evaluate(()=>[...document.querySelectorAll('#v-profil .cx-ra')].map(r=>r.children.length)); if(!lg.length||Math.max(...lg)>9) fail.push('profil : rangées trop longues, '+lg);
   await p.click('#v-profil [data-a="alltro"]'); await p.waitForTimeout(700);
   const all=await p.evaluate(()=>document.querySelectorAll('.sheet .trophies .trophy').length); if(all<20) fail.push('« Tous les trophées » : '+all+' trophées');
   await p.evaluate(()=>closeAll()); await p.waitForTimeout(500);

@@ -1,5 +1,5 @@
 // ================= ZESTE 1.17 =================
-const APP_VERSION="2.1";
+const APP_VERSION="2.2";
 const COPYRIGHT="© "+new Date().getFullYear()+" Yannick Wahler. Tous droits réservés.";
 
 // ---------- Type de cocktail (pour le filtre) ----------
@@ -98,4 +98,3 @@ Object.assign(ACT,{
   maprec:(d)=>mfClose(()=>recSheet(d.id))
 });
 
-Object.assign(ACT,{ famgo:(d)=>{ CF.fam=[d.f]; CF.main=""; CF.q=""; CF.mode="list"; dirty.cocktails=1; switchTab("cocktails"); toast("Famille : "+FAMILIES[d.f]); } });

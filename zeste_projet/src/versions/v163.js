@@ -31,8 +31,6 @@ Object.assign(ACT,{
     if(DUEL_N>=10){ DUEL_P=null; changed(); closeSheet(); return; }
     DUEL_P=duelPair(); if(!DUEL_P){ changed(); closeSheet(); return; } changed(); }
 });
-// ligne dans Profil > Ton carnet
-{ const _vp=vProfil; vProfil=function(){ return _vp().replace('<h2 class="sh">Ton carnet</h2><div class="group">',m=>m+prow("wand-sparkles","Affiner mon goût","",(S.duels||[]).length?(S.duels||[]).length:"","duels")); }; }
 // état : duels valides seulement
 function cleanDuels(x){ return Array.isArray(x)? x.filter(d=>d&&typeof d==="object"&&RMAP[d.a]&&RMAP[d.b]&&(d.w===d.a||d.w===d.b)&&d.a!==d.b).slice(-300).map(d=>({a:d.a,b:d.b,w:d.w,t:typeof d.t==="number"&&isFinite(d.t)?d.t:0})) : []; }
 { const _hs=healState; healState=function(){ const r=_hs.apply(this,arguments); if(S){ S.duels=cleanDuels(S.duels); } return r; };
@@ -91,12 +89,7 @@ function nlScore(r,P){ const p=profileR(r), av=avgProfile(), abv=metricsR(r).abv
     L.sort((a,b)=>sc[b.id]-sc[a.id]);
     // le nom exact reste prioritaire
     const qq=norm(q); const exact=RECS.filter(r=>qq.includes(norm(r.n))&&norm(r.n).length>=4); if(exact.length) L=exact.concat(L.filter(r=>!exact.includes(r)));
-    return L; };
-  const _cr=cocktailsResults; cocktailsResults=function(){ let h=_cr(); const P=nlParse(CF.q); if(!P) return h;
-    const chips=`<div class="active-f nl-f">${P.T.map((t,i)=>`<button data-a="nlrm" data-i="${i}" aria-label="Retirer ${esc(t.n)}">${esc(t.n)}${IC.x}</button>`).join("")}</div>`;
-    const k=h.indexOf('</button></div>',h.indexOf('class="fbtn"')); return k>=0? h.slice(0,k+15)+chips+h.slice(k+15) : chips+h; };
-  ACT.nlrm=d=>{ const P=nlParse(CF.q); if(!P) return; const t=P.T[+d.i]; if(!t) return; CF.q=P.T.filter(x=>x!==t).map(x=>x.src).concat(P.left).join(" ");
-    const el=document.getElementById("cq"); if(el) el.value=CF.q; const res=document.getElementById("cx-res"); if(res&&TAB==="cocktails"){ res.innerHTML=cocktailsResults(); if(typeof animateSegs==="function") animateSegs(res); } else renderView("cocktails"); }; }
+    return L; }; }
 // --- précision mesurée sur ses vraies notes (À propos, dès 10 notes) : validation croisée en laissant chaque note de côté,
 // calculée en différé une fois par état (SREV), jamais pendant l'affichage ---
 let ACC=null, ACC_REV=-1, ACC_T=0;

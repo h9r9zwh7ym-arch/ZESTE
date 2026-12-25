@@ -7,7 +7,7 @@ const APP='file://'+path.join(__dirname,'../../dist/zeste.html');
   await p.addInitScript(()=>{ if(/[?&]r=1/.test(location.search)) return; localStorage.setItem("zeste.v1",JSON.stringify({v:1,t:1,quizSkip:1,settings:{fx:{splash:false}},stock:{gin:3,campari:2,vermouth_rouge:1},ratings:{negroni:5,daiquiri:4,mojito:2}})); });
   await p.goto(APP); await p.waitForTimeout(2500);
   await p.evaluate(()=>switchTab('profil')); await p.waitForTimeout(800);
-  if(!await p.evaluate(()=>!!document.querySelector('#v-profil [data-a="duels"]'))) fail.push('pas de ligne « Affiner mon goût » dans Ton carnet');
+  if(!await p.evaluate(()=>!!document.querySelector('#v-profil [data-a="duels"]'))) fail.push('pas de bouton « Affiner mon goût »');
   await p.evaluate(()=>document.querySelector('#v-profil [data-a="duels"]').scrollIntoView({block:"center"})); await p.waitForTimeout(300);
   await p.tap('#v-profil [data-a="duels"]'); await p.waitForTimeout(800);
   const s=await p.evaluate(()=>{ const sh=[...document.querySelectorAll('.sheet')].pop(); const c=[...sh.querySelectorAll('.duel-c')]; return {n:c.length, hap:c.every(x=>x.matches('label.hap')&&x.querySelector('input.hap-sw')), rated:c.some(x=>S.ratings[x.dataset.w]), txt:sh.querySelector('.sheet-body').textContent.replace(/\s+/g," ").trim()}; });

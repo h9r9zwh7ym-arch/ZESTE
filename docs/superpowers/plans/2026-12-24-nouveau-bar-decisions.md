@@ -149,4 +149,14 @@ Chaque ligne dit ce qui a été décidé, pourquoi, puis (en italique) ce que co
 - Deux anciennes polices encore dans assets/fonts, hors du fichier livré.
 - Si une restauration échoue en plein milieu, la liste des créations ne se refait qu'au lancement suivant (rien n'est perdu ; aucun cas connu).
 - Les modules des versions 1.17 à 1.86 restent séparés ; à réunir écran par écran, comme le Labo.
-- Profil > Historique montre les 60 derniers verres, sans suite.
+- Profil > Derniers verres montre les 60 derniers verres, sans suite.
+
+## Version 2.2 : Bar en rangées, Cocktails et Profil
+
+- **Bar en trois rangées, comme au Labo.** On ne voit plus toutes les bouteilles d'un coup, mais elles sont plus grandes. *Si faux : fbRangees dans bar.js.*
+- **Cocktails : des rangées au lieu d'une longue liste ; les vues Goût, Lignées et Monde derrière « Explorer ».** *Si faux : CX_RANGS dans cocktails.js.*
+- **Profil : « Ton prochain coup de cœur » retiré.** Dire quoi boire est le rôle d'Aujourd'hui. *Si faux : une rangée dans profil.js.*
+- **Le panneau du goût prend la couleur du cocktail le mieux noté.** Même règle que les fiches. *Si faux : pfGout.*
+- **La dose d'un verre sec n'est plus écrite dans « Derniers verres », seulement sa date.** Elle compte toujours dans l'alcoolémie. *Si faux : pfVerre.*
+- **La ligne pointillée « moyenne des cocktails » n'est plus sur le dessin du goût du Profil.** Rien ne l'expliquait. *Si faux : pfGout.*
+- **Médaille qui rebondit et dessin du goût qui se déploie : retirés.** Une animation ne répond plus qu'à un toucher. *Coût nul si faux.*

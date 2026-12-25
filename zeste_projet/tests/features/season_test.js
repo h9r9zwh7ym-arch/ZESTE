@@ -17,7 +17,7 @@ const APP='file://'+path.join(__dirname,'../../dist/zeste.html');
   // filtre « De saison » depuis Cocktails > Filtres (puce « Autres »)
   await p.evaluate(()=>{ switchTab('cocktails'); }); await p.waitForTimeout(600);
   await p.evaluate(()=>ACT.filters()); await p.waitForTimeout(700);
-  const chip=p.locator('.sheet .chip', {hasText:'De saison'}); if(!await chip.count()) fail.push("puce « De saison » absente des filtres");
+  const chip=p.locator('.sheet .pe-b', {hasText:'De saison'}); if(!await chip.count()) fail.push("puce « De saison » absente des filtres");
   else { await chip.first().click(); await p.waitForTimeout(400); await p.evaluate(()=>closeAll()); await p.waitForTimeout(700);
     const C=await p.evaluate(()=>{ document.querySelector('#v-cocktails [data-a="cxtout"]')?.click(); /* variantes comprises */ const ids=[...document.querySelectorAll('#v-cocktails [data-a="rec"]')].map(e=>e.dataset.id); const want=RECS.filter(r=>inSeason(r)).map(r=>r.id);
       return {x:CF.x.slice(), ids:[...new Set(ids)], want}; });

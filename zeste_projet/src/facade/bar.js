@@ -115,7 +115,7 @@ function vBar(){ caveSync(); FB.vus=[]; const ids=fbIds();
   const plus=`<button class="fb-plusb" data-a="addsheet" aria-label="Ajouter une bouteille">${FB_PLUS}</button>`, I=fbIdees().slice(0,ids.length?3:6);
   if(!ids.length) return `<div class="fb nu"><header class="fb-h"><div><h1>Ton bar est vide</h1><p>Ajoute tes bouteilles : tu verras tout ce que tu peux en faire.</p></div></header>${I.length?`<div class="fb-g">${I.map(fbIdee).join("")}</div>`:""}<div class="fb-bas">${fbPanneau()?fbCo(fbPanneau()):`<div class="fb-re"><button class="fb-go" data-a="addsheet">Ajouter une bouteille</button></div>`}</div></div>`;
   const P=fbPanneau(), n=FB.n==null?fbFaisables().length:FB.n;
-  return `<div class="fb"><header class="fb-h"><div><h1>${fbS(n,"cocktail")}</h1><p>${fbSous()}</p></div>${plus}</header>${fbRangees(ids,I).map(([n,h,b])=>`<div class="fb-ra${b?" bas":""}" role="group" aria-label="${n}">${h}</div>`).join("")}<p class="fb-sr" id="fb-dit" role="status"></p><div class="fb-bas">${P?fbCo(P):FB_REPOS()}</div></div>`; };
+  return `<div class="fb"><header class="fb-h"><div><h1>${fbS(n,"cocktail")}</h1><p>${fbSous()}</p></div>${plus}</header>${fbRangees(ids,I).map(([n,h,b])=>`<div class="fb-ra${b?" bas":""}" data-ra="${n}" role="group" aria-label="${n}">${h}</div>`).join("")}<p class="fb-sr" id="fb-dit" role="status"></p><div class="fb-bas">${P?fbCo(P):FB_REPOS()}</div></div>`; };
 // le titre va du dernier compte au nouveau
 function fbTitre(){ const h=document.querySelector("#v-bar .fb:not(.nu) h1"); if(!h) return; const n=fbFaisables().length, de=FB.n==null?n:FB.n, t0=performance.now(), tour=++FB.t; FB.n=n;
   const p=document.querySelector("#v-bar .fb-h p"); if(p) p.textContent=fbSous(); if(de===n||!FX("reveal")){ h.textContent=fbS(n,"cocktail"); return; }
@@ -123,8 +123,9 @@ function fbTitre(){ const h=document.querySelector("#v-bar .fb:not(.nu) h1"); if
 // ce qui est touché, et ce qui ne va pas avec
 function fbClasses(){ const V=document.getElementById("v-bar"), un=FB.idee||FB.sel.some(id=>has(id)), C=FB.idee?fbIng(fbGagne(FB.idee)):fbIng(FB.sel.length?fbTous(FB.sel):[]);
   V.querySelectorAll(".fb-b").forEach(b=>{ const id=b.dataset.id, on=FB.idee===id||FB.sel.includes(id); b.setAttribute("aria-pressed",on); b.classList.toggle("non",!!un&&!on&&!C.has(id)); }); }
-// chaque rangée garde sa place d'un rendu à l'autre
-{ const _rv=renderView, ra=()=>[...document.querySelectorAll("#v-bar .fb-ra")]; renderView=function(t){ const X=t==="bar"?ra().map(e=>[e.getAttribute("aria-label"),e.scrollLeft]):[], r=_rv.apply(this,arguments); if(t==="bar"){ ra().forEach(e=>{ const x=X.find(x=>x[0]===e.getAttribute("aria-label")); if(x&&x[1]) e.scrollLeft=x[1]; }); fbHaut(); fbClasses(); fbAnime(); fbTitre(); fbDerriere(); } return r; }; }
+// chaque rangée qui glisse (data-ra) garde sa place d'un rendu à l'autre
+function raGarde(el,f){ const X={}, L=()=>el.querySelectorAll("[data-ra]"); L().forEach(e=>{ X[e.dataset.ra]=e.scrollLeft; }); const r=f(); L().forEach(e=>{ if(X[e.dataset.ra]) e.scrollLeft=X[e.dataset.ra]; }); return r; }
+{ const _rv=renderView; renderView=function(t){ const v=document.getElementById("v-"+t), r=v?raGarde(v,()=>_rv.apply(this,arguments)):undefined; if(t==="bar"){ fbHaut(); fbClasses(); fbAnime(); fbTitre(); fbDerriere(); } return r; }; }
 
 // ---------- redessiner le bas seulement (la grille ne bouge pas) ----------
 const fbVient=B=>{ const e=B.firstElementChild; if(e) e.classList.add("vient"); };      // le bouton du bas revient en douceur

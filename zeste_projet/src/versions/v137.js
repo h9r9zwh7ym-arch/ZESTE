@@ -10,42 +10,6 @@ function moreBtn(key,n,label){ return `<button class="more-btn" data-a="more" da
 function foldRows(key,rows,keep,label){ if(rows.length<=keep+1||MORE_OPEN.has(key)) return rows.join(""); return rows.slice(0,keep).join("")+moreBtn(key,rows.length-keep,label&&label(rows.length-keep)); }
 Object.assign(ACT,{ more:(d,el)=>{ MORE_OPEN.add(d.k); const sh=el&&el.closest(".sheet");
   if(sh){ const s=SHEETS.find(x=>x.el===sh); s&&paintSheet(s); } else { dirty[TAB]=1; renderView(TAB); } } });
-const splitRows=html=>html.split(/(?=<button class="row tap")/).filter(x=>x.trim());
-
-// ---------- Profil : une hiérarchie, des listes courtes, les trophées en résumé ----------
-function troTile(k){ const got=S.tro||[], on=got.includes(k), [v,G]=troProgress(k), T=TROPHIES.find(x=>x[0]===k);
-  return `<button class="trophy ${on?"":"locked"} t-${tierOf(k)}" data-a="trophy" data-k="${k}">${medal(k,on,on?null:v/G)}<div class="tn">${esc(T[1])}</div><div class="tp">${on?HIDDEN.has(k)?"Secret, "+lc(TIERS[tierOf(k)].n):TIERS[tierOf(k)].n:v+" / "+T[3]}</div></button>`; }
-function trophySummary(){
-  const full=trophyGrid(), head=full.slice(0,full.indexOf('<div class="trophies">'));
-  const got=S.tro||[], classic=k=>TROPHIES.some(t=>t[0]===k);
-  const recent=got.filter(classic).slice(-3).reverse();
-  const tiersOn=TIER_TROPHIES.filter(tt=>tierInfo(tt).cur>=0).map(tierTile);
-  const earned=recent.map(troTile).concat(tiersOn).slice(0,3);
-  const next=TROPHIES.filter(t=>!got.includes(t[0])&&!HIDDEN.has(t[0])).map(t=>{ const [v,G]=troProgress(t[0]); return [t[0],G?v/G:0]; })
-    .sort((a,b)=>b[1]-a[1]).slice(0,6-earned.length).map(x=>troTile(x[0]));
-  return head+`<div class="trophies">${earned.concat(next).join("")}</div><div class="sp8"></div><div class="group"><button class="row tap" data-a="alltro" style="--inset:20px"><div class="grow">Tous les trophées</div>${IC.chev}</button></div>`;
-}
-function allTrophiesSheet(){ openSheet(()=>({title:"Trophées",body:trophyGrid().replace(/^\s*<h2 class="sh">Trophées/,'<h2 class="sh" style="margin-top:8px">Ta collection')})); }
-Object.assign(ACT,{ alltro:()=>allTrophiesSheet() });
-{
-  const _vProfil=vProfil;
-  vProfil=function(){
-    const tg=trophyGrid; trophyGrid=()=>`<h2 class="sh">Trophées</h2><!--TRO-->`;
-    let html; try{ html=_vProfil(); } finally { trophyGrid=tg; }
-    const i=html.indexOf("<!--TRO-->"); if(i<0) return html;
-    const tail=html.slice(i+10), body=html.slice(0,i);
-    const parts=body.split(/(?=<h2 class="sh">)/), head=parts.shift(), sec={};
-    parts.forEach(p=>{ const t=(p.match(/^<h2 class="sh">([^<]*)/)||[])[1]||"?"; sec[t]=p; });
-    const fold=(t,k)=>{ const p=sec[t]; if(!p) return; const a=p.indexOf('<div class="group">'); if(a<0) return; const inner=p.slice(a+19,p.lastIndexOf("</div>"));
-      sec[t]=p.slice(0,a)+`<div class="group">${foldRows(k,splitRows(inner),3)}</div>`; };
-    fold("Tes mieux notés","prof-best"); fold("Derniers verres","prof-last");
-    sec["Trophées"]=trophySummary();
-    const order=["Ton profil de goût","Ton prochain coup de cœur","Trophées","Tes mieux notés","Derniers verres","Familles explorées","Tes spiritueux"];
-    const rest=Object.keys(sec).filter(k=>!order.includes(k));
-    return head+order.concat(rest).map(k=>sec[k]||"").join("")+tail;
-  };
-}
-
 
 // ---------- Fiche ingrédient : 5 recettes, les faisables d'abord, puis « Voir les N autres » ----------
 { const _ing=ingSheet;

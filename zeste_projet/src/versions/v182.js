@@ -6,7 +6,7 @@
 
 // ---------- 1. Aperçu à l'appui long ----------
 let LP=null, LP_EAT=0;
-const LP_SEL='.tile[data-a="rec"], .row[data-a="rec"], .mini[data-a="rec"]';
+const LP_SEL='.tile[data-a="rec"], .row[data-a="rec"], .mini[data-a="rec"], .fb-v[data-a="rec"], .cx-af';
 document.addEventListener("pointerdown",e=>{ if(e.pointerType==="mouse"&&e.button!==0) return; const t=e.target.closest(LP_SEL); if(!t||!RMAP[t.dataset.id]) return;
   if(LP) clearTimeout(LP.tm); LP={t,x:e.clientX,y:e.clientY,tm:setTimeout(()=>{ const id=t.dataset.id; LP=null; LP_EAT=Date.now(); recPeek(id); },480)}; },{passive:true});
 document.addEventListener("pointermove",e=>{ if(LP&&(Math.abs(e.clientX-LP.x)>8||Math.abs(e.clientY-LP.y)>8)){ clearTimeout(LP.tm); LP=null; } },{passive:true});

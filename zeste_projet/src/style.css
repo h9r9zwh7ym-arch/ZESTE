@@ -155,9 +155,6 @@ button.link{min-width:44px;min-height:44px}
 .stepper button svg{width:14px;height:14px}
 .stepper span{min-width:34px;text-align:center;font-weight:600;font-size:var(--z-fs-b);}
 
-.prof{display:flex;gap:var(--z-s2);align-items:center}
-.prof svg.radar{width:150px;height:150px;flex:none}
-
 textarea.note{width:100%;min-height:84px;border:0;background:transparent;resize:vertical;outline:none;padding:var(--z-s1) var(--z-s2);font-size:var(--z-fs-b);display:block}
 
 /* labo */
@@ -175,11 +172,6 @@ textarea.note{width:100%;min-height:84px;border:0;background:transparent;resize:
 .trophy .tn{font-size:var(--z-fs-l);font-weight:600;margin-top:4px;line-height:1.2}
 .trophy .tp{font-size:var(--z-fs-l);color:var(--label2);margin-top:2px}
 .trophy.locked svg{opacity:.45}
-.bars .bar-row{display:flex;align-items:center;gap:var(--z-s1);padding:7px var(--z-s2)}
-.bars .bar-row .bl{width:96px;font-size:var(--z-fs-l);flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bars .bar-row .bt{flex:1;height:10px;border-radius:5px;background:var(--fill2);overflow:hidden}
-.bars .bar-row .bt i{display:block;height:100%;border-radius:5px;background:var(--tint)}
-.bars .bar-row .bn{width:24px;text-align:right;font-size:var(--z-fs-l);color:var(--label2);}
 
 /* barre d’onglets (2.0) : unie, sans flou ni pastille ; l'onglet ouvert a l'icône pleine et la couleur du texte */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;padding:6px 4px env(safe-area-inset-bottom,0px);background:var(--bg)}
@@ -221,7 +213,7 @@ textarea.note{width:100%;min-height:84px;border:0;background:transparent;resize:
 #toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:100;width:max-content;max-width:min(88%,360px);display:flex;align-items:center;gap:var(--z-s1);padding:14px 20px;border-radius:24px;background:var(--z-toast);color:#fff;font-size:calc(15rem / 17);font-weight:600;line-height:1.25;text-align:left;opacity:0;transform:translate(-50%,var(--ty,20px));transition:opacity .3s,transform .3s;pointer-events:none}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .muted{color:var(--label2)}
-.sp8{height:8px}.sp16{height:16px}.sp24{height:24px}
+.sp8{height:8px}.sp16{height:16px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* ===== V2 : hiérarchie, segments, animations ===== */
@@ -231,18 +223,7 @@ h2.sh{font-size:var(--z-fs-h);margin:34px 20px 4px}
 
 .pill{height:26px;padding:0 var(--z-s1);border-radius:13px;background:var(--fill2);font-size:var(--z-fs-l);font-weight:600;color:var(--label2);display:inline-flex;align-items:center;gap:6px}
 .pill i{width:7px;height:7px;border-radius:4px;display:block}
-.toolbar{display:flex;gap:var(--z-s1);margin:0 var(--z-s2) var(--z-s1);align-items:center}
-.toolbar .seg{margin:0;flex:1}
-.fbtn{height:34px;padding:0 var(--z-s1);border-radius:9px;background:var(--fill);font-size:var(--z-fs-l);font-weight:600;display:flex;align-items:center;gap:6px;flex:none;color:var(--label)}
-.fbtn svg{width:16px;height:16px}
-.fbtn b{min-width:18px;height:18px;border-radius:9px;background:var(--tint);color:var(--on-tint);font-size:var(--z-fs-l);display:grid;place-items:center;padding:0 5px}
-.active-f{display:flex;gap:6px;flex-wrap:wrap;margin:0 var(--z-s2) var(--z-s1)}
-.active-f button{height:28px;padding:0 var(--z-s1);border-radius:var(--z-r-m);background:var(--tint-bg);color:var(--tint);font-size:var(--z-fs-l);font-weight:600;display:flex;align-items:center;gap:6px}
-.active-f button svg{width:9px;height:9px}
-.list-h{display:flex;align-items:baseline;justify-content:space-between;margin:22px 20px var(--z-s1)}
-.list-h b{font-size:var(--z-fs-b);font-weight:700}
-.list-h span{font-size:var(--z-fs-l);color:var(--label2)}
-.more-row{justify-content:center;color:var(--tint);font-weight:600}
+
 #cx-res .group+.group{margin-top:var(--z-s1)}
 
 .sheet-foot{flex:none;display:flex;gap:var(--z-s1);padding:var(--z-s1) var(--z-s2) calc(var(--z-s1) + env(safe-area-inset-bottom,0px));background:var(--bg);box-shadow:0 -.5px 0 var(--sep)}
@@ -260,8 +241,8 @@ h2.sh{font-size:var(--z-fs-h);margin:34px 20px 4px}
 .view.enter{animation:vue .24s cubic-bezier(.2,.8,.2,1)}
 @keyframes vue{from{opacity:.55}}
 @keyframes vin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.btn,.chip,.fbtn,.card.buy,.stars button{transition:transform .18s cubic-bezier(.3,.7,.4,1),opacity .18s,background .2s}
-.btn:active,.chip:active,.fbtn:active,.card.buy:active{transform:scale(.965)}
+.btn,.chip,.card.buy,.stars button{transition:transform .18s cubic-bezier(.3,.7,.4,1),opacity .18s,background .2s}
+.btn:active,.chip:active,.card.buy:active{transform:scale(.965)}
 .row.tap{transition:background .15s}
 
 @keyframes pour{from{transform:translateY(62px)}to{transform:none}}
@@ -299,8 +280,6 @@ h2.sh{font-size:var(--z-fs-h);margin:34px 20px 4px}
 @keyframes shk{from{transform:translateY(-3px) rotate(-14deg)}to{transform:translateY(3px) rotate(14deg)}}
 .timer .tv{margin-top:var(--z-s2)}
 .sheet-foot .btn.sec{background:var(--fill)}
-
-.list-h{margin:26px 20px var(--z-s1)}
 
 .timer .shk{top:34px;width:34px;height:34px}
 
@@ -375,11 +354,6 @@ svg{min-width:0;min-height:0}
 #pop span{color:var(--label2)}
 #pop::before{content:"";position:absolute;left:var(--ax);width:12px;height:12px;background:var(--bg2);margin-left:-6px;transform:rotate(45deg)}
 #pop.below::before{top:-5px}#pop.above::before{bottom:-5px}
-
-.seg.small4 button{font-size:var(--z-fs-l)}
-.na-banner{margin:4px var(--z-s2);padding:var(--z-s2);background:var(--bg2)}
-.na-banner b{display:block;font-size:var(--z-fs-b)}
-.na-banner span{font-size:var(--z-fs-l);color:var(--label2)}
 
 /* segmentés : curseur qui glisse */
 .seg{isolation:isolate}
@@ -651,13 +625,11 @@ body.sheet-open .tabbar{transform:translateY(100%)}
 .city-hero h1{font-size:calc(28rem / 17);margin:4px 0 6px}
 .city-hero p{margin:0;color:var(--label2);font-size:var(--z-fs-b)}
 /* lignées */
-.lin-chips{margin-bottom:var(--z-s1)}
-.lin-card{padding:var(--z-s1) var(--z-s2)}.lin-card b{display:block;font-size:var(--z-fs-h)}.lin-card span{font-size:var(--z-fs-l);color:var(--label2)}
 
 @keyframes tnodein{from{opacity:0;transform:translateY(-12px) scale(.85)}to{opacity:1;transform:none}}
 
 /* radar inversé */
-.rad-card{display:flex;justify-content:center;padding:var(--z-s1)}
+
 .rad-edit{width:100%;max-width:330px;height:auto;touch-action:none;overflow:visible}
 .rad-ring{fill:none;stroke:var(--sep)}
 .rad-ax{stroke:var(--sep)}
@@ -692,19 +664,6 @@ body.sheet-open .tabbar{transform:translateY(100%)}
 /* ===== 1.17 ===== */
 
 /* familles explorées */
-.fam-bar{height:8px;border-radius:4px;background:var(--fill);margin:0 var(--z-s2) var(--z-s2);overflow:hidden}
-.fam-bar i{display:block;height:100%;border-radius:4px;background:var(--label);transform-origin:left;animation:grow 1s cubic-bezier(.2,.8,.2,1) both}
-.fams{display:grid;grid-template-columns:1fr 1fr;gap:var(--z-s1);margin:0 var(--z-s2)}
-.famc{display:flex;align-items:center;gap:var(--z-s1);min-height:48px;padding:var(--z-s1) var(--z-s1);border-radius:var(--z-r-m);text-align:left;background:transparent;box-shadow:inset 0 0 0 1.5px var(--sep);border:1.5px dashed transparent;transition:transform .2s cubic-bezier(.3,1.4,.5,1)}
-.famc:active{transform:scale(.96)}
-.famc .fc-ic{width:22px;height:22px;border-radius:11px;display:grid;place-items:center;flex:none;background:var(--tint);color:var(--on-tint)}
-.famc .fc-ic svg{width:13px;height:13px}
-.famc .fc-ic.off{background:transparent;box-shadow:inset 0 0 0 1.5px var(--label3)}
-.famc .fc-n{flex:1;font-size:var(--z-fs-l);font-weight:600;line-height:1.15}
-.famc b{font-size:var(--z-fs-b);color:var(--tint)}
-.famc em{font-style:normal;font-size:var(--z-fs-l);color:var(--label2);font-weight:600}
-.famc.on{background:var(--tint-bg);box-shadow:none}
-.famc:not(.on) .fc-n{color:var(--label2)}
 /* à propos */
 .about-foot{display:flex;flex-direction:column;align-items:center;gap:3px;margin:22px var(--z-s2) var(--z-s1);text-align:center}
 .af-logo{width:40px;height:50px;margin-bottom:6px}.af-logo svg{width:100%;height:100%}
@@ -736,8 +695,6 @@ body.sheet-open .tabbar{transform:translateY(100%)}
 .mfc-r{flex:none;width:84px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:var(--z-s1) 4px;border-radius:var(--z-r-m);background:var(--bg);text-align:center}
 .mfc-r span{width:30px;height:38px;display:grid}.mfc-r span svg{width:100%;height:100%}
 .mfc-r b{font-size:var(--z-fs-l);line-height:1.15}
-.famc .fc-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
-.famc.on em{color:var(--tint)}
 
 /* ===== 1.20 ===== */
 .cf-box{text-align:center;padding:0 22px var(--z-s1)}
@@ -815,7 +772,6 @@ h2.sh .more::after{content:"";position:absolute;inset:-12px -8px}
 .vol-l{flex:1 0 auto}
 /* 1.34 — grands textes : le texte des sélecteurs segmentés est plafonné (comme iOS) pour que les options ne se touchent pas */
 .txt-big .seg button{font-size:min(calc(14rem / 17),15px);white-space:nowrap;padding:0 3px}
-.txt-big .seg.small4 button{font-size:min(calc(13rem / 17),14px)}
 /* 1.34 — cartes Rewind aux couleurs de Zeste (elles gardaient le dégradé orange-violet d'avant 1.29) */
 
 /* 1.35 — comportement d'app native : pas de zoom au double tap (le zoom à deux doigts reste possible, pour
@@ -844,10 +800,10 @@ html{overflow:hidden;width:100%}
 :root{--r-ctl:10px;--r-tile:14px;--r-card:18px;--r-hero:24px}
 /* les carrousels s'aimantent sur la marge (avant : la première carte collait au bord de l'écran) */
 .scroller{scroll-padding-inline:16px}
-.card,.group,.trophy,.set-hero,.na-banner{border-radius:var(--r-card)}
+.card,.group,.trophy,.set-hero{border-radius:var(--r-card)}
 .rw-card{border-radius:var(--r-hero)}
-.famc,.tcard{border-radius:var(--r-tile)}
-.seg,.stepper,.search,.price-in,.fbtn{border-radius:var(--r-ctl)}
+.tcard{border-radius:var(--r-tile)}
+.seg,.stepper,.search,.price-in{border-radius:var(--r-ctl)}
 .seg button,.seg-thumb{border-radius:calc(var(--r-ctl) - 2px)}
 h2.sh{margin:28px 20px var(--z-s2)}
 .sh-sub{margin:-8px 20px var(--z-s2)}
@@ -855,7 +811,7 @@ h2.sh{margin:28px 20px var(--z-s2)}
 .gf{margin:var(--z-s1) 36px 0}
 /* lecture : plus rien sous 11 px, les petites légendes des trophées et des familles à 12 */
 
-.trophy .tp,.famc em{font-size:var(--z-fs-l)}
+.trophy .tp{font-size:var(--z-fs-l)}
 .trophy .tn{font-size:var(--z-fs-l)}
 /* « Voir les N autres » : sur place, sans bruit */
 .more-btn{display:flex;align-items:center;justify-content:center;width:calc(100% - 32px);margin:var(--z-s1) var(--z-s2) 0;min-height:44px;border-radius:var(--r-tile);background:var(--fill2);color:var(--tint);font-size:var(--z-fs-b);font-weight:600}
@@ -873,38 +829,20 @@ h2.sh{margin:28px 20px var(--z-s2)}
 
 /* ================= 1.40 : hiérarchie « app pro », typographie unique ================= */
 /* profil de goût */
-.focal-card{margin:var(--z-s2) var(--z-s2) 0;padding:20px;border-radius:var(--r-card);background:var(--bg2)}
-.focal-card .fc-k{font-size:var(--z-fs-l);font-weight:600;color:var(--label2)}
-.focal-card .fc-t{margin-top:4px;font-size:var(--z-fs-h);font-weight:700;line-height:1.2}
-.focal-card .prof{margin-top:var(--z-s2)}
-.focal-card .fc-txt{font-size:var(--z-fs-b);line-height:1.4}
-.focal-card .fc-note{display:block;margin-top:6px;font-size:var(--z-fs-l);color:var(--label2)}
-
-.focal-card svg.radar polygon:last-of-type{transform-box:view-box;transform-origin:50% 50%}
 
 /* trophées : une seule carte pour les médailles et « Tous les trophées » */
-.tro-card{padding:var(--z-s1) 0 0}
-.tro-card .trophies{margin:0 var(--z-s1)}
-.tro-card .trophy{background:transparent;box-shadow:none}
-.tro-card .row{margin-top:6px;box-shadow:inset 0 .5px 0 var(--sep);padding-left:var(--z-s2);padding-right:var(--z-s2)}
 /* annexe posée sur le fond */
 
 /* toucher : léger enfoncement, comme sur iOS */
-.focal-card,.tro-card{transition:transform .18s cubic-bezier(.3,.7,.4,1)}
-.tro-card .trophy:active{transform:scale(.96)}
 /* ---------- typographie : une règle par rôle ---------- */
-.list-h b{font-size:var(--z-fs-b);font-weight:600;color:var(--label2)}
-.list-h span{font-size:var(--z-fs-b);color:var(--label2)}
-.na-banner b,.lin-card b,.mf-top b,.tt2 b{font-size:var(--z-fs-b);font-weight:600}
+
+.mf-top b,.tt2 b{font-size:var(--z-fs-b);font-weight:600}
 .empty b{font-size:var(--z-fs-h);font-weight:700}
 
 .row .val{font-size:var(--z-fs-b)}
-.seg.small4 button,.c-modes button{font-size:var(--z-fs-l)}
+.c-modes button{font-size:var(--z-fs-l)}
 
 /* ================= 1.41 : glace sous le verre, bar en une ligne par bouteille ================= */
-
-.bar-row{min-height:56px}
-
 
 /* ================= 1.42 ================= */
 
@@ -916,11 +854,10 @@ h2.sh{margin:28px 20px var(--z-s2)}
 
 /* ================= 1.43 ================= */
 /* glisser une bouteille : « Finie » apparaît à droite, comme dans Mail */
-.bar-row{touch-action:pan-y;--sx:0px}
 
 /* catégories repliables (bar de plus de 15 bouteilles) */
 
-@media (prefers-reduced-motion:reduce){.bar-row>*{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){}
 /* 1.44 : boutons à retour haptique (label + switch invisible) */
 label.hap{cursor:pointer;-webkit-user-select:none;user-select:none}
 label.hap>.hap-sw{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
@@ -1010,9 +947,9 @@ body.sheet-open{background:var(--bg)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--z-ic:rgba(255,255,255,.55);--z-ok-tx:var(--green)}}
 :root[data-theme="dark"]{--z-ic:rgba(255,255,255,.55);--z-ok-tx:var(--green)}
 /* zones tactiles ≥ 44 px : on agrandit la zone par ::after, pas le visuel */
-.fbtn,.search{position:relative}
-.fbtn::after,.search::after{content:"";position:absolute}
-.fbtn::after{inset:-5px 0}
+.search{position:relative}
+.search::after{content:"";position:absolute}
+
 .search::after{inset:-3px 0}
 
  /* place pour la zone des puces (le défileur rogne), même mise en page */
@@ -1023,12 +960,12 @@ body.sheet-open{background:var(--bg)}
 .sheet .row.hap>span[style*="--label3"]{color:var(--z-ic)!important} /* « pas au bar » de la feuille d’ajout */
 
 /* marge latérale 20 px : Cocktails */
-#v-cocktails .content>:is(.btn-row,.seg,.toolbar,.search,.group,.card){margin-left:var(--z-side);margin-right:var(--z-side)}
+#v-cocktails .content>:is(.btn-row,.seg,.search,.group,.card){margin-left:var(--z-side);margin-right:var(--z-side)}
 #v-cocktails .content>:is(.scroller){padding-left:var(--z-side);padding-right:var(--z-side);scroll-padding-inline:var(--z-side)}
 
 /* jeton : les 14 px restés en style en ligne passent à la petite taille */
 [style*="font-size:calc(14rem / 17)"]{font-size:var(--z-fs-l)!important}
-#v-cocktails .content>div:not([class])>:is(.toolbar,.group,.card,.seg){margin-left:var(--z-side);margin-right:var(--z-side)}
+#v-cocktails .content>div:not([class])>:is(.group,.card,.seg){margin-left:var(--z-side);margin-right:var(--z-side)}
 
 /* ================= 1.58 : décisions de l'audit 1.57 ================= */
 /* « Ta version » : libellé au-dessus, piste pleine largeur dessous, − et + de 44×44 aux extrémités, hauteur fixe */
@@ -1036,10 +973,10 @@ body.sheet-open{background:var(--bg)}
 /* ================= 1.59 : lot A→G ================= */
 
 /* C9 — « Histoire » et « Profil de goût » (cartes transparentes) : 24 px du titre au premier texte, comme les autres sections */
-.sheet-body .card:has(>.prof){padding-top:0}
-.sheet-body .card:has(>.prof){margin-top:-6px} /* compense le retrait interne du libellé « Sucré » dans le SVG */
+
+ /* compense le retrait interne du libellé « Sucré » dans le SVG */
 /* C12 — radar : les libellés débordent du viewBox de ~4 px ; 8 px de marge latérale les gardent dans la marge de 20 px */
-.prof svg.radar{margin:0 var(--z-s1)}
+
 /* C10 — « Ta version » : libellé et sous-titre sur une ligne, 8 px, piste de 28 px visibles (44 px tactiles par ::after) : ligne de 64 px */
 
 /* E16 — carte du profil de goût : petit libellé gris, le style de l'utilisateur en titre serif ; plus de compteurs */
@@ -1049,9 +986,9 @@ body.sheet-open{background:var(--bg)}
 /* A2 — radar : poignées de ~19 px (zone 44 px gérée en JS), préréglage actif = bordure d'accent 2 px + fond teinté */
 .rad-h{r:9px}
 .rad-h.drag{r:10px}
-.rad-chips .chip.on{background:var(--z-accent-bg);color:var(--label);box-shadow:inset 0 0 0 2px var(--z-accent)}
+
 /* A4 — Lignées : chip sélectionnée en bordure d'accent, arbre et années neutres */
-.lin-chips .chip.on{background:var(--bg2);color:var(--label);box-shadow:inset 0 0 0 2px var(--z-accent)}
+
 .tul{border-left-color:var(--sep)}
 .tul>.tli::before{background:var(--sep)}
 .ty{background:none;color:var(--label2);font-weight:600;padding:0}

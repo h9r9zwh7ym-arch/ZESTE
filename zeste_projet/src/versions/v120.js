@@ -82,13 +82,6 @@ hid("sober","Soirée zéro degré","Prépare 3 recettes sans alcool différentes
 })();
 // affichage : un trophée caché non débloqué ne révèle ni son nom, ni sa condition
 const _medal=medal; medal=function(k,on,prog){ if(HIDDEN.has(k)&&!on){ return `<svg viewBox="0 0 80 88" class="medal off secret"><circle cx="40" cy="40" r="28" fill="var(--md)"/><circle cx="40" cy="40" r="23.5" fill="none" stroke="var(--mg)" stroke-opacity=".45" stroke-width="1.4" stroke-dasharray="3 3"/><text x="40" y="49" text-anchor="middle" font-size="26" font-weight="700" fill="var(--mg)" font-family="ZesteUI,-apple-system,sans-serif">?</text></svg>`; } return _medal(k,on,prog); };
-trophyGrid=function(){
-  const got=S.tro||[], vis=TROPHIES.filter(t=>!HIDDEN.has(t[0])||got.includes(t[0])), sec=TROPHIES.filter(t=>HIDDEN.has(t[0])&&!got.includes(t[0]));
-  const order=vis.slice().sort((a,b)=>(got.includes(b[0])-got.includes(a[0]))||(TIER_RANK[tierOf(a[0])]-TIER_RANK[tierOf(b[0])]));
-  const cnt=t=>TROPHIES.filter(x=>tierOf(x[0])===t&&got.includes(x[0])).length+"/"+TROPHIES.filter(x=>tierOf(x[0])===t).length;
-  return `<h2 class="sh">Trophées<span class="more" style="color:var(--label2)">${got.length} sur ${TROPHIES.length}</span></h2><div class="tro-tiers">${Object.entries(TIERS).map(([t,v])=>`<span class="tt t-${t}"><i></i>${v.n} ${cnt(t)}</span>`).join("")}</div>
-  <div class="trophies">${order.map(([k,n,d,g])=>{ const on=got.includes(k), [v,G]=troProgress(k); return `<button class="trophy ${on?"":"locked"} t-${tierOf(k)}" data-a="trophy" data-k="${k}">${medal(k,on,on?null:v/G)}<div class="tn">${esc(n)}</div><div class="tp">${on?HIDDEN.has(k)?"Secret, "+lc(TIERS[tierOf(k)].n):TIERS[tierOf(k)].n:v+" / "+g}</div></button>`; }).join("")}${sec.map(([k])=>`<button class="trophy locked secret" data-a="trophy" data-k="${k}">${medal(k,false)}<div class="tn">Trophée secret</div><div class="tp">À découvrir</div></button>`).join("")}</div>`;
-};
 const _trophySheet=trophySheet; trophySheet=function(k){ if(HIDDEN.has(k)&&!(S.tro||[]).includes(k)){ openSheet(()=>({title:"",body:`<div class="ts-hero"><div class="ts-m">${medal(k,false)}</div><span class="tp-tier">Secret</span><h1>Trophée secret</h1><p>Ce trophée se débloque en faisant quelque chose de précis dans Zeste. Continue d’explorer l’app pour le découvrir.</p></div>`}),{short:true}); return; } _trophySheet(k); };
 
 // ---------- 4. Zeste Rewind : annuel en décembre, et un récap par mois ----------

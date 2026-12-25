@@ -57,7 +57,7 @@ function worldView(){
     return `<g class="pin ${made?"made":""} ${drop?"drop":""}" data-a="city" data-i="${i}" style="animation-delay:${(i%12)*30}ms"><circle class="pin-pulse" cx="${px}" cy="${py}" r="${(r*(1.6+Math.min(n,12)*0.14)).toFixed(2)}"/><circle class="pin-dot" cx="${px}" cy="${py}" r="${(r*(0.9+Math.min(n,12)*0.07)).toFixed(2)}"/>${WORLD_R!=="monde"?(()=>{ const pos=LABPOS[c[0]]||"r", fs=r*1.75; const [tx,ty,anc]= pos==="l"?[px-r*1.6,py+r*0.5,"end"]: pos==="u"?[px,py-r*1.6,"middle"]: pos==="d"?[px,py+r*2.6,"middle"]:[px+r*1.6,py+r*0.5,"start"]; return `<text x="${tx.toFixed(2)}" y="${ty.toFixed(2)}" text-anchor="${anc}" font-size="${fs.toFixed(2)}" class="pin-t">${esc(c[0])}</text>`; })():""}${ok?`<circle cx="${px+r*0.9}" cy="${py-r*0.9}" r="${(r*0.45).toFixed(2)}" fill="var(--green)"/>`:""}</g>`; }).join("");
   const done=new Set(distinct().map(id=>CITIES.findIndex(c=>c[3].includes(id))).filter(i=>i>=0)).size;
   return `<div class="sh-sub" style="margin-top:6px">Touche la carte pour l’agrandir. Point vert : faisable avec ton bar.</div>
-  <div class="chips" style="margin-bottom:8px">${Object.entries(REGIONS).map(([k,v])=>`<button class="chip ${WORLD_R===k?"on":""}" data-a="region" data-r="${k}">${v[0]}</button>`).join("")}</div>
+  <div class="cx-pi" data-ra="regions" role="group" aria-label="Régions">${Object.entries(REGIONS).map(([k,v])=>`<button class="pe-b" data-a="region" data-r="${k}" aria-pressed="${WORLD_R===k}">${v[0]}</button>`).join("")}</div>
   <div class="world ${WORLD_R==="monde"?"":"zoom"}" data-a="mapfs"><button class="world-open" data-a="mapfs" aria-label="Ouvrir la carte">${IC.map}Ouvrir la carte</button><svg id="worldsvg" viewBox="${vb}" preserveAspectRatio="xMidYMid meet"><rect x="-20" y="-20" width="400" height="200" class="sea"/><g class="grat">${[...Array(13)].map((_,k)=>`<path d="M${k*30} 0V180"/>`).join("")}${[...Array(7)].map((_,k)=>`<path d="M0 ${k*30}H360"/>`).join("")}</g><path class="land" d="${WORLD_PATH}"/>${pins}</svg></div>
   <div class="gf">Tu as goûté des cocktails de ${done} ville${done>1?"s":""} sur ${CITIES.length}.</div>`;
 }
@@ -85,9 +85,9 @@ let TREE_I=0;
 function treeView(){
   const L=LINEAGES[TREE_I]; let k=0;
   const node=(n,depth,last)=>{ const r=RMAP[n[0]]; if(!r) return ""; const i=k++, made=madeCount(n[0]), ok=status(r).ok, ch=(n[2]||[]).filter(c=>RMAP[c[0]]);
-    return `<li class="tli ${last?"last":""}" style="--d:${i*70}ms"><button class="tcard ${made?"made":""}" data-a="rec" data-id="${r.id}"><span class="tg">${glassSVG(r)}</span><span class="tt2"><b>${esc(r.n)}</b><span>${esc(ingList(r))}</span></span>${n[1]?`<i class="ty">${n[1]}</i>`:""}${ok?`<span class="tok"></span>`:""}</button>${ch.length?`<ul class="tul">${ch.map((c,j)=>node(c,depth+1,j===ch.length-1)).join("")}</ul>`:""}</li>`; };
-  return `<div class="chips lin-chips" style="flex-wrap:nowrap">${LINEAGES.map((l,i)=>`<button class="chip ${i===TREE_I?"on":""}" data-a="lineage" data-i="${i}">${esc(l.n)}</button>`).join("")}</div>
-  <div class="card lin-card"><b>${esc(L.n)}</b><span>${esc(L.d)}</span></div>
+    return `<li class="tli ${last?"last":""}" style="--d:${i*70}ms"><button class="tcard ${made?"made":""}" data-a="rec" data-id="${r.id}"><span class="tg">${glassSVG(r)}</span><span class="tt2"><b>${esc(r.n)}</b><span>${r.base?esc(caveType(r.base)):""}</span></span>${n[1]?`<i class="ty">${n[1]}</i>`:""}${ok?`<span class="tok"></span>`:""}</button>${ch.length?`<ul class="tul">${ch.map((c,j)=>node(c,depth+1,j===ch.length-1)).join("")}</ul>`:""}</li>`; };
+  return `<div class="cx-pi" data-ra="lignees" role="group" aria-label="Lignées">${LINEAGES.map((l,i)=>`<button class="pe-b" data-a="lineage" data-i="${i}" aria-pressed="${i===TREE_I}">${esc(l.n)}</button>`).join("")}</div>
+  <p class="cx-p">${esc(L.d)}</p>
   <ul class="ttree">${node(L.t,0,true)}</ul>
   <div class="gf">Contour doré : déjà préparé. Point vert : faisable.</div>`;
 }
@@ -104,14 +104,19 @@ function radarEditor(){
   t.forEach((v,i)=>{ const [x,y]=pt(i,Math.max(0.03,v)); s+=`<circle class="rad-h" data-ax="${i}" cx="${x}" cy="${y}" r="11"/>`; });
   return s+`</svg>`;
 }
-function radarResults(){ return radarMatches().map(([r,m])=>recRow(r,m+" % proche de ton goût")).join(""); }
+const radarResults=()=>radarMatches().map(([r,m])=>cxVerre(r,m+" %")).join("");
+let RADSEL=null;   // le préréglage allumé, éteint dès qu'on touche un point
 function radarView(){
   const P=[["Amer",[0.2,0.2,0.85,0.6,0.35,0.45,0.35,0.35]],["Frais",[0.35,0.7,0.1,0.3,0.55,0.6,0.15,0.1]],["Doux",[0.8,0.35,0.1,0.3,0.7,0.2,0.2,0.2]],["Fort",[0.3,0.1,0.35,0.95,0.2,0.3,0.4,0.7]],["Épicé",[0.4,0.4,0.3,0.55,0.3,0.25,0.9,0.45]],["Boisé",[0.3,0.15,0.3,0.8,0.25,0.2,0.4,0.9]]];
-  return `<div class="sh-sub" style="margin-top:6px">Fais glisser les points : les cocktails suivent le goût dessiné.</div><div class="chips" style="margin-bottom:6px"><button class="chip" data-a="radmine">Mon profil</button>${P.map(([n,v])=>`<button class="chip" data-a="radpreset" data-v="${v.join(",")}">${n}</button>`).join("")}</div>
-  <div class="card rad-card">${radarEditor()}</div><div class="list-h"><b>Les plus proches</b><span></span></div><div class="group" id="radres">${radarResults()}</div>`;
+  const c=(a,v,n)=>`<button class="pe-b" data-a="${a}"${v?` data-v="${v}"`:""} aria-pressed="${RADSEL===(v||"mine")}">${n}</button>`;
+  return `<div class="cx-pi" data-ra="gouts" role="group" aria-label="Goûts">${c("radmine","","Mon goût")}${P.map(([n,v])=>c("radpreset",v.join(","),n)).join("")}</div>
+  <div class="cx-rad">${radarEditor()}</div><h2><b>Les plus proches</b></h2><div class="fa-v" id="radres">${radarResults()}</div>`;
 }
 let RADDRAG=null, RADT=null;
-document.addEventListener("pointerdown",e=>{ const h=e.target.closest(".rad-h"); if(!h) return; RADDRAG=+h.dataset.ax; h.classList.add("drag"); e.preventDefault(); });
+// la poignée la plus proche du doigt est saisie, dans une zone de 44 px
+document.addEventListener("pointerdown",e=>{ const svg=e.target.closest&&e.target.closest("#radsvg"); if(!svg) return; let best=null, bd=1e9;
+  svg.querySelectorAll(".rad-h").forEach(h=>{ const b=h.getBoundingClientRect(), d=Math.hypot(e.clientX-(b.left+b.width/2),e.clientY-(b.top+b.height/2)); if(d<bd){ bd=d; best=h; } });
+  if(!best||bd>22) return; e.preventDefault(); RADDRAG=+best.dataset.ax; RADSEL=null; best.classList.add("drag"); document.querySelectorAll('.cx-pi[data-ra="gouts"] [aria-pressed="true"]').forEach(c=>c.setAttribute("aria-pressed","false")); });
 document.addEventListener("pointermove",e=>{ if(RADDRAG==null) return; const svg=document.getElementById("radsvg"); if(!svg) return; const b=svg.getBoundingClientRect(), k=300/b.width, x=(e.clientX-b.left)*k-150, y=(e.clientY-b.top)*k-150, i=RADDRAG, ax=[Math.sin(i/8*2*Math.PI),-Math.cos(i/8*2*Math.PI)];
   const v=Math.max(0,Math.min(1,(x*ax[0]+y*ax[1])/110)); RAD[i]=Math.round(v*100)/100; const pt=(j,vv)=>[150+Math.sin(j/8*2*Math.PI)*110*vv,150-Math.cos(j/8*2*Math.PI)*110*vv];
   document.getElementById("radpoly").setAttribute("points",RAD.map((vv,j)=>pt(j,Math.max(0.03,vv)).join(",")).join(" ")); const h=svg.querySelector(`.rad-h[data-ax="${i}"]`), p=pt(i,Math.max(0.03,RAD[i])); h.setAttribute("cx",p[0]); h.setAttribute("cy",p[1]);
@@ -123,6 +128,6 @@ Object.assign(ACT,{
   region:(d)=>{ if(WORLD_R===d.r) return; animateRegion(d.r); document.querySelectorAll('[data-a="region"]').forEach(b=>b.classList.toggle("on",b.dataset.r===d.r)); },
   city:(d)=>citySheet(+d.i),
   lineage:(d)=>{ TREE_I=+d.i; renderView("cocktails"); },
-  radpreset:(d)=>{ RAD=d.v.split(",").map(Number); renderView("cocktails"); },
-  radmine:()=>{ RAD=(tasteRadar()||avgProfile()).slice(0,8).map(v=>Math.round(v*100)/100); renderView("cocktails"); }
+  radpreset:(d)=>{ RADSEL=d.v; RAD=d.v.split(",").map(Number); renderView("cocktails"); },
+  radmine:()=>{ RADSEL="mine"; RAD=(tasteRadar()||avgProfile()).slice(0,8).map(v=>Math.round(v*100)/100); renderView("cocktails"); }
 });

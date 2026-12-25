@@ -5,20 +5,20 @@ require('../page.js')("Liste des cocktails", async({page,ok,eq})=>{
   await q(()=>{ window.lignes=()=>[...document.querySelectorAll('#v-cocktails [data-a="rec"]')].map(e=>e.dataset.id); window.txt=s=>(document.querySelector(s)?.textContent||"").replace(/\s+/g," "); ACT.setmoment({v:"soir"}); });
   // le même nombre partout
   const N=await q(()=>{ const o={bar:fbFaisables().length}; switchTab("today"); o.accueil=parseInt([...document.querySelectorAll("#v-today .ac-p")].find(e=>e.dataset.k==="tout").textContent); [...document.querySelectorAll('#v-today [data-a="gofaisables"]')].pop().click(); return o; }); await p.waitForTimeout(500);
-  const F=await q(()=>({titre:parseInt(txt("#v-cocktails .list-h b")),ids:lignes(),bar:fbFaisables().map(r=>r.id)}));
+  const F=await q(()=>({titre:parseInt(txt("#cx-res h2 i")),ids:lignes(),bar:fbFaisables().map(r=>r.id)}));
   eq([N.accueil,F.titre,F.ids.length],[N.bar,N.bar,N.bar],"« Tout voir » n'ouvre pas le nombre annoncé"); eq([...F.ids].sort(),[...F.bar].sort(),"pas les mêmes cocktails qu'au Bar");
   // rien n'est caché en douce : ce qui manque est dit, et s'ouvre
   const v=await q(()=>filtered().length), dit=await q(()=>txt('#v-cocktails [data-a="cxtout"]')); eq(dit,`Voir aussi ${v-N.bar} variantes`,"le bouton ne dit pas ce qui est rangé");
   await p.click('#v-cocktails [data-a="cxtout"]'); await p.waitForTimeout(300);
-  eq(await q(()=>[lignes().length,txt("#v-cocktails .list-h b"),txt('#v-cocktails [data-a="cxtout"]')]),[v,`${v} recettes, variantes comprises`,"Masquer les variantes"],"« Voir aussi »");
+  eq(await q(()=>[lignes().length,txt("#cx-res h2"),txt('#v-cocktails [data-a="cxtout"]')]),[v,`Variantes comprises ${v}`,"Masquer les variantes"],"« Voir aussi »");
   await p.click('#v-cocktails [data-a="cxtout"]'); await p.waitForTimeout(300); eq(await q(()=>lignes().length),N.bar,"les variantes ne se rangent plus");
   // « Tous » : trois parties, aucune création, un cocktail au plus par partie ; une variante ne revient pas sous un cocktail déjà faisable ; aucun cocktail de tête ne disparaît
-  const T=await q(()=>{ CF.main=""; CF.lim={ok:999,one:999,rest:999}; CF.all=1; dirty.cocktails=1; renderView("cocktails"); const P=[...document.querySelectorAll("#cx-res .list-h")].map(h=>({n:h.querySelector("b").textContent,k:+h.querySelector("span").textContent,ids:[...h.nextElementSibling.querySelectorAll('[data-a="rec"]')].map(e=>e.dataset.id)}));
+  const T=await q(()=>{ CF.main=""; CF.lim=999; renderView("cocktails"); const D=[...document.querySelectorAll("#cx-res h2 [data-v]")].map(h=>[h.dataset.v,h.querySelector("b").textContent,+h.querySelector("i").textContent]), dit=txt('#v-cocktails [data-a="cxtout"]'), P=D.map(([v,n,k])=>{ CF.main=v; CF.lim=999; renderView("cocktails"); return {n,k,ids:lignes()}; }); CF.main=""; renderView("cocktails");
     const vus=new Set(), mal=[]; P.forEach(x=>{ const ici=new Set(); x.ids.forEach(id=>{ const f=ficheDe(id); if(ici.has(f)||(id!==f&&vus.has(f))) mal.push(id); ici.add(f); }); ici.forEach(f=>vus.add(f)); });
-    const la=new Set(P.flatMap(x=>x.ids)); return {P:P.map(x=>[x.n.replace(/\s+/g," "),x.k===x.ids.length]),ok:P[0].k,mal,cr:[...la].filter(id=>RMAP[id].cr),perdus:RECS.filter(r=>!r.cr&&ficheDe(r.id)===r.id&&!la.has(r.id)).map(r=>r.id),dit:txt('#v-cocktails [data-a="cxtout"]'),nv:RECS.filter(r=>!r.cr&&!la.has(r.id)).length,nc:RECS.filter(r=>r.cr).length}; });
+    const la=new Set(P.flatMap(x=>x.ids)); return {P:P.map(x=>[x.n.replace(/\s+/g," "),x.k===x.ids.length]),ok:P[0].k,mal,cr:[...la].filter(id=>RMAP[id].cr),perdus:RECS.filter(r=>!r.cr&&ficheDe(r.id)===r.id&&!la.has(r.id)).map(r=>r.id),dit,nv:RECS.filter(r=>!r.cr&&!la.has(r.id)).length,nc:RECS.filter(r=>r.cr).length}; });
   eq(T.P,[["Faisables maintenant",true],["Il manque une chose",true],["Pour plus tard",true]],"les trois parties"); eq([T.ok,T.mal,T.cr,T.perdus],[N.bar,[],[],[]],"« Tous »"); eq(T.dit,`Voir aussi ${T.nv} variantes et ${T.nc} créations à tester`,"ce qui est rangé dans « Tous »");
   // chercher trouve une variante et une création ; les favoris et le filtre « Créations » ne cachent rien ; le nombre du bouton des filtres est celui de la liste
-  const C=await q(()=>{ const o={}, cr=RECS.find(r=>r.cr), va=t=>{ CF.lim={all:999}; dirty.cocktails=1; renderView("cocktails"); return lignes(); };
+  const C=await q(()=>{ const o={}, cr=RECS.find(r=>r.cr), va=t=>{ CF.lim=999; dirty.cocktails=1; renderView("cocktails"); return lignes(); };
     CF.q="Southside"; o.v=va().includes("southside"); CF.q=cr.n; o.c=va().includes(cr.id); CF.q=""; o.row=!!document.querySelector('[data-a="cxtout"]');
     S.fav=["negroni","cardinale","mezcal_negroni"]; CF.main="fav"; o.fav=va().sort(); o.favRow=!!document.querySelector('#v-cocktails [data-a="cxtout"]'); CF.main="ok"; CF.x=["crea"]; o.crea=va().every(id=>RMAP[id].cr); CF.main=""; o.nc=(()=>{ CF.sort="az"; const n=va().length; CF.sort="score"; return n; })(); CF.x=[];
     CF.base=["gin"]; filterSheet(); o.f=parseInt(document.querySelector(".sheet-foot").textContent.match(/\d+/)[0]); closeSheet(); CF.sort="az"; o.l=va().length; CF.sort="score"; CF.base=[]; return o; });

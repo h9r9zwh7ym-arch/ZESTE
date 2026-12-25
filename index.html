@@ -131,8 +131,6 @@ button.link{min-width:44px;min-height:44px}
 .stepper button{width:38px;height:32px;display:grid;place-items:center;color:var(--label)}
 .stepper button svg{width:14px;height:14px}
 .stepper span{min-width:34px;text-align:center;font-weight:600;font-size:var(--z-fs-b);}
-.prof{display:flex;gap:var(--z-s2);align-items:center}
-.prof svg.radar{width:150px;height:150px;flex:none}
 textarea.note{width:100%;min-height:84px;border:0;background:transparent;resize:vertical;outline:none;padding:var(--z-s1) var(--z-s2);font-size:var(--z-fs-b);display:block}
 .empty{text-align:center;padding:26px 30px var(--z-s1);color:var(--label2);font-size:var(--z-fs-b)}
 .empty b{display:block;color:var(--label);font-size:var(--z-fs-h);margin-bottom:4px;}
@@ -142,11 +140,6 @@ textarea.note{width:100%;min-height:84px;border:0;background:transparent;resize:
 .trophy .tn{font-size:var(--z-fs-l);font-weight:600;margin-top:4px;line-height:1.2}
 .trophy .tp{font-size:var(--z-fs-l);color:var(--label2);margin-top:2px}
 .trophy.locked svg{opacity:.45}
-.bars .bar-row{display:flex;align-items:center;gap:var(--z-s1);padding:7px var(--z-s2)}
-.bars .bar-row .bl{width:96px;font-size:var(--z-fs-l);flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bars .bar-row .bt{flex:1;height:10px;border-radius:5px;background:var(--fill2);overflow:hidden}
-.bars .bar-row .bt i{display:block;height:100%;border-radius:5px;background:var(--tint)}
-.bars .bar-row .bn{width:24px;text-align:right;font-size:var(--z-fs-l);color:var(--label2);}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;padding:6px 4px env(safe-area-inset-bottom,0px);background:var(--bg)}
 .tabbar button{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;height:52px;padding-top:3px;color:var(--label2)}
 .tabbar button svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
@@ -182,25 +175,13 @@ textarea.note{width:100%;min-height:84px;border:0;background:transparent;resize:
 #toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:100;width:max-content;max-width:min(88%,360px);display:flex;align-items:center;gap:var(--z-s1);padding:14px 20px;border-radius:24px;background:var(--z-toast);color:#fff;font-size:calc(15rem / 17);font-weight:600;line-height:1.25;text-align:left;opacity:0;transform:translate(-50%,var(--ty,20px));transition:opacity .3s,transform .3s;pointer-events:none}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .muted{color:var(--label2)}
-.sp8{height:8px}.sp16{height:16px}.sp24{height:24px}
+.sp8{height:8px}.sp16{height:16px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 h2.sh{font-size:var(--z-fs-h);margin:34px 20px 4px}
 .sh-sub{margin:0 20px var(--z-s2)}
 .sheet-body h2.sh{margin-top:28px}
 .pill{height:26px;padding:0 var(--z-s1);border-radius:13px;background:var(--fill2);font-size:var(--z-fs-l);font-weight:600;color:var(--label2);display:inline-flex;align-items:center;gap:6px}
 .pill i{width:7px;height:7px;border-radius:4px;display:block}
-.toolbar{display:flex;gap:var(--z-s1);margin:0 var(--z-s2) var(--z-s1);align-items:center}
-.toolbar .seg{margin:0;flex:1}
-.fbtn{height:34px;padding:0 var(--z-s1);border-radius:9px;background:var(--fill);font-size:var(--z-fs-l);font-weight:600;display:flex;align-items:center;gap:6px;flex:none;color:var(--label)}
-.fbtn svg{width:16px;height:16px}
-.fbtn b{min-width:18px;height:18px;border-radius:9px;background:var(--tint);color:var(--on-tint);font-size:var(--z-fs-l);display:grid;place-items:center;padding:0 5px}
-.active-f{display:flex;gap:6px;flex-wrap:wrap;margin:0 var(--z-s2) var(--z-s1)}
-.active-f button{height:28px;padding:0 var(--z-s1);border-radius:var(--z-r-m);background:var(--tint-bg);color:var(--tint);font-size:var(--z-fs-l);font-weight:600;display:flex;align-items:center;gap:6px}
-.active-f button svg{width:9px;height:9px}
-.list-h{display:flex;align-items:baseline;justify-content:space-between;margin:22px 20px var(--z-s1)}
-.list-h b{font-size:var(--z-fs-b);font-weight:700}
-.list-h span{font-size:var(--z-fs-l);color:var(--label2)}
-.more-row{justify-content:center;color:var(--tint);font-weight:600}
 #cx-res .group+.group{margin-top:var(--z-s1)}
 .sheet-foot{flex:none;display:flex;gap:var(--z-s1);padding:var(--z-s1) var(--z-s2) calc(var(--z-s1) + env(safe-area-inset-bottom,0px));background:var(--bg);box-shadow:0 -.5px 0 var(--sep)}
 .sheet-foot .btn{height:50px}
@@ -212,8 +193,8 @@ h2.sh{font-size:var(--z-fs-h);margin:34px 20px 4px}
 .view.enter{animation:vue .24s cubic-bezier(.2,.8,.2,1)}
 @keyframes vue{from{opacity:.55}}
 @keyframes vin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.btn,.chip,.fbtn,.card.buy,.stars button{transition:transform .18s cubic-bezier(.3,.7,.4,1),opacity .18s,background .2s}
-.btn:active,.chip:active,.fbtn:active,.card.buy:active{transform:scale(.965)}
+.btn,.chip,.card.buy,.stars button{transition:transform .18s cubic-bezier(.3,.7,.4,1),opacity .18s,background .2s}
+.btn:active,.chip:active,.card.buy:active{transform:scale(.965)}
 .row.tap{transition:background .15s}
 @keyframes pour{from{transform:translateY(62px)}to{transform:none}}
 @keyframes drop{from{transform:translateY(-46px);opacity:0}to{transform:none;opacity:1}}
@@ -241,7 +222,6 @@ h2.sh{font-size:var(--z-fs-h);margin:34px 20px 4px}
 @keyframes shk{from{transform:translateY(-3px) rotate(-14deg)}to{transform:translateY(3px) rotate(14deg)}}
 .timer .tv{margin-top:var(--z-s2)}
 .sheet-foot .btn.sec{background:var(--fill)}
-.list-h{margin:26px 20px var(--z-s1)}
 .timer .shk{top:34px;width:34px;height:34px}
 .qz-prog{display:flex;gap:5px;flex:1;margin:0 var(--z-s2)}
 .qz-prog i{flex:1;height:4px;border-radius:2px;background:var(--fill);position:relative;overflow:hidden}
@@ -300,10 +280,6 @@ svg{min-width:0;min-height:0}
 #pop span{color:var(--label2)}
 #pop::before{content:"";position:absolute;left:var(--ax);width:12px;height:12px;background:var(--bg2);margin-left:-6px;transform:rotate(45deg)}
 #pop.below::before{top:-5px}#pop.above::before{bottom:-5px}
-.seg.small4 button{font-size:var(--z-fs-l)}
-.na-banner{margin:4px var(--z-s2);padding:var(--z-s2);background:var(--bg2)}
-.na-banner b{display:block;font-size:var(--z-fs-b)}
-.na-banner span{font-size:var(--z-fs-l);color:var(--label2)}
 .seg{isolation:isolate}
 .seg button.on{font-weight:600}
 .seg-thumb{position:absolute;top:2px;bottom:2px;left:2px;border-radius:7px;background:var(--z-seg-on);transition:transform .38s cubic-bezier(.3,1.25,.5,1),width .38s cubic-bezier(.3,1.25,.5,1);z-index:0;pointer-events:none}
@@ -512,10 +488,7 @@ body.sheet-open .tabbar{transform:translateY(100%)}
 .city-pin svg{width:28px;height:28px}
 .city-hero h1{font-size:calc(28rem / 17);margin:4px 0 6px}
 .city-hero p{margin:0;color:var(--label2);font-size:var(--z-fs-b)}
-.lin-chips{margin-bottom:var(--z-s1)}
-.lin-card{padding:var(--z-s1) var(--z-s2)}.lin-card b{display:block;font-size:var(--z-fs-h)}.lin-card span{font-size:var(--z-fs-l);color:var(--label2)}
 @keyframes tnodein{from{opacity:0;transform:translateY(-12px) scale(.85)}to{opacity:1;transform:none}}
-.rad-card{display:flex;justify-content:center;padding:var(--z-s1)}
 .rad-edit{width:100%;max-width:330px;height:auto;touch-action:none;overflow:visible}
 .rad-ring{fill:none;stroke:var(--sep)}
 .rad-ax{stroke:var(--sep)}
@@ -541,19 +514,6 @@ body.sheet-open .tabbar{transform:translateY(100%)}
 .ty{font-style:normal;font-size:var(--z-fs-l);font-weight:700;color:var(--tint);background:var(--tint-bg);border-radius:8px;padding:2px 7px;flex:none}
 .tcard.made{box-shadow:inset 0 0 0 2px var(--zest)}
 .tok{position:absolute;top:7px;left:7px;width:8px;height:8px;border-radius:4px;background:var(--green);box-shadow:0 0 0 2px var(--bg2)}
-.fam-bar{height:8px;border-radius:4px;background:var(--fill);margin:0 var(--z-s2) var(--z-s2);overflow:hidden}
-.fam-bar i{display:block;height:100%;border-radius:4px;background:var(--label);transform-origin:left;animation:grow 1s cubic-bezier(.2,.8,.2,1) both}
-.fams{display:grid;grid-template-columns:1fr 1fr;gap:var(--z-s1);margin:0 var(--z-s2)}
-.famc{display:flex;align-items:center;gap:var(--z-s1);min-height:48px;padding:var(--z-s1) var(--z-s1);border-radius:var(--z-r-m);text-align:left;background:transparent;box-shadow:inset 0 0 0 1.5px var(--sep);border:1.5px dashed transparent;transition:transform .2s cubic-bezier(.3,1.4,.5,1)}
-.famc:active{transform:scale(.96)}
-.famc .fc-ic{width:22px;height:22px;border-radius:11px;display:grid;place-items:center;flex:none;background:var(--tint);color:var(--on-tint)}
-.famc .fc-ic svg{width:13px;height:13px}
-.famc .fc-ic.off{background:transparent;box-shadow:inset 0 0 0 1.5px var(--label3)}
-.famc .fc-n{flex:1;font-size:var(--z-fs-l);font-weight:600;line-height:1.15}
-.famc b{font-size:var(--z-fs-b);color:var(--tint)}
-.famc em{font-style:normal;font-size:var(--z-fs-l);color:var(--label2);font-weight:600}
-.famc.on{background:var(--tint-bg);box-shadow:none}
-.famc:not(.on) .fc-n{color:var(--label2)}
 .about-foot{display:flex;flex-direction:column;align-items:center;gap:3px;margin:22px var(--z-s2) var(--z-s1);text-align:center}
 .af-logo{width:40px;height:50px;margin-bottom:6px}.af-logo svg{width:100%;height:100%}
 .about-foot b{font-size:var(--z-fs-b)}
@@ -581,8 +541,6 @@ body.sheet-open .tabbar{transform:translateY(100%)}
 .mfc-r{flex:none;width:84px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:var(--z-s1) 4px;border-radius:var(--z-r-m);background:var(--bg);text-align:center}
 .mfc-r span{width:30px;height:38px;display:grid}.mfc-r span svg{width:100%;height:100%}
 .mfc-r b{font-size:var(--z-fs-l);line-height:1.15}
-.famc .fc-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
-.famc.on em{color:var(--tint)}
 .cf-box{text-align:center;padding:0 22px var(--z-s1)}
 .cf-ic{width:60px;height:60px;border-radius:30px;margin:0 auto var(--z-s1);display:grid;place-items:center;background:var(--tint-bg);color:var(--tint)}
 .cf-ic.danger{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
@@ -640,7 +598,6 @@ h2.sh .more::after{content:"";position:absolute;inset:-12px -8px}
 .vol-row{flex-wrap:wrap;row-gap:var(--z-s1)}
 .vol-l{flex:1 0 auto}
 .txt-big .seg button{font-size:min(calc(14rem / 17),15px);white-space:nowrap;padding:0 3px}
-.txt-big .seg.small4 button{font-size:min(calc(13rem / 17),14px)}
 html,body{touch-action:manipulation}
 button,.tabbar,.seg,.chip,.row.tap,svg,img,.trophy{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,select{font-size:max(16px,1em)}
@@ -654,48 +611,31 @@ html{overflow:hidden;width:100%}
 #app{overflow:hidden;overflow:clip;width:100%}
 :root{--r-ctl:10px;--r-tile:14px;--r-card:18px;--r-hero:24px}
 .scroller{scroll-padding-inline:16px}
-.card,.group,.trophy,.set-hero,.na-banner{border-radius:var(--r-card)}
+.card,.group,.trophy,.set-hero{border-radius:var(--r-card)}
 .rw-card{border-radius:var(--r-hero)}
-.famc,.tcard{border-radius:var(--r-tile)}
-.seg,.stepper,.search,.price-in,.fbtn{border-radius:var(--r-ctl)}
+.tcard{border-radius:var(--r-tile)}
+.seg,.stepper,.search,.price-in{border-radius:var(--r-ctl)}
 .seg button,.seg-thumb{border-radius:calc(var(--r-ctl) - 2px)}
 h2.sh{margin:28px 20px var(--z-s2)}
 .sh-sub{margin:-8px 20px var(--z-s2)}
 .gh{margin:var(--z-s3) 36px var(--z-s1)}
 .gf{margin:var(--z-s1) 36px 0}
-.trophy .tp,.famc em{font-size:var(--z-fs-l)}
+.trophy .tp{font-size:var(--z-fs-l)}
 .trophy .tn{font-size:var(--z-fs-l)}
 .more-btn{display:flex;align-items:center;justify-content:center;width:calc(100% - 32px);margin:var(--z-s1) var(--z-s2) 0;min-height:44px;border-radius:var(--r-tile);background:var(--fill2);color:var(--tint);font-size:var(--z-fs-b);font-weight:600}
 .group>.more-btn{width:100%;margin:0;border-radius:0;background:transparent;box-shadow:inset 0 .5px 0 var(--sep)}
 .card>.more-btn{width:100%;margin:var(--z-s2) 0 0;min-height:36px;background:transparent}
 .link.back-link{display:flex;align-items:center;gap:4px;font-weight:400;color:var(--tint);font-size:var(--z-fs-b);white-space:nowrap}
 .back-link .chev.back{transform:rotate(180deg);color:var(--tint);width:9px;height:15px}
-.focal-card{margin:var(--z-s2) var(--z-s2) 0;padding:20px;border-radius:var(--r-card);background:var(--bg2)}
-.focal-card .fc-k{font-size:var(--z-fs-l);font-weight:600;color:var(--label2)}
-.focal-card .fc-t{margin-top:4px;font-size:var(--z-fs-h);font-weight:700;line-height:1.2}
-.focal-card .prof{margin-top:var(--z-s2)}
-.focal-card .fc-txt{font-size:var(--z-fs-b);line-height:1.4}
-.focal-card .fc-note{display:block;margin-top:6px;font-size:var(--z-fs-l);color:var(--label2)}
-.focal-card svg.radar polygon:last-of-type{transform-box:view-box;transform-origin:50% 50%}
-.tro-card{padding:var(--z-s1) 0 0}
-.tro-card .trophies{margin:0 var(--z-s1)}
-.tro-card .trophy{background:transparent;box-shadow:none}
-.tro-card .row{margin-top:6px;box-shadow:inset 0 .5px 0 var(--sep);padding-left:var(--z-s2);padding-right:var(--z-s2)}
-.focal-card,.tro-card{transition:transform .18s cubic-bezier(.3,.7,.4,1)}
-.tro-card .trophy:active{transform:scale(.96)}
-.list-h b{font-size:var(--z-fs-b);font-weight:600;color:var(--label2)}
-.list-h span{font-size:var(--z-fs-b);color:var(--label2)}
-.na-banner b,.lin-card b,.mf-top b,.tt2 b{font-size:var(--z-fs-b);font-weight:600}
+.mf-top b,.tt2 b{font-size:var(--z-fs-b);font-weight:600}
 .empty b{font-size:var(--z-fs-h);font-weight:700}
 .row .val{font-size:var(--z-fs-b)}
-.seg.small4 button,.c-modes button{font-size:var(--z-fs-l)}
-.bar-row{min-height:56px}
+.c-modes button{font-size:var(--z-fs-l)}
 .about-hero{display:flex;flex-direction:column;align-items:center;gap:2px;margin:var(--z-s1) var(--z-s2) 4px;text-align:center}
 .about-hero b{font-size:var(--z-fs-h);font-weight:600}
 .about-hero span{font-size:var(--z-fs-l);color:var(--label2)}
 .card.about-p{margin:0 var(--z-s2);padding:var(--z-s2) var(--z-s2);font-size:var(--z-fs-b);line-height:1.45;color:var(--label)}
-.bar-row{touch-action:pan-y;--sx:0px}
-@media (prefers-reduced-motion:reduce){.bar-row>*{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){}
 label.hap{cursor:pointer;-webkit-user-select:none;user-select:none}
 label.hap>.hap-sw{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
 .stars label.hap{width:34px;height:34px;display:grid;place-items:center;color:var(--z-ic)}
@@ -740,24 +680,18 @@ body.sheet-open{background:var(--bg)}
 :root{--z-ic:rgba(0,0,0,.52);--z-ok-tx:var(--green)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--z-ic:rgba(255,255,255,.55);--z-ok-tx:var(--green)}}
 :root[data-theme="dark"]{--z-ic:rgba(255,255,255,.55);--z-ok-tx:var(--green)}
-.fbtn,.search{position:relative}
-.fbtn::after,.search::after{content:"";position:absolute}
-.fbtn::after{inset:-5px 0}
+.search{position:relative}
+.search::after{content:"";position:absolute}
 .search::after{inset:-3px 0}
 .set-in{height:44px;margin:-9.5px 0} 
 .chev,.search svg{color:var(--z-ic)}
 .sheet .row.hap>span[style*="--label3"]{color:var(--z-ic)!important} 
-#v-cocktails .content>:is(.btn-row,.seg,.toolbar,.search,.group,.card){margin-left:var(--z-side);margin-right:var(--z-side)}
+#v-cocktails .content>:is(.btn-row,.seg,.search,.group,.card){margin-left:var(--z-side);margin-right:var(--z-side)}
 #v-cocktails .content>:is(.scroller){padding-left:var(--z-side);padding-right:var(--z-side);scroll-padding-inline:var(--z-side)}
 [style*="font-size:calc(14rem / 17)"]{font-size:var(--z-fs-l)!important}
-#v-cocktails .content>div:not([class])>:is(.toolbar,.group,.card,.seg){margin-left:var(--z-side);margin-right:var(--z-side)}
-.sheet-body .card:has(>.prof){padding-top:0}
-.sheet-body .card:has(>.prof){margin-top:-6px} 
-.prof svg.radar{margin:0 var(--z-s1)}
+#v-cocktails .content>div:not([class])>:is(.group,.card,.seg){margin-left:var(--z-side);margin-right:var(--z-side)}
 .rad-h{r:9px}
 .rad-h.drag{r:10px}
-.rad-chips .chip.on{background:var(--z-accent-bg);color:var(--label);box-shadow:inset 0 0 0 2px var(--z-accent)}
-.lin-chips .chip.on{background:var(--bg2);color:var(--label);box-shadow:inset 0 0 0 2px var(--z-accent)}
 .tul{border-left-color:var(--sep)}
 .tul>.tli::before{background:var(--sep)}
 .ty{background:none;color:var(--label2);font-weight:600;padding:0}
@@ -848,7 +782,7 @@ color-scheme:dark;
 :root{--fb-voile:rgba(0,0,0,.09);--fb-piste:rgba(0,0,0,.14)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fb-voile:rgba(255,255,255,.15);--fb-piste:rgba(255,255,255,.22)}}
 :root[data-theme="dark"]{--fb-voile:rgba(255,255,255,.15);--fb-piste:rgba(255,255,255,.22)}
-#v-bar,#v-labo{background:var(--fb-fond);color:var(--fb-tx);font-family:var(--fb-police);padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}
+#v-bar,#v-labo,#v-cocktails,#v-profil{background:var(--fb-fond);color:var(--fb-tx);font-family:var(--fb-police);padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}
 .fb{--fb-bh:calc(90rem / 17);min-height:100%;max-width:720px;margin:0 auto;display:flex;flex-direction:column;line-height:1.3;-webkit-user-select:none;user-select:none}
 .fb h1,.fb h2,.fb p{margin:0}
 .fb-h{display:flex;align-items:flex-start;gap:12px;padding:18px 16px 14px 20px}
@@ -859,7 +793,12 @@ color-scheme:dark;
 .content .fb-plusb svg{width:23px;height:23px}
 .fb-h+h2.sh{margin-top:12px}
 .fb-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(calc(57rem / 17),15.5%),1fr));padding:0 10px;row-gap:16px}
-.fb-g.frais{margin-top:16px}
+.fb-ra,.lb-ra,.cx-ra,.cx-pi{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:18px 10px 0;scroll-padding:0 10px}
+.fb-ra::-webkit-scrollbar,.lb-ra::-webkit-scrollbar,.cx-ra::-webkit-scrollbar,.cx-pi::-webkit-scrollbar{display:none}
+.fb-ra{--fb-bh:clamp(calc(96rem / 17),15.4vh,calc(136rem / 17));padding-top:20px}
+.fb-ra .fb-b{flex:0 0 max(calc(var(--fb-bh) * .6),21.6%)}
+.fb-ra .fb-t{font-size:calc(13.5rem / 17);line-height:calc(14.5rem / 17)}
+.fb-ra[aria-label^=Softs]{--fb-bh:clamp(calc(84rem / 17),11.4vh,calc(104rem / 17))}
 .fb-b{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center}
 .fb-b[hidden]{display:none}
 .fb-d{position:relative;display:block;flex:none;height:var(--fb-bh);width:calc(var(--fb-bh) * .431);transform-origin:50% 100%;transition:transform .3s cubic-bezier(.3,1.5,.5,1),opacity .2s}
@@ -952,9 +891,10 @@ color-scheme:dark;
 .fb.nu .fb-h h1{margin-bottom:8px}
 @media (min-width:600px){.fb-g{grid-template-columns:repeat(auto-fill,minmax(calc(68rem / 17),1fr))}}
 @media (orientation:landscape) and (max-height:540px),(min-width:1000px){
-#v-bar,#v-labo{padding-bottom:env(safe-area-inset-bottom,0px)}
+#v-bar,#v-labo,#v-cocktails,#v-profil{padding-bottom:env(safe-area-inset-bottom,0px)}
 .fb{max-width:1240px;display:grid;grid-template-columns:minmax(0,1fr) 336px;align-content:start}
 .fb-g{grid-column:1;padding-top:14px}
+.fb-ra{grid-column:1;min-width:0}
 .fb>.fb-h{grid-column:2;grid-row:1 / 9;align-self:start;position:sticky;top:0}
 .fb-bas{grid-column:2;grid-row:1 / 9;align-self:end;margin-top:0}
 .fb-bas::after{content:none}
@@ -968,13 +908,12 @@ color-scheme:dark;
 .lb .fb-h{padding-top:20px;padding-bottom:8px}
 .lb .fb-h>div{padding-top:0}
 .lb .fb-h p{margin-top:-4px}
-.lb-ra{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:18px 10px 0;scroll-padding:0 10px}
 .lb-ra[hidden]{display:none}
-.lb-ra::-webkit-scrollbar{display:none}
 .lb-ra .fb-b{flex:0 0 max(calc(57rem / 17),15.4%)}
 .lb-ra.bas .fb-d{margin-top:calc(-30rem / 17)}
-@media (min-width:600px){.lb-ra .fb-b{flex-basis:calc(68rem / 17)}}
-@media (min-width:1000px){.lb-ra{flex-wrap:wrap}}
+.fb-ra.bas .fb-d{margin-top:calc(var(--fb-bh) * -.33)}
+@media (min-width:600px){.lb-ra .fb-b{flex-basis:calc(68rem / 17)}.fb-ra .fb-b{flex-basis:calc(92rem / 17)}}
+@media (min-width:1000px){.fb-ra,.lb-ra{flex-wrap:wrap}}
 .lb-au{display:grid;place-items:end center}
 .lb-au svg{width:22px;height:22px;margin-bottom:12px}
 .lb .fb-b,.lb-d .rc-p{touch-action:manipulation;-webkit-touch-callout:none}
@@ -1150,7 +1089,7 @@ body:not(.sheet-open):has(#v-labo.active,#v-today.active) #toast{--ty:-20px;bott
 .fa-q{position:sticky;top:0;z-index:4;display:flex;align-items:center;padding:0 16px 8px;background:var(--fb-fond)}
 .fa-q label{flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:50px;padding:0 48px 0 16px;border-radius:25px;background:var(--fb-s1)}
 .fa-q label svg{flex:none;opacity:.6}
-.fa-q input{flex:1;min-width:0;height:100%;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:1rem;font-weight:500;outline:0;-webkit-appearance:none;appearance:none}
+.fa-q input{flex:1;min-width:0;height:100%;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:max(16px,1rem);font-weight:500;outline:0;-webkit-appearance:none;appearance:none}
 .fa-q input::placeholder,.pe-i::placeholder{color:var(--fb-doux);opacity:1}
 .fa-q input::-webkit-search-cancel-button{display:none}
 .fa-q label:focus-within{box-shadow:inset 0 0 0 2px var(--fb-tx)}
@@ -1354,6 +1293,85 @@ body:not(.sheet-open):has(#v-bar.active) #toast{bottom:calc(20px + env(safe-area
 .rond svg{height:calc(var(--d) * .68);width:calc(var(--d) * .8)}
 .ac-fv{padding-top:22px;padding-bottom:20px}
 .card-img{display:block;width:calc(100% - 40px);margin:0 auto;border-radius:20px}
+.cx{max-width:1100px;margin:0 auto;padding-bottom:28px;line-height:1.3}
+.cx p,.cx h2{margin:0}
+.cx .fb-h{padding:20px 16px 8px 20px}
+.cx .fb-h>div{padding-top:0}
+.cx-q{display:flex;align-items:center;gap:8px;padding-right:16px}
+.cx-q .fa-q{position:relative;flex:1;min-width:0;padding:0 0 0 16px;background:none}
+.cx-q .fa-q .fb-x{right:3px}
+.cx-q .fa-q:has(.fb-x[hidden]) label{padding-right:12px}
+.cx-q .fb-plusb{position:relative;width:50px;height:50px}
+.cx-q .fb-plusb svg{width:24px;height:24px}
+.cx-q .fb-plusb b{position:absolute;top:-3px;right:-3px;min-width:21px;height:21px;padding:0 6px;border-radius:11px;background:var(--fb-jaune);color:#000;font-size:calc(13rem / 17);line-height:21px;font-weight:700}
+.cx-pi{gap:8px;padding:12px 16px 4px;scroll-padding:0 16px}
+.cx-pi .nl-f{display:contents}
+.cx-pi .pe-b{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.cx-pi .pe-b svg{width:11px;height:11px}
+.cx h2{padding:18px 20px 0;font-size:calc(20rem / 17);line-height:1.2;font-weight:720;font-stretch:104%;letter-spacing:-.018em}
+.cx h2 button{display:flex;align-items:center;min-height:44px;text-align:left;letter-spacing:inherit}
+.cx h2>b{display:inline-block;padding:10px 0}
+.cx h2 b{font-weight:inherit}
+.cx h2 i{margin-left:9px;font-style:normal;font-weight:500;color:var(--fb-doux)}
+.cx h2 .fb-va{width:8px;height:13px}
+.cx-ra{align-items:flex-start;padding:10px 10px 0}
+.cx-ra .fb-v{width:max(calc(96rem / 17),28%)}
+.cx-ra .fb-v svg,.cx-gr .fb-v svg{height:calc(112rem / 17);width:calc(79.6rem / 17)}
+.cx .fb-v>span{margin-top:8px;font-size:calc(14.5rem / 17);line-height:calc(15.5rem / 17)}
+.cx .fb-v i{margin-top:2px;font-size:calc(13rem / 17);color:var(--fb-doux)}
+.cx-ra.aff{gap:10px;padding:4px 16px 0;scroll-padding:0 16px}
+.cx-af{flex:none;display:flex;flex-direction:column;width:max(calc(148rem / 17),42%);height:calc(212rem / 17);padding:15px 14px 12px;border-radius:26px;background:var(--fo);text-align:left;cursor:pointer}
+.cx-af span{font-size:calc(var(--f) * 1rem / 17);line-height:1.04;font-weight:720;font-stretch:104%;letter-spacing:-.024em;text-wrap:balance}
+.cx-af svg{flex:1 1 0;min-height:0;width:100%;margin-top:10px;transition:transform .15s}
+.cx-af:active svg{transform:scale(.95)}
+.cx-to{flex:none;align-self:center;min-height:54px;margin:0 8px;padding:0 22px;border-radius:27px;background:var(--fb-s1);font-size:1rem;font-weight:700;white-space:nowrap}
+.cx .fa-v{grid-template-columns:repeat(auto-fill,minmax(calc(104rem / 17),1fr));row-gap:22px;padding-top:8px}
+.cx-au{display:flex;justify-content:center;padding:26px 16px 0}
+.cx-au .fb-ac{flex:0 1 auto;padding:10px 20px;background:var(--fb-s1)}
+.cx-vi{padding:34px 20px 8px}
+.cx-vi b{font-size:calc(20rem / 17);font-weight:720}
+.cx-vi p{margin-top:6px;font-weight:500;color:var(--fb-doux)}
+.cx-p{padding:12px 20px 4px;font-weight:500;color:var(--fb-doux);text-wrap:pretty}
+.cx .c-modes{margin:4px 16px 4px}
+.cx-rad{display:flex;justify-content:center;padding:14px 20px 0}
+.cx .tcard{background:none;padding-left:4px}
+.cx .world{border-radius:26px;margin-top:10px}
+.cx .gf{margin-left:20px;margin-right:20px;padding-left:0;padding-right:0}
+.cx-pf{display:flex;gap:8px}
+.cx-pf .fb-go{flex:1;width:auto;padding:0 14px}
+.cx-pf .fb-ac{flex:none;min-height:54px;border-radius:27px;background:var(--fb-s1)}
+@media (min-width:600px){.cx-ra .fb-v{width:calc(116rem / 17)}.cx-af{width:calc(164rem / 17)}}
+.pf-g{margin:8px 16px 6px;padding:20px;border-radius:26px;background:var(--fb-s1)}
+.pf-g.fnd{background:var(--fo)}
+.cx .pf-g h2{padding:0;font-size:calc(27rem / 17);line-height:1.08;text-wrap:balance}
+.pf-gg{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;margin-top:12px}
+.pf-g p{flex:1 1 7.2em;font-weight:560;line-height:1.38;text-wrap:pretty}
+.pf-g>p{margin-top:10px}
+.pf-g .radar{flex:none;width:calc(170rem / 17);height:auto;margin:-8px 0 -8px auto;--tint:currentColor;--sep:color-mix(in srgb,currentColor 26%,transparent);--label2:currentColor;--label3:currentColor}
+.pf-g .radar text{font-family:var(--fb-police);font-size:12.4px;font-weight:640}
+.pf-g .fb-ac{margin-top:16px;padding:10px 20px}
+.pf-g:not(.fnd) .fb-ac{background:var(--fb-s2)}
+.pf-g.fnd .fb-ac{background:#fff;color:#000}
+.pf-c{padding:6px 16px 0}
+.pf-c .fb-ac,.cx-pf .fb-ac{background:var(--fb-s1)}
+.pf-c .fb-ac{padding:10px 20px}
+.cx .trophy{background:none;border-radius:20px;padding:4px 2px}
+.cx-ra .trophy{flex:none;width:max(calc(104rem / 17),29%)}
+.trophy .tn{line-height:1.15}
+.pf-l{padding:22px 0 0}
+.pf-r{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:60px;padding:8px 22px 8px 20px;text-align:left}
+.pf-r+.pf-r{box-shadow:inset 0 .5px 0 var(--sep)}
+.pf-r:active{background:var(--fb-s1)}
+.pf-r span{min-width:0}
+.pf-r b{display:block;font-size:1rem;font-weight:660}
+.pf-r i{display:block;margin-top:1px;font-style:normal;font-weight:500;font-size:calc(14.5rem / 17);color:var(--fb-doux)}
+.pf-r .fb-va{flex:none;margin:0;width:8px;height:13px;color:var(--fb-doux)}
+.pf-r.non b{color:var(--fb-doux)}
+.pf-b{display:grid;grid-template-columns:1fr auto;gap:7px 12px;padding:11px 20px;font-weight:600}
+.pf-b b{font-weight:660}
+.pf-b em{font-style:normal;font-weight:720}
+.pf-b i{grid-column:1/-1;height:10px;border-radius:5px;background:var(--fb-jaune)}
+@media (min-width:600px){.cx-ra .trophy{width:calc(124rem / 17)}}
 :root[data-warm]{--fb-fond:var(--bg);--fb-tx:var(--label);--fb-doux:var(--label2);--fb-s1:var(--bg2);--fb-s2:var(--bg3);--fb-jaune:var(--zest);--fb-ombre:var(--bg2)}
 </style></head><body><div id="app"><div class="view" id="v-today"></div><div class="view" id="v-cocktails"></div><div class="view" id="v-bar"></div><div class="view" id="v-labo"></div><div class="view" id="v-profil"></div></div><nav class="tabbar" aria-label="Onglets"></nav><div id="sheets"></div><div id="overlay" role="dialog"></div><div id="toast" role="status" aria-live="polite"></div><script>const ING_RAW = [
 ["gin","Gin London Dry","spirit",42,0,0,"h2f1",{col:"#DDEBEE",tip:"Le style de base : genévrier marqué, sec, polyvalent. Tanqueray, Beefeater ou Bombay Sapphire se trouvent en grande surface et font parfaitement le job pour la plupart des recettes."}],
@@ -2373,22 +2391,6 @@ function tasteStyle(){ const M=getModel(); if(M.n<2) return null;
 const d=M.DIR.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]); const N=["Gourmand","Fan d’acidité","Amateur d’amers","Amateur de spiritueux","Fruité","Herboriste","Épicé","Boisé"];
 const A=["gourmand","acidulé","amer","puissant","fruité","herbacé","épicé","boisé"];
 if(d[0][0]<0.005) return null; return N[d[0][1]]+(d[1][0]>0.005?", tendance "+A[d[1][1]]:""); }
-function tasteVector(){
-const R=rated(); if(R.length<3) return null; const avg=Array(8).fill(0);
-RECS.forEach(r=>profileR(r).slice(0,8).forEach((v,i)=>avg[i]+=v/RECS.length));
-const t=Array(8).fill(0); let w=0;
-R.forEach(([id,rt])=>{ const p=profileR(RMAP[id]); const k=rt-2.5; w+=Math.abs(k); p.slice(0,8).forEach((v,i)=>t[i]+=k*(v-avg[i])); });
-const liked=Array(8).fill(0); let lw=0;
-R.forEach(([id,rt])=>{ if(rt>=4){ const p=profileR(RMAP[id]); lw+=rt-3; p.slice(0,8).forEach((v,i)=>liked[i]+=(rt-3)*v); } });
-return {dir:t.map(x=>x/(w||1)), liked: lw? liked.map(x=>x/lw) : null};
-}
-function tasteSentence(){
-const tv=tasteVector(); if(!tv) return "";
-const s=tv.dir.map((v,i)=>[v,DIMS[i].toLowerCase()]).sort((a,b)=>b[0]-a[0]);
-const plus=s.filter(x=>x[0]>0.03).slice(0,3).map(x=>x[1]), minus=s.filter(x=>x[0]<-0.03).slice(-2).reverse().map(x=>x[1]);
-let out=""; if(plus.length) out+="Tu aimes ce qui est "+joinFr(plus); if(minus.length) out+=(out?", un peu moins ce qui est ":"Tu aimes moins ce qui est ")+joinFr(minus);
-return out? out+".":"";
-}
 function joinFr(a){ return a.length<2? a.join("") : a.slice(0,-1).join(", ")+" et "+a[a.length-1]; }
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function num(x){ return (Math.round(x*100)/100).toString().replace(".",","); }
@@ -2679,7 +2681,7 @@ const prev=SEGPREV[key], place=b=>{ th.style.transform=`translateX(${b.offsetLef
 if(prev!=null&&bs[prev]&&bs[prev]!==on){ th.style.transition="none"; place(bs[prev]); void th.offsetWidth; th.style.transition=""; }
 place(on); SEGPREV[key]=bs.indexOf(on); }); }
 function onScroll(){ this.classList.toggle("scrolled", this.scrollTop>34); }
-let CF={q:"",main:"",fam:[],base:[],x:[],mode:"list",sort:"score",all:0};
+let CF={q:"",main:"",fam:[],base:[],x:[],mode:"list",sort:"score",lim:0};
 const XF=[["swiss","Suisses"],["new","Jamais faits"],["mine","Mes créations"],["crea","Créations à tester"],["classic","Grands classiques"]];
 function nFilters(){ return CF.fam.length+CF.base.length+CF.x.length+(CF.sort==="az"?1:0); }
 const norm=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’']/g," ").toLowerCase();
@@ -2706,55 +2708,6 @@ else if(CF.sort==="cost"){ const k=r=>{ const c=costOf(r.ing); return c.miss.len
 else if(qq){ const rel={}; L.forEach(r=>rel[r.id]=relevance(r,qq)); L.sort((a,b)=>rel[b.id]-rel[a.id]); }
 else L.sort((a,b)=>(status(b).ok-status(a).ok)||(score(b)-score(a)));
 return L;
-}
-function cxListe(){ const L=filtered(); if(CF.tout||CF.q||CF.main==="fav"||CF.x.includes("crea")) return L;
-const parts=[[],[],[]], vus=new Set(), garde=new Set(); L.forEach(r=>{ if(r.cr) return; const s=status(r); parts[s.ok?0:s.subOk||s.miss.length===1?1:2].push(r); });
-parts.forEach(P=>fbFiches(P).filter(r=>{ const k=ficheDe(r.id); return r.id===k||!vus.has(k); }).forEach(r=>{ vus.add(ficheDe(r.id)); garde.add(r); }));
-return L.filter(r=>garde.has(r)); }
-function cxAussi(L){ const R=CF.tout||CF.q||CF.main==="fav"||CF.x.includes("crea")?[]:filtered().filter(r=>!L.includes(r)), c=R.filter(r=>r.cr).length, v=R.length-c;
-const t=CF.tout&&!CF.q&&CF.main!=="fav"?"Masquer les variantes"+(L.some(r=>r.cr)?" et les créations":""):R.length?"Voir aussi "+joinFr([v&&fbS(v,"variante"),c&&fbS(c,"création")+" à tester"].filter(Boolean)):"";
-return t?`<div class="group"><button class="row tap more-row" data-a="cxtout">${t}</button></div>`:""; }
-function cocktailsResults(){
-const L=cxListe(), nf=nFilters();
-let o=`<div class="toolbar"><div class="seg small4">${[["","Tous"],["ok","Faisables"],["fav","Favoris"],["na","0 %"]].map(([k,n])=>`<button class="${CF.main===k?"on":""}" data-a="cmain" data-v="${k}">${n}</button>`).join("")}</div><button class="fbtn" data-a="filters">${IC.filter}Filtres${nf?`<b>${nf}</b>`:""}</button></div>`;
-if(nf){ const chips=[...(CF.type||[]).map(k=>["type",k,CTYPES.find(x=>x[0]===k)[1]]),...CF.fam.map(k=>["fam",k,FAMILIES[k]]),...CF.base.map(k=>["base",k,BASE_LABEL[k]]),...CF.x.map(k=>["x",k,XF.find(x=>x[0]===k)[1]])];
-if(CF.sort==="az") chips.push(["sort","az","A à Z"]);
-o+=`<div class="active-f">${chips.map(([g,k,n])=>`<button data-a="unf" data-g="${g}" data-k="${k}">${esc(n)}${IC.x}</button>`).join("")}</div>`; }
-if(!L.length) return o+cxAussi(L)+`<div class="empty"><b>Aucun cocktail</b>Essaie d’enlever un filtre ou de changer ta recherche.</div>`;
-if(CF.main==="na") o+=`<div class="na-banner"><b>Zéro degré, plein de goût</b><span>Des recettes équilibrées comme de vrais cocktails, pour conduire, faire une pause ou les potes qui ne boivent pas.</span></div>`;
-const sectioned = CF.sort!=="az" && !CF.main && !CF.q;
-if(sectioned){
-const ok=[],one=[],rest=[]; L.forEach(r=>{ const s=status(r); if(s.ok) ok.push(r); else if(s.subOk||s.miss.length===1) one.push([r,s]); else rest.push(r); });
-const more=(n,k)=>n>(CF.lim[k]||30)?`<button class="row tap more-row" data-a="listmore" data-k="${k}">Afficher ${Math.min(60,n-(CF.lim[k]||30))} de plus (${n-(CF.lim[k]||30)} restants)</button>`:"";
-CF.lim=CF.lim||{};
-if(ok.length) o+=`<div class="list-h"><b>Faisables maintenant</b><span>${ok.length}</span></div><div class="group">${ok.slice(0,CF.lim.ok||30).map(r=>noOkDot(recRow(r))).join("")}${more(ok.length,"ok")}</div>`;
-if(one.length) o+=`<div class="list-h"><b>Il manque une chose</b><span>${one.length}</span></div><div class="group">${one.slice(0,CF.lim.one||30).map(([r,s])=>recRow(r, s.subOk?"Avec "+lc(shortN(s.subs[s.miss[0]]))+" à la place":"Manque : "+lc(shortN(s.miss[0])))).join("")}${more(one.length,"one")}</div>`;
-if(rest.length){ const lim=CF.all?rest.length:Math.min(CF.lim.rest||30,rest.length); o+=`<div class="list-h"><b>Pour plus tard</b><span>${rest.length}</span></div><div class="group">${rest.slice(0,lim).map(r=>recRow(r)).join("")}${rest.length>lim?`<button class="row tap more-row" data-a="showall">Afficher les ${rest.length-lim} autres</button>`:""}</div>`; }
-} else {
-CF.lim=CF.lim||{}; const lim=CF.lim.all||40;
-o+=`<div class="list-h"><b>${CF.tout&&!CF.q&&CF.main!=="fav"?`${fbS(L.length,"recette")}, variantes comprises`:fbS(L.length,"cocktail")}</b><span></span></div><div class="group">${L.slice(0,lim).map(r=>CF.main==="ok"?noOkDot(recRow(r)):recRow(r)).join("")}${L.length>lim?`<button class="row tap more-row" data-a="listmore" data-k="all">Afficher ${Math.min(60,L.length-lim)} de plus (${L.length-lim} restants)</button>`:""}</div>`;
-}
-return o+cxAussi(L);
-}
-function vCocktails(){
-let o=nav("Cocktails");
-o+=`<div class="seg c-modes" data-k="cmodes">${[["list","Liste"],["radar","Radar"],["tree","Lignées"],["world","Monde"]].map(([k,n])=>`<button class="${CF.mode===k?"on":""}" data-a="cmode2" data-v="${k}">${n}</button>`).join("")}</div><div class="sp8"></div>`;
-if(CF.mode==="radar") return o+radarView()+`<div class="sp24"></div></div>`;
-if(CF.mode==="tree") return o+treeView()+`<div class="sp24"></div></div>`;
-if(CF.mode==="world") return o+worldView()+`<div class="sp24"></div></div>`;
-o+=`<label class="search">${IC.search}<input id="cq" type="search" enterkeyhint="search" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Nom ou ingrédient" value="${esc(CF.q)}" autocomplete="off"></label>`;
-o+=`<div id="cx-res">${cocktailsResults()}</div>`;
-return o+`<div class="sp24"></div></div>`;
-}
-function filterSheet(){
-openSheet(()=>{ const n=cxListe().length; const ch=(g,k,lab)=>{ const on=g==="sort"?CF.sort===k:CF[g].includes(k); return `<button class="chip ${on?"on":""}" data-a="tf" data-g="${g}" data-k="${k}">${esc(lab)}</button>`; };
-return {title:"Filtres",left:`<button class="link" data-a="resetf">Réinitialiser</button>`,
-body:`<div class="gh">Type de cocktail</div><div class="chips" style="flex-wrap:wrap">${CTYPES.map(([k,v])=>ch("type",k,v)).join("")}</div><div class="gh">Famille</div><div class="chips" style="flex-wrap:wrap">${Object.entries(FAMILIES).map(([k,v])=>ch("fam",k,v)).join("")}</div>
-      <div class="gh">Alcool de base</div><div class="chips" style="flex-wrap:wrap">${Object.entries(BASE_LABEL).filter(([k])=>k!=="autre").map(([k,v])=>ch("base",k,v)).join("")}</div>
-      <div class="gh">Autres</div><div class="chips" style="flex-wrap:wrap">${XF.map(([k,v])=>ch("x",k,v)).join("")}</div>
-      <div class="gh">Tri</div><div class="seg">${[["score","Pour toi"],["az","A à Z"]].concat(hasPrices()?[["cost","Moins chers"]]:[]).map(([k,v])=>`<button class="${CF.sort===k?"on":""}" data-a="tsort" data-k="${k}">${v}</button>`).join("")}</div>`,
-foot:`<button class="btn" data-a="closesheet">Afficher ${n} cocktail${n>1?"s":""}</button>`};
-});
 }
 let LT="compose";
 function mixItems(){ S.mix.items=(S.mix.items||[]).filter(i=>i&&ING[i.id]); return S.mix.items.map(it=>({id:it.id,q:it.q,u:unitOf(it.id),r:ING[it.id].fizz&&S.mix.m!=="build"?"top":""})); }
@@ -2839,30 +2792,6 @@ const TROPHIES=[
 ];
 let DST=null, DST_KEY="";
 function distinct(){ const k=SREV+"|"+S.hist.length+"|"+RECS.length; if(!DST||DST_KEY!==k||DST.S!==S){ DST={S,v:[...new Set(S.hist.map(h=>h.id))].filter(id=>RMAP[id])}; DST_KEY=k; } return DST.v.slice(); }
-function vProfil(){
-let o=nav("Profil",`<button class="fb-plusb" data-a="settings" aria-label="Paramètres">${IC.gear}</button>`);
-const tv=tasteVector(), sty=tasteStyle();
-o+=`<h2 class="sh">Ton profil de goût</h2>${sty?`<div class="sh-sub">Ton style : <b style="color:var(--tint)">${esc(sty)}</b></div>`:`<div class="sp8"></div>`}`;
-if(tv&&tv.liked){ o+=`<div class="card"><div class="prof">${radarSVG(tv.liked)}<div style="font-size:calc(15rem / 17)">${esc(tasteSentence())||"Continue à noter pour affiner ton profil."}<div class="muted" style="font-size:calc(13rem / 17);margin-top:6px">Calculé à partir des cocktails que tu as notés 4 étoiles ou plus.</div></div></div></div>`; }
-else if(S.quiz){ const Q=quizPrior(), av=avgProfile(); o+=`<div class="card"><div class="prof">${radarSVG(av.map((v,i)=>clamp01(v+Q.dir[i]*2.2)))}<div style="font-size:calc(15rem / 17)">D’après ton quiz</div></div></div>`; }
-else o+=`<div class="card muted" style="font-size:calc(15rem / 17)">Note au moins trois cocktails, dont un qui t’a plu, pour voir apparaître ton profil de goût. Plus tu notes, plus les suggestions deviennent justes.</div>`;
-if(hasTaste()){ const nx=RECS.filter(r=>!madeCount(r.id)&&!S.ratings[r.id]&&!r.na).map(r=>[r,predict(r)-0.22*status(r).miss.length]).sort((a,b)=>b[1]-a[1]).map(x=>x[0])[0];
-if(nx){ const ok=status(nx).ok; o+=`<h2 class="sh">Ton prochain coup de cœur</h2><button class="card buy" data-a="rec" data-id="${nx.id}" style="width:calc(100% - 32px);text-align:left"><div class="bb" style="width:56px;height:70px">${glassSVG(nx)}</div><div class="grow"><div class="bt">${esc(nx.n)}</div><div class="bs">${matchPct(nx)} % pour toi, ${ok?"faisable maintenant":"il manque "+esc(status(nx).miss.map(x=>lc(shortN(x))).join(", "))}</div></div>${IC.chev}</button>`; } }
-const byBase={}; S.hist.forEach(h=>{ const r=RMAP[h.id]; if(!r) return; const b=BASE_LABEL[baseGroup(r)]; byBase[b]=(byBase[b]||0)+1; });
-const bb=Object.entries(byBase).sort((a,b)=>b[1]-a[1]).slice(0,6);
-if(bb.length){ const mx=bb[0][1]; o+=`<h2 class="sh">Tes spiritueux</h2><div class="card bars" style="padding:var(--z-s1) 0">${bb.map(([n,c])=>`<div class="bar-row"><div class="bl">${esc(n)}</div><div class="bt"><i style="width:${c/mx*100}%"></i></div><div class="bn">${c}</div></div>`).join("")}</div>`; }
-const fams=Object.keys(FAMILIES), done=new Set(distinct().map(id=>RMAP[id].fam));
-const dl=distinct();
-o+=`<h2 class="sh">Familles explorées<span class="more" style="color:var(--label2)">${done.size} sur ${fams.length}</span></h2>${done.size?"":`<div class="sh-sub">Prépare un cocktail pour colorier ta première famille.</div>`}<div class="fam-bar"><i style="width:${Math.round(done.size/fams.length*100)}%"></i></div><div class="fams">${fams.map(f=>{ const n=dl.filter(id=>RMAP[id].fam===f).length; return `<button class="famc ${n?"on":""}" data-a="famgo" data-f="${f}">${n?`<span class="fc-ic">${IC.check}</span>`:`<span class="fc-ic off"></span>`}<span class="fc-t"><span class="fc-n">${esc(FAMILIES[f])}</span><em>${n?n+" recette"+(n>1?"s":"")+" préparée"+(n>1?"s":""):"À découvrir"}</em></span></button>`; }).join("")}</div>`;
-const best=rated().filter(x=>x[1]>=4).sort((a,b)=>b[1]-a[1]).slice(0,5);
-if(best.length) o+=`<h2 class="sh">Tes mieux notés</h2><div class="group">${best.map(([id])=>recRow(RMAP[id])).join("")}</div>`;
-const last=S.hist.slice(-6).reverse().filter(h=>RMAP[h.id]);
-if(last.length) o+=`<h2 class="sh">Derniers verres</h2><div class="group">${last.map(h=>recRow(RMAP[h.id], rel(h.t))).join("")}</div>`;
-const got=S.tro||[];
-o+=trophyGrid();
-o+=`<div class="sp24"></div><div class="group"><button class="row tap" data-a="settings" style="--inset:62px"><span class="set-ic" style="background:var(--tint-bg)">${IC.gear}</span><div class="grow">Paramètres</div>${IC.chev}</button></div>`;
-return o+`<div class="sp24"></div></div>`;
-}
 function guideHTML(){ let o="";
 if(getModel().n>=2){ const mw=Object.assign({},mWeights()); let tot=mw.knn+mw.ing+mw.fam+mw.dims;
 const RW=ridgeOf(getModel()); if(RW){ const e=RW.W.map(w=>w*w), ep=e.slice(0,9).reduce((a,b)=>a+b,0), ec=e.slice(9).reduce((a,b)=>a+b,0), et=ep+ec||1;
@@ -3018,14 +2947,11 @@ made:(d)=>{ POP={k:"made"+d.id,t:Date.now()}; logMade(d.id); toast("Ajouté à t
 fav:(d)=>{ const i=S.fav.indexOf(d.id); if(i<0){ S.fav.push(d.id); POP={k:"fav"+d.id,t:Date.now()}; } else S.fav.splice(i,1); changed(); },
 rate:(d,t)=>{ const n=+d.n; S.rt=S.rt||{}; S.rt[d.id]=Date.now(); if(S.ratings[d.id]===n) delete S.ratings[d.id]; else { if(!S.ratings[d.id]) learnFrom(d.id,n); S.ratings[d.id]=n; POP={k:"rate"+d.id,t:Date.now()}; if(n===5){ const b=t.getBoundingClientRect(); confetti(b.left+b.width/2,b.top+b.height/2,RMAP[d.id].col); } } changed(); },
 mult:(d)=>{ const sh=SHEETS[SHEETS.length-1]; sh&&sh.setMult&&sh.setMult(+d.d); },
-cmain:(d)=>{ CF.main=d.v; CF.all=0; renderView("cocktails"); },
 filters:()=>filterSheet(),
 tf:(d)=>{ const L=CF[d.g]; const i=L.indexOf(d.k); if(i<0) L.push(d.k); else L.splice(i,1); dirty.cocktails=1; refreshSheets(); },
 tsort:(d)=>{ CF.sort=d.k; dirty.cocktails=1; refreshSheets(); },
 resetf:()=>{ CF.fam=[];CF.base=[];CF.x=[];CF.sort="score"; dirty.cocktails=1; refreshSheets(); },
 unf:(d)=>{ if(d.g==="sort") CF.sort="score"; else CF[d.g]=CF[d.g].filter(x=>x!==d.k); renderView("cocktails"); },
-showall:()=>{ CF.all=1; renderView("cocktails"); }, cxtout:()=>{ CF.tout=!CF.tout; renderView("cocktails"); },
-listmore:(d)=>{ CF.lim=CF.lim||{}; CF.lim[d.k]=(CF.lim[d.k]||(d.k==="all"?40:30))+60; renderView("cocktails"); },
 basics:()=>basicsSheet(),
 nobasic:(d)=>{ const L=S.settings.nobasic, i=L.indexOf(d.id); if(i<0) L.push(d.id); else L.splice(i,1); changed(); },
 toggle:(d)=>{ S.stock[d.id]= S.stock[d.id]===1?0:1; changed(); },
@@ -3075,7 +3001,6 @@ ver:(d)=>{ const sh=SHEETS[SHEETS.length-1]; if(sh&&sh.setVer) sh.setVer(d.v); }
 bmfb:(d)=>{ BM.fb=d.k+d.v; if(d.k!=="ok"){ S.adj=S.adj||{}; const a=S.adj[BM.r.id]=Object.assign({s:0,a:0,f:0},S.adj[BM.r.id]||{}); a[d.k]=Math.max(-2,Math.min(2,(a[d.k]||0)+(+d.v))); save(); toast("Ta version est ajustée pour la prochaine fois"); } paintBM(); },
 term:(d,t)=>showTerm(d.k,t),
 jiggle:(d,t)=>{ const g=t.querySelector("svg")||t; t.classList.remove("jig"); void t.offsetWidth; t.classList.add("jig"); const b=t.getBoundingClientRect(); bubbles(b.left+b.width/2,b.top+b.height*0.35); },
-nafilter:()=>{ CF.main="na"; dirty.cocktails=1; switchTab("cocktails"); },
 setna:()=>{ S.settings.na=!S.settings.na; changed(); },
 stepck:(d,t)=>{ const li=t.closest("li"); if(li) li.classList.toggle("done"); },
 setname:()=>{},
@@ -3083,7 +3008,7 @@ rlgo:()=>{ const r=RL.pick; RL=null; barMode(r.id); BM.fromRoul=1; }
 };
 document.addEventListener("click",e=>{ if(e.target.closest("label.hap")) return; const t=e.target.closest("[data-a]"); if(!t) return; const a=ACT[t.dataset.a]; if(a){ e.preventDefault(); a(t.dataset,t,e); } });
 document.addEventListener("input",e=>{
-if(e.target.id==="cq"){ CF.q=e.target.value; clearTimeout(window._cqT); window._cqT=setTimeout(()=>{ const res=$("#cx-res"); if(res&&TAB==="cocktails"){ res.innerHTML=cocktailsResults(); animateSegs(res); } else renderView("cocktails"); },70); }
+if(e.target.id==="cq"){ CF.q=e.target.value; clearTimeout(window._cqT); window._cqT=setTimeout(cxPeint,70); }
 });
 document.addEventListener("change",e=>{
 const t=e.target;
@@ -3353,12 +3278,6 @@ setTimeout(()=>{ const m=el.querySelector(".tp-m"); if(m){ const b=m.getBounding
 const close=()=>{ el.classList.remove("open"); el.classList.add("out"); setTimeout(()=>{ el.remove(); TRO_SHOW=false; setTimeout(showTrophy,250); },380); };
 el.addEventListener("click",close); setTimeout(()=>{ if(el.isConnected) close(); },6500);
 }
-function trophyGrid(){
-const got=S.tro||[], order=TROPHIES.slice().sort((a,b)=>(got.includes(b[0])-got.includes(a[0]))||(TIER_RANK[tierOf(a[0])]-TIER_RANK[tierOf(b[0])]));
-const cnt=t=>TROPHIES.filter(x=>tierOf(x[0])===t&&got.includes(x[0])).length+"/"+TROPHIES.filter(x=>tierOf(x[0])===t).length;
-return `<h2 class="sh">Trophées<span class="more" style="color:var(--label2)">${got.length} sur ${TROPHIES.length}</span></h2><div class="tro-tiers">${Object.entries(TIERS).map(([t,v])=>`<span class="tt t-${t}"><i></i>${v.n} ${cnt(t)}</span>`).join("")}</div>
-  <div class="trophies">${order.map(([k,n,d,g,f])=>{ const on=got.includes(k), [v,G]=troProgress(k); return `<button class="trophy ${on?"":"locked"} t-${tierOf(k)}" data-a="trophy" data-k="${k}">${medal(k,on,on?null:v/G)}<div class="tn">${esc(n)}</div><div class="tp">${on?TIERS[tierOf(k)].n:v+" / "+g}</div></button>`; }).join("")}</div>`;
-}
 function trophySheet(k){
 const T=TROPHIES.find(x=>x[0]===k), on=(S.tro||[]).includes(k), [v,G]=troProgress(k), tr=tierOf(k), when=(S.troT||{})[k];
 openSheet(()=>({title:"",body:`<div class="ts-hero t-${tr} ${on?"on":""}"><div class="ts-m">${medal(k,on,on?null:v/G)}</div><span class="tp-tier">${TIERS[tr].n}</span><h1>${esc(T[1])}</h1><p>${esc(T[2])}</p></div>
@@ -3422,7 +3341,7 @@ const pins=CITIES.map((c,i)=>{ const [px,py]=cityXY(c[1],c[2]), ids=c[3].filter(
 return `<g class="pin ${made?"made":""} ${drop?"drop":""}" data-a="city" data-i="${i}" style="animation-delay:${(i%12)*30}ms"><circle class="pin-pulse" cx="${px}" cy="${py}" r="${(r*(1.6+Math.min(n,12)*0.14)).toFixed(2)}"/><circle class="pin-dot" cx="${px}" cy="${py}" r="${(r*(0.9+Math.min(n,12)*0.07)).toFixed(2)}"/>${WORLD_R!=="monde"?(()=>{ const pos=LABPOS[c[0]]||"r", fs=r*1.75; const [tx,ty,anc]= pos==="l"?[px-r*1.6,py+r*0.5,"end"]: pos==="u"?[px,py-r*1.6,"middle"]: pos==="d"?[px,py+r*2.6,"middle"]:[px+r*1.6,py+r*0.5,"start"]; return `<text x="${tx.toFixed(2)}" y="${ty.toFixed(2)}" text-anchor="${anc}" font-size="${fs.toFixed(2)}" class="pin-t">${esc(c[0])}</text>`; })():""}${ok?`<circle cx="${px+r*0.9}" cy="${py-r*0.9}" r="${(r*0.45).toFixed(2)}" fill="var(--green)"/>`:""}</g>`; }).join("");
 const done=new Set(distinct().map(id=>CITIES.findIndex(c=>c[3].includes(id))).filter(i=>i>=0)).size;
 return `<div class="sh-sub" style="margin-top:6px">Touche la carte pour l’agrandir. Point vert : faisable avec ton bar.</div>
-  <div class="chips" style="margin-bottom:8px">${Object.entries(REGIONS).map(([k,v])=>`<button class="chip ${WORLD_R===k?"on":""}" data-a="region" data-r="${k}">${v[0]}</button>`).join("")}</div>
+  <div class="cx-pi" data-ra="regions" role="group" aria-label="Régions">${Object.entries(REGIONS).map(([k,v])=>`<button class="pe-b" data-a="region" data-r="${k}" aria-pressed="${WORLD_R===k}">${v[0]}</button>`).join("")}</div>
   <div class="world ${WORLD_R==="monde"?"":"zoom"}" data-a="mapfs"><button class="world-open" data-a="mapfs" aria-label="Ouvrir la carte">${IC.map}Ouvrir la carte</button><svg id="worldsvg" viewBox="${vb}" preserveAspectRatio="xMidYMid meet"><rect x="-20" y="-20" width="400" height="200" class="sea"/><g class="grat">${[...Array(13)].map((_,k)=>`<path d="M${k*30} 0V180"/>`).join("")}${[...Array(7)].map((_,k)=>`<path d="M0 ${k*30}H360"/>`).join("")}</g><path class="land" d="${WORLD_PATH}"/>${pins}</svg></div>
   <div class="gf">Tu as goûté des cocktails de ${done} ville${done>1?"s":""} sur ${CITIES.length}.</div>`;
 }
@@ -3449,9 +3368,9 @@ let TREE_I=0;
 function treeView(){
 const L=LINEAGES[TREE_I]; let k=0;
 const node=(n,depth,last)=>{ const r=RMAP[n[0]]; if(!r) return ""; const i=k++, made=madeCount(n[0]), ok=status(r).ok, ch=(n[2]||[]).filter(c=>RMAP[c[0]]);
-return `<li class="tli ${last?"last":""}" style="--d:${i*70}ms"><button class="tcard ${made?"made":""}" data-a="rec" data-id="${r.id}"><span class="tg">${glassSVG(r)}</span><span class="tt2"><b>${esc(r.n)}</b><span>${esc(ingList(r))}</span></span>${n[1]?`<i class="ty">${n[1]}</i>`:""}${ok?`<span class="tok"></span>`:""}</button>${ch.length?`<ul class="tul">${ch.map((c,j)=>node(c,depth+1,j===ch.length-1)).join("")}</ul>`:""}</li>`; };
-return `<div class="chips lin-chips" style="flex-wrap:nowrap">${LINEAGES.map((l,i)=>`<button class="chip ${i===TREE_I?"on":""}" data-a="lineage" data-i="${i}">${esc(l.n)}</button>`).join("")}</div>
-  <div class="card lin-card"><b>${esc(L.n)}</b><span>${esc(L.d)}</span></div>
+return `<li class="tli ${last?"last":""}" style="--d:${i*70}ms"><button class="tcard ${made?"made":""}" data-a="rec" data-id="${r.id}"><span class="tg">${glassSVG(r)}</span><span class="tt2"><b>${esc(r.n)}</b><span>${r.base?esc(caveType(r.base)):""}</span></span>${n[1]?`<i class="ty">${n[1]}</i>`:""}${ok?`<span class="tok"></span>`:""}</button>${ch.length?`<ul class="tul">${ch.map((c,j)=>node(c,depth+1,j===ch.length-1)).join("")}</ul>`:""}</li>`; };
+return `<div class="cx-pi" data-ra="lignees" role="group" aria-label="Lignées">${LINEAGES.map((l,i)=>`<button class="pe-b" data-a="lineage" data-i="${i}" aria-pressed="${i===TREE_I}">${esc(l.n)}</button>`).join("")}</div>
+  <p class="cx-p">${esc(L.d)}</p>
   <ul class="ttree">${node(L.t,0,true)}</ul>
   <div class="gf">Contour doré : déjà préparé. Point vert : faisable.</div>`;
 }
@@ -3467,14 +3386,18 @@ s+=`<polygon id="radpoly" points="${t.map((v,i)=>pt(i,Math.max(0.03,v)).join(","
 t.forEach((v,i)=>{ const [x,y]=pt(i,Math.max(0.03,v)); s+=`<circle class="rad-h" data-ax="${i}" cx="${x}" cy="${y}" r="11"/>`; });
 return s+`</svg>`;
 }
-function radarResults(){ return radarMatches().map(([r,m])=>recRow(r,m+" % proche de ton goût")).join(""); }
+const radarResults=()=>radarMatches().map(([r,m])=>cxVerre(r,m+" %")).join("");
+let RADSEL=null;
 function radarView(){
 const P=[["Amer",[0.2,0.2,0.85,0.6,0.35,0.45,0.35,0.35]],["Frais",[0.35,0.7,0.1,0.3,0.55,0.6,0.15,0.1]],["Doux",[0.8,0.35,0.1,0.3,0.7,0.2,0.2,0.2]],["Fort",[0.3,0.1,0.35,0.95,0.2,0.3,0.4,0.7]],["Épicé",[0.4,0.4,0.3,0.55,0.3,0.25,0.9,0.45]],["Boisé",[0.3,0.15,0.3,0.8,0.25,0.2,0.4,0.9]]];
-return `<div class="sh-sub" style="margin-top:6px">Fais glisser les points : les cocktails suivent le goût dessiné.</div><div class="chips" style="margin-bottom:6px"><button class="chip" data-a="radmine">Mon profil</button>${P.map(([n,v])=>`<button class="chip" data-a="radpreset" data-v="${v.join(",")}">${n}</button>`).join("")}</div>
-  <div class="card rad-card">${radarEditor()}</div><div class="list-h"><b>Les plus proches</b><span></span></div><div class="group" id="radres">${radarResults()}</div>`;
+const c=(a,v,n)=>`<button class="pe-b" data-a="${a}"${v?` data-v="${v}"`:""} aria-pressed="${RADSEL===(v||"mine")}">${n}</button>`;
+return `<div class="cx-pi" data-ra="gouts" role="group" aria-label="Goûts">${c("radmine","","Mon goût")}${P.map(([n,v])=>c("radpreset",v.join(","),n)).join("")}</div>
+  <div class="cx-rad">${radarEditor()}</div><h2><b>Les plus proches</b></h2><div class="fa-v" id="radres">${radarResults()}</div>`;
 }
 let RADDRAG=null, RADT=null;
-document.addEventListener("pointerdown",e=>{ const h=e.target.closest(".rad-h"); if(!h) return; RADDRAG=+h.dataset.ax; h.classList.add("drag"); e.preventDefault(); });
+document.addEventListener("pointerdown",e=>{ const svg=e.target.closest&&e.target.closest("#radsvg"); if(!svg) return; let best=null, bd=1e9;
+svg.querySelectorAll(".rad-h").forEach(h=>{ const b=h.getBoundingClientRect(), d=Math.hypot(e.clientX-(b.left+b.width/2),e.clientY-(b.top+b.height/2)); if(d<bd){ bd=d; best=h; } });
+if(!best||bd>22) return; e.preventDefault(); RADDRAG=+best.dataset.ax; RADSEL=null; best.classList.add("drag"); document.querySelectorAll('.cx-pi[data-ra="gouts"] [aria-pressed="true"]').forEach(c=>c.setAttribute("aria-pressed","false")); });
 document.addEventListener("pointermove",e=>{ if(RADDRAG==null) return; const svg=document.getElementById("radsvg"); if(!svg) return; const b=svg.getBoundingClientRect(), k=300/b.width, x=(e.clientX-b.left)*k-150, y=(e.clientY-b.top)*k-150, i=RADDRAG, ax=[Math.sin(i/8*2*Math.PI),-Math.cos(i/8*2*Math.PI)];
 const v=Math.max(0,Math.min(1,(x*ax[0]+y*ax[1])/110)); RAD[i]=Math.round(v*100)/100; const pt=(j,vv)=>[150+Math.sin(j/8*2*Math.PI)*110*vv,150-Math.cos(j/8*2*Math.PI)*110*vv];
 document.getElementById("radpoly").setAttribute("points",RAD.map((vv,j)=>pt(j,Math.max(0.03,vv)).join(",")).join(" ")); const h=svg.querySelector(`.rad-h[data-ax="${i}"]`), p=pt(i,Math.max(0.03,RAD[i])); h.setAttribute("cx",p[0]); h.setAttribute("cy",p[1]);
@@ -3485,8 +3408,8 @@ cmode2:(d)=>{ if(d.v==="world"&&CF.mode!=="world") WORLD_FIRST=true; CF.mode=d.v
 region:(d)=>{ if(WORLD_R===d.r) return; animateRegion(d.r); document.querySelectorAll('[data-a="region"]').forEach(b=>b.classList.toggle("on",b.dataset.r===d.r)); },
 city:(d)=>citySheet(+d.i),
 lineage:(d)=>{ TREE_I=+d.i; renderView("cocktails"); },
-radpreset:(d)=>{ RAD=d.v.split(",").map(Number); renderView("cocktails"); },
-radmine:()=>{ RAD=(tasteRadar()||avgProfile()).slice(0,8).map(v=>Math.round(v*100)/100); renderView("cocktails"); }
+radpreset:(d)=>{ RADSEL=d.v; RAD=d.v.split(",").map(Number); renderView("cocktails"); },
+radmine:()=>{ RADSEL="mine"; RAD=(tasteRadar()||avgProfile()).slice(0,8).map(v=>Math.round(v*100)/100); renderView("cocktails"); }
 });
 const SND=(()=>{
 let ctx=null, out=null, rev=null, noiseBuf=null, unlocked=false;
@@ -3588,7 +3511,7 @@ document.addEventListener("pointermove",()=>{ if(typeof RADDRAG!=="undefined"&&R
 document.addEventListener("touchmove",()=>{ const p=document.getElementById("pull"); if(!p) return; if(p.classList.contains("armed")&&!p.dataset.snd){ p.dataset.snd=1; SND.select(); } else if(!p.classList.contains("armed")) delete p.dataset.snd; },{passive:true});
 Object.assign(ACT,{ setsound:()=>{ S.settings.sound=S.settings.sound===false; save(); if(S.settings.sound!==false) SND.test(); refreshSheets(); }, soundtest:()=>SND.test(), sndvol:(d)=>{ S.settings.vol=+d.v; save(); SND.clink(); refreshSheets(); } });
 })();
-const APP_VERSION="2.1";
+const APP_VERSION="2.2";
 const COPYRIGHT="© "+new Date().getFullYear()+" Yannick Wahler. Tous droits réservés.";
 const CTYPES=[["court","Cocktail court"],["long","Long drink"],["spritz","Spritz et bulles"],["shot","Shot"],["chaud","Chaud"],["sans","Sans alcool"]];
 function typeOf(r){
@@ -3680,7 +3603,6 @@ mapzoom:(d)=>{ if(!MFS) return; const svg=document.getElementById("mfsvg"), R=sv
 mapreg:(d)=>{ if(!MFS) return; const vb=REGIONS[d.r][1].split(" ").map(Number), svg=document.getElementById("mfsvg"), R=svg.getBoundingClientRect(), ar=R.height/R.width; let w=vb[2], h=w*ar; if(h<vb[3]){ h=vb[3]; w=h/ar; } mfAnim({x:vb[0]+vb[2]/2-w/2,y:vb[1]+vb[3]/2-h/2,w,h},600); },
 maprec:(d)=>mfClose(()=>recSheet(d.id))
 });
-Object.assign(ACT,{ famgo:(d)=>{ CF.fam=[d.f]; CF.main=""; CF.q=""; CF.mode="list"; dirty.cocktails=1; switchTab("cocktails"); toast("Famille : "+FAMILIES[d.f]); } });
 (function(){
 const L=n=>LINEAGES.find(l=>l.n===n);
 const crusta=L("De la Crusta à la Margarita"); if(crusta){ crusta.n="Crusta et Daisy : les sours à l’orange"; crusta.d="Spiritueux, citron et liqueur d’orange. Le Sidecar et la Margarita sont deux « Daisies », des sours à l’orange descendus de la Brandy Crusta ; la Margarita (« marguerite » en espagnol) vient de la Tequila Daisy.";
@@ -3775,13 +3697,6 @@ W("city",(d)=>seeCity(+d.i));
 const _mfs=mfSelect; mfSelect=function(i){ _mfs(i); seeCity(i); };
 })();
 const _medal=medal; medal=function(k,on,prog){ if(HIDDEN.has(k)&&!on){ return `<svg viewBox="0 0 80 88" class="medal off secret"><circle cx="40" cy="40" r="28" fill="var(--md)"/><circle cx="40" cy="40" r="23.5" fill="none" stroke="var(--mg)" stroke-opacity=".45" stroke-width="1.4" stroke-dasharray="3 3"/><text x="40" y="49" text-anchor="middle" font-size="26" font-weight="700" fill="var(--mg)" font-family="ZesteUI,-apple-system,sans-serif">?</text></svg>`; } return _medal(k,on,prog); };
-trophyGrid=function(){
-const got=S.tro||[], vis=TROPHIES.filter(t=>!HIDDEN.has(t[0])||got.includes(t[0])), sec=TROPHIES.filter(t=>HIDDEN.has(t[0])&&!got.includes(t[0]));
-const order=vis.slice().sort((a,b)=>(got.includes(b[0])-got.includes(a[0]))||(TIER_RANK[tierOf(a[0])]-TIER_RANK[tierOf(b[0])]));
-const cnt=t=>TROPHIES.filter(x=>tierOf(x[0])===t&&got.includes(x[0])).length+"/"+TROPHIES.filter(x=>tierOf(x[0])===t).length;
-return `<h2 class="sh">Trophées<span class="more" style="color:var(--label2)">${got.length} sur ${TROPHIES.length}</span></h2><div class="tro-tiers">${Object.entries(TIERS).map(([t,v])=>`<span class="tt t-${t}"><i></i>${v.n} ${cnt(t)}</span>`).join("")}</div>
-  <div class="trophies">${order.map(([k,n,d,g])=>{ const on=got.includes(k), [v,G]=troProgress(k); return `<button class="trophy ${on?"":"locked"} t-${tierOf(k)}" data-a="trophy" data-k="${k}">${medal(k,on,on?null:v/G)}<div class="tn">${esc(n)}</div><div class="tp">${on?HIDDEN.has(k)?"Secret, "+lc(TIERS[tierOf(k)].n):TIERS[tierOf(k)].n:v+" / "+g}</div></button>`; }).join("")}${sec.map(([k])=>`<button class="trophy locked secret" data-a="trophy" data-k="${k}">${medal(k,false)}<div class="tn">Trophée secret</div><div class="tp">À découvrir</div></button>`).join("")}</div>`;
-};
 const _trophySheet=trophySheet; trophySheet=function(k){ if(HIDDEN.has(k)&&!(S.tro||[]).includes(k)){ openSheet(()=>({title:"",body:`<div class="ts-hero"><div class="ts-m">${medal(k,false)}</div><span class="tp-tier">Secret</span><h1>Trophée secret</h1><p>Ce trophée se débloque en faisant quelque chose de précis dans Zeste. Continue d’explorer l’app pour le découvrir.</p></div>`}),{short:true}); return; } _trophySheet(k); };
 const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 function monthRange(y,m){ return [new Date(y,m,1).getTime(), new Date(y,m+1,1).getTime()]; }
@@ -4000,39 +3915,6 @@ function moreBtn(key,n,label){ return `<button class="more-btn" data-a="more" da
 function foldRows(key,rows,keep,label){ if(rows.length<=keep+1||MORE_OPEN.has(key)) return rows.join(""); return rows.slice(0,keep).join("")+moreBtn(key,rows.length-keep,label&&label(rows.length-keep)); }
 Object.assign(ACT,{ more:(d,el)=>{ MORE_OPEN.add(d.k); const sh=el&&el.closest(".sheet");
 if(sh){ const s=SHEETS.find(x=>x.el===sh); s&&paintSheet(s); } else { dirty[TAB]=1; renderView(TAB); } } });
-const splitRows=html=>html.split(/(?=<button class="row tap")/).filter(x=>x.trim());
-function troTile(k){ const got=S.tro||[], on=got.includes(k), [v,G]=troProgress(k), T=TROPHIES.find(x=>x[0]===k);
-return `<button class="trophy ${on?"":"locked"} t-${tierOf(k)}" data-a="trophy" data-k="${k}">${medal(k,on,on?null:v/G)}<div class="tn">${esc(T[1])}</div><div class="tp">${on?HIDDEN.has(k)?"Secret, "+lc(TIERS[tierOf(k)].n):TIERS[tierOf(k)].n:v+" / "+T[3]}</div></button>`; }
-function trophySummary(){
-const full=trophyGrid(), head=full.slice(0,full.indexOf('<div class="trophies">'));
-const got=S.tro||[], classic=k=>TROPHIES.some(t=>t[0]===k);
-const recent=got.filter(classic).slice(-3).reverse();
-const tiersOn=TIER_TROPHIES.filter(tt=>tierInfo(tt).cur>=0).map(tierTile);
-const earned=recent.map(troTile).concat(tiersOn).slice(0,3);
-const next=TROPHIES.filter(t=>!got.includes(t[0])&&!HIDDEN.has(t[0])).map(t=>{ const [v,G]=troProgress(t[0]); return [t[0],G?v/G:0]; })
-.sort((a,b)=>b[1]-a[1]).slice(0,6-earned.length).map(x=>troTile(x[0]));
-return head+`<div class="trophies">${earned.concat(next).join("")}</div><div class="sp8"></div><div class="group"><button class="row tap" data-a="alltro" style="--inset:20px"><div class="grow">Tous les trophées</div>${IC.chev}</button></div>`;
-}
-function allTrophiesSheet(){ openSheet(()=>({title:"Trophées",body:trophyGrid().replace(/^\s*<h2 class="sh">Trophées/,'<h2 class="sh" style="margin-top:8px">Ta collection')})); }
-Object.assign(ACT,{ alltro:()=>allTrophiesSheet() });
-{
-const _vProfil=vProfil;
-vProfil=function(){
-const tg=trophyGrid; trophyGrid=()=>`<h2 class="sh">Trophées</h2><!--TRO-->`;
-let html; try{ html=_vProfil(); } finally { trophyGrid=tg; }
-const i=html.indexOf("<!--TRO-->"); if(i<0) return html;
-const tail=html.slice(i+10), body=html.slice(0,i);
-const parts=body.split(/(?=<h2 class="sh">)/), head=parts.shift(), sec={};
-parts.forEach(p=>{ const t=(p.match(/^<h2 class="sh">([^<]*)/)||[])[1]||"?"; sec[t]=p; });
-const fold=(t,k)=>{ const p=sec[t]; if(!p) return; const a=p.indexOf('<div class="group">'); if(a<0) return; const inner=p.slice(a+19,p.lastIndexOf("</div>"));
-sec[t]=p.slice(0,a)+`<div class="group">${foldRows(k,splitRows(inner),3)}</div>`; };
-fold("Tes mieux notés","prof-best"); fold("Derniers verres","prof-last");
-sec["Trophées"]=trophySummary();
-const order=["Ton profil de goût","Ton prochain coup de cœur","Trophées","Tes mieux notés","Derniers verres","Familles explorées","Tes spiritueux"];
-const rest=Object.keys(sec).filter(k=>!order.includes(k));
-return head+order.concat(rest).map(k=>sec[k]||"").join("")+tail;
-};
-}
 { const _ing=ingSheet;
 ingSheet=function(id){ _ing(id); const sh=SHEETS[SHEETS.length-1]; if(!sh) return; const r0=sh.render;
 sh.render=()=>{ const o=r0(); const a=o.body.indexOf('<div class="gh">Utilisé dans'); if(a<0) return o;
@@ -4070,115 +3952,8 @@ o.body=b.slice(0,ab)+`<div class="gh">Préférences</div><div class="group">${ro
 return o; };
 paintSheet(sh); };
 }
-const FAM_AS_TYPE={bulles:"spritz",chaud:"chaud",shot:"shot",na:"sans"};
-function naToType(){ if(CF.main==="na"){ CF.main=""; CF.type=(CF.type||[]).filter(x=>x!=="sans").concat(["sans"]); } }
-{ const _cr=cocktailsResults;
-cocktailsResults=function(){ naToType(); let h=_cr();
-h=h.replace(/<button class="[^"]*" data-a="cmain" data-v="na">0 %<\/button>/,"").replace('class="seg small4"','class="seg small3"');
-if(CF.type&&CF.type.length===1&&CF.type[0]==="sans"&&!/na-banner/.test(h)) h=h.replace(/(<\/div>)(<div class="list-h">|<div class="group">|<div class="empty">)/,`$1<div class="na-banner"><b>Zéro degré, plein de goût</b><span>Des recettes équilibrées comme de vrais cocktails.</span></div>$2`);
-return h; };
-}
-Object.assign(ACT,{
-nafilter:()=>{ CF.main=""; CF.type=["sans"]; CF.fam=[]; CF.q=""; CF.mode="list"; dirty.cocktails=1; switchTab("cocktails"); },
-famgo:(d)=>{ const t=FAM_AS_TYPE[d.f]; CF.fam=t?[]:[d.f]; CF.type=t?[t]:[]; CF.main=""; CF.q=""; CF.mode="list"; dirty.cocktails=1; switchTab("cocktails"); toast("Famille : "+FAMILIES[d.f]); }
-});
-{ const _fs=filterSheet;
-filterSheet=function(){ CF.fam=CF.fam.filter(f=>{ const t=FAM_AS_TYPE[f]; if(t&&!CF.type.includes(t)) CF.type.push(t); return !t; }); _fs();
-const sh=SHEETS[SHEETS.length-1]; if(!sh) return; const r0=sh.render;
-sh.render=()=>{ const o=r0(); o.body=o.body.replace(/<button class="chip[^"]*" data-a="tf" data-g="fam" data-k="(bulles|chaud|shot|na)">[^<]*<\/button>/g,"").replace('<div class="gh">Type de cocktail</div>','<div class="gh">Style</div>'); return o; };
-paintSheet(sh); };
-}
-function recapCards(){
-const now=new Date(), y=now.getFullYear(), m=now.getMonth(), AM=availableMonths(), cur=AM.find(x=>x.y===y&&x.m===m), pY=m?y:y-1, pM=m?m-1:11, prev=AM.find(x=>x.y===pY&&x.m===pM), cards=[];
-const card=(k,t,s,y,m)=>rwCarte({a:"rwmonth",attrs:`data-y="${y}" data-m="${m}"`,k,t,s,col:rwCol(rewindRange(...monthRange(y,m)).top)});
-if(cur&&cur.n>=3) cards.push(card("Ton mois en cours",`${MOIS[m].replace(/^./,c=>c.toUpperCase())}, jusqu’ici`,`${cur.n} cocktails depuis le 1er ${MOIS[m]}.`,y,m));
-else if(prev) cards.push(card("Récap du mois",`Ton mois de ${MOIS[pM]}`,`${prev.n} cocktail${prev.n>1?"s":""} préparé${prev.n>1?"s":""}.`,pY,pM));
-if(rewindEligible()) cards.push(rwCarte({a:"rewind",k:"Zeste Rewind",t:"Ton année en cocktails",s:"Revis ton année et partage ta carte.",col:rwCol(rewindData().top)}));
-return cards.length? `<h2 class="sh">Tes récaps</h2>${cards.join('<div class="sp8"></div>')}` : "";
-}
-{ const _vp=vProfil;
-vProfil=function(){ let h=_vp();
-const rc=recapCards(), at=h.indexOf('<div class="sp24"></div><div class="group"><button class="row tap" data-a="settings"');
-return rc&&at>=0? h.slice(0,at)+rc+h.slice(at) : h; };
-}
 { const g=SET_GROUPS.reco, body=g[2]; g[2]=()=>body()+(typeof guideHTML==="function"?guideHTML():""); }
-const prow=(ic,label,sub,val,act,extra="")=>`<button class="row tap" data-a="${act}" ${extra} style="--inset:58px"><span class="set-ic" style="background:var(--tint-bg)">${lu(ic)}</span><div class="grow"><div class="t">${label}</div>${sub?`<div class="s">${sub}</div>`:""}</div>${val!=null&&val!==""?`<span class="val">${val}</span>`:""}${IC.chev}</button>`;
-function profPart(title){ const h=PROF_PREV(), parts=h.split(/(?=<h2 class="sh">)/); const p=parts.find(x=>x.startsWith(`<h2 class="sh">${title}`)); if(!p) return "";
-const i=p.indexOf("</h2>"); let body=p.slice(i+5); const t=body.indexOf('<div class="sp24"></div><div class="group"><button class="row tap" data-a="settings"'); if(t>=0) body=body.slice(0,t); return body; }
-let PROF_PREV=null;
-function bestList(){ return rated().filter(x=>x[1]>=4).sort((a,b)=>b[1]-a[1]).map(([id])=>RMAP[id]).filter(Boolean); }
-const carnetVerres=()=>S.hist.filter(h=>RMAP[h.id]).concat((S.drinks||[]).filter(d=>d.i&&ING[d.i])).sort((a,b)=>b.t-a.t);
-function carnetLigne(h){ if(!h.i) return recRow(RMAP[h.id],h.m>1?fbS(h.m,"verre")+", "+lc(rel(h.t)):rel(h.t)); const b=caveBy((caveX(h.x)[0]||[])[0]);
-return `<button class="row tap" data-a="${b?"bt":"ing"}" data-${b?"u":"id"}="${esc(b?b.u:h.i)}" style="--inset:70px"><div class="thumb">${btSVG(h.i,1,{n:h.n})}</div><div class="grow"><div class="t serif">${esc(h.n||caveType(h.i))}</div><div class="s">${fmtMl(h.ml)}, ${lc(rel(h.t))}</div></div>${IC.chev}</button>`; }
-function carnetSheet(k){
-const T={best:"Tes mieux notés",hist:"Historique",fam:"Familles explorées",spi:"Tes spiritueux"};
-openSheet(()=>{ let b="";
-if(k==="best") b=`<div class="group">${bestList().map(r=>recRow(r)).join("")}</div>`;
-const V=k==="hist"?carnetVerres():[]; if(V.length) b=`<div class="group">${V.slice(0,60).map(carnetLigne).join("")}</div>${V.length>60?`<div class="gf">Les 60 derniers verres.</div>`:""}`;
-if(k==="fam"||k==="spi") b=profPart(k==="fam"?"Familles explorées":"Tes spiritueux");
-return {title:T[k],body:b||`<div class="empty"><b>Rien pour l’instant</b>Prépare et note quelques cocktails.</div>`}; });
-}
-Object.assign(ACT,{ carnet:(d)=>carnetSheet(d.k) });
-{ const _famgo=ACT.famgo; ACT.famgo=(d,t,e)=>{ closeAll(); return _famgo(d,t,e); }; }
-{ const _vp=vProfil; PROF_PREV=_vp;
-vProfil=function(){ const h=_vp();
-const parts=h.split(/(?=<h2 class="sh">)/), head=parts.shift(), sec={};
-parts.forEach(p=>{ const t=(p.match(/^<h2 class="sh">([^<]*)/)||[])[1]||"?"; sec[t]=p; });
-const last=parts[parts.length-1]||"", ti=last.indexOf('<div class="sp24"></div><div class="group"><button class="row tap" data-a="settings"');
-const tail=ti>=0? last.slice(ti) : `<div class="sp24"></div></div>`;
-if(ti>=0){ const lt=(last.match(/^<h2 class="sh">([^<]*)/)||[])[1]; sec[lt]=last.slice(0,ti); }
-const nBest=bestList().length, nV=carnetVerres().length, fams=Object.keys(FAMILIES), done=new Set(distinct().map(id=>RMAP[id].fam)).size;
-const carnet=[ nBest?prow("star","Tes mieux notés","",nBest,"carnet",'data-k="best"'):"",
-nV?prow("clock","Historique","",nV,"carnet",'data-k="hist"'):"",
-prow("map","Familles explorées","",done+" sur "+fams.length,"carnet",'data-k="fam"'),
-sec["Tes spiritueux"]?prow("bottle-wine","Tes spiritueux","","","carnet",'data-k="spi"'):"" ].join("");
-const rc=recapRows();
-return head+(sec["Ton profil de goût"]||"")+(sec["Ton prochain coup de cœur"]||"")+(sec["Trophées"]||"")
-+(rc?`<h2 class="sh">Tes récaps</h2><div class="group">${rc}</div>`:"")
-+`<h2 class="sh">Ton carnet</h2><div class="group">${carnet}</div>`+tail;
-};
-}
-function recapRows(){
-const now=new Date(), y=now.getFullYear(), m=now.getMonth(), AM=availableMonths(), cur=AM.find(x=>x.y===y&&x.m===m), pY=m?y:y-1, pM=m?m-1:11, prev=AM.find(x=>x.y===pY&&x.m===pM), L=[];
-if(cur&&cur.n>=3) L.push(prow("sparkles",`${MOIS[m].replace(/^./,c=>c.toUpperCase())}, jusqu’ici`,`${cur.n} cocktails ce mois-ci`,"","rwmonth",`data-y="${y}" data-m="${m}"`));
-else if(prev) L.push(prow("sparkles",`Ton mois de ${MOIS[pM]}`,`${prev.n} cocktail${prev.n>1?"s":""} préparé${prev.n>1?"s":""}`,"","rwmonth",`data-y="${pY}" data-m="${pM}"`));
-if(rewindEligible()) L.push(prow("sparkles","Zeste Rewind","Ton année en cocktails","","rewind"));
-return L.join("");
-}
-{ const _ts=trophySummary; trophySummary=function(){ let h=_ts(); h=h.replace(/<div class="tro-tiers">[\s\S]*?<\/div>/,"");
-const a=h.indexOf('<div class="trophies">'), b=h.indexOf('</div><div class="sp8"></div>',a); if(a<0||b<0) return h;
-const tiles=h.slice(a+22,b).split(/(?=<button class="trophy)/).slice(0,3).join("");
-return h.slice(0,a)+`<div class="trophies">${tiles}</div>`+h.slice(b+6); }; }
 Object.assign(ACT,{ gofaisables:()=>{ CF.main="ok"; CF.tout=0; CF.q=""; CF.mode="list"; CF.fam=[]; CF.base=[]; CF.type=[]; CF.x=[]; dirty.cocktails=1; switchTab("cocktails"); } });
-let RADAR_PLAY=false;
-function focalTaste(){
-const tv=tasteVector(), sty=tasteStyle(); let body;
-if(tv&&tv.liked) body=`<div class="prof">${radarSVG(tv.liked)}<div class="fc-txt">${esc(tasteSentence())||"Continue à noter pour affiner ton profil."}<span class="fc-note">D’après les cocktails notés 4 étoiles ou plus.</span></div></div>`;
-else if(S.quiz){ const Q=quizPrior(), av=avgProfile(); body=`<div class="prof">${radarSVG(av.map((v,i)=>clamp01(v+Q.dir[i]*2.2)))}<div class="fc-txt">D’après ton quiz</div></div>`; }
-else body=`<div class="fc-txt">Note au moins trois cocktails, dont un qui t’a plu, pour voir apparaître ton profil de goût.</div>`;
-return `<div class="focal-card"><div class="fc-k">Ton profil de goût</div>${sty?`<div class="fc-t">${esc(sty)}</div>`:""}${body}</div>`;
-}
-let TRO_SEEN=null; try{ TRO_SEEN=JSON.parse(localStorage.getItem("zeste.troSeen")||"null"); }catch(e){}
-{ const _vp=vProfil;
-vProfil=function(){ let h=_vp();
-const a=h.indexOf('<h2 class="sh">Ton profil de goût</h2>'), b=a<0?-1:h.indexOf('<h2 class="sh">',a+10);
-if(a>=0) h=h.slice(0,a)+focalTaste()+(b>=0?h.slice(b):"");
-h=h.replace(/<div class="trophies">([\s\S]*?)<\/div><div class="sp8"><\/div><div class="group">(<button class="row tap" data-a="alltro"[\s\S]*?<\/button>)<\/div>/,
-(m,tiles,row)=>`<div class="card tro-card"><div class="trophies">${tiles}</div>${row}</div>`);
-const got=S.tro||[]; if(TRO_SEEN) got.filter(k=>!TRO_SEEN.includes(k)).forEach(k=>{ h=h.replace(`data-a="trophy" data-k="${k}"`,`data-a="trophy" data-k="${k}" data-new="1"`); });
-TRO_SEEN=got.slice(); try{ localStorage.setItem("zeste.troSeen",JSON.stringify(TRO_SEEN)); }catch(e){}
-return h; };
-}
-{ const _rv=renderView;
-renderView=function(t){ const r=_rv.apply(this,arguments); try{ const v=document.getElementById("v-"+t);
-if(t==="profil"&&RADAR_PLAY){ RADAR_PLAY=false; const pg=v.querySelector(".focal-card svg.radar polygon:last-of-type");
-if(pg&&FX("reveal")&&!REDUCED.matches&&pg.animate) pg.animate([{transform:"scale(.15)",opacity:0},{transform:"scale(1)",opacity:1}],{duration:700,easing:"cubic-bezier(.2,.8,.2,1)"}); }
-if(t==="profil"&&FX("reveal")&&!REDUCED.matches) v.querySelectorAll('.trophy[data-new] svg').forEach(s=>s.animate&&s.animate([{transform:"scale(.6)"},{transform:"scale(1.12)",offset:.6},{transform:"scale(1)"}],{duration:650,delay:250,easing:"ease-out"}));
-}catch(e){} return r; };
-const _sw=switchTab; switchTab=function(t){ if(t==="profil"&&TAB!=="profil") RADAR_PLAY=true; return _sw.apply(this,arguments); };
-}
-{ const _ri=revealIn; revealIn=function(v){ _ri(v); if(!FX("reveal")||typeof RIO==="undefined"||!RIO) return;
-v.querySelectorAll(".content > .focal-card, .content > .tro-card").forEach((el,i)=>{ el.classList.remove("in"); el.classList.add("rv"); el.style.setProperty("--rd",Math.min(i,4)*40+"ms"); RIO.observe(el); }); }; }
 const ICE_GLASS={long:["highball","vin"],spritz:["vin","highball"],stirred:["rocks"],sour:["rocks"],cremeux:["rocks"]};
 { const _lg=labGlass;
 labGlass=function(){ const r=_lg(), M=mixState(); if(M.g||M.t==="shot") return r;
@@ -4234,8 +4009,6 @@ document.addEventListener("change",e=>{ const i=e.target; if(!i.classList||!i.cl
 const l=i.closest("label.hap"), a=l&&ACT[l.dataset.a]; if(a) a(l.dataset,l,e); });
 document.addEventListener("keydown",e=>{ if(e.key!=="Enter"&&e.key!==" ") return; const l=e.target.closest&&e.target.closest("label.hap"); if(!l||e.target!==l) return;
 e.preventDefault(); const i=l.querySelector(".hap-sw"); if(i) i.click(); });
-{ const _vp=vProfil;
-vProfil=function(){ return _vp().replace(/<div class="sp24"><\/div><div class="group"><button class="row tap" data-a="settings"[\s\S]*?<\/button><\/div>/,""); }; }
 { const _pa=pairings;
 pairings=function(items){ if(baseOf(items)) return _pa(items);
 const inMix=new Set(items.map(i=>i.id)), g=items.map(i=>SPIRIT_GROUP[i.id]).find(Boolean);
@@ -4265,14 +4038,9 @@ function tasteAxes(){ const M=getModel(); if(!M||M.n<2) return null; const D=M.D
 const s=D.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]), th=mx*0.25;
 return {D, mx, plus:s.filter(x=>x[0]>Math.max(th,0.005)).slice(0,3).map(x=>x[1]), minus:s.filter(x=>x[0]<-Math.max(th,0.005)).slice(-2).reverse().map(x=>x[1])}; }
 function tasteRadar(){ const A=tasteAxes(); if(!A) return null; const av=avgProfile(), k=0.3/A.mx; return A.D.map((v,i)=>clamp01(av[i]+v*k)); }
-tasteSentence=function(){ const A=tasteAxes(); if(!A) return ""; const n=i=>DIMS[i].toLowerCase(); let out="";
+function tasteSentence(){ const A=tasteAxes(); if(!A) return ""; const n=i=>DIMS[i].toLowerCase(); let out="";
 if(A.plus.length) out+="Tu aimes ce qui est "+joinFr(A.plus.map(n)); if(A.minus.length) out+=(out?", un peu moins ce qui est ":"Tu aimes moins ce qui est ")+joinFr(A.minus.map(n));
-return out? out+".":""; };
-focalTaste=function(){ const sty=tasteStyle(), rv=tasteRadar(), nR=rated().length;
-const src=nR&&S.quiz?"D’après tes notes et ton quiz.":nR?"D’après tes notes.":"D’après ton quiz.";
-const body= rv? `<div class="prof">${radarSVG(rv,avgProfile())}<div class="fc-txt">${esc(tasteSentence())||"Continue à noter pour affiner ton profil."}<span class="fc-note">${src}</span></div></div>`
-: `<div class="fc-txt">Note au moins trois cocktails, dont un qui t’a plu, pour voir apparaître ton profil de goût.</div>`;
-return `<div class="focal-card"><div class="fc-k">Ton profil de goût</div>${sty?`<div class="fc-t">${esc(sty)}</div>`:""}${body}</div>`; };
+return out? out+".":""; }
 { const _lg=labGlass;
 labGlass=function(){ const M=mixState(), mine=M.g; let auto;
 if(mine){ M.g=null; try{ auto=_lg().g; } finally { M.g=mine; } }
@@ -4354,20 +4122,6 @@ if(W.top==="ing"&&W.topI) return "Tu aimes "+lcArt(W.topI)+", et il y en a dedan
 return ""; };
 function glassesLeft(id){ const cap=((S.price||{})[id]&&S.price[id].v)||DEFVOL[ING[id].cat]||700; const d=[]; RECS.forEach(r=>r.ing.forEach(i=>{ if(i.id===id&&i.r!=="opt"){ const m=mlOf(i); if(m>0) d.push(m); } }));
 const dose=d.length? d.reduce((a,b)=>a+b,0)/d.length : 45; return Math.floor((S.stock[id]||0)/4*cap/dose); }
-let RADSEL=null;
-{ const _rv=radarView; radarView=function(){ let h=_rv();
-h=h.replace(/<div class="sh-sub"[^>]*>Fais glisser les points[^<]*<\/div>/,"").replace('<div class="chips" style="margin-bottom:6px">','<div class="chips rad-chips" style="margin-bottom:6px">');
-if(RADSEL) h=h.replace(RADSEL==="mine"?'<button class="chip" data-a="radmine">':`<button class="chip" data-a="radpreset" data-v="${RADSEL}">`,m=>m.replace('class="chip"','class="chip on" aria-pressed="true"'));
-return h.replace("<b>Les plus proches</b>","<b>Les plus proches de ton goût</b>"); };
-const _rp=ACT.radpreset, _rm=ACT.radmine; ACT.radpreset=d=>{ RADSEL=d.v; _rp(d); }; ACT.radmine=d=>{ RADSEL="mine"; _rm(d); };
-radarResults=function(){ return radarMatches().map(([r,m])=>{ const h=recRow(r,m+" %"); return status(r).ok? h : h.replace(/<span class="dot [^"]*"><\/span>/,""); }).join(""); };
-if(typeof document!=="undefined") document.addEventListener("pointerdown",e=>{ const svg=e.target.closest&&e.target.closest("#radsvg"); if(!svg) return;
-let best=null, bd=1e9; svg.querySelectorAll(".rad-h").forEach(h=>{ const b=h.getBoundingClientRect(), d=Math.hypot(e.clientX-(b.left+b.width/2),e.clientY-(b.top+b.height/2)); if(d<bd){ bd=d; best=h; } });
-if(!best||bd>22) return; e.stopPropagation(); e.preventDefault(); RADDRAG=+best.dataset.ax; RADSEL=null; best.classList.add("drag");
-svg.querySelectorAll(".rad-chips .chip.on").forEach(c=>c.classList.remove("on")); document.querySelectorAll(".rad-chips .chip.on").forEach(c=>{ c.classList.remove("on"); c.removeAttribute("aria-pressed"); }); },true);
-}
-{ const _tv=treeView; treeView=function(){ return _tv().replace(/(<div class="card lin-card">)<b>[^<]*<\/b>/,"$1")
-.replace(/(<button class="tcard[^"]*" data-a="rec" data-id="([\w]+)">[\s\S]*?<span class="tt2"><b>[^<]*<\/b><span>)[^<]*(<\/span>)/g,(m,a,id,b)=>{ const r=RMAP[id], bs=r&&r.base; return a+(bs?esc(shortN(bs)):"")+b; }); }; }
 const RECO2={duelV:0.8, duelW:0.5, duelOn:1, prepV:0.6, prepW:0.35, rejV:0.4, rejW:0.15, sel:{by:"mix",ku:0.5,kc:1,ks:3,kd:1,kg:0.5}};
 if(typeof process!=="undefined"&&process.env&&process.env.RECO2) Object.assign(RECO2,JSON.parse(process.env.RECO2));
 { const _ts=trainSet; trainSet=function(){ const T=_ts(); if(!RECO2.duelOn) return T; const acc={};
@@ -4396,7 +4150,6 @@ S.duels=(S.duels||[]).concat([{a:P[0].id,b:P[1].id,w,t:Date.now()}]).slice(-300)
 if(DUEL_N>=10){ DUEL_P=null; changed(); closeSheet(); return; }
 DUEL_P=duelPair(); if(!DUEL_P){ changed(); closeSheet(); return; } changed(); }
 });
-{ const _vp=vProfil; vProfil=function(){ return _vp().replace('<h2 class="sh">Ton carnet</h2><div class="group">',m=>m+prow("wand-sparkles","Affiner mon goût","",(S.duels||[]).length?(S.duels||[]).length:"","duels")); }; }
 function cleanDuels(x){ return Array.isArray(x)? x.filter(d=>d&&typeof d==="object"&&RMAP[d.a]&&RMAP[d.b]&&(d.w===d.a||d.w===d.b)&&d.a!==d.b).slice(-300).map(d=>({a:d.a,b:d.b,w:d.w,t:typeof d.t==="number"&&isFinite(d.t)?d.t:0})) : []; }
 { const _hs=healState; healState=function(){ const r=_hs.apply(this,arguments); if(S){ S.duels=cleanDuels(S.duels); } return r; };
 const _sb=sanitizeBackup; sanitizeBackup=function(d){ const out=_sb(d); if(out){ const c=cleanDuels(d&&d.duels); if(c.length) out.duels=c; else delete out.duels; } return out; }; }
@@ -4450,12 +4203,7 @@ const soft=P.T.some(t=>t.k==="ax"||t.k==="mo"), sc={}; L.forEach(r=>sc[r.id]=nlS
 if(soft){ const keep=L.filter(r=>nlScore(r,P)>0); if(keep.length>=10) L=keep; }
 L.sort((a,b)=>sc[b.id]-sc[a.id]);
 const qq=norm(q); const exact=RECS.filter(r=>qq.includes(norm(r.n))&&norm(r.n).length>=4); if(exact.length) L=exact.concat(L.filter(r=>!exact.includes(r)));
-return L; };
-const _cr=cocktailsResults; cocktailsResults=function(){ let h=_cr(); const P=nlParse(CF.q); if(!P) return h;
-const chips=`<div class="active-f nl-f">${P.T.map((t,i)=>`<button data-a="nlrm" data-i="${i}" aria-label="Retirer ${esc(t.n)}">${esc(t.n)}${IC.x}</button>`).join("")}</div>`;
-const k=h.indexOf('</button></div>',h.indexOf('class="fbtn"')); return k>=0? h.slice(0,k+15)+chips+h.slice(k+15) : chips+h; };
-ACT.nlrm=d=>{ const P=nlParse(CF.q); if(!P) return; const t=P.T[+d.i]; if(!t) return; CF.q=P.T.filter(x=>x!==t).map(x=>x.src).concat(P.left).join(" ");
-const el=document.getElementById("cq"); if(el) el.value=CF.q; const res=document.getElementById("cx-res"); if(res&&TAB==="cocktails"){ res.innerHTML=cocktailsResults(); if(typeof animateSegs==="function") animateSegs(res); } else renderView("cocktails"); }; }
+return L; }; }
 let ACC=null, ACC_REV=-1, ACC_T=0;
 function looAccuracy(){ const R=rated().slice(-80); if(R.length<10) return null; const keep=S.ratings, mw=S.mw; let ok=0;
 try{ for(const [id,rt] of R){ const o=Object.assign({},keep); delete o[id]; S.ratings=o; MODEL=null; MKEY=""; const p=predict(RMAP[id]); if(Math.abs(Math.round(p)-rt)<=1) ok++; } }
@@ -4624,18 +4372,6 @@ Object.assign(ACT,{ storage:()=>{ subSheet("Espace de stockage",storageBody); se
 SET_GROUPS.data=["Données","up",()=>{ const a=zBackupAge();
 return `<div class="group">${srow("up","Faire une sauvegarde",`<span class="val${a.due?" due":""}">${esc(a.t)}</span>`,"export")}${srow("down","Restaurer une sauvegarde","","import")}${srow(zIcon("disk","hard-drive"),"Espace de stockage",`<span class="val">${zBytes(zLsBytes())}</span>`,"storage")}</div>
     <div class="gf">Tout reste sur cet appareil : rien n’est envoyé.</div><div class="sp16"></div><div class="group">${srow("trash",`<span style="color:var(--red)">Tout réinitialiser</span>`,"","reset")}</div>`; },()=>zBackupAge().t];
-function myCreations(){
-const t=c=>{ const m=/^c_(\d+)/.exec(c.id||""); return m?+m[1]:0; };
-return (S.custom||[]).map((c,i)=>({c,i})).sort((a,b)=>(t(b.c)-t(a.c))||(b.i-a.i)).map(x=>RMAP[x.c.id]).filter(Boolean);
-}
-if(typeof vProfil==="function"){ const _vp=vProfil; vProfil=function(){
-const L=myCreations();
-const body=L.length? foldRows("mine",L.map(r=>recRow(r)),3)
-: prow("flask-conical","Crée ton premier cocktail","Dans le Labo, mode Composer","","gocreate");
-const sec=`<h2 class="sh">Mes créations${L.length?`<span class="more" style="color:var(--label2)">${L.length}</span>`:""}</h2><div class="group">${body}</div>`;
-return _vp().replace('<h2 class="sh">Ton carnet</h2>',m=>sec+m);
-}; }
-Object.assign(ACT,{ gocreate:()=>{ LT="compose"; closeAll(); changed(); switchTab("labo"); } });
 let LAB_EVAL=0;
 function labEvalItems(items){ const M=S.mix, bk=[M.items,M.m]; M.items=items; LAB_EVAL++;
 try{ labMeth(); const A=analyze(); if(!A) return null; const SC=labScore(A); return SC.none? null : {s:SC.score,raw:SC.raw}; }
@@ -4810,12 +4546,6 @@ slides.push({c:col,end:1,h:`<div class="rw-small">C’étaient tes 3 mois</div><
 rwOuvre({slides,D,quarter:{y,q},lab:{head:"Mes 3 mois Zeste",title:cap(TRIM[q].replace("–"," à "))+" "+y,top:"Cocktail du trimestre",file:"zeste-3-mois-"+y+"-t"+(q+1)+".png",s4:[D.discoveries.length,"découverte"+(D.discoveries.length>1?"s":"")]}});
 }
 Object.assign(ACT,{ rwquarter:d=>openQuarterRewind(+d.y,+d.q) });
-{ const _rr=recapRows;
-recapRows=function(){ const h=_rr(), now=new Date(), cq={y:now.getFullYear(),q:Math.floor(now.getMonth()/3)}, lq=lastQuarter(now);
-const t=quarterEligible(lq.y,lq.q)? lq : quarterEligible(cq.y,cq.q)? cq : null; if(!t) return h;
-const cur=t===cq, n=quarterCount(t.y,t.q);
-return h+prow("sparkles","Tes 3 derniers mois",`${n} cocktails, ${TRIM[t.q]} ${t.y}${cur?" jusqu’ici":""}`,"","rwquarter",`data-y="${t.y}" data-q="${t.q}"`); };
-}
 let MADE_CTX=null;
 { const W=(k,ctx)=>{ const g=ACT[k]; if(!g) return; ACT[k]=(d,t)=>{ MADE_CTX=ctx(d||{}); try{ return g(d,t); } finally { MADE_CTX=null; } }; };
 W("made",d=>{ const sh=[...SHEETS].reverse().find(s=>s.recId===d.id); return sh? {m:sh._mult||1, v:sh._ver==="mine"&&getAdj(d.id)?"mine":""} : null; });
@@ -4836,7 +4566,7 @@ out.push({t:h.t,g,kind:"c",n:r.n+(h.m>1?" × "+h.m:"")+(h.v==="mine"?" (ta versi
 return out.sort((a,b)=>a.t-b.t); };
 }
 let LP=null, LP_EAT=0;
-const LP_SEL='.tile[data-a="rec"], .row[data-a="rec"], .mini[data-a="rec"]';
+const LP_SEL='.tile[data-a="rec"], .row[data-a="rec"], .mini[data-a="rec"], .fb-v[data-a="rec"], .cx-af';
 document.addEventListener("pointerdown",e=>{ if(e.pointerType==="mouse"&&e.button!==0) return; const t=e.target.closest(LP_SEL); if(!t||!RMAP[t.dataset.id]) return;
 if(LP) clearTimeout(LP.tm); LP={t,x:e.clientX,y:e.clientY,tm:setTimeout(()=>{ const id=t.dataset.id; LP=null; LP_EAT=Date.now(); recPeek(id); },480)}; },{passive:true});
 document.addEventListener("pointermove",e=>{ if(LP&&(Math.abs(e.clientX-LP.x)>8||Math.abs(e.clientY-LP.y)>8)){ clearTimeout(LP.tm); LP=null; } },{passive:true});
@@ -5519,6 +5249,12 @@ const FB_DEVANT=("gin old_tom gin_rose gin_0 vodka vodka_vanille rhum_blanc rhum
 +"cognac calvados pisco kirsch williamine pflumli abricotine trasch grappa pastis absinthe vermouth_rouge vermouth_dry vermouth_blanc lillet porto porto_blanc sherry prosecco champagne cidre poire vin_blanc vin_rouge vin_rose sake prosecco_0").split(" ");
 let FB_RANG=null;
 function fbRang(id){ if(!FB_RANG){ FB_RANG={}; Object.keys(ING).forEach((k,i)=>{ const d=FB_DEVANT.indexOf(k); FB_RANG[k]=FB_CATS.indexOf(ING[k].cat)*1e4+(d<0?1e3+i:d); }); } return FB_RANG[id]; }
+const fbRg=id=>ING[id].cat==="spirit"?0:["amaro","vin","liqueur","bitters"].includes(ING[id].cat)?1:2;
+const FB_RANGS=["Spiritueux","Liqueurs, amers et vins","Softs et frais"];
+function fbRangees(ids,I){ const R=[[],[],[]], D=[[],[],[]]; ids.forEach(id=>R[fbRg(id)].push(id)); I.forEach(b=>D[fbRg(b.id)].push(b)); const N=FB_RANGS.slice();
+if(R[0].length+R[1].length<6){ R[0]=R[0].concat(R[1]); D[0]=D[0].concat(D[1]); R[1]=[]; D[1]=[]; N[0]="Alcools"; }
+const T=R[2].concat(D[2].map(b=>b.id)), bas=!T.some(id=>ING[id].cat==="sirop"||LB_HAUTS.includes(id));
+return N.map((n,k)=>[n,R[k].map(fbPlace).join("")+D[k].map(fbIdee).join(""),k===2&&bas]).filter(x=>x[1]); }
 const fbIds=()=>Object.keys(S.stock).filter(id=>ING[id]&&!ING[id].basic).sort((a,b)=>fbRang(a)-fbRang(b));
 const fbConnu=r=>POPIDX[r.id]==null?POPULAR.length:POPIDX[r.id];
 const fbDans=(r,id)=>r.ing.some(i=>i.id===id&&i.r!=="opt");
@@ -5594,15 +5330,15 @@ function vBar(){ caveSync(); FB.vus=[]; const ids=fbIds();
 FB.sel=FB.sel.filter((id,k,a)=>S.stock[id]!==undefined&&(a.length<2||has(id))); if(FB.idee&&(S.stock[FB.idee]!==undefined||!idees())) FB.idee="";
 const plus=`<button class="fb-plusb" data-a="addsheet" aria-label="Ajouter une bouteille">${FB_PLUS}</button>`, I=fbIdees().slice(0,ids.length?3:6);
 if(!ids.length) return `<div class="fb nu"><header class="fb-h"><div><h1>Ton bar est vide</h1><p>Ajoute tes bouteilles : tu verras tout ce que tu peux en faire.</p></div></header>${I.length?`<div class="fb-g">${I.map(fbIdee).join("")}</div>`:""}<div class="fb-bas">${fbPanneau()?fbCo(fbPanneau()):`<div class="fb-re"><button class="fb-go" data-a="addsheet">Ajouter une bouteille</button></div>`}</div></div>`;
-const k=ids.findIndex(id=>!caveHas(id)), B=k<0?ids:ids.slice(0,k), F=k<0?[]:ids.slice(k), P=fbPanneau(), n=FB.n==null?fbFaisables().length:FB.n;
-return `<div class="fb"><header class="fb-h"><div><h1>${fbS(n,"cocktail")}</h1><p>${fbSous()}</p></div>${plus}</header><div class="fb-g" role="group" aria-label="Tes bouteilles">${B.map(fbPlace).join("")}${I.map(fbIdee).join("")}</div>`
-+(F.length?`<div class="fb-g frais" role="group" aria-label="Softs, jus et frais">${F.map(fbPlace).join("")}</div>`:"")+`<p class="fb-sr" id="fb-dit" role="status"></p><div class="fb-bas">${P?fbCo(P):FB_REPOS()}</div></div>`; };
+const P=fbPanneau(), n=FB.n==null?fbFaisables().length:FB.n;
+return `<div class="fb"><header class="fb-h"><div><h1>${fbS(n,"cocktail")}</h1><p>${fbSous()}</p></div>${plus}</header>${fbRangees(ids,I).map(([n,h,b])=>`<div class="fb-ra${b?" bas":""}" data-ra="${n}" role="group" aria-label="${n}">${h}</div>`).join("")}<p class="fb-sr" id="fb-dit" role="status"></p><div class="fb-bas">${P?fbCo(P):FB_REPOS()}</div></div>`; };
 function fbTitre(){ const h=document.querySelector("#v-bar .fb:not(.nu) h1"); if(!h) return; const n=fbFaisables().length, de=FB.n==null?n:FB.n, t0=performance.now(), tour=++FB.t; FB.n=n;
 const p=document.querySelector("#v-bar .fb-h p"); if(p) p.textContent=fbSous(); if(de===n||!FX("reveal")){ h.textContent=fbS(n,"cocktail"); return; }
 const pas=t=>{ if(tour!==FB.t) return; const k=Math.min(1,(t-t0)/420); h.textContent=fbS(Math.round(de+(n-de)*(1-Math.pow(1-k,3))),"cocktail"); if(k<1) requestAnimationFrame(pas); }; requestAnimationFrame(pas); }
 function fbClasses(){ const V=document.getElementById("v-bar"), un=FB.idee||FB.sel.some(id=>has(id)), C=FB.idee?fbIng(fbGagne(FB.idee)):fbIng(FB.sel.length?fbTous(FB.sel):[]);
 V.querySelectorAll(".fb-b").forEach(b=>{ const id=b.dataset.id, on=FB.idee===id||FB.sel.includes(id); b.setAttribute("aria-pressed",on); b.classList.toggle("non",!!un&&!on&&!C.has(id)); }); }
-{ const _rv=renderView; renderView=function(t){ const r=_rv.apply(this,arguments); if(t==="bar"){ fbRange(); fbHaut(); fbClasses(); fbAnime(); fbTitre(); fbDerriere(); } return r; }; }
+function raGarde(el,f){ const X={}, L=()=>el.querySelectorAll("[data-ra]"); L().forEach(e=>{ X[e.dataset.ra]=e.scrollLeft; }); const r=f(); L().forEach(e=>{ if(X[e.dataset.ra]) e.scrollLeft=X[e.dataset.ra]; }); return r; }
+{ const _rv=renderView; renderView=function(t){ const v=document.getElementById("v-"+t), r=v?raGarde(v,()=>_rv.apply(this,arguments)):undefined; if(t==="bar"){ fbHaut(); fbClasses(); fbAnime(); fbTitre(); fbDerriere(); } return r; }; }
 const fbVient=B=>{ const e=B.firstElementChild; if(e) e.classList.add("vient"); };
 function fbPaint(){ const V=document.getElementById("v-bar"), B=V&&V.querySelector(".fb-bas"); if(!B) return; fbClasses(); const P=fbPanneau(), co=B.querySelector(".fb-co:not(.part)");
 if(P&&co){ co.style.cssText=fondStyle(P.col); co.innerHTML=P.html; } else if(P){ B.style.minHeight=""; B.innerHTML=fbCo(P,"neuf"); }
@@ -5610,15 +5346,15 @@ else if(co){ const h=co.offsetHeight; co.classList.add("part"); B.style.minHeigh
 setTimeout(()=>{ if(!co.isConnected) return; co.remove(); B.innerHTML=V.querySelector(".fb.nu")?`<div class="fb-re"><button class="fb-go" data-a="addsheet">Ajouter une bouteille</button></div>`:FB_REPOS(); fbVient(B); B.style.minHeight="0px"; },REDUCED.matches?0:200); }
 fbHaut(); FB.neuf=""; fbAnime(); fbDerriere(); const d=document.getElementById("fb-dit"), c=B.querySelector(".fb-co:not(.part)"); if(d) d.textContent=P&&c?[c.querySelector("h2").textContent,c.querySelector(".fb-tx").textContent,fbS(c.querySelectorAll('.fb-v[data-a="rec"]').length,"cocktail")+" en bas de l’écran"].join(", "):""; }
 function fbHaut(vue){ const V=vue||document.getElementById("v-bar"), c=V.querySelector(".fb-co:not(.part)"); if(!c) return; c.classList.remove("haut"); c.style.maxHeight=""; const h=V.clientHeight-parseFloat(getComputedStyle(V).paddingBottom)-parseFloat(getComputedStyle(c).marginBottom)-6; if(c.offsetHeight>h){ c.classList.add("haut"); c.style.maxHeight=h+"px"; } }
-function fbRange(){ const g=document.querySelector("#v-bar .fb:not(.nu) .fb-g"), I=g?[...g.querySelectorAll('[data-a="fbidee"]')]:[]; if(!I.length) return;
-const c=getComputedStyle(g).gridTemplateColumns.split(" ").length, r=(g.children.length-I.length)%c; I.forEach((e,k)=>{ e.hidden=r>0&&k>=c-r; }); }
-{ let a=0; window.addEventListener("resize",()=>{ a=a||requestAnimationFrame(()=>{ a=0; const V=document.getElementById("v-bar"); if(!V||!V.querySelector(".fb")) return; if(!V.clientHeight){ dirty.bar=1; return; } fbRange(); fbHaut(); fbDerriere(); }); }); }
+{ let a=0; window.addEventListener("resize",()=>{ a=a||requestAnimationFrame(()=>{ a=0; const V=document.getElementById("v-bar"); if(!V||!V.querySelector(".fb")) return; if(!V.clientHeight){ dirty.bar=1; return; } fbHaut(); fbDerriere(); }); }); }
 const fbBord=(V,c)=>V.getBoundingClientRect().bottom-parseFloat(getComputedStyle(V).paddingBottom)-c.offsetHeight-parseFloat(getComputedStyle(c).marginBottom);
 function fbDepasse(V,c){ const y=fbBord(V,c), h=c.getBoundingClientRect().top; return getComputedStyle(c).overflowY!=="visible"?[]:[...c.querySelectorAll(".fb-cb svg")].map(s=>s.getBoundingClientRect()).filter(s=>s.top<h).map(s=>({l:s.left,r:s.right,t:y+s.top-h})); }
 function fbDerriere(){ const V=document.getElementById("v-bar"), c=V&&V.querySelector(".fb-co:not(.part)"), T=c?fbDepasse(V,c):[], y=c?fbBord(V,c):0; if(!V) return;
-V.querySelectorAll(".fb-g .fb-n,.fb-g .fb-t>i").forEach(e=>{ const r=T.length&&e.getBoundingClientRect(); e.classList.toggle("sous",!!r&&T.some(s=>r.left<s.r&&r.right>s.l&&r.top<y&&r.bottom>s.t)); }); }
+V.querySelectorAll(".fb-ra .fb-n,.fb-ra .fb-t>i").forEach(e=>{ const r=T.length&&e.getBoundingClientRect(); e.classList.toggle("sous",!!r&&T.some(s=>r.left<s.r&&r.right>s.l&&r.top<y&&r.bottom>s.t)); }); }
 { let a=0; document.addEventListener("scroll",e=>{ if(e.target.id!=="v-bar"||a) return; a=requestAnimationFrame(()=>{ a=0; fbDerriere(); }); },{capture:true,passive:true}); }
-function fbMontre(id,vue){ const V=vue||document.getElementById("v-bar"), b=V&&V.querySelector(`.fb-b[data-id="${id}"]`), B=V&&V.querySelector(".fb-bas"), c=B&&B.querySelector(".fb-co"); if(!b||!c) return;
+function raMontre(b){ const e=b&&b.parentElement; if(!e||e.scrollWidth<=e.clientWidth) return; const r=b.getBoundingClientRect(), z=e.getBoundingClientRect(), g=r.left-z.left-10, d=r.right-z.right+28;
+if(g<0||d>0) e.scrollBy({left:g<0?g:d,behavior:REDUCED.matches?"auto":"smooth"}); }
+function fbMontre(id,vue){ const V=vue||document.getElementById("v-bar"), b=V&&V.querySelector(`.fb-b[data-id="${id}"]`), B=V&&V.querySelector(".fb-bas"), c=B&&B.querySelector(".fb-co"); if(b&&!vue) raMontre(b); if(!b||!c) return;
 const r=b.getBoundingClientRect(), v=V.getBoundingClientRect(), p=B.getBoundingClientRect(); if(p.left>=r.right) return;
 const haut=Math.min(fbBord(V,c),...fbDepasse(V,c).filter(s=>r.left<s.r&&r.right>s.l).map(s=>s.t))-6, d=r.bottom-haut; if(d>0) V.scrollBy({top:Math.min(d,Math.max(0,r.top-v.top-4)),behavior:REDUCED.matches?"auto":"smooth"}); }
 function fbSel(id){ const k=FB.sel.indexOf(id), vide=caveHas(id)?!(caveSum(id)>0):S.stock[id]!==1; FB.idee="";
@@ -5913,6 +5649,91 @@ const O=AC.p||{}, P=AC.p=acPieces(), [T,L,A]=v.children; dirty.today=0; if(P.t!=
 if(P.a!==O.a){ const k=acDevant(A); A.innerHTML=P.a; const p=A.querySelector(`[data-k="${CSS.escape(k)}"]`); A.scrollLeft=p?p.offsetLeft-A.firstElementChild.offsetLeft:0; acVoir(); } }; }
 document.addEventListener("scroll",e=>{ const a=e.target; if(!a.classList||!a.classList.contains("ac-a")||!FX("tilt")) return; const x=a.scrollLeft, t=performance.now(), v=(x-AC.x)/Math.max(8,t-AC.t); AC.x=x; AC.t=t;
 a.style.setProperty("--pente",Math.max(-8,Math.min(8,v*5)).toFixed(1)+"deg"); clearTimeout(AC.tm); AC.tm=setTimeout(()=>a.style.removeProperty("--pente"),80); },{capture:true,passive:true});
+const CX={exp:"radar",n:12,pas:42}, CX_RANGS=[["ok","Faisables maintenant"],["one","Il manque une chose"],["rest","Pour plus tard"]];
+const cxEtat=r=>{ const s=status(r); return s.ok?"ok":s.subOk||s.miss.length===1?"one":"rest"; };
+const cxEntier=()=>CF.tout||CF.q||CF.main==="fav"||CF.x.includes("crea");
+function cxRangees(L){ const P=CX_RANGS.map(([k])=>L.filter(r=>cxEtat(r)===k)); if(cxEntier()) return P; const vus=new Set();
+return P.map(p=>{ const F=new Set(fbFiches(p.filter(r=>!r.cr)).filter(r=>{ const k=ficheDe(r.id); return r.id===k||!vus.has(k); })); F.forEach(r=>vus.add(ficheDe(r.id))); return p.filter(r=>F.has(r)); }); }
+const cxRang=()=>CX_RANGS.findIndex(x=>x[0]===CF.main);
+function cxListe(){ const L=filtered(), P=cxRangees(L), k=cxRang(), V=new Set(k<0?P.flat():P[k]); return L.filter(r=>V.has(r)); }
+function cxAussi(L){ const R=cxEntier()?[]:filtered().filter(r=>!L.includes(r)&&(cxRang()<0||cxEtat(r)===CF.main)), c=R.filter(r=>r.cr).length, v=R.length-c;
+const t=CF.tout&&!CF.q&&CF.main!=="fav"?"Masquer les variantes"+(L.some(r=>r.cr)?" et les créations":""):R.length?"Voir aussi "+joinFr([v&&fbS(v,"variante"),c&&fbS(c,"création")+" à tester"].filter(Boolean)):"";
+return t?`<div class="cx-au"><button class="fb-ac" data-a="cxtout">${t}</button></div>`:""; }
+const cxManque=(r,court)=>{ const s=status(r); return s.ok?r.cr?"à tester":"":s.subOk?"avec "+reMin(s.subs[s.miss[0]])+" à la place":court?reLe(s.miss[0]):seManque(r); };
+const cxVerre=(r,s,pale)=>`<button class="fb-v${pale?" loin":""}" data-a="rec" data-id="${r.id}">${gvSVG(r)}<span>${esc(r.n)}</span>${s?`<i>${esc(s)}</i>`:""}</button>`;
+const cxAff=r=>`<button class="cx-af fnd" data-a="rec" data-id="${r.id}" style="${fondStyle(recFond(r))}"><span style="--f:${Math.min(22,Math.floor(112/Math.max(...r.n.split(/[\s-]+/).map(acLarge))))}">${esc(r.n)}</span>${reVerre(r)}</button>`;
+function cxRangee(k,nom,L){ if(!L.length) return ""; const n=L.length, sig=[CF.base,CF.type,CF.fam,CF.x].join("/");
+return `<h2><button data-a="cmain" data-v="${k}"><b>${nom}</b> <i>${n}</i>${FB_VA}</button></h2><div class="cx-ra${k==="ok"?" aff":""}" data-ra="${esc(k+"|"+sig)}" role="group" aria-label="${nom}">${L.slice(0,CX.n).map(r=>k==="ok"?cxAff(r):cxVerre(r,cxManque(r,k==="one"))).join("")}${n>CX.n?`<button class="cx-to" data-a="cmain" data-v="${k}">Voir les ${n}</button>`:""}</div>`; }
+function cxGrille(L){ const k=cxRang(), lim=CF.lim||CX.pas, n=L.length, t=CF.q?"Résultats":CF.main==="fav"?"Favoris":CF.tout?"Variantes comprises":k>=0?CX_RANGS[k][1]:"Tous les cocktails";
+return `<h2><b>${t}</b> <i>${n}</i></h2><div class="fa-v cx-gr">${L.slice(0,lim).map(r=>cxVerre(r,cxManque(r,k===1&&!CF.q),k<0&&!status(r).ok)).join("")}</div>${n>lim?`<div class="cx-au"><button class="fb-ac" data-a="listmore">Afficher ${Math.min(CX.pas,n-lim)} de plus</button></div>`:""}`; }
+const cxB=(a,t,on,x)=>`<button class="pe-b" data-a="${a}" aria-pressed="${!!on}">${esc(t)}${x?IC.x:""}</button>`, cxNom=(g,k)=>({type:()=>CTYPES.find(x=>x[0]===k)[1],fam:()=>FAMILIES[k],x:()=>XF.find(x=>x[0]===k)[1],sort:()=>k==="az"?"De A à Z":"Moins chers"})[g]();
+const CX_BASES=["gin","rhum","whisky","vodka","agave","brandy","eaux","amer"];
+function cxBoutons(){ const P=nlParse(CF.q), k=cxRang(), u=(g,k)=>cxB(`unf" data-g="${g}" data-k="${k}`,cxNom(g,k),1,1);
+return (P?`<span class="nl-f">${P.T.map((t,i)=>`<button class="pe-b" data-a="nlrm" data-i="${i}" aria-pressed="true" aria-label="Retirer ${esc(t.n)}">${esc(t.n)}${IC.x}</button>`).join("")}</span>`:"")
++(k>0?cxB(`cmain" data-v="${CF.main}`,CX_RANGS[k][1],1,1):"")+CF.type.filter(t=>t!=="sans").map(t=>u("type",t)).join("")+CF.fam.map(f=>u("fam",f)).join("")+CF.x.map(x=>u("x",x)).join("")+(CF.sort!=="score"?u("sort",CF.sort):"")
++cxB('cmain" data-v="ok',"Faisables",CF.main==="ok")+cxB('cmain" data-v="fav',"Favoris",CF.main==="fav")+CX_BASES.map(b=>cxB(`cxbase" data-k="${b}`,BASE_LABEL[b].split(" &")[0],CF.base.includes(b))).join("")+cxB('cxsans',"Sans alcool",CF.type.includes("sans")); }
+function cocktailsResults(){ const L=cxListe(), rang=!CF.q&&!CF.main&&CF.sort==="score";
+return `<div class="cx-pi" data-ra="boutons" role="group" aria-label="Filtres">${cxBoutons()}</div>`+(!L.length?`<div class="cx-vi"><b>${CF.main==="fav"&&!S.fav.length?"Pas encore de favori":"Aucun cocktail"}</b><p>${CF.main==="fav"&&!S.fav.length?"Touche le cœur d’une fiche pour la retrouver ici.":"Enlève un filtre ou cherche autre chose."}</p></div>`
+:rang?cxRangees(filtered()).map((R,k)=>cxRangee(CX_RANGS[k][0],CX_RANGS[k][1],R)).join(""):cxGrille(L))+cxAussi(L); }
+function cxPeint(){ const e=document.getElementById("cx-res"); if(!e||TAB!=="cocktails") return renderView("cocktails"); raGarde(e,()=>{ e.innerHTML=cocktailsResults(); }); const x=document.querySelector("#v-cocktails .fa-q .fb-x"); if(x) x.hidden=!CF.q; }
+function vCocktails(){ const liste=CF.mode==="list", nf=nFilters(), o=(v,n,on)=>`<button role="tab" data-a="cxonglet" data-v="${v}" aria-selected="${on}">${n}</button>`; if(!liste) CX.exp=CF.mode;
+return `<div class="cx"><header class="fb-h"><div><h1 class="fb-sr">Cocktails</h1><div class="lb-o" role="tablist">${o("list","Cocktails",liste)}${o("explorer","Explorer",!liste)}</div></div></header>`
++(liste?`<div class="cx-q">${faChamp("cq","Nom ou ingrédient").replace('id="cq"',`id="cq" value="${esc(CF.q)}"`).replace(CF.q?" hidden":"\0","")}<button class="fb-plusb" data-a="filters" aria-label="Filtres${nf?", "+fbS(nf,"actif"):""}">${IC.filter}${nf?`<b>${nf}</b>`:""}</button></div><div id="cx-res">${cocktailsResults()}</div>`
+:`<div class="seg c-modes" data-k="cmodes">${[["radar","Goût"],["tree","Lignées"],["world","Monde"]].map(([k,n])=>`<button class="${CF.mode===k?"on":""}" data-a="cmode2" data-v="${k}">${n}</button>`).join("")}</div>${({radar:radarView,tree:treeView,world:worldView})[CF.mode]()}`)+`</div>`; }
+const FAM_AS_TYPE={bulles:"spritz",chaud:"chaud",shot:"shot",sansalcool:"sans"};
+function filterSheet(){ CF.fam=CF.fam.filter(f=>{ const t=FAM_AS_TYPE[f]; if(t&&!CF.type.includes(t)) CF.type.push(t); return !t; });
+const b=(g,k,t)=>cxB(`tf" data-g="${g}" data-k="${k}`,t,CF[g].includes(k)), G=(t,h)=>`<h3 class="fa-h">${t}</h3><div class="pe-l">${h}</div>`;
+feuille(()=>{ const n=cxListe().length; return {title:"Filtres",body:G("Style",CTYPES.map(([k,v])=>b("type",k,v)).join(""))+G("Famille",Object.entries(FAMILIES).filter(([k])=>!FAM_AS_TYPE[k]).map(([k,v])=>b("fam",k,v)).join(""))
++G("Alcool de base",CX_BASES.map(k=>b("base",k,BASE_LABEL[k])).join(""))+G("Autres",XF.map(([k,v])=>b("x",k,v)).join(""))+G("Dans quel ordre",[["score","Pour toi"],["az","De A à Z"]].concat(hasPrices()?[["cost","Moins chers"]]:[]).map(([k,v])=>cxB(`tsort" data-k="${k}`,v,CF.sort===k)).join(""))+`<div class="sp16"></div>`,
+foot:`<div class="cx-pf">${nFilters()?`<button class="fb-ac" data-a="resetf">Effacer</button>`:""}<button class="fb-go" data-a="closesheet">${n?"Voir "+fbS(n,"cocktail"):"Aucun cocktail"}</button></div>`}; }); }
+const cxHaut=()=>{ CF.lim=0; renderView("cocktails"); const v=document.getElementById("v-cocktails"), p=v.querySelector(".cx-pi"); v.scrollTop=0; if(p) p.scrollLeft=0; };
+Object.assign(ACT,{
+cmain:d=>{ CF.main=CF.main===d.v?"":d.v; CF.tout=0; cxHaut(); },
+cxbase:d=>{ CF.base=CF.base.length===1&&CF.base[0]===d.k?[]:[d.k]; CF.lim=0; renderView("cocktails"); },
+cxsans:()=>{ CF.type=CF.type.includes("sans")?CF.type.filter(x=>x!=="sans"):CF.type.concat("sans"); CF.lim=0; renderView("cocktails"); },
+cxonglet:d=>{ if(d.v==="list"){ CF.mode="list"; renderView("cocktails"); } else ACT.cmode2({v:CX.exp}); document.getElementById("v-cocktails").scrollTop=0; },
+listmore:()=>{ CF.lim=(CF.lim||CX.pas)+CX.pas; renderView("cocktails"); }, cxtout:()=>{ CF.tout=!CF.tout; renderView("cocktails"); },
+nlrm:d=>{ const P=nlParse(CF.q), t=P&&P.T[+d.i]; if(!t) return; CF.q=P.T.filter(x=>x!==t).map(x=>x.src).concat(P.left).join(" "); const el=document.getElementById("cq"); if(el) el.value=CF.q; cxPeint(); },
+nafilter:()=>{ CF.main=""; CF.type=["sans"]; CF.fam=[]; CF.q=""; CF.mode="list"; dirty.cocktails=1; switchTab("cocktails"); },
+famgo:d=>{ closeAll(); const t=FAM_AS_TYPE[d.f]; CF.fam=t?[]:[d.f]; CF.type=t?[t]:[]; CF.main=""; CF.q=""; CF.mode="list"; dirty.cocktails=1; switchTab("cocktails"); toast("Famille : "+FAMILIES[d.f]); }
+});
+const PF_N=8;
+const bestList=()=>rated().filter(x=>x[1]>=4).sort((a,b)=>b[1]-a[1]).map(([id])=>RMAP[id]).filter(Boolean);
+const carnetVerres=()=>S.hist.filter(h=>RMAP[h.id]).concat((S.drinks||[]).filter(d=>d.i&&ING[d.i])).sort((a,b)=>b.t-a.t);
+function myCreations(){ const t=c=>{ const m=/^c_(\d+)/.exec(c.id||""); return m?+m[1]:0; };
+return (S.custom||[]).map((c,i)=>({c,i})).sort((a,b)=>(t(b.c)-t(a.c))||(b.i-a.i)).map(x=>RMAP[x.c.id]).filter(Boolean); }
+function pfBases(){ const N={}; S.hist.forEach(h=>{ const r=RMAP[h.id]; if(r){ const b=BASE_LABEL[baseGroup(r)]; N[b]=(N[b]||0)+1; } }); return Object.entries(N).sort((a,b)=>b[1]-a[1]).slice(0,8); }
+const pfFams=()=>new Set(distinct().map(id=>RMAP[id].fam)).size;
+function pfVerre(h){ const q=lc(rel(h.t)); if(!h.i) return cxVerre(RMAP[h.id],h.m>1?fbS(h.m,"verre")+", "+q:q); const b=caveBy((caveX(h.x)[0]||[])[0]);
+return `<button class="fb-v" data-a="${b?"bt":"ing"}" data-${b?"u":"id"}="${esc(b?b.u:h.i)}">${btSVG(h.i,1,{n:h.n})}<span>${esc(h.n||caveType(h.i))}</span><i>${esc(q)}</i></button>`; }
+const pfPref=r=>cxVerre(r,fbS(S.ratings[r.id],"étoile"));
+function pfRangee(k,nom,n,a,h){ return `<h2><button data-a="${a}" data-k="${k}"><b>${nom}</b> <i>${n}</i>${FB_VA}</button></h2><div class="cx-ra" data-ra="${k}" role="group" aria-label="${nom}">${h}</div>`; }
+function pfGout(){ const v=tasteRadar(), b=bestList()[0], s=tasteStyle(), bt=(a,t)=>`<button class="fb-ac" data-a="${a}">${t}</button>`;
+if(!v) return `<section class="pf-g"><h2>Ton goût</h2><p>Note au moins trois cocktails, dont un qui t’a plu, et il se dessine ici.</p>${S.quiz?"":bt("quiz","Faire le quiz")}</section>`;
+return `<section class="pf-g${b?" fnd":""}"${b?` style="${fondStyle(recFond(b))}"`:""}><h2>${esc(s||"Ton goût")}</h2><div class="pf-gg"><p>${esc(tasteSentence())||"Continue à noter pour affiner ton profil."}${rated().length?"":" C’est ce que dit ton quiz ; tes notes l’affineront."}</p>${radarSVG(v)}</div>${bt("duels","Affiner mon goût")}</section>`; }
+function pfTrophees(){ const got=S.tro||[], N=TROPHIES.map(t=>t[0]), G=got.filter(k=>N.includes(k)).slice(-3).reverse().map(troTile).concat(TIER_TROPHIES.filter(t=>tierInfo(t).cur>=0).map(tierTile)).slice(0,5);
+return G.concat(N.filter(k=>!got.includes(k)&&!HIDDEN.has(k)).map(k=>{ const [v,g]=troProgress(k); return [k,g?v/g:0]; }).sort((a,b)=>b[1]-a[1]).slice(0,PF_N-G.length).map(x=>troTile(x[0]))).join(""); }
+function troTile(k){ const on=(S.tro||[]).includes(k), [v,G]=troProgress(k), T=TROPHIES.find(x=>x[0]===k), m=TIERS[tierOf(k)].n;
+return `<button class="trophy ${on?"":"locked"} t-${tierOf(k)}" data-a="trophy" data-k="${k}">${medal(k,on,on?null:v/G)}<div class="tn">${esc(T[1])}</div><div class="tp">${on?HIDDEN.has(k)?"Secret, "+lc(m):m:v+" / "+T[3]}</div></button>`; }
+const allTrophiesSheet=()=>feuille(()=>({title:"Trophées",body:`<p class="fa-p">${troCompte()} débloqués</p><div class="cx pf">${trophyGrid()}</div>`}));
+const pfL=(a,t,s,x)=>`<button class="pf-r" data-a="${a}"${x||""}><span><b>${t}</b>${s?`<i>${esc(s)}</i>`:""}</span>${FB_VA}</button>`;
+function pfRecaps(){ const d=new Date(), y=d.getFullYear(), m=d.getMonth(), A=availableMonths(), M=(y,m)=>A.find(x=>x.y===y&&x.m===m), c=M(y,m), pY=m?y:y-1, pM=m?m-1:11, p=M(pY,pM), mois=(y,m)=>` data-y="${y}" data-m="${m}"`;
+const lq=lastQuarter(d), cq={y,q:Math.floor(m/3)}, t=quarterEligible(lq.y,lq.q)?lq:quarterEligible(cq.y,cq.q)?cq:null;
+return (c&&c.n>=3?pfL("rwmonth",MOIS[m].replace(/^./,x=>x.toUpperCase())+", jusqu’ici",fbS(c.n,"cocktail"),mois(y,m)):p?pfL("rwmonth","Ton mois de "+MOIS[pM],fbS(p.n,"cocktail"),mois(pY,pM)):"")
++(t?pfL("rwquarter","Tes 3 derniers mois",`${fbS(quarterCount(t.y,t.q),"cocktail")}, ${TRIM[t.q]} ${t.y}${t===cq?" jusqu’ici":""}`,` data-y="${t.y}" data-q="${t.q}"`):"")+(rewindEligible()?pfL("rewind","Zeste Rewind","Ton année en cocktails"):""); }
+function vProfil(){ const V=carnetVerres(), B=bestList(), C=myCreations(), S1=pfBases(), k=x=>` data-k="${x}"`, n=(L,f)=>L.slice(0,PF_N).map(f).join("");
+return nav("Profil",`<button class="fb-plusb" data-a="settings" aria-label="Paramètres">${IC.gear}</button>`)+`<div class="cx pf">${pfGout()}`
++(V.length?pfRangee("hist","Derniers verres",V.length,"carnet",n(V,pfVerre)):"")+(B.length?pfRangee("best","Tes préférés",B.length,"carnet",n(B,pfPref)):"")
++(C.length?pfRangee("mine","Mes créations",C.length,"carnet",n(C,r=>cxVerre(r))+`<button class="cx-to" data-a="gocreate">En créer un autre</button>`):`<h2><b>Mes créations</b></h2><div class="pf-c"><button class="fb-ac" data-a="gocreate">Créer un cocktail</button></div>`)
++pfRangee("tro","Trophées",troCompte(),"alltro",pfTrophees())
++`<div class="pf-l">${pfRecaps()}${pfL("carnet","Familles explorées",pfFams()+" sur "+Object.keys(FAMILIES).length,k("fam"))}${S1.length?pfL("carnet","Tes spiritueux","Surtout "+lc(S1[0][0]),k("spi")):""}</div></div></div>`; }
+const PF_T={best:"Tes préférés",hist:"Derniers verres",mine:"Mes créations",fam:"Familles explorées",spi:"Tes spiritueux"};
+function carnetSheet(k){ feuille(()=>{ let b="";
+const V=k==="hist"?carnetVerres():k==="best"?bestList():k==="mine"?myCreations():[], f={hist:pfVerre,best:pfPref,mine:r=>cxVerre(r)}[k]; if(V.length) b=`<div class="fa-v cx-gr">${V.slice(0,60).map(f).join("")}</div>${V.length>60?`<p class="fa-p">Les 60 premiers sur ${V.length}.</p>`:""}`;
+if(k==="fam"){ const L=distinct(); b=Object.entries(FAMILIES).map(([f,t])=>{ const n=L.filter(id=>RMAP[id].fam===f).length; return `<button class="pf-r${n?"":" non"}" data-a="famgo" data-f="${f}"><span><b>${esc(t)}</b><i>${n?fbS(n,"recette")+(n>1?" préparées":" préparée"):"À découvrir"}</i></span>${FB_VA}</button>`; }).join(""); }
+if(k==="spi"){ const L=pfBases(); b=L.map(([n,c])=>`<div class="pf-b"><b>${esc(n)}</b><em>${c}</em><i style="width:${(c/L[0][1]*100).toFixed(1)}%"></i></div>`).join(""); }
+return {title:PF_T[k],body:`<div class="cx pf">${b||`<p class="fa-p">Rien pour l’instant : prépare et note quelques cocktails.</p>`}</div>`}; }); }
+Object.assign(ACT,{ carnet:d=>carnetSheet(d.k), alltro:()=>allTrophiesSheet(), gocreate:()=>{ LT="compose"; closeAll(); changed(); switchTab("labo"); } });
 const LB_FRAIS=["citron","citron_vert","sirop_sucre","sirop_miel","blanc_oeuf","menthe"];
 const LB={v:new Set(),i:[],t:"",gl:0,bas:0};
 const lbVue=()=>document.getElementById("v-labo");
@@ -5930,8 +5751,7 @@ function lbRangees(){ const I=mixState().items; if(!I.length) LB.v.clear(); I.fo
 return LB_RANGS.map((n,k)=>(k===2?F:[]).concat(T.filter(id=>lbRangDe(id)===k)).map(lbPlace).join("")+(k===2?LB_AUTRE:"")); }
 const lbBas=(h,k)=>k===1&&!LB_HAUTS.some(id=>h.includes(`data-id="${id}"`));
 const lbRa=(h,k)=>`<div class="lb-ra${lbBas(h,k)?" bas":""}" role="group" aria-label="${LB_RANGS[k]}"${h?"":" hidden"}>${h}</div>`;
-function lbMontre(id){ const V=lbVue(), b=V&&V.querySelector(`.lb-ra .fb-b[data-id="${id}"]`), e=b&&b.parentElement; if(!e) return; const r=b.getBoundingClientRect(), z=e.getBoundingClientRect(), g=r.left-z.left-10, d=r.right-z.right+28;
-if(g<0||d>0) e.scrollBy({left:g<0?g:d,behavior:REDUCED.matches?"auto":"smooth"}); if(LB.t===id) fbMontre(id,V); LB.t=""; }
+function lbMontre(id){ const V=lbVue(), b=V&&V.querySelector(`.lb-ra .fb-b[data-id="${id}"]`), e=b&&b.parentElement; if(!e) return; raMontre(b); if(LB.t===id) fbMontre(id,V); LB.t=""; }
 function lbDoses(V){ const I=mixState().items; V.querySelectorAll('.fb-b[data-a="mixpour"]').forEach(b=>{ const it=I.find(i=>i.id===b.dataset.id), t=b.querySelector(".fb-t"), q=it?lbQ(it):""; let i=t.querySelector("i"); b.setAttribute("aria-pressed",!!it);
 if(q&&!i){ i=document.createElement("i"); t.appendChild(i); } if(i){ if(!q) i.remove(); else if(i._h!==q){ i.textContent=q; i._h=q; } } b.setAttribute("aria-label",caveType(b.dataset.id)+(q?", "+q:"")); }); }
 const LB_POURQUOI={vin:"Un apéritif au vin se prépare dans le verre.",fizz:"Secouées, les bulles s’en vont.",long:"Un long drink se prépare dans le verre.",clair:"Rien que des alcools : remué, il reste limpide.",acid:"L’agrume demande à être secoué.",jus:"Le jus se mélange mieux secoué.",cafe:"Secoué, le café mousse.",oeuf:"L’œuf et la crème doivent mousser."};
@@ -6273,15 +6093,15 @@ const info=tierInfo(tt), on=info.cur>=0, tier=on?tt.tiers[info.cur][0]:"bronze";
 const label= info.next? (on?TIERS[tier].n+", "+TIERS[info.next[0]].n.toLowerCase()+" à "+info.next[1]:"Dès "+info.next[1]) : TIERS.plat.n+", complet";
 return `<button class="trophy ${on?"":"locked"} tiered t-${tier}" data-a="tiertrophy" data-k="${tt.key}">${medal(tt.key,on,on?null:info.v/tt.tiers[0][1])}<div class="tn">${esc(tt.n)}</div><div class="tp">${esc(label)}</div><div class="tier-dots">${tt.tiers.map((t,i)=>`<i class="${i<=info.cur?"on t-"+t[0]:""}"></i>`).join("")}</div></button>`;
 }
-trophyGrid=function(){
+const troCompte=()=>TROPHIES.filter(x=>(S.tro||[]).includes(x[0])).length+tierLevels()+" sur "+(TROPHIES.length+TIER_TROPHIES.length*4);
+function trophyGrid(){
 const got=S.tro||[], vis=TROPHIES.filter(t=>!HIDDEN.has(t[0])||got.includes(t[0])), sec=TROPHIES.filter(t=>HIDDEN.has(t[0])&&!got.includes(t[0]));
 const order=vis.slice().sort((a,b)=>(got.includes(b[0])-got.includes(a[0]))||(TIER_RANK[tierOf(a[0])]-TIER_RANK[tierOf(b[0])]));
 const infos=TIER_TROPHIES.map(tierInfo), rank={bronze:0,silver:1,gold:2,plat:3};
 const cnt=t=>{ const cl=TROPHIES.filter(x=>tierOf(x[0])===t), a=cl.filter(x=>got.includes(x[0])).length+infos.filter(i=>i.cur>=rank[t]).length; return a+"/"+(cl.length+TIER_TROPHIES.length); };
-const doneN=TROPHIES.filter(x=>got.includes(x[0])).length+tierLevels(), totN=TROPHIES.length+TIER_TROPHIES.length*4;
-return `<h2 class="sh">Trophées<span class="more" style="color:var(--label2)">${doneN} sur ${totN}</span></h2><div class="tro-tiers">${Object.entries(TIERS).map(([t,v])=>`<span class="tt t-${t}"><i></i>${v.n} ${cnt(t)}</span>`).join("")}</div>
+return `<div class="tro-tiers">${Object.entries(TIERS).map(([t,v])=>`<span class="tt t-${t}"><i></i>${v.n} ${cnt(t)}</span>`).join("")}</div>
   <div class="trophies">${TIER_TROPHIES.map(tierTile).join("")}${order.map(([k,n,d,g])=>{ const on=got.includes(k), [v,G]=troProgress(k); return `<button class="trophy ${on?"":"locked"} t-${tierOf(k)}" data-a="trophy" data-k="${k}">${medal(k,on,on?null:v/G)}<div class="tn">${esc(n)}</div><div class="tp">${on?HIDDEN.has(k)?"Secret, "+lc(TIERS[tierOf(k)].n):TIERS[tierOf(k)].n:v+" / "+g}</div></button>`; }).join("")}${sec.length?`<button class="trophy locked secret" data-a="trophy" data-k="${sec[0][0]}">${medal(sec[0][0],false)}<div class="tn">${sec.length} secret${sec.length>1?"s":""}</div><div class="tp">À découvrir</div></button>`:""}</div>`;
-};
+}
 function tierTrophySheet(key){
 const tt=TIER_TROPHIES.find(x=>x.key===key); if(!tt) return;
 openSheet(()=>{ const info=tierInfo(tt), on=info.cur>=0, tier=on?tt.tiers[info.cur][0]:"bronze";

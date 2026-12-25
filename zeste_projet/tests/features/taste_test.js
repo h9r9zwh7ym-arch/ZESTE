@@ -21,8 +21,8 @@ const APP='file://'+path.join(__dirname,'../../dist/zeste.html');
   if(r.length<20) fail.push('trop peu de profils testés : '+r.length);
   if(bad.length) fail.push(bad.length+' profils contradictoires, ex. '+JSON.stringify(bad[0]));
   // le rendu du Profil utilise bien la phrase et le radar unifiés
-  const v=await p.evaluate(()=>{ S.ratings={negroni:5,boulevardier:5,americano:4,daiquiri:2,pina_colada:1}; S.quiz=null; SREV++; switchTab("profil"); dirty.profil=1; renderView("profil"); const fc=document.querySelector('#v-profil .focal-card'); return {t:fc.querySelector('.fc-t')&&fc.querySelector('.fc-t').textContent, s:fc.querySelector('.fc-txt').textContent, poly:fc.querySelectorAll('svg.radar polygon').length, sen:tasteSentence()}; });
-  if(!v.t||!v.s.startsWith(v.sen)||v.poly<5) fail.push('rendu du Profil : '+JSON.stringify(v));
+  const v=await p.evaluate(()=>{ S.ratings={negroni:5,boulevardier:5,americano:4,daiquiri:2,pina_colada:1}; S.quiz=null; SREV++; switchTab("profil"); dirty.profil=1; renderView("profil"); const fc=document.querySelector('#v-profil .pf-g'); return {t:fc.querySelector('h2')&&fc.querySelector('h2').textContent===tasteStyle(), s:fc.querySelector('p').textContent, poly:fc.querySelectorAll('svg.radar polygon').length, sen:tasteSentence()}; });
+  if(!v.t||!v.s.startsWith(v.sen)||v.poly<4) fail.push('rendu du Profil : '+JSON.stringify(v));
   if(errs.length) fail.push('erreurs JS : '+[...new Set(errs)].join(' | '));
   console.log(fail.length?'ÉCHEC profil de goût : '+fail.join(' ; '):`Profil de goût : titre, phrase et radar concordent sur ${r.length} profils simulés (une seule source, le vecteur de goût final).`);
   await b.close(); process.exit(fail.length?1:0); })();

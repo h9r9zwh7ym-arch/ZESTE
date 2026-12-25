@@ -16,10 +16,11 @@ const APP='file://'+path.join(__dirname,'../../dist/zeste.html');
     ids.forEach(id=>{ FB.sel=[]; fbSel(id); const vu=[...document.querySelectorAll('#v-bar .fb-co .fb-v[data-a="rec"]:not(.loin)')].map(v=>v.dataset.id), av=RECS.filter(r=>status(r).ok&&r.ing.some(i=>i.id===id&&i.r!=="opt")), n=new Set(av.map(r=>ficheDe(r.id))).size;
       if(vu.length!==n||new Set(vu.map(ficheDe)).size!==n||!vu.every(x=>av.some(r=>r.id===x))) bad.push(id+" "+vu.length+"/"+n); });
     const ide=[...document.querySelectorAll('#v-bar .fb-b[data-a="fbidee"]')].map(b=>[b.dataset.id,+T(b.querySelector('.fb-plus')).slice(1)]), max=Math.max(...bottleRecs().map(b=>fbGagne(b.id).length)); fbClear();
-    return {j, bad, n:ids.length, ide, max}; });
+    return {j, bad, n:ids.length, ide, max, faux:ide.filter(x=>x[1]!==fbGagne(x[0]).length)}; });
   if(R.j.sort().join()!=="prosecco 1 j,vermouth_rouge 5 j") fail.push("pastilles « à finir » : "+R.j.join());
   if(R.bad.length||R.n<9) fail.push("cocktails par bouteille faux : "+R.bad.join(", "));
-  if(!R.ide.length||R.ide[0][1]!==R.max) fail.push("meilleur achat : "+JSON.stringify(R.ide)+", le mieux est +"+R.max);
+  // (2.2) chaque idée est au bout de sa rangée : la meilleure est montrée, et chaque annonce est exacte
+  if(!R.ide.length||Math.max(...R.ide.map(x=>x[1]))!==R.max||R.faux.length) fail.push("meilleur achat : "+JSON.stringify(R.ide)+", le mieux est +"+R.max);
   // date d'ouverture : un verre pris dans un Lillet plein l'ouvre, le remettre à plein l'efface
   await p.evaluate(()=>{ caveTake("lillet",60); changed(); }); await p.waitForTimeout(300);
   const op=await p.evaluate(()=>{ const t=(S.opened||{}).lillet; return t&&Date.now()-t<6e4; }); if(!op) fail.push("ouverture du Lillet non enregistrée");

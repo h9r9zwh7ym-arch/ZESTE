@@ -61,7 +61,7 @@ function animateSegs(root){ (root||document).querySelectorAll(".seg").forEach(sg
 function onScroll(){ this.classList.toggle("scrolled", this.scrollTop>34); }
 
 // (vToday : facade/accueil.js)
-let CF={q:"",main:"",fam:[],base:[],x:[],mode:"list",sort:"score",all:0};
+let CF={q:"",main:"",fam:[],base:[],x:[],mode:"list",sort:"score",lim:0};
 const XF=[["swiss","Suisses"],["new","Jamais faits"],["mine","Mes créations"],["crea","Créations à tester"],["classic","Grands classiques"]];
 function nFilters(){ return CF.fam.length+CF.base.length+CF.x.length+(CF.sort==="az"?1:0); }
 const norm=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’']/g," ").toLowerCase();
@@ -90,61 +90,7 @@ function filtered(ignoreMain){
   else L.sort((a,b)=>(status(b).ok-status(a).ok)||(score(b)-score(a)));
   return L;
 }
-// (2.0) Parcourir : une ligne par cocktail, comme au Bar et à l'accueil ; ses variantes sont dans sa fiche, les créations jamais testées attendent
-// derrière « Voir aussi ». Chercher un nom, les favoris ou le filtre « Créations » montrent tout.
-function cxListe(){ const L=filtered(); if(CF.tout||CF.q||CF.main==="fav"||CF.x.includes("crea")) return L;
-  const parts=[[],[],[]], vus=new Set(), garde=new Set(); L.forEach(r=>{ if(r.cr) return; const s=status(r); parts[s.ok?0:s.subOk||s.miss.length===1?1:2].push(r); });
-  parts.forEach(P=>fbFiches(P).filter(r=>{ const k=ficheDe(r.id); return r.id===k||!vus.has(k); }).forEach(r=>{ vus.add(ficheDe(r.id)); garde.add(r); }));
-  return L.filter(r=>garde.has(r)); }
-function cxAussi(L){ const R=CF.tout||CF.q||CF.main==="fav"||CF.x.includes("crea")?[]:filtered().filter(r=>!L.includes(r)), c=R.filter(r=>r.cr).length, v=R.length-c;
-  const t=CF.tout&&!CF.q&&CF.main!=="fav"?"Masquer les variantes"+(L.some(r=>r.cr)?" et les créations":""):R.length?"Voir aussi "+joinFr([v&&fbS(v,"variante"),c&&fbS(c,"création")+" à tester"].filter(Boolean)):"";
-  return t?`<div class="group"><button class="row tap more-row" data-a="cxtout">${t}</button></div>`:""; }
-// Rendu de la liste et de la barre d'outils uniquement (pas la recherche) : reconstruit à chaque frappe,
-// sans jamais toucher au champ de recherche lui-même (le recréer pendant la saisie fait sauter des lettres sur iOS).
-function cocktailsResults(){
-  const L=cxListe(), nf=nFilters();
-  let o=`<div class="toolbar"><div class="seg small4">${[["","Tous"],["ok","Faisables"],["fav","Favoris"],["na","0 %"]].map(([k,n])=>`<button class="${CF.main===k?"on":""}" data-a="cmain" data-v="${k}">${n}</button>`).join("")}</div><button class="fbtn" data-a="filters">${IC.filter}Filtres${nf?`<b>${nf}</b>`:""}</button></div>`;
-  if(nf){ const chips=[...(CF.type||[]).map(k=>["type",k,CTYPES.find(x=>x[0]===k)[1]]),...CF.fam.map(k=>["fam",k,FAMILIES[k]]),...CF.base.map(k=>["base",k,BASE_LABEL[k]]),...CF.x.map(k=>["x",k,XF.find(x=>x[0]===k)[1]])];
-    if(CF.sort==="az") chips.push(["sort","az","A à Z"]);
-    o+=`<div class="active-f">${chips.map(([g,k,n])=>`<button data-a="unf" data-g="${g}" data-k="${k}">${esc(n)}${IC.x}</button>`).join("")}</div>`; }
-  if(!L.length) return o+cxAussi(L)+`<div class="empty"><b>Aucun cocktail</b>Essaie d’enlever un filtre ou de changer ta recherche.</div>`;
-  if(CF.main==="na") o+=`<div class="na-banner"><b>Zéro degré, plein de goût</b><span>Des recettes équilibrées comme de vrais cocktails, pour conduire, faire une pause ou les potes qui ne boivent pas.</span></div>`;
-  const sectioned = CF.sort!=="az" && !CF.main && !CF.q;
-  if(sectioned){
-    const ok=[],one=[],rest=[]; L.forEach(r=>{ const s=status(r); if(s.ok) ok.push(r); else if(s.subOk||s.miss.length===1) one.push([r,s]); else rest.push(r); });
-    const more=(n,k)=>n>(CF.lim[k]||30)?`<button class="row tap more-row" data-a="listmore" data-k="${k}">Afficher ${Math.min(60,n-(CF.lim[k]||30))} de plus (${n-(CF.lim[k]||30)} restants)</button>`:"";
-    CF.lim=CF.lim||{};
-    if(ok.length) o+=`<div class="list-h"><b>Faisables maintenant</b><span>${ok.length}</span></div><div class="group">${ok.slice(0,CF.lim.ok||30).map(r=>noOkDot(recRow(r))).join("")}${more(ok.length,"ok")}</div>`;
-    if(one.length) o+=`<div class="list-h"><b>Il manque une chose</b><span>${one.length}</span></div><div class="group">${one.slice(0,CF.lim.one||30).map(([r,s])=>recRow(r, s.subOk?"Avec "+lc(shortN(s.subs[s.miss[0]]))+" à la place":"Manque : "+lc(shortN(s.miss[0])))).join("")}${more(one.length,"one")}</div>`;
-    if(rest.length){ const lim=CF.all?rest.length:Math.min(CF.lim.rest||30,rest.length); o+=`<div class="list-h"><b>Pour plus tard</b><span>${rest.length}</span></div><div class="group">${rest.slice(0,lim).map(r=>recRow(r)).join("")}${rest.length>lim?`<button class="row tap more-row" data-a="showall">Afficher les ${rest.length-lim} autres</button>`:""}</div>`; }
-  } else {
-    CF.lim=CF.lim||{}; const lim=CF.lim.all||40;
-    o+=`<div class="list-h"><b>${CF.tout&&!CF.q&&CF.main!=="fav"?`${fbS(L.length,"recette")}, variantes comprises`:fbS(L.length,"cocktail")}</b><span></span></div><div class="group">${L.slice(0,lim).map(r=>CF.main==="ok"?noOkDot(recRow(r)):recRow(r)).join("")}${L.length>lim?`<button class="row tap more-row" data-a="listmore" data-k="all">Afficher ${Math.min(60,L.length-lim)} de plus (${L.length-lim} restants)</button>`:""}</div>`;
-  }
-  return o+cxAussi(L);
-}
-function vCocktails(){
-  let o=nav("Cocktails");
-  o+=`<div class="seg c-modes" data-k="cmodes">${[["list","Liste"],["radar","Radar"],["tree","Lignées"],["world","Monde"]].map(([k,n])=>`<button class="${CF.mode===k?"on":""}" data-a="cmode2" data-v="${k}">${n}</button>`).join("")}</div><div class="sp8"></div>`;
-  if(CF.mode==="radar") return o+radarView()+`<div class="sp24"></div></div>`;
-  if(CF.mode==="tree") return o+treeView()+`<div class="sp24"></div></div>`;
-  if(CF.mode==="world") return o+worldView()+`<div class="sp24"></div></div>`;
-  o+=`<label class="search">${IC.search}<input id="cq" type="search" enterkeyhint="search" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Nom ou ingrédient" value="${esc(CF.q)}" autocomplete="off"></label>`;
-  o+=`<div id="cx-res">${cocktailsResults()}</div>`;
-  return o+`<div class="sp24"></div></div>`;
-}
-function filterSheet(){
-  openSheet(()=>{ const n=cxListe().length; const ch=(g,k,lab)=>{ const on=g==="sort"?CF.sort===k:CF[g].includes(k); return `<button class="chip ${on?"on":""}" data-a="tf" data-g="${g}" data-k="${k}">${esc(lab)}</button>`; };
-    return {title:"Filtres",left:`<button class="link" data-a="resetf">Réinitialiser</button>`,
-      body:`<div class="gh">Type de cocktail</div><div class="chips" style="flex-wrap:wrap">${CTYPES.map(([k,v])=>ch("type",k,v)).join("")}</div><div class="gh">Famille</div><div class="chips" style="flex-wrap:wrap">${Object.entries(FAMILIES).map(([k,v])=>ch("fam",k,v)).join("")}</div>
-      <div class="gh">Alcool de base</div><div class="chips" style="flex-wrap:wrap">${Object.entries(BASE_LABEL).filter(([k])=>k!=="autre").map(([k,v])=>ch("base",k,v)).join("")}</div>
-      <div class="gh">Autres</div><div class="chips" style="flex-wrap:wrap">${XF.map(([k,v])=>ch("x",k,v)).join("")}</div>
-      <div class="gh">Tri</div><div class="seg">${[["score","Pour toi"],["az","A à Z"]].concat(hasPrices()?[["cost","Moins chers"]]:[]).map(([k,v])=>`<button class="${CF.sort===k?"on":""}" data-a="tsort" data-k="${k}">${v}</button>`).join("")}</div>`,
-      foot:`<button class="btn" data-a="closesheet">Afficher ${n} cocktail${n>1?"s":""}</button>`};
-  });
-}
-
-
+// (la liste, la vue et les filtres : facade/cocktails.js)
 
 // ---------- Labo ----------
 let LT="compose";
@@ -237,31 +183,7 @@ let DST=null, DST_KEY="";
 function distinct(){ const k=SREV+"|"+S.hist.length+"|"+RECS.length; if(!DST||DST_KEY!==k||DST.S!==S){ DST={S,v:[...new Set(S.hist.map(h=>h.id))].filter(id=>RMAP[id])}; DST_KEY=k; } return DST.v.slice(); }
 // (medal : remplacée plus loin, voir trophies.js)
 // (checkTrophies : remplacée plus loin, voir trophies.js)
-function vProfil(){
-  let o=nav("Profil",`<button class="fb-plusb" data-a="settings" aria-label="Paramètres">${IC.gear}</button>`);
-  const tv=tasteVector(), sty=tasteStyle();
-  o+=`<h2 class="sh">Ton profil de goût</h2>${sty?`<div class="sh-sub">Ton style : <b style="color:var(--tint)">${esc(sty)}</b></div>`:`<div class="sp8"></div>`}`;
-  if(tv&&tv.liked){ o+=`<div class="card"><div class="prof">${radarSVG(tv.liked)}<div style="font-size:calc(15rem / 17)">${esc(tasteSentence())||"Continue à noter pour affiner ton profil."}<div class="muted" style="font-size:calc(13rem / 17);margin-top:6px">Calculé à partir des cocktails que tu as notés 4 étoiles ou plus.</div></div></div></div>`; }
-  else if(S.quiz){ const Q=quizPrior(), av=avgProfile(); o+=`<div class="card"><div class="prof">${radarSVG(av.map((v,i)=>clamp01(v+Q.dir[i]*2.2)))}<div style="font-size:calc(15rem / 17)">D’après ton quiz</div></div></div>`; }
-  else o+=`<div class="card muted" style="font-size:calc(15rem / 17)">Note au moins trois cocktails, dont un qui t’a plu, pour voir apparaître ton profil de goût. Plus tu notes, plus les suggestions deviennent justes.</div>`;
-  if(hasTaste()){ const nx=RECS.filter(r=>!madeCount(r.id)&&!S.ratings[r.id]&&!r.na).map(r=>[r,predict(r)-0.22*status(r).miss.length]).sort((a,b)=>b[1]-a[1]).map(x=>x[0])[0];
-    if(nx){ const ok=status(nx).ok; o+=`<h2 class="sh">Ton prochain coup de cœur</h2><button class="card buy" data-a="rec" data-id="${nx.id}" style="width:calc(100% - 32px);text-align:left"><div class="bb" style="width:56px;height:70px">${glassSVG(nx)}</div><div class="grow"><div class="bt">${esc(nx.n)}</div><div class="bs">${matchPct(nx)} % pour toi, ${ok?"faisable maintenant":"il manque "+esc(status(nx).miss.map(x=>lc(shortN(x))).join(", "))}</div></div>${IC.chev}</button>`; } }
-  // (1.38 : « Ce qui guide tes suggestions » est passé dans Paramètres › Suggestions, voir guideHTML)
-  const byBase={}; S.hist.forEach(h=>{ const r=RMAP[h.id]; if(!r) return; const b=BASE_LABEL[baseGroup(r)]; byBase[b]=(byBase[b]||0)+1; });
-  const bb=Object.entries(byBase).sort((a,b)=>b[1]-a[1]).slice(0,6);
-  if(bb.length){ const mx=bb[0][1]; o+=`<h2 class="sh">Tes spiritueux</h2><div class="card bars" style="padding:var(--z-s1) 0">${bb.map(([n,c])=>`<div class="bar-row"><div class="bl">${esc(n)}</div><div class="bt"><i style="width:${c/mx*100}%"></i></div><div class="bn">${c}</div></div>`).join("")}</div>`; }
-  const fams=Object.keys(FAMILIES), done=new Set(distinct().map(id=>RMAP[id].fam));
-  const dl=distinct();
-  o+=`<h2 class="sh">Familles explorées<span class="more" style="color:var(--label2)">${done.size} sur ${fams.length}</span></h2>${done.size?"":`<div class="sh-sub">Prépare un cocktail pour colorier ta première famille.</div>`}<div class="fam-bar"><i style="width:${Math.round(done.size/fams.length*100)}%"></i></div><div class="fams">${fams.map(f=>{ const n=dl.filter(id=>RMAP[id].fam===f).length; return `<button class="famc ${n?"on":""}" data-a="famgo" data-f="${f}">${n?`<span class="fc-ic">${IC.check}</span>`:`<span class="fc-ic off"></span>`}<span class="fc-t"><span class="fc-n">${esc(FAMILIES[f])}</span><em>${n?n+" recette"+(n>1?"s":"")+" préparée"+(n>1?"s":""):"À découvrir"}</em></span></button>`; }).join("")}</div>`;
-  const best=rated().filter(x=>x[1]>=4).sort((a,b)=>b[1]-a[1]).slice(0,5);
-  if(best.length) o+=`<h2 class="sh">Tes mieux notés</h2><div class="group">${best.map(([id])=>recRow(RMAP[id])).join("")}</div>`;
-  const last=S.hist.slice(-6).reverse().filter(h=>RMAP[h.id]);
-  if(last.length) o+=`<h2 class="sh">Derniers verres</h2><div class="group">${last.map(h=>recRow(RMAP[h.id], rel(h.t))).join("")}</div>`;
-  const got=S.tro||[];
-  o+=trophyGrid();
-  o+=`<div class="sp24"></div><div class="group"><button class="row tap" data-a="settings" style="--inset:62px"><span class="set-ic" style="background:var(--tint-bg)">${IC.gear}</span><div class="grow">Paramètres</div>${IC.chev}</button></div>`;
-  return o+`<div class="sp24"></div></div>`;
-}
+// (vProfil : facade/profil.js)
 
 // Explication des suggestions (Paramètres › Suggestions depuis 1.38)
 function guideHTML(){ let o="";
@@ -440,14 +362,11 @@ const ACT={
   fav:(d)=>{ const i=S.fav.indexOf(d.id); if(i<0){ S.fav.push(d.id); POP={k:"fav"+d.id,t:Date.now()}; } else S.fav.splice(i,1); changed(); },
   rate:(d,t)=>{ const n=+d.n; S.rt=S.rt||{}; S.rt[d.id]=Date.now(); if(S.ratings[d.id]===n) delete S.ratings[d.id]; else { if(!S.ratings[d.id]) learnFrom(d.id,n); S.ratings[d.id]=n; POP={k:"rate"+d.id,t:Date.now()}; if(n===5){ const b=t.getBoundingClientRect(); confetti(b.left+b.width/2,b.top+b.height/2,RMAP[d.id].col); } } changed(); },
   mult:(d)=>{ const sh=SHEETS[SHEETS.length-1]; sh&&sh.setMult&&sh.setMult(+d.d); },
-  cmain:(d)=>{ CF.main=d.v; CF.all=0; renderView("cocktails"); },
   filters:()=>filterSheet(),
   tf:(d)=>{ const L=CF[d.g]; const i=L.indexOf(d.k); if(i<0) L.push(d.k); else L.splice(i,1); dirty.cocktails=1; refreshSheets(); },
   tsort:(d)=>{ CF.sort=d.k; dirty.cocktails=1; refreshSheets(); },
   resetf:()=>{ CF.fam=[];CF.base=[];CF.x=[];CF.sort="score"; dirty.cocktails=1; refreshSheets(); },
   unf:(d)=>{ if(d.g==="sort") CF.sort="score"; else CF[d.g]=CF[d.g].filter(x=>x!==d.k); renderView("cocktails"); },
-  showall:()=>{ CF.all=1; renderView("cocktails"); }, cxtout:()=>{ CF.tout=!CF.tout; renderView("cocktails"); },
-  listmore:(d)=>{ CF.lim=CF.lim||{}; CF.lim[d.k]=(CF.lim[d.k]||(d.k==="all"?40:30))+60; renderView("cocktails"); },
   basics:()=>basicsSheet(),
   nobasic:(d)=>{ const L=S.settings.nobasic, i=L.indexOf(d.id); if(i<0) L.push(d.id); else L.splice(i,1); changed(); },
   toggle:(d)=>{ S.stock[d.id]= S.stock[d.id]===1?0:1; changed(); },
@@ -497,7 +416,6 @@ const ACT={
   bmfb:(d)=>{ BM.fb=d.k+d.v; if(d.k!=="ok"){ S.adj=S.adj||{}; const a=S.adj[BM.r.id]=Object.assign({s:0,a:0,f:0},S.adj[BM.r.id]||{}); a[d.k]=Math.max(-2,Math.min(2,(a[d.k]||0)+(+d.v))); save(); toast("Ta version est ajustée pour la prochaine fois"); } paintBM(); },
   term:(d,t)=>showTerm(d.k,t),
   jiggle:(d,t)=>{ const g=t.querySelector("svg")||t; t.classList.remove("jig"); void t.offsetWidth; t.classList.add("jig"); const b=t.getBoundingClientRect(); bubbles(b.left+b.width/2,b.top+b.height*0.35); },
-  nafilter:()=>{ CF.main="na"; dirty.cocktails=1; switchTab("cocktails"); },
   setna:()=>{ S.settings.na=!S.settings.na; changed(); },
   stepck:(d,t)=>{ const li=t.closest("li"); if(li) li.classList.toggle("done"); },
   setname:()=>{},
@@ -505,7 +423,7 @@ const ACT={
 };
 document.addEventListener("click",e=>{ if(e.target.closest("label.hap")) return; const t=e.target.closest("[data-a]"); if(!t) return; const a=ACT[t.dataset.a]; if(a){ e.preventDefault(); a(t.dataset,t,e); } });
 document.addEventListener("input",e=>{
-  if(e.target.id==="cq"){ CF.q=e.target.value; clearTimeout(window._cqT); window._cqT=setTimeout(()=>{ const res=$("#cx-res"); if(res&&TAB==="cocktails"){ res.innerHTML=cocktailsResults(); animateSegs(res); } else renderView("cocktails"); },70); }
+  if(e.target.id==="cq"){ CF.q=e.target.value; clearTimeout(window._cqT); window._cqT=setTimeout(cxPeint,70); }
 });
 document.addEventListener("change",e=>{
   const t=e.target;
