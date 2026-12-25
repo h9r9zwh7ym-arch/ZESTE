@@ -5,10 +5,7 @@ const DEF=()=>({v:1,t:0,stock:{},ratings:{},notes:{},fav:[],hist:[],preps:[],cus
 function loadLocal(){ let j=null; try{ j=localStorage.getItem(KEY); if(j) return Object.assign(DEF(),JSON.parse(j)); }catch(e){ try{ if(j) localStorage.setItem(KEY+".illisible."+Date.now(),j); }catch(e2){} } return DEF(); } // (1.65) illisible : mis de côté, jamais écrasé
 S=loadLocal();
 // (fixState : remplacée plus loin, voir ui_final.js)
-// (1.65) tout reste sur l'appareil : plus de synchronisation avec le compte claude.ai (copie de secours et sauvegardes : v169.js)
 function save(){ SREV++; STC={}; MEMO={}; S.t=Date.now(); try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
-async function pushRemote(){}
-async function initRemote(){}
 
 
 // ================= OUTILS UI =================
@@ -24,7 +21,7 @@ function toast(t,opt={}){
 // L'écran sous une fiche ou une fenêtre n'est redessiné qu'à sa fermeture : moins de travail pendant qu'on interagit
 function covered(){ return SHEETS.length>0||document.getElementById("serve")||document.getElementById("mapfs")||(document.getElementById("overlay")||{}).classList?.contains("open"); }
 function changed(){ save(); Object.keys(dirty).forEach(k=>dirty[k]=1); if(!covered()) renderView(TAB); refreshSheets(); checkTrophies(); }
-function softChanged(){ save(); Object.keys(dirty).forEach(k=>{ if(k!==TAB) dirty[k]=1; }); refreshSheets(); checkTrophies(); updateBarStats(); }
+function softChanged(){ save(); Object.keys(dirty).forEach(k=>{ if(k!==TAB) dirty[k]=1; }); refreshSheets(); checkTrophies(); }
 function nav(title,right="",left=""){ return `<div class="navbar"><div class="nb-left">${left}</div><div class="nb-title">${esc(title)}</div><div class="nb-right">${right}</div></div>`; }
 const noOkDot=h=>h.replace('<span class="dot ok"></span>',"");   // (1.59) liste déjà groupée « Faisables » : pas de point vert
 // (1.61) le point n’apparaît que vert (faisable) ; sinon rien, plus de point gris ni orange en bout de ligne
@@ -33,29 +30,17 @@ function recRow(r, sub){
   const rt=S.ratings[r.id];
   return `<button class="row tap" data-a="rec" data-id="${r.id}" style="--inset:70px"><div class="thumb">${glassSVG(r)}</div><div class="grow"><div class="t serif">${esc(r.n)}</div><div class="s">${esc(sub||ingList(r))}</div></div>${rt?starsSm(rt):""}${statusDot(r)}${IC.chev}</button>`;
 }
-function adjCard(r){
-  const a=(S.adj||{})[r.id]||{}, hasS=r.ing.some(i=>{const I=ING[i.id]; return I.cat==="sirop"||ADJ_SWEET.includes(i.id)||(I.cat==="liqueur"&&I.sug>=20&&i.id!==r.base);}), hasA=r.ing.some(i=>ADJ_ACID.includes(i.id)), hasF=r.ing.some(i=>ING[i.id].cat==="spirit");
-  const rows=[hasS&&["s","Sucre","Moins sucré","Plus sucré"],hasA&&["a","Acidité","Moins acide","Plus acide"],hasF&&["f","Force","Plus léger","Plus fort"]].filter(Boolean);
-  if(!rows.length) return "";
-  const pk=POP&&POP.k&&POP.k.startsWith("adj"+r.id)&&Date.now()-POP.t<700?POP.k.slice(-1):"";
-  return `<h2 class="sh">Ta version${getAdj(r.id)?`<button class="more" data-a="adjreset" data-id="${r.id}">Réinitialiser</button>`:""}</h2><div class="sh-sub">Les quantités suivent, et l’app s’en souvient.</div><div class="card adj">${rows.map(([k,n,lo,hi])=>{ const v=a[k]||0; return `<div class="adj-row"><div class="adj-l"><b>${n}</b><span>${v<0?lo:v>0?hi:"Comme l’original"}</span></div><div class="adj-dots">${[-2,-1,0,1,2].map(x=>`<button class="${x===v?"on":""} ${x===0?"zero":""} ${pk===k&&x===v?"pop":""}" data-a="adj" data-id="${r.id}" data-k="${k}" data-v="${x}" aria-label="${n} ${x}"><i></i></button>`).join("")}</div></div>`; }).join("")}</div>`;
-}
+// axes de « Ta version » qui ont un sens pour cette recette : s sucre, a acidité, f force
+function adjAxes(r){ return [r.ing.some(i=>{ const I=ING[i.id]; return I.cat==="sirop"||ADJ_SWEET.includes(i.id)||(I.cat==="liqueur"&&I.sug>=20&&i.id!==r.base); })&&"s", r.ing.some(i=>ADJ_ACID.includes(i.id))&&"a", r.ing.some(i=>ING[i.id].cat==="spirit")&&"f"].filter(Boolean); }
 function termify(html){ let out=html; TERMS.forEach(([k,re])=>{ let done=false; out=out.replace(new RegExp(re.source,re.flags.replace("g","")),m=>{ if(done) return m; done=true; return `<span class="term" role="button" tabindex="0" data-a="term" data-k="${k}">${m}</span>`; }); }); return out; }
 function pendingRatings(){ const now=Date.now(), sn=S.snooze||{}, seen=new Set(), out=[];
   for(let k=S.hist.length-1;k>=0;k--){ const h=S.hist[k]; if(now-h.t>6*864e5) break; if(seen.has(h.id)||!RMAP[h.id]||S.ratings[h.id]) continue; seen.add(h.id); if(sn[h.id]&&sn[h.id]>h.t) continue; out.push(h); }
   return out; }
-function tileLite(r){ return `<button class="tile lite fnd" data-a="rec" data-id="${r.id}" style="${fondStyle(recFond(r))}"><div class="tg">${glassSVG(r)}</div><div class="tn">${esc(r.n)}</div><div class="ts">${esc(ingList(r))}</div></button>`; }
-function tile(r, sub){
-  return `<button class="tile fnd" data-a="rec" data-id="${r.id}" style="${fondStyle(recFond(r))}">${hasTaste()&&!S.ratings[r.id]&&matchPct(r)>=65?`<span class="tmatch">${matchPct(r)} %</span>`:""}<div class="tg">${glassSVG(r)}</div><div class="tn">${esc(r.n)}</div><div class="ts">${esc(sub||ingList(r))}</div></button>`;
-}
 function monthName(m){ return ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"][m-1]; }
 function rel(t){ const d0=new Date(); d0.setHours(0,0,0,0); const d=Math.floor((d0.getTime()-new Date(t).setHours(0,0,0,0))/864e5); if(d<=0) return "Aujourd’hui"; if(d===1) return "Hier"; if(d<7) return "Il y a "+d+" jours"; const x=new Date(t); return x.getDate()+" "+monthName(x.getMonth()+1); }
 function barCount(){ return Object.keys(S.stock).filter(id=>ING[id]&&!ING[id].basic&&tracked(id)&&S.stock[id]>0).length; }
-function makeable(){ return RECS.filter(r=>status(r).ok).length; }
-function updateBarStats(){ const a=$("#st-b"), b=$("#st-m"); [[a,barCount()],[b,makeable()]].forEach(([el,v])=>{ if(el && el.textContent!=String(v)){ el.textContent=v; el.classList.remove("tick"); void el.offsetWidth; el.classList.add("tick"); } }); }
 const METH={shake:"Shaker",mshake:"Shaker",stir:"Mélangé",build:"Construit",mbuild:"Écrasé",hot:"Chaud",louche:"Fontaine"};
 const GNAME={coupe:"Coupe",martini:"Martini",rocks:"Tumbler",highball:"Highball",flute:"Flûte",vin:"Verre à vin",mug:"Mug",tasse:"Irish coffee",shot:"Shot"};
-function segChips(cur, act, withAll, list){ const L=(list||SEGS); return `<div class="segchips">${withAll?`<button class="chip ${!cur?"on":""}" data-a="${act}" data-s="">Tout</button>`:""}${L.map(([k,n])=>`<button class="chip ${cur===k?"on":""}" data-a="${act}" data-s="${k}"><i style="background:${SEGCOL[k]}"></i>${n}</button>`).join("")}</div>`; }
 
 
 // ================= VUES =================
@@ -103,17 +88,24 @@ function filtered(ignoreMain){
   else L.sort((a,b)=>(status(b).ok-status(a).ok)||(score(b)-score(a)));
   return L;
 }
+// (2.0) Parcourir : une ligne par cocktail, comme au Bar et à l'accueil ; ses variantes sont dans sa fiche, les créations jamais testées attendent
+// derrière « Voir aussi ». Chercher un nom, les favoris ou le filtre « Créations » montrent tout.
+function cxListe(){ const L=filtered(); if(CF.tout||CF.q||CF.main==="fav"||CF.x.includes("crea")) return L;
+  const parts=[[],[],[]], vus=new Set(), garde=new Set(); L.forEach(r=>{ if(r.cr) return; const s=status(r); parts[s.ok?0:s.subOk||s.miss.length===1?1:2].push(r); });
+  parts.forEach(P=>fbFiches(P).filter(r=>{ const k=ficheDe(r.id); return r.id===k||!vus.has(k); }).forEach(r=>{ vus.add(ficheDe(r.id)); garde.add(r); }));
+  return L.filter(r=>garde.has(r)); }
+function cxAussi(L){ const R=CF.tout||CF.q||CF.main==="fav"||CF.x.includes("crea")?[]:filtered().filter(r=>!L.includes(r)), c=R.filter(r=>r.cr).length, v=R.length-c;
+  const t=CF.tout&&!CF.q&&CF.main!=="fav"?"Masquer les variantes"+(L.some(r=>r.cr)?" et les créations":""):R.length?"Voir aussi "+joinFr([v&&fbS(v,"variante"),c&&fbS(c,"création")+" à tester"].filter(Boolean)):"";
+  return t?`<div class="group"><button class="row tap more-row" data-a="cxtout">${t}</button></div>`:""; }
 // Rendu de la liste et de la barre d'outils uniquement (pas la recherche) : reconstruit à chaque frappe,
 // sans jamais toucher au champ de recherche lui-même (le recréer pendant la saisie fait sauter des lettres sur iOS).
 function cocktailsResults(){
-  const L=filtered(), nf=nFilters();
+  const L=cxListe(), nf=nFilters();
   let o=`<div class="toolbar"><div class="seg small4">${[["","Tous"],["ok","Faisables"],["fav","Favoris"],["na","0 %"]].map(([k,n])=>`<button class="${CF.main===k?"on":""}" data-a="cmain" data-v="${k}">${n}</button>`).join("")}</div><button class="fbtn" data-a="filters">${IC.filter}Filtres${nf?`<b>${nf}</b>`:""}</button></div>`;
   if(nf){ const chips=[...(CF.type||[]).map(k=>["type",k,CTYPES.find(x=>x[0]===k)[1]]),...CF.fam.map(k=>["fam",k,FAMILIES[k]]),...CF.base.map(k=>["base",k,BASE_LABEL[k]]),...CF.x.map(k=>["x",k,XF.find(x=>x[0]===k)[1]])];
     if(CF.sort==="az") chips.push(["sort","az","A à Z"]);
     o+=`<div class="active-f">${chips.map(([g,k,n])=>`<button data-a="unf" data-g="${g}" data-k="${k}">${esc(n)}${IC.x}</button>`).join("")}</div>`; }
-  if(CF.mode==="map") CF.mode="list";
-  if(CF.mode==="map"){ o+=`<h2 class="sh" style="margin-top:16px">Carte des saveurs</h2><div class="sh-sub">Chaque point est un cocktail. Touche-en un pour l’ouvrir.</div>`+flavorMap(L); return o; }
-  if(!L.length) return o+`<div class="empty"><b>Aucun cocktail</b>Essaie d’enlever un filtre ou de changer ta recherche.</div>`;
+  if(!L.length) return o+cxAussi(L)+`<div class="empty"><b>Aucun cocktail</b>Essaie d’enlever un filtre ou de changer ta recherche.</div>`;
   if(CF.main==="na") o+=`<div class="na-banner"><b>Zéro degré, plein de goût</b><span>Des recettes équilibrées comme de vrais cocktails, pour conduire, faire une pause ou les potes qui ne boivent pas.</span></div>`;
   const sectioned = CF.sort!=="az" && !CF.main && !CF.q;
   if(sectioned){
@@ -125,9 +117,9 @@ function cocktailsResults(){
     if(rest.length){ const lim=CF.all?rest.length:Math.min(CF.lim.rest||30,rest.length); o+=`<div class="list-h"><b>Pour plus tard</b><span>${rest.length}</span></div><div class="group">${rest.slice(0,lim).map(r=>recRow(r)).join("")}${rest.length>lim?`<button class="row tap more-row" data-a="showall">Afficher les ${rest.length-lim} autres</button>`:""}</div>`; }
   } else {
     CF.lim=CF.lim||{}; const lim=CF.lim.all||40;
-    o+=`<div class="list-h"><b>${L.length} cocktail${L.length>1?"s":""}</b><span></span></div><div class="group">${L.slice(0,lim).map(r=>CF.main==="ok"?noOkDot(recRow(r)):recRow(r)).join("")}${L.length>lim?`<button class="row tap more-row" data-a="listmore" data-k="all">Afficher ${Math.min(60,L.length-lim)} de plus (${L.length-lim} restants)</button>`:""}</div>`;
+    o+=`<div class="list-h"><b>${CF.tout&&!CF.q&&CF.main!=="fav"?`${fbS(L.length,"recette")}, variantes comprises`:fbS(L.length,"cocktail")}</b><span></span></div><div class="group">${L.slice(0,lim).map(r=>CF.main==="ok"?noOkDot(recRow(r)):recRow(r)).join("")}${L.length>lim?`<button class="row tap more-row" data-a="listmore" data-k="all">Afficher ${Math.min(60,L.length-lim)} de plus (${L.length-lim} restants)</button>`:""}</div>`;
   }
-  return o;
+  return o+cxAussi(L);
 }
 function vCocktails(){
   let o=nav("Cocktails")+`<div class="content"><h1 class="lt">Cocktails</h1>`;
@@ -140,7 +132,7 @@ function vCocktails(){
   return o+`<div class="sp24"></div></div>`;
 }
 function filterSheet(){
-  openSheet(()=>{ const n=filtered().length; const ch=(g,k,lab)=>{ const on=g==="sort"?CF.sort===k:CF[g].includes(k); return `<button class="chip ${on?"on":""}" data-a="tf" data-g="${g}" data-k="${k}">${esc(lab)}</button>`; };
+  openSheet(()=>{ const n=cxListe().length; const ch=(g,k,lab)=>{ const on=g==="sort"?CF.sort===k:CF[g].includes(k); return `<button class="chip ${on?"on":""}" data-a="tf" data-g="${g}" data-k="${k}">${esc(lab)}</button>`; };
     return {title:"Filtres",left:`<button class="link" data-a="resetf">Réinitialiser</button>`,
       body:`<div class="gh">Type de cocktail</div><div class="chips" style="flex-wrap:wrap">${CTYPES.map(([k,v])=>ch("type",k,v)).join("")}</div><div class="gh">Famille</div><div class="chips" style="flex-wrap:wrap">${Object.entries(FAMILIES).map(([k,v])=>ch("fam",k,v)).join("")}</div>
       <div class="gh">Alcool de base</div><div class="chips" style="flex-wrap:wrap">${Object.entries(BASE_LABEL).filter(([k])=>k!=="autre").map(([k,v])=>ch("base",k,v)).join("")}</div>
@@ -150,62 +142,7 @@ function filterSheet(){
   });
 }
 
-function flavorMap(L){
-  const W=340,H=340,P=26;
-  const pts=RECS.map(r=>{ const p=profileR(r); return [r, p[0]+p[4]*.35-p[2]*1.1-p[1]*.15+p[8]*.2, p[3]*1+p[6]*.08]; });
-  const xs=pts.map(p=>p[1]), ys=pts.map(p=>p[2]); const mnx=Math.min(...xs),mxx=Math.max(...xs),mny=Math.min(...ys),mxy=Math.max(...ys);
-  const set=new Set(L.map(r=>r.id)); const X=v=>P+(v-mnx)/(mxx-mnx||1)*(W-2*P), Y=v=>H-P-(v-mny)/(mxy-mny||1)*(H-2*P);
-  let s=`<div class="fmap"><svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
-  s+=`<line x1="${W/2}" y1="${P-10}" x2="${W/2}" y2="${H-P+10}" stroke="var(--sep)"/><line x1="${P-10}" y1="${H/2}" x2="${W-P+10}" y2="${H/2}" stroke="var(--sep)"/>`;
-  const lab=(x,y,t,a)=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="13" fill="var(--label2)" font-family="-apple-system,sans-serif" font-weight="600">${t}</text>`;
-  s+=lab(W/2+6,14,"Puissant","start")+lab(W/2+6,H-6,"Léger","start")+lab(8,H/2+16,"Amer, sec","start")+lab(W-8,H/2+16,"Doux, fruité","end");
-  const liked=pts.filter(p=>(S.ratings[p[0].id]||0)>=4);
-  if(liked.length>=2){ const cx=liked.reduce((a,p)=>a+X(p[1]),0)/liked.length, cy=liked.reduce((a,p)=>a+Y(p[2]),0)/liked.length;
-    s+=`<ellipse cx="${cx}" cy="${cy}" rx="52" ry="40" fill="var(--tint)" fill-opacity=".12" stroke="var(--tint)" stroke-dasharray="4 4"/><text x="${cx}" y="${cy-44}" text-anchor="middle" font-size="11" fill="var(--tint)" font-weight="700" font-family="-apple-system,sans-serif">Ta zone</text>`; }
-  pts.forEach(([r,x,y])=>{ const on=set.has(r.id), made=madeCount(r.id), rt=S.ratings[r.id];
-    s+=`<g data-a="rec" data-id="${r.id}" style="cursor:pointer" opacity="${on?1:.18}"><circle cx="${X(x)}" cy="${Y(y)}" r="12" fill="transparent"/><circle cx="${X(x)}" cy="${Y(y)}" r="${rt>=4?6.5:5}" fill="${made?r.col:"var(--bg2)"}" stroke="${rt>=4?"var(--tint)":mix(r.col,"#000000",.25)}" stroke-width="${rt>=4?2.4:1.6}"/></g>`; });
-  s+=`</svg></div><div class="gf">Plein : déjà préparé. Contour doré : noté 4 étoiles ou plus.</div>`;
-  return s;
-}
 
-
-let BF="";
-function vBar(){
-  const ids=Object.keys(S.stock).filter(id=>ING[id]&&!ING[id].basic);
-  let o=nav("Mon bar",`<button class="icon-btn" data-a="addsheet" aria-label="Ajouter">${IC.plus}</button>`)+`<div class="content"><h1 class="lt">Mon bar</h1>`;
-  if(!ids.length){ o+=`<div class="empty">${IC.bottle}<b>Ton bar est vide</b>Ajoute tes bouteilles et tes softs. Sucre, œufs, agrumes, crème et herbes fraîches sont déjà considérés comme disponibles.</div><div class="btn-row"><button class="btn" data-a="quickadd">Ajout rapide</button></div><div class="sp16"></div><div class="btn-row"><button class="btn sec" data-a="addsheet">Parcourir tous les ingrédients</button></div>`; return o+`</div>`; }
-  o+=`<div class="stat-grid" style="grid-template-columns:1fr 1fr"><div class="stat"><b id="st-b">${barCount()}</b><span>bouteilles ouvertes</span></div><div class="stat t"><b id="st-m">${makeable()}</b><span>cocktails faisables</span></div></div>${hasPrices()?`<div class="gf" style="margin-top:var(--z-s1)">Valeur estimée de ton bar : <b style="color:var(--label)">${chf(barValue())}</b>, d’après les prix et niveaux renseignés.</div>`:`<div class="gf" style="margin-top:var(--z-s1)">Astuce : renseigne le prix d’une bouteille dans sa fiche pour voir le coût de chaque verre.</div>`}<div class="sp16"></div>`;
-  o+=segChips(BF,"bf",true);
-  const inSeg=id=>!BF||segOf(id)===BF;
-  const out=ids.filter(id=>tracked(id)&&S.stock[id]===0&&inSeg(id));
-  if(out.length) o+=`<h2 class="sh">À racheter</h2><div class="sh-sub">Bouteilles vides</div><div class="group">${out.map(id=>`<div class="row" style="--inset:58px"><div class="thumb" style="width:30px;height:44px">${bottleSVG(id,0)}</div><button class="grow" data-a="ing" data-id="${id}" style="text-align:left"><div class="t">${esc(ING[id].n)}</div><div class="s">${usedIn(id)} recettes l’utilisent</div></button><button class="btn small sec" data-a="refill" data-id="${id}">Racheté</button></div>`).join("")}</div>`;
-  SEGS.forEach(([sg,sn])=>{ if(BF&&BF!==sg) return;
-    if(sg==="add"){ const on=BASICS.filter(id=>ING[id]&&!ING[id].al&&has(id)), extra=ids.filter(id=>segOf(id)==="add");
-      o+=`<h2 class="sh">${sn}</h2><div class="sh-sub">Toujours considérés comme disponibles</div><div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:calc(16rem / 17)">${on.length} basiques</b><button class="link" data-a="basics">Modifier</button></div><div class="basics">${on.map(id=>`<span>${esc(shortN(id))}</span>`).join("")}</div></div>`;
-      if(extra.length) o+=`<div class="sp8"></div><div class="group">${extra.map(stockRow).join("")}</div>`; return; }
-    const L=ids.filter(id=>segOf(id)===sg && !(tracked(id)&&S.stock[id]===0)).sort((a,b)=>ING[a].n.localeCompare(ING[b].n,"fr")); if(!L.length) return;
-    o+=`<h2 class="sh"><span style="display:flex;align-items:center;gap:var(--z-s1)"><i style="width:10px;height:10px;border-radius:5px;background:${SEGCOL[sg]};display:block"></i>${sn}</span><span class="more" style="color:var(--label2)">${L.length}</span></h2><div class="sp8"></div><div class="group">${L.map(stockRow).join("")}</div>`;
-  });
-  if(!BF){ const br=bottleRecs().slice(0,3);
-    if(br.length) o+=`<h2 class="sh">Achats malins</h2><div class="sh-sub">D’après tes goûts</div><div class="group">${br.map(b=>`<button class="row tap" data-a="ing" data-id="${b.id}" style="--inset:58px"><div class="thumb" style="width:30px;height:44px">${bottleSVG(b.id,4)}</div><div class="grow"><div class="t">${esc(ING[b.id].n)}</div><div class="s">+${b.rs.length} : ${esc(b.rs.slice(0,3).map(r=>r.n).join(", "))}</div></div>${IC.chev}</button>`).join("")}</div>`; }
-  o+=`<div class="sp24"></div><div class="btn-row"><button class="btn sec" data-a="addsheet">${IC.plus}Ajouter des ingrédients</button></div>`;
-  return o+`<div class="sp24"></div></div>`;
-}
-function usedIn(id){ return RECS.filter(r=>r.ing.some(i=>i.id===id)).length; }
-function stockRow(id){
-  const i=ING[id], v=S.stock[id];
-  if(tracked(id)) return `<div class="row" id="sr-${id}" style="--inset:58px"><button class="thumb" data-a="ing" data-id="${id}" style="width:30px;height:44px">${bottleSVG(id,v)}</button><button class="grow" data-a="ing" data-id="${id}" style="text-align:left"><div class="t">${esc(i.n)}</div><div class="s">${LVLN[v]}${prepActive(id)?", fait maison":""}</div></button>${lvlCtl(id,v)}</div>`;
-  return `<div class="row" id="sr-${id}"><button class="grow" data-a="ing" data-id="${id}" style="text-align:left"><div class="t">${esc(i.n)}</div><div class="s">${v===1?"En stock":"À racheter"}</div></button><button class="switch ${v===1?"on":""}" data-a="toggle" data-id="${id}" aria-label="${esc(i.n)}"></button></div>`;
-}
-function lvlCtl(id,v){ let s=`<div class="lvl ${v===0?"empty":""}" role="group" aria-label="Niveau">`; for(let l=1;l<=4;l++) s+=`<button data-a="lvl" data-id="${id}" data-l="${l}" class="${v>=l?"on":""}" aria-label="${LVLN[l]}"><i style="height:${6+l*5}px"></i></button>`; return s+"</div>"; }
-function patchStock(id){
-  const row=document.getElementById("sr-"+id); if(!row||TAB!=="bar") return false;
-  const v=S.stock[id];
-  if(tracked(id)){ const bl=row.querySelector(".thumb .bl"); if(bl) bl.style.transform=`translateY(${((1-v/4)*21).toFixed(2)}px)`; else row.querySelector(".thumb").innerHTML=bottleSVG(id,v); row.querySelector(".s").textContent=LVLN[v]+(prepActive(id)?", fait maison":"");
-    row.querySelectorAll(".lvl button").forEach(b=>{ const l=+b.dataset.l, on=v>=l; if(on&&!b.classList.contains("on")){ b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); } b.classList.toggle("on",on); }); }
-  else { row.querySelector(".switch").classList.toggle("on",v===1); row.querySelector(".s").textContent=v===1?"En stock":"À racheter"; }
-  return true;
-}
 
 // ---------- Labo ----------
 let LT="compose";
@@ -300,14 +237,13 @@ function distinct(){ const k=SREV+"|"+S.hist.length+"|"+RECS.length; if(!DST||DS
 // (checkTrophies : remplacée plus loin, voir trophies.js)
 function vProfil(){
   let o=nav("Profil",`<button class="icon-btn" data-a="settings" aria-label="Paramètres">${IC.gear}</button>`)+`<div class="content"><h1 class="lt">Profil</h1>`;
-  o+=`<div class="stat-grid"><div class="stat"><b>${S.hist.length}</b><span>préparés</span></div><div class="stat"><b>${distinct().length}</b><span>recettes</span></div><div class="stat t"><b>${rated().length}</b><span>notés</span></div></div>`;
   const tv=tasteVector(), sty=tasteStyle();
   o+=`<h2 class="sh">Ton profil de goût</h2>${sty?`<div class="sh-sub">Ton style : <b style="color:var(--tint)">${esc(sty)}</b></div>`:`<div class="sp8"></div>`}`;
   if(tv&&tv.liked){ o+=`<div class="card"><div class="prof">${radarSVG(tv.liked)}<div style="font-size:calc(15rem / 17)">${esc(tasteSentence())||"Continue à noter pour affiner ton profil."}<div class="muted" style="font-size:calc(13rem / 17);margin-top:6px">Calculé à partir des cocktails que tu as notés 4 étoiles ou plus.</div></div></div></div>`; }
   else if(S.quiz){ const Q=quizPrior(), av=avgProfile(); o+=`<div class="card"><div class="prof">${radarSVG(av.map((v,i)=>clamp01(v+Q.dir[i]*2.2)))}<div style="font-size:calc(15rem / 17)">D’après ton quiz</div></div></div>`; }
   else o+=`<div class="card muted" style="font-size:calc(15rem / 17)">Note au moins trois cocktails, dont un qui t’a plu, pour voir apparaître ton profil de goût. Plus tu notes, plus les suggestions deviennent justes.</div>`;
   if(hasTaste()){ const nx=RECS.filter(r=>!madeCount(r.id)&&!S.ratings[r.id]&&!r.na).map(r=>[r,predict(r)-0.22*status(r).miss.length]).sort((a,b)=>b[1]-a[1]).map(x=>x[0])[0];
-    if(nx){ const ok=status(nx).ok; o+=`<h2 class="sh">Ton prochain coup de cœur</h2><button class="card buy" data-a="rec" data-id="${nx.id}" style="width:calc(100% - 32px);text-align:left"><div class="bb" style="width:56px;height:70px">${glassSVG(nx)}</div><div class="grow"><div class="bt" style="font-family:var(--serif)">${esc(nx.n)}</div><div class="bs">${matchPct(nx)} % pour toi · ${ok?"faisable maintenant":"manque "+esc(status(nx).miss.map(x=>lc(shortN(x))).join(", "))}</div></div>${IC.chev}</button>`; } }
+    if(nx){ const ok=status(nx).ok; o+=`<h2 class="sh">Ton prochain coup de cœur</h2><button class="card buy" data-a="rec" data-id="${nx.id}" style="width:calc(100% - 32px);text-align:left"><div class="bb" style="width:56px;height:70px">${glassSVG(nx)}</div><div class="grow"><div class="bt">${esc(nx.n)}</div><div class="bs">${matchPct(nx)} % pour toi · ${ok?"faisable maintenant":"manque "+esc(status(nx).miss.map(x=>lc(shortN(x))).join(", "))}</div></div>${IC.chev}</button>`; } }
   // (1.38 : « Ce qui guide tes suggestions » est passé dans Paramètres › Suggestions, voir guideHTML)
   const byBase={}; S.hist.forEach(h=>{ const r=RMAP[h.id]; if(!r) return; const b=BASE_LABEL[baseGroup(r)]; byBase[b]=(byBase[b]||0)+1; });
   const bb=Object.entries(byBase).sort((a,b)=>b[1]-a[1]).slice(0,6);
@@ -371,51 +307,12 @@ function dragSheet(sh){
 const popOn=(k)=>POP&&POP.k===k&&Date.now()-POP.t<700;
 
 // fiche cocktail
-function recSheet(id){
-  S.opens=S.opens||{}; S.opens[id]=(S.opens[id]||0)+1; try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){}
-  let mult=S.settings.glasses||1, first=true, ver=getAdj(id)?"mine":"orig";
-  const sh=openSheet(()=>{ const r=RMAP[id]; if(!r) return {title:"",body:""}; const adj=getAdj(id); if(!adj) ver="orig";
-    const items= ver==="mine"? adjItems(r) : r.ing;
-    const st=status(r), m= ver==="mine"? calc(items,r.m,r.ice) : metricsR(r), p=profileR(r), rt=S.ratings[id]||0, fav=S.fav.includes(id);
-    let b=`<div class="dhero"><div class="glow" style="background:radial-gradient(circle at 50% 42%, ${r.col}78, transparent 60%)"></div><div class="dg" data-a="jiggle">${glassSVG(r,{pour:first,live:1,stream:first&&FX("stream")})}</div><h1>${esc(r.n)}</h1><div class="tags"><span class="badge">${FAMILIES[r.fam]}</span>${r.c?`<span class="badge">Classique</span>`:""}${r.s?`<span class="badge tint">Suisse</span>`:""}${r.cr?`<span class="badge">Création à tester</span>`:""}${r.mine?`<span class="badge tint">Ma création</span>`:""}${m.abv<0.5?`<span class="badge green">Sans alcool</span>`:""}${madeCount(id)?`<span class="badge green">Fait ${madeCount(id)} fois</span>`:""}</div></div>`;
-    first=false;
-    b+=`<div class="facts"><div><b>${Math.round(m.abv)} %</b><span>alcool</span></div><div><b>${fmtMl(m.vol*mult)}</b><span>volume</span></div><div><b>${esc(METH[r.m])}</b><span>méthode</span></div><div><b>${esc(GNAME[r.g]||"")}</b><span>verre</span></div></div>`+costLine(items,mult,id);
-    if(st.ok) b+=`<div class="status ok">${IC.checkc}<span>Tu as tout ce qu’il faut.</span></div>`;
-    else b+=`<div class="status no">${IC.warn}<span>${st.subOk?"Faisable en remplaçant ":"Il te manque "}${st.miss.map(x=>`<b>${esc(lc(shortN(x)))}</b>${st.subs[x]?" par "+esc(lc(shortN(st.subs[x]))):""}`).join(", ")}.</span></div>`;
-    b+=`<h2 class="sh">Ingrédients<span class="stepper" style="font-size:calc(15rem / 17)"><button data-a="mult" data-d="-1" aria-label="Moins">${IC.minus}</button><span>${mult} verre${mult>1?"s":""}</span><button data-a="mult" data-d="1" aria-label="Plus">${IC.plus}</button></span></h2>${adj?`<div class="seg" data-k="ver" style="margin:8px 16px 0">${[["mine","Ta version"],["orig","Originale"]].map(([k,n])=>`<button class="${ver===k?"on":""}" data-a="ver" data-v="${k}">${n}</button>`).join("")}</div>`:""}<div class="sp8"></div><div class="group">`;
-    SEGS.forEach(([sg,sn])=>{ const L=r.ing.filter(it=>segOf(it.id)===sg); if(!L.length) return;
-      b+=`<div class="ing-sec"><i style="background:${SEGCOL[sg]}"></i>${sn}${sg==="add"?"<span>Toujours à portée de main</span>":""}</div>`;
-      L.forEach(it0=>{ const it=items.find(x=>x.id===it0.id&&x.r===it0.r)||it0; const bas=ING[it.id].basic, miss=!has(it.id)&&it.r!=="opt"&&it.r!=="rinse";
-        const role={opt:"Facultatif",top:"Pour compléter le verre",float:ING[it.id].sug>=40?"Versé en filet à la fin":ING[it.id].cat==="bitters"?"Quelques gouttes sur le dessus":"Versé en dernier, en surface",rinse:"Pour rincer le verre"}[it.r]||"";
-        b+=`<button class="ing-line ${miss?"miss":""} ${bas&&!miss?"basic":""}" data-a="ing" data-id="${it.id}"><span class="q">${termify(esc(fmtQ(it,mult)))}${it.orig!=null&&ver==="mine"?`<span class="delta ${it.q>it.orig?"up":"down"}">${it.q>it.orig?"+":"−"}${esc(fmtQ({q:Math.abs(it.q-it.orig),u:it.u},mult).replace(/ (traits?|feuilles|morceaux?|brins?|gouttes?)$/,""))}</span>`:""}</span><span class="n">${esc(ING[it.id].n)}${role?`<small>${role}</small>`:""}</span>${miss?`<span class="badge red">Manque</span>`:""}</button>`; });
-    });
-    b+=`</div>`+(buildSteps(r).some(x=>/^Décore/.test(x.t))?"":`<div class="gf">Garniture : ${esc(lc(r.gar||"aucune"))}.</div>`); // la dernière étape la donne déjà
-    b+=`<h2 class="sh">Préparation</h2><div class="sp8"></div><div class="group"><ol class="steps tick-steps">${buildSteps(r).map(s=>`<li data-a="stepck">${termify(esc(s.t))}</li>`).join("")}</ol></div>`;
-    if(r.tip) b+=`<div class="sp8"></div><div class="card" style="font-size:calc(15rem / 17);display:flex;gap:var(--z-s1)"><span style="color:var(--tint);flex:none">${IC.sparkle.replace("<svg","<svg width='20' height='20'")}</span><span>${esc(r.tip)}</span></div>`;
-    const rp=popOn("rate"+id);
-    b+=`<h2 class="sh">Ton avis</h2><div class="card rate-box" style="padding:6px 8px 6px var(--z-s1)"><div class="stars">${[1,2,3,4,5].map(n=>`<button class="${n<=rt?"on":""} ${rp&&n<=rt?"pop":""}" data-a="rate" data-id="${id}" data-n="${n}" aria-label="${n} étoiles">${IC.star}</button>`).join("")}</div><span class="muted" style="font-size:calc(14rem / 17);text-align:right;line-height:1.2">${rt?["","Pas pour moi","Bof","Correct","Très bon","Coup de cœur"][rt]:hasTaste()?`<b style="color:var(--tint);font-family:var(--rounded);font-size:calc(17rem / 17)">${matchPct(r)} %</b><br>pour toi`:"Pas encore noté"}</span></div>`;
-    b+=`<div class="sp8"></div><div class="group"><textarea class="note" data-note="${id}" placeholder="Ce que tu as changé, ce que tu referais…">${esc(S.notes[id]||"")}</textarea></div>`;
-    b+=adjCard(r);
-    if(r.h) b+=`<h2 class="sh">Histoire</h2><div class="sp8"></div><div class="card"><p class="hist">${esc(r.h)}</p></div>`;
-    b+=`<h2 class="sh">Profil de goût</h2><div class="sp8"></div><div class="card"><div class="prof">${radarSVG(p,avgProfile())}<div style="font-size:calc(14rem / 17);color:var(--label2)">${esc(reasons(r))}.<div style="margin-top:8px;font-size:calc(12rem / 17)">La ligne pointillée montre la moyenne de la carte.</div></div></div></div>`;
-    const tips=[...new Set(r.ing.map(i=>i.id))].filter(x=>ING[x].tip&&["spirit","liqueur","amaro","vin","bitters"].includes(ING[x].cat));
-    if(tips.length) b+=`<h2 class="sh">Quelle bouteille choisir</h2><div class="sp8"></div><div class="group">${tips.map(x=>`<details class="tip"><summary>${esc(ING[x].n)}${IC.chev}</summary><p>${esc(ING[x].tip)}</p></details>`).join("")}</div>`;
-    if(r.v.length) b+=`<h2 class="sh">Variantes et cousins</h2><div class="sp8"></div><div class="scroller">${r.v.map(v=>RMAP[v]).filter(Boolean).map(v=>tileLite(v)).join("")}</div>`;
-    b+=`<div class="sp16"></div><div class="group"><button class="row tap" data-a="tolab" data-id="${id}"><span style="color:var(--tint)">${IC.flask.replace("<svg","<svg width='22' height='22'")}</span><div class="grow">Modifier dans le labo</div>${IC.chev}</button></div>`;
-    if(r.mine) b+=`<div class="sp16"></div><div class="btn-row"><button class="btn danger" data-a="delcustom" data-id="${id}">Supprimer cette création</button></div>`;
-    const hp=popOn("fav"+id);
-    return {title:"",body:b,foot:`<button class="btn sec sq ${hp?"hpop":""}" data-a="fav" data-id="${id}" aria-label="Favori">${fav?IC.heartf:IC.heart}</button><button class="btn sec ${popOn("made"+id)?"did":""}" data-a="made" data-id="${id}">${popOn("made"+id)?IC.check+"Ajouté":"Je l’ai fait"}</button><button class="btn" data-a="barmode" data-id="${id}">${IC.play}Préparer</button>`};
-  });
-  sh.setMult=d=>{ mult=Math.max(1,Math.min(8,mult+d)); paintSheet(sh); };
-  sh.setVer=v=>{ ver=v; paintSheet(sh); };
-  sh.recId=id;
-}
 
 // fiche ingrédient
 function ingSheet(id){
   openSheet(()=>{ const i=ING[id], v=S.stock[id], hv=has(id); const uses=RECS.filter(r=>r.ing.some(x=>x.id===id));
     const unlock=RECS.filter(r=>{ const s=status(r); return s.miss.length===1&&s.miss[0]===id; }).sort((a,b)=>predict(b)-predict(a));
-    let b=`<div style="text-align:center;padding:0 20px"><div style="height:110px;display:grid;place-items:center">${tracked(id)?bottleSVG(id,v==null?4:v).replace("<svg","<svg style='height:110px;width:auto'"):`<div class="badge" style="font-size:calc(14rem / 17);height:30px;padding:0 var(--z-s2)">${CATS[i.cat].n}</div>`}</div><h1 style="font-family:var(--serif);font-size:calc(28rem / 17);margin:var(--z-s1) 0 4px">${esc(i.n)}</h1><div class="muted" style="font-size:calc(15rem / 17)">${CATS[i.cat].n}${i.abv?", "+num(i.abv)+" %":""}${i.basic?", toujours disponible":""}</div></div>`;
+    let b=`<div style="text-align:center;padding:0 20px"><div style="height:110px;display:grid;place-items:center">${tracked(id)?bottleSVG(id,v==null?4:v).replace("<svg","<svg style='height:110px;width:auto'"):`<div class="badge" style="font-size:calc(14rem / 17);height:30px;padding:0 var(--z-s2)">${CATS[i.cat].n}</div>`}</div><h1 style="font-size:calc(28rem / 17);margin:var(--z-s1) 0 4px">${esc(i.n)}</h1><div class="muted" style="font-size:calc(15rem / 17)">${CATS[i.cat].n}${i.abv?", "+num(i.abv)+" %":""}${i.basic?", toujours disponible":""}</div></div>`;
     if(i.basic) b+=`<div class="card" style="margin-top:18px;font-size:calc(15rem / 17)">Zeste le compte comme toujours chez toi. Tu peux changer ça ici, ou dans Paramètres.<div class="sp8"></div><button class="btn small sec" data-a="basics">Gérer les basiques</button></div>`;
     if(!i.basic){
       if(tracked(id)) b+=btListe(id);
@@ -432,28 +329,10 @@ function ingSheet(id){
   });
 }
 
-let AS="spirit";
-function addSheet(){
-  let qq="";
-  // Résultats seuls (sans le champ de recherche) : reconstruits à chaque frappe sans recréer le champ,
-  // qui perdrait sinon des lettres en tapant vite sur iOS.
-  const results=()=>{ let b=""; if(!qq) b+=segChips(AS,"as",false);
-    const L=Object.values(ING).filter(i=>i.id!=="eau"&&!i.al&&(qq? norm(i.n).includes(norm(qq)) : segOf(i.id)===AS)).sort((a,c)=>a.n.localeCompare(c.n,"fr"));
-    const bas=L.filter(i=>i.basic), oth=L.filter(i=>!i.basic);
-    if(oth.length) b+=`<div class="group" style="margin-top:8px">${oth.map(i=>{ const on=inBar(i.id)&&(tracked(i.id)?S.stock[i.id]>0:S.stock[i.id]===1); return `<button class="row tap" data-a="addtoggle" data-id="${i.id}"><div class="grow"><div class="t">${esc(i.n)}</div>${qq?`<div class="s">${SEGS.find(s=>s[0]===segOf(i.id))[1]}</div>`:""}</div><span style="color:${on?"var(--tint)":"var(--label3)"};width:26px;height:26px;display:grid;place-items:center">${on?IC.checkc.replace("<svg","<svg width='24' height='24'"):IC.plus.replace("<svg","<svg width='22' height='22'")}</span></button>`; }).join("")}</div>`;
-    if(bas.length) b+=`<div class="gh">Toujours à portée de main</div><div class="group">${bas.map(i=>`<div class="row"><div class="grow"><div class="t">${esc(i.n)}</div></div><span class="badge ${has(i.id)?"green":""}">${has(i.id)?"Compté":"Désactivé"}</span></div>`).join("")}</div><div class="gf">Ces basiques sont comptés automatiquement. <button class="link" data-a="basics">Modifier</button></div>`;
-    if(!L.length) b+=`<div class="empty">Aucun ingrédient trouvé.</div>`;
-    return b; };
-  const sh=openSheet(()=>({title:"Ajouter au bar",body:`<label class="search">${IC.search}<input id="aq" type="search" enterkeyhint="search" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Rechercher un ingrédient" value="${esc(qq)}" autocomplete="off"></label><div id="aq-res">${results()}</div>`,right:`<button class="link" data-a="closesheet" style="font-weight:600">OK</button>`,after:el=>{ const inp=el.querySelector("#aq"); inp.oninput=()=>{ qq=inp.value; const res=el.querySelector("#aq-res"); if(res){ res.innerHTML=results(); animateSegs(res); } }; }}));
-}
 function basicsSheet(){
   openSheet(()=>({title:"Toujours chez toi",body:`<p class="body" style="margin-bottom:var(--z-s2)">Zeste compte ces ingrédients sans te les demander. Coupe ceux que tu n’as jamais sous la main.</p><div class="group">${BASICS.filter(id=>ING[id]&&!ING[id].al).map(id=>`<div class="row"><div class="grow"><div class="t">${esc(ING[id].n)}</div></div><button class="switch ${has(id)?"on":""}" data-a="nobasic" data-id="${id}" aria-label="${esc(ING[id].n)}"></button></div>`).join("")}</div>`}));
 }
 
-function quickAdd(){
-  const common=["gin","vodka","rhum_blanc","rhum_ambre","tequila","bourbon","scotch","triple_sec","campari","aperol","vermouth_rouge","vermouth_dry","angostura","prosecco","kirsch","williamine","citron","citron_vert","orange","eau_gazeuse","tonic","ginger_beer","cola","menthe"];
-  openSheet(()=>({title:"Ajout rapide",right:`<button class="link" data-a="closesheet" style="font-weight:600">OK</button>`,body:`<p class="body" style="margin-bottom:var(--z-s2)">Touche ce que tu as. Tu pourras régler les niveaux ensuite dans l’onglet Bar.</p><div class="chips" style="flex-wrap:wrap;gap:var(--z-s1)">${common.map(id=>{ const on=inBar(id)&&(tracked(id)?S.stock[id]>0:S.stock[id]===1); return `<button class="chip ${on?"on":""}" data-a="addtoggle" data-id="${id}" style="height:38px;font-size:calc(16rem / 17)">${esc(shortN(id))}</button>`; }).join("")}</div><div class="sp24"></div><div class="btn-row"><button class="btn sec" data-a="addsheet">Voir tous les ingrédients</button></div>`}),{short:true});
-}
 
 function textSheet(title,text){
   openSheet(()=>({title,body:`<p class="body" style="margin-bottom:var(--z-s1)">Sélectionne le texte et copie-le, ou utilise le partage.</p><div class="group"><textarea class="note" readonly style="min-height:260px;font-size:calc(14rem / 17)" id="tt">${esc(text)}</textarea></div><div class="sp16"></div>${navigator.share?`<div class="btn-row"><button class="btn" data-a="sharetxt">${IC.share}Partager</button></div>`:""}`,after:el=>{ const t=el.querySelector("#tt"); setTimeout(()=>{t.focus();t.select();},300); el._text=text; }}));
@@ -471,8 +350,8 @@ function paintBM(){
   const r=BM.r, st=bmSteps(), s=st[BM.i], n=st.length;
   let body=`<div class="bm-prog">${st.map((_,k)=>`<i class="${k<BM.i?"done":k===BM.i?"now":""}"></i>`).join("")}</div><div class="bm-count">Étape ${BM.i+1} sur ${n}</div>`;
   if(s.list){ body+=`<div class="bm-text">Sors ${esc(GLASSES[r.g])}${r.ice!=="none"||["shake","stir","mshake"].includes(r.m)?" et de la glace":""}, puis réunis :</div>${getAdj(r.id)?`<div class="bm-mine">${IC.sparkle}Ta version ajustée</div>`:""}<div class="bm-list">${BM.items.map((it,k)=>`<button class="bm-item ${BM.done[k]?"done":""}" data-a="bmck" data-k="${k}"><span class="ck">${BM.done[k]?IC.check.replace("<svg","<svg width='18' height='18'"):""}</span><span class="bq">${fmtQ(it,BM.mult)}</span><span class="bn">${esc(ING[it.id].n)}${it.r==="opt"?" (facultatif)":""}</span></button>`).join("")}</div>`; }
-  else if(s.end){ const rt=S.ratings[r.id]||0; body+=`<div style="text-align:center;margin-top:var(--z-s1)"><div class="rond fnd" style="${fondStyle(recFond(r))}">${glassSVG(r,{pour:!BM.rate})}</div><div class="bm-text" style="font-family:var(--serif);font-size:calc(34rem / 17)">Santé !</div><p class="muted">Comment tu le trouves ?</p><div class="stars" style="justify-content:center">${[1,2,3,4,5].map(k=>`<button class="${k<=(BM.rate||rt)?"on":""}" data-a="bmrate" data-n="${k}" aria-label="${k} étoiles">${IC.star}</button>`).join("")}</div>${BM.rate?`<p class="muted" style="margin:18px 0 8px">Pour la prochaine fois, c’était…</p><div class="fb-chips">${[["s",-1,"Trop sucré"],["s",1,"Pas assez sucré"],["a",-1,"Trop acide"],["a",1,"Pas assez acide"],["f",-1,"Trop fort"],["f",1,"Trop léger"],["ok",0,"Parfait"]].map(([k,v,n])=>`<button class="chip ${BM.fb===k+v?"on":""}" data-a="bmfb" data-k="${k}" data-v="${v}">${n}</button>`).join("")}</div>`:""}</div>`; }
-  else { body+=`<div class="bm-text">${termify(esc(s.t))}</div>`; if(s.timer){ const C=2*Math.PI*96; const left=BM.tleft==null?s.timer:BM.tleft; body+=`<div class="timer"><svg viewBox="0 0 210 210"><circle cx="105" cy="105" r="96" fill="none" stroke="var(--fill)" stroke-width="10"/><circle id="tring" cx="105" cy="105" r="96" fill="none" stroke="var(--tint)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C*(left/s.timer)} ${C}"/></svg><div class="shk ${/remue/i.test(s.t)?"stir":""}">${/remue/i.test(s.t)?'<svg viewBox="0 0 24 24"><path d="M12 2v15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="12" cy="19.5" rx="3" ry="2.5" fill="currentColor"/></svg>':IC.shaker}</div><div class="tv" id="tval">${Math.ceil(left)}</div><div class="tl">secondes</div></div><div style="display:flex;justify-content:center"><button class="btn small sec" data-a="bmtimer" data-s="${s.timer}">${BM.timer?"Recommencer":"Lancer le minuteur"}</button></div>`; } }
+  else if(s.end){ const rt=S.ratings[r.id]||0; body+=`<div style="text-align:center;margin-top:var(--z-s1)"><div class="rond fnd" style="${fondStyle(recFond(r))}">${reVerre(r,{pour:!BM.rate})}</div><div class="bm-text" style="font-size:calc(34rem / 17)">Santé !</div><p class="muted">Comment tu le trouves ?</p><div class="stars" style="justify-content:center">${[1,2,3,4,5].map(k=>`<button class="${k<=(BM.rate||rt)?"on":""}" data-a="bmrate" data-n="${k}" aria-label="${k} étoiles">${IC.star}</button>`).join("")}</div>${BM.rate?`<p class="muted" style="margin:18px 0 8px">Pour la prochaine fois, c’était…</p><div class="fb-chips">${[["s",-1,"Trop sucré"],["s",1,"Pas assez sucré"],["a",-1,"Trop acide"],["a",1,"Pas assez acide"],["f",-1,"Trop fort"],["f",1,"Trop léger"],["ok",0,"Parfait"]].map(([k,v,n])=>`<button class="chip ${BM.fb===k+v?"on":""}" data-a="bmfb" data-k="${k}" data-v="${v}">${n}</button>`).join("")}</div>`:""}</div>`; }
+  else { body+=`<div class="bm-text">${termify(esc(s.t))}</div>`; if(s.timer){ const C=2*Math.PI*96; const left=BM.tleft==null?s.timer:BM.tleft; body+=`<div class="timer"><svg viewBox="0 0 210 210" aria-hidden="true"><circle cx="105" cy="105" r="96" fill="none" stroke="var(--fill)" stroke-width="10"/><circle id="tring" cx="105" cy="105" r="96" fill="none" stroke="var(--tint)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C*(left/s.timer)} ${C}"/></svg><div class="shk ${/remue/i.test(s.t)?"stir":""}" aria-hidden="true">${/remue/i.test(s.t)?'<svg viewBox="0 0 24 24"><path d="M12 2v15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="12" cy="19.5" rx="3" ry="2.5" fill="currentColor"/></svg>':IC.shaker}</div><div class="tv" id="tval">${Math.ceil(left)}</div><div class="tl">secondes</div></div><div style="display:flex;justify-content:center"><button class="btn small sec" data-a="bmtimer" data-s="${s.timer}">${BM.timer?"Recommencer":"Lancer le minuteur"}</button></div>`; } }
   const dir=BM.dir||""; BM.dir="";
   $("#overlay").innerHTML=`<div class="ov-top"><button class="close-x" data-a="bmclose" aria-label="Fermer">${IC.x}</button><div class="ot">${esc(r.n)}</div><div class="stepper"><button data-a="bmmult" data-d="-1" aria-label="Moins">${IC.minus}</button><span>${BM.mult}</span><button data-a="bmmult" data-d="1" aria-label="Plus">${IC.plus}</button></div></div><div class="ov-body ${dir}">${body}</div><div class="ov-bottom">${BM.i>0?`<button class="btn gray" data-a="bmnav" data-d="-1" style="flex:0 0 34%">Retour</button>`:""}${s.end?`<button class="btn" data-a="bmfinish">Terminer</button>`:`<button class="btn" data-a="bmnav" data-d="1">${BM.i===0?"C’est prêt":"Suivant"}</button>`}</div>`;
 }
@@ -492,13 +371,13 @@ function roulette(){
 }
 function paintRL(r,spinning){
   const st=status(r), m=metricsR(r);
-  $("#overlay").innerHTML=`<div class="ov-top"><button class="close-x" data-a="bmclose" aria-label="Fermer">${IC.x}</button><div class="ot">Surprends-moi</div><div style="width:32px"></div></div><div class="ov-body"><div class="roul ${spinning?"spin":""}"><button class="rg rond fnd" style="${fondStyle(recFond(r))}" ${spinning?"":`data-a="rlinfo" aria-label="Voir la recette"`}>${glassSVG(r)}</button><button class="rn" ${spinning?"":`data-a="rlinfo"`}>${esc(r.n)}</button><div class="rs">${spinning?"":esc(reasons(r))}</div>${spinning?"":`<div class="rl-pills"><span class="pill">${esc(FAMILIES[r.fam])}</span><span class="pill">${m.abv<0.5?"Sans alcool":Math.round(m.abv)+" % d’alcool"}</span><span class="pill ${st.ok?"ok":""}">${st.ok?"Tu peux le faire":"Il manque "+esc(st.miss.map(x=>lc(shortN(x))).join(", "))}</span></div><div class="rl-ing">${esc(ingList(r))}</div><button class="link rl-more" data-a="rlinfo">Voir la recette ${IC.chev}</button>`}</div></div><div class="ov-bottom"><button class="btn gray" data-a="rlagain" style="flex:0 0 40%" ${spinning?"disabled":""}>Relancer</button><button class="btn" data-a="rlgo" ${spinning?"disabled":""}>Je le fais</button></div>`;
+  $("#overlay").innerHTML=`<div class="ov-top"><button class="close-x" data-a="bmclose" aria-label="Fermer">${IC.x}</button><div class="ot">Surprends-moi</div><div style="width:32px"></div></div><div class="ov-body"><div class="roul ${spinning?"spin":""}"><button class="rg rond fnd" style="${fondStyle(recFond(r))}" ${spinning?'disabled aria-label="Tirage en cours"':`data-a="rlinfo" aria-label="Voir la recette"`}>${reVerre(r)}</button><button class="rn" ${spinning?"":`data-a="rlinfo"`}>${esc(r.n)}</button><div class="rs">${spinning?"":esc(reasons(r))}</div>${spinning?"":`<div class="rl-pills"><span class="pill">${esc(FAMILIES[r.fam])}</span><span class="pill">${m.abv<0.5?"Sans alcool":Math.round(m.abv)+" % d’alcool"}</span><span class="pill ${st.ok?"ok":""}">${st.ok?"Tu peux le faire":"Il manque "+esc(st.miss.map(x=>lc(shortN(x))).join(", "))}</span></div><div class="rl-ing">${esc(ingList(r))}</div><button class="link rl-more" data-a="rlinfo">Voir la recette ${IC.chev}</button>`}</div></div><div class="ov-bottom"><button class="btn gray" data-a="rlagain" style="flex:0 0 40%" ${spinning?"disabled":""}>Relancer</button><button class="btn" data-a="rlgo" ${spinning?"disabled":""}>Je le fais</button></div>`;
 }
 
 function spin(){
   const L=RL.L, w=L.map(r=>Math.max(.2,score(r)-1.5)), tot=w.reduce((a,b)=>a+b,0); let x=Math.random()*tot, pick=L[0];
   for(let k=0;k<L.length;k++){ x-=w[k]; if(x<=0){pick=L[k];break;} } RL.pick=pick;
-  let n=0; const steps=16; const tick=()=>{ if(!RL) return; if(n<steps){ paintRL(L[Math.floor(Math.random()*L.length)],true); n++; setTimeout(tick,50+n*n*1.6); } else { paintRL(pick,false); const g=document.querySelector(".roul .rg"); if(g) g.innerHTML=glassSVG(pick,{pour:true}); } }; tick();
+  let n=0; const steps=16; const tick=()=>{ if(!RL) return; if(n<steps){ paintRL(L[Math.floor(Math.random()*L.length)],true); n++; setTimeout(tick,50+n*n*1.6); } else { paintRL(pick,false); const g=document.querySelector(".roul .rg"); if(g) g.innerHTML=reVerre(pick,{pour:true}); } }; tick();
 }
 
 
@@ -549,7 +428,7 @@ function paintQuizEnd(){
 const ACT={
   tab:(d)=>{ if(d.f){ CF.main=d.f; } dirty.cocktails=1; switchTab(d.t); },
   rec:(d)=>recSheet(d.id), ing:(d)=>ingSheet(d.id), closesheet:()=>closeSheet(),
-  quickadd:()=>quickAdd(), addsheet:()=>addSheet(), roulette:()=>roulette(),
+  addsheet:()=>addSheet(), roulette:()=>roulette(),
   barmode:(d)=>{ closeAll(); barMode(d.id); },
   made:(d)=>{ POP={k:"made"+d.id,t:Date.now()}; logMade(d.id); toast("Ajouté à ton historique",{action:{label:"Annuler",fn:()=>{ const k=S.hist.map(h=>h.id).lastIndexOf(d.id); if(k>=0){ S.hist.splice(k,1); changed(); } }}}); },
   fav:(d)=>{ const i=S.fav.indexOf(d.id); if(i<0){ S.fav.push(d.id); POP={k:"fav"+d.id,t:Date.now()}; } else S.fav.splice(i,1); changed(); },
@@ -561,18 +440,11 @@ const ACT={
   tsort:(d)=>{ CF.sort=d.k; dirty.cocktails=1; refreshSheets(); },
   resetf:()=>{ CF.fam=[];CF.base=[];CF.x=[];CF.sort="score"; dirty.cocktails=1; refreshSheets(); },
   unf:(d)=>{ if(d.g==="sort") CF.sort="score"; else CF[d.g]=CF[d.g].filter(x=>x!==d.k); renderView("cocktails"); },
-  showall:()=>{ CF.all=1; renderView("cocktails"); },
+  showall:()=>{ CF.all=1; renderView("cocktails"); }, cxtout:()=>{ CF.tout=!CF.tout; renderView("cocktails"); },
   listmore:(d)=>{ CF.lim=CF.lim||{}; CF.lim[d.k]=(CF.lim[d.k]||(d.k==="all"?40:30))+60; renderView("cocktails"); },
-  bf:(d)=>{ BF=d.s; renderView("bar"); },
-  as:(d)=>{ AS=d.s; const sh=SHEETS[SHEETS.length-1]; sh&&paintSheet(sh); },
   basics:()=>basicsSheet(),
   nobasic:(d)=>{ const L=S.settings.nobasic, i=L.indexOf(d.id); if(i<0) L.push(d.id); else L.splice(i,1); changed(); },
-  cmode:()=>{ CF.mode=CF.mode==="list"?"map":"list"; renderView("cocktails"); },
-  lvl:(d)=>{ const l=+d.l, v=S.stock[d.id], nv=(v===l)? l-1 : l; S.stock[d.id]=nv; if(!(v>0)&&nv>0) markBought(d.id);
-    if(nv>0 && patchStock(d.id)) softChanged(); else if(nv===0){ patchStock(d.id); softChanged(); setTimeout(()=>{ renderView("bar"); },380); toast(ING[d.id].n+" ajouté à la liste à racheter",{action:{label:"Annuler",fn:()=>{ S.stock[d.id]=v; changed(); }}}); } else changed(); },
-  setlvl:(d)=>{ const v=S.stock[d.id]; S.stock[d.id]=+d.l; if(!(v>0)&&+d.l>0) markBought(d.id); changed(); },
-  toggle:(d)=>{ S.stock[d.id]= S.stock[d.id]===1?0:1; if(patchStock(d.id)) softChanged(); else changed(); },
-  refill:(d)=>{ S.stock[d.id]= tracked(d.id)?4:1; markBought(d.id); changed(); toast(ING[d.id].n+" : de nouveau en stock"); },
+  toggle:(d)=>{ S.stock[d.id]= S.stock[d.id]===1?0:1; changed(); },
   rmstock:(d)=>{ const v=S.stock[d.id]; delete S.stock[d.id]; changed(); closeSheet(); toast(ING[d.id].n+" retiré",{action:{label:"Annuler",fn:()=>{ S.stock[d.id]=v; changed(); }}}); },
   addtoggle:(d)=>{ const id=d.id, on=inBar(id)&&(tracked(id)?S.stock[id]>0:S.stock[id]===1); if(on) delete S.stock[id]; else { S.stock[id]=tracked(id)?4:1; if(Object.keys(S.stock).length>6) markBought(id); } changed(); },
   lt:(d)=>{ LT=d.t; renderView("labo"); },
@@ -595,7 +467,6 @@ const ACT={
   sharetxt:()=>{ const el=SHEETS[SHEETS.length-1].el; navigator.share({text:el._text}).catch(()=>{}); },
   unit:(d)=>{ S.settings.unit=d.u; changed(); },
   export:()=>exportData(), import:()=>importData(),
-  reset:()=>{ if(confirm("Effacer ton bar, tes notes, ton historique et tes créations ?")){ const u=S.settings.unit, nm=S.settings.name; S=DEF(); S.settings.unit=u; S.settings.name=nm; S.quizSkip=1; fixState(); buildRecipes([]); changed(); toast("Tout a été réinitialisé"); } },
   bmclose:()=>{ RL=null; closeOverlay(); },
   bmnav:(d)=>{ if(BM.timer){clearInterval(BM.timer);BM.timer=null;} BM.tleft=null; BM.dir=+d.d>0?"fwd":"back"; BM.i=Math.max(0,Math.min(bmSteps().length-1,BM.i+(+d.d))); paintBM(); },
   bmck:(d)=>{ BM.done[d.k]=!BM.done[d.k]; paintBM(); },
@@ -654,7 +525,6 @@ function switchTab(t){
   const prev=TAB; TAB=t; document.querySelectorAll(".view").forEach(v=>{ v.classList.toggle("active",v.id==="v-"+t); if(v.id==="v-"+t && prev!==t){ const order=["today","cocktails","bar","labo","profil"], dir=order.indexOf(t)>order.indexOf(prev)?"from-r":"from-l"; v.classList.remove("enter","from-r","from-l"); void v.offsetWidth; v.classList.add("enter"); if(FX("slide")) v.classList.add(dir); } });
   document.querySelectorAll(".tabbar button").forEach(b=>{ const on=b.dataset.t===t; b.classList.toggle("on",on); if(on) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); if(on&&prev!==t){ b.classList.remove("bounce"); void b.offsetWidth; b.classList.add("bounce"); } });
   if(dirty[t]) renderView(t); else animateSegs($("#v-"+t)); 
-  if(t==="profil"&&prev!==t) document.querySelectorAll("#v-profil .stat b").forEach(el=>{ const v=+el.textContent; if(!v) return; const t0=performance.now(); const step=now=>{ const k=Math.min(1,(now-t0)/700), e=1-Math.pow(1-k,3); el.textContent=Math.round(v*e); if(k<1) requestAnimationFrame(step); }; el.textContent="0"; requestAnimationFrame(step); });
 }
 function init(){
   // l’astuce n’est pas un nom : on la déplace
@@ -665,7 +535,6 @@ function init(){
   $(".tabbar").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; if(b.dataset.t===TAB){ const v=$("#v-"+TAB); v.scrollTo({top:0,behavior:"smooth"}); } else switchTab(b.dataset.t); });
   document.querySelectorAll(".view").forEach(v=>v.addEventListener("scroll",onScroll,{passive:true}));
   switchTab("today");
-  initRemote();
   applyAmbient();
   const splashMs=FX("splash")?splash():0;
   if(!S.quiz && !S.quizSkip) setTimeout(()=>{ if(!S.quiz&&!S.quizSkip&&!QZ) openQuiz(); },splashMs+250);

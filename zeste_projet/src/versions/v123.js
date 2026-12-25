@@ -26,13 +26,4 @@ function occActive(){
 }
 function occRecs(o){ return o.r.map(id=>RMAP[id]).filter(Boolean).sort((a,b)=>score(b)-score(a)); }
 function occDaysLabel(days){ return days===0?"C’est aujourd’hui !":days===1?"C’est demain":"Dans "+days+" jours"; }
-function occasionSheet(id){
-  const o=OCCASIONS.find(x=>x.id===id); if(!o) return;
-  const A=occActive().find(x=>x.o.id===id), days=A?A.days:Math.round((occNext(o)-new Date().setHours(0,0,0,0))/864e5);
-  openSheet(()=>{ const recs=occRecs(o), buy=[...new Set(recs.flatMap(r=>status(r).miss))].filter(bid=>ING[bid]&&!has(bid));
-    return {title:"",body:`<div class="dish-hero"><div class="dish-e">${lu(o.ic)}</div><h1>${esc(o.n)}</h1><p>${esc(occDaysLabel(days))}. ${esc(o.t)}</p></div>`
-      +(buy.length?`<h2 class="sh">À acheter à l’avance</h2><div class="sp8"></div><div class="group">${buy.map(bid=>{ const n=recs.filter(r=>status(r).miss.includes(bid)).length; return `<button class="row tap" data-a="ing" data-id="${bid}"><div class="grow"><div class="t">${esc(ING[bid].n)}</div><div class="s">Pour ${n} recette${n>1?"s":""} de cette sélection</div></div>${IC.chev}</button>`; }).join("")}</div>`:`<div class="gf" style="margin-top:4px">Tu as déjà tout ce qu’il faut pour ces recettes.</div>`)
-      +`<h2 class="sh">Idées pour l’occasion</h2><div class="sp8"></div><div class="group">${recs.map(r=>recRow(r)).join("")}</div>`};
-  });
-}
 Object.assign(ACT,{ occasion:(d)=>{ if(typeof SND!=="undefined") SND.pop(); occasionSheet(d.id); } });

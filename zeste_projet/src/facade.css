@@ -191,7 +191,8 @@
 .lb-an .rp-h{margin-bottom:10px}
 .lb-n{padding:10px 20px 6px}
 .lb-n>p:first-child{display:flex;justify-content:space-between;font-size:1rem}
-.lb-n>i{display:block;height:8px;margin-top:7px;border-radius:4px;background:linear-gradient(var(--fb-tx),var(--fb-tx)) 0 0 / var(--w) 100% no-repeat var(--fb-s2)}
+.lb-n>i{display:block;height:8px;margin-top:7px;border-radius:4px;background:var(--fb-s2)}
+.lb-n>i::after{content:"";display:block;width:var(--w);height:100%;border-radius:4px;background:var(--fb-tx)}
 .lb-n>i+p{margin-top:9px!important;font-size:calc(15rem / 17);line-height:1.4;color:var(--fb-doux)}
 .lb-n .fb-ac,.lb-dq .fb-ac,.lb-an .fb-as .fb-ac{background:var(--fb-s1)}
 .lb-n .fb-ac{margin-top:10px}
@@ -248,7 +249,7 @@
 .sv-a .fb-ac{min-height:54px;border-radius:27px;font-size:1rem}
 #serve.skip *{transition-duration:.01s!important}
 @media (orientation:landscape) and (max-height:540px){.sv-in{display:grid;grid-template-columns:1fr 1fr;max-width:760px;align-content:center;column-gap:20px}.sv-g{grid-row:1 / 3;height:calc(100vh - 40px);max-height:none}.sv-num b{font-size:calc(64rem / 17)}.sv-a{padding-top:14px}}
-body:not(.sheet-open):has(#v-labo.active) #toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 12px)}
+body:not(.sheet-open):has(#v-labo.active,#v-today.active) #toast{--ty:-20px;bottom:auto;top:calc(env(safe-area-inset-top,0px) + 12px)}
 
 /* ---------- l'accueil (facade/accueil.js) : une affiche par idée, à la couleur du verre ; le bord de la suivante dépasse ---------- */
 #v-today{background:var(--fb-fond);color:var(--fb-tx);font-family:var(--fb-police);padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}
@@ -319,10 +320,10 @@ body:not(.sheet-open):has(#v-labo.active) #toast{bottom:auto;top:calc(env(safe-a
 .fa .sheet-head .st{max-width:calc(100% - 64px);margin-top:12px;font-size:calc(27rem / 17);font-weight:720;font-stretch:108%;letter-spacing:-.022em}
 .fa .sheet-head .sr{top:16px;right:8px;height:44px}
 .fa .sheet-head .fb-x{margin:0}
-.fa .sheet-head.scrolled{box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.fa .sheet-head.scrolled{box-shadow:none}
 .fa .sheet-body{margin-top:66px;padding-top:0;-webkit-user-select:none;user-select:none}
 .fa .sheet-body p,.fa .sheet-body h2,.fa .sheet-body h3{margin:0}
-.fa .sheet-foot{padding:10px 8px calc(8px + env(safe-area-inset-bottom,0px));background:var(--fb-fond);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+.fa .sheet-foot{padding:10px 8px calc(8px + env(safe-area-inset-bottom,0px));background:var(--fb-fond);box-shadow:none}
 .fa-q{position:sticky;top:0;z-index:4;display:flex;align-items:center;padding:0 16px 8px;background:var(--fb-fond)}
 .fa-q label{flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:50px;padding:0 48px 0 16px;border-radius:25px;background:var(--fb-s1)}
 .fa-q label svg{flex:none;opacity:.6}
@@ -415,7 +416,7 @@ body:not(.sheet-open):has(#v-labo.active) #toast{bottom:auto;top:calc(env(safe-a
 .re-k{display:inline-block;padding:3px 10px;border-radius:12px;background:var(--fb-tx);color:var(--fb-fond);font-size:calc(14rem / 17);font-weight:700}
 .re-g{flex:none;align-self:flex-end;width:calc(132rem / 17);height:calc(172rem / 17)}
 .re-g svg{width:100%;height:100%}
-.re-g .liq{animation:re-verse .75s cubic-bezier(.2,.8,.2,1) .16s backwards}
+.re-g .liq,.gv.pour .liq{animation:re-verse .75s cubic-bezier(.2,.8,.2,1) .16s backwards}
 .gv .tiltfix,.gv .tiltfix.slosh .liq{transform-box:fill-box;transform-origin:50% 0}
 @keyframes re-verse{from{transform:translateY(62px)}}
 .re-t .re-n{margin:auto 0 0 -4px;padding-top:12px}
@@ -460,10 +461,9 @@ body:not(.sheet-open):has(#v-labo.active) #toast{bottom:auto;top:calc(env(safe-a
 .clink{z-index:85}
 .clink .ck-l,.clink .ck-r{top:20%}
 .clink .ck-drops i{top:calc(20% + 22px)}
-.clink::before{inset:auto;left:50%;top:calc(20% + 104px);width:min(340px,88vw);aspect-ratio:1;border-radius:50%;background:var(--fo);translate:-50% -50%;animation:ck-rond 1.8s cubic-bezier(.2,1.2,.4,1) both}
+.clink::before{content:"";position:absolute;left:50%;top:calc(20% + 104px);width:min(340px,88vw);aspect-ratio:1;border-radius:50%;background:var(--fo);translate:-50% -50%;animation:ck-rond 1.8s cubic-bezier(.2,1.2,.4,1) both}
 @keyframes ck-rond{0%{opacity:0;transform:scale(.5)}22%,80%{opacity:1;transform:none}100%{opacity:0;transform:scale(.94)}}
-.ck-l svg,.ck-r svg{filter:none}
-.clink .ck-txt{top:calc(20% + 158px);font-family:var(--fb-police);font-size:calc(40rem / 17);font-weight:760;font-stretch:108%;letter-spacing:-.035em;color:var(--fb-tx);text-shadow:none}
+.clink .ck-txt{top:calc(20% + 158px);font-family:var(--fb-police);font-size:calc(40rem / 17);font-weight:760;font-stretch:108%;letter-spacing:-.035em;color:var(--fb-tx)}
 @media (max-height:640px){.clink{display:none}}
 /* en savoir plus */
 .rp-h{padding:30px 20px 10px;background:var(--fo)}
@@ -528,12 +528,16 @@ body.sheet-open #recu{bottom:calc(8px + env(safe-area-inset-bottom,0px))}
 .rc-ch{display:inline-block;vertical-align:-2px;margin-left:4px}
 .rc-f{padding:10px 18px 0;font-weight:700}
 /* le message du bas : noir (gris foncé en sombre), l'action en jaune ; dans le Bar il se pose au-dessus de « Je me sers » */
-#toast{background:#000;color:#fff;font-family:var(--fb-police);font-size:calc(15rem / 17);line-height:1.25;border-radius:24px;padding:14px 20px}
-#toast .tbtn,:root:not([data-theme="light"]) #toast .tbtn,:root[data-theme="dark"] #toast .tbtn{color:#FFD63A}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #toast{background:#2F2F34}}
-:root[data-theme="dark"] #toast{background:#2F2F34}
 body:not(.sheet-open):has(#v-bar.active) #toast{bottom:calc(132px + env(safe-area-inset-bottom,0px))}
-body:has(#recu.on) #toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 12px)}
+body:has(#recu.on) #toast{--ty:-20px;bottom:auto;top:calc(env(safe-area-inset-top,0px) + 12px)}
 @media (orientation:landscape) and (max-height:540px),(min-width:1000px){#recu,body.sheet-open #recu{left:auto;right:12px;width:min(420px,calc(100% - 24px));bottom:calc(12px + env(safe-area-inset-bottom,0px))}
   body:not(.sheet-open):has(#v-bar.active) #toast{bottom:calc(20px + env(safe-area-inset-bottom,0px))}}
-@media (prefers-reduced-motion:reduce){.re-g .liq,.rp-e .pop svg,.aj.neuf .fb-d,.aj.neuf .aj-b,#recu.on{animation:none}}
+@media (prefers-reduced-motion:reduce){.re-g .liq,.gv.pour .liq,.rp-e .pop svg,.aj.neuf .fb-d,.aj.neuf .aj-b,#recu.on{animation:none}}
+
+/* ---------- ce que les autres écrans partagent avec la façade ---------- */
+.rond{--d:min(236px,62vw,34vh);width:var(--d);height:var(--d);margin:0 auto;border-radius:50%;background:var(--fo);display:grid;place-items:center;transition:background-color .15s}
+.rond svg{height:calc(var(--d) * .68);width:calc(var(--d) * .8)}
+.ac-fv{padding-top:22px;padding-bottom:20px}
+.card-img{display:block;width:calc(100% - 40px);margin:0 auto;border-radius:20px}
+/* ambiance « bar tamisé » (réglage, de 19 h à 6 h) : les mêmes écrans, sur la palette chaude de style.css */
+:root[data-warm]{--fb-fond:var(--bg);--fb-tx:var(--label);--fb-doux:var(--label2);--fb-s1:var(--bg2);--fb-s2:var(--bg3);--fb-jaune:var(--zest);--fb-ombre:var(--bg2)}

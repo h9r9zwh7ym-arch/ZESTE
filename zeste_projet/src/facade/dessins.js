@@ -262,16 +262,31 @@ function gvGarni(txt,rx,ry,y){ const t=(txt||"").toLowerCase(); let s="", dessus
   return [s,dessus]; }
 // La surface de la boisson pour une part k de la contenance (0 à 1) : on cumule le volume du verre depuis le fond, car un verre
 // conique monte vite au début et lentement à la fin.
-const GV_HAUT={}, gvBas=v=>v.tige===1?51:v.tige===2?70:v.fond||88;
+const GV_HAUT={}, GV_RAYON=new Map(), gvBas=v=>v.tige===1?51:v.tige===2?70:v.fond||88;
+// la demi-largeur du verre à une hauteur donnée
+function gvRayon(v){ if(GV_RAYON.has(v)) return GV_RAYON.get(v); let [x,y]=v.s; const P=[[y,x]]; v.p.forEach(q=>{ const n=q.length, [x1,y1,x2,y2]=n>2?q:[x,y,q[0],q[1]], X=q[n-2], Y=q[n-1]; for(let i=1;i<25;i++){ const t=i/24, u=1-t, m=(a,b,c,e)=>u*u*u*a+3*u*u*t*b+3*u*t*t*c+t*t*t*e; P.push([m(y,y1,y2,Y),m(x,x1,x2,X)]); } x=X; y=Y; });
+  const f=h=>{ let m=0; for(let i=1;i<P.length;i++){ const [a,p]=P[i-1], [b,q]=P[i]; if((a-h)*(b-h)<=0&&a!==b) m=Math.max(m,p+(q-p)*(h-a)/(b-a)); } return m; }; GV_RAYON.set(v,f); return f; }
 function gvHaut(g,k){ if(!GV_FORMES[g]) g="rocks"; const v=GV_FORMES[g], bas=gvBas(v); let T=GV_HAUT[g];
-  if(!T){ let [x,y]=v.s; const P=[[y,x]]; v.p.forEach(q=>{ const n=q.length, [x1,y1,x2,y2]=n>2?q:[x,y,q[0],q[1]], X=q[n-2], Y=q[n-1]; for(let i=1;i<25;i++){ const t=i/24, u=1-t, m=(a,b,c,e)=>u*u*u*a+3*u*u*t*b+3*u*t*t*c+t*t*t*e; P.push([m(y,y1,y2,Y),m(x,x1,x2,X)]); } x=X; y=Y; });
-    const rayon=h=>{ let m=0; for(let i=1;i<P.length;i++){ const [a,p]=P[i-1], [b,q]=P[i]; if((a-h)*(b-h)<=0&&a!==b) m=Math.max(m,p+(q-p)*(h-a)/(b-a)); } return m; };
+  if(!T){ const rayon=gvRayon(v);
     T=GV_HAUT[g]=[[0,bas]]; let V=0; for(let h=bas;h>v.y;){ const e=Math.min(.5,h-v.y); V+=rayon(h-e/2)**2*e; h-=e; T.push([V,h]); } T.forEach(t=>{ t[0]/=V; }); }
   if(!(k<1)) return v.y; let i=1; while(i<T.length-1&&T[i][0]<k) i++; const [a,p]=T[i-1], [b,q]=T[i]; return p+(q-p)*Math.max(0,(k-a)/(b-a||1)); }
 // de combien descendent la boisson et la glace (qui flotte, puis repose au fond)
 const GV_GLACE={cubes:25,big:23,pilee:16}, gvDecal=(r,k)=>{ const v=GV_FORMES[r.g]||GV_FORMES.rocks, d=gvHaut(r.g,k)-v.y; return [d,Math.max(0,Math.min(d,gvBas(v)-v.y-(GV_GLACE[r.ice]||0)))].map(x=>+x.toFixed(1)); };
 // change le niveau et la couleur d'un verre déjà dessiné : le liquide glisse de l'un à l'autre
 function gvNiv(s,r,k){ const [a,b]=gvDecal(r,k); s.querySelectorAll(".niv").forEach(n=>{ n.style.transform=`translateY(${n.classList.contains("gla")?b:a}px)`; }); const l=s.querySelector(".liq rect"); if(l) l.setAttribute("fill",r.col); }
+// la glace : des cubes, un gros bloc (une sphère dans un verre à pied, où un bloc toucherait les parois), ou de la pilée jusqu'en bas
+function gvGlace(r,v,bas){ const y=v.y, i=r.ice; if(!i||i==="none") return ""; let g;
+  if(i==="big") g=v.tige===1?`<circle cx="0" cy="${y+9.4}" r="7.4" fill="#fff" fill-opacity=".32" stroke="#fff" stroke-opacity=".8" stroke-width="1.1"/>`:`<rect x="-10" y="${y+3}" width="20" height="20" rx="3" transform="rotate(-6 0 ${y+12})" fill="#fff" fill-opacity=".32" stroke="#fff" stroke-opacity=".8" stroke-width="1.1"/>`;
+  else if(i==="pilee"){ const n=Math.floor((bas-y-3)/5.4), large=gvRayon(v); g=[...Array(n)].flatMap((_,k)=>(k%2?[-6,1.5,8]:[-9,-2,5]).map((x,j)=>[x,y+k*5.4+[2.6,.4,3][j]])).filter(([x,Y])=>Math.abs(x)<large(Y)-2.5).map(([x,Y])=>`<path d="M${x-3} ${+Y.toFixed(1)}l4 -3l4 3l-2 4l-5 .6z" fill="#fff" fill-opacity=".5"/>`).join(""); }
+  else g=[[-8,3,-9],[2,6,11],[-5,15,6]].filter(k=>y+k[1]+8<bas).map(k=>`<rect x="${k[0]}" y="${y+k[1]}" width="10" height="10" rx="2.2" transform="rotate(${k[2]} ${k[0]+5} ${y+k[1]+5})" fill="#fff" fill-opacity=".34" stroke="#fff" stroke-opacity=".75" stroke-width="1"/>`).join("");
+  return `<g class="gl">${g}</g>`; }
+// la couleur de la boisson ; sous une couche, celle du seul ingrédient qui reste (le café du B-52, le tonic sous l'espresso)
+function gvCol(r){ const I=(r.ing||[]).filter(i=>ING[i.id]&&i.r!=="rinse"), f=I.filter(i=>i.r==="float"&&i.id!=="creme"&&ING[i.id].cat!=="bitters"), R=I.filter(i=>i.r!=="float"); return f.length&&R.length===1?colOf(R[0].id):r.col; }
+// ce qui flotte et ce qui coule, en bandes [y, hauteur, couleur] : la crème ou la mousse du blanc d'œuf dessus, le vin, le rhum ou le bitter à la surface, les sirops et liqueurs très sucrés au fond
+function gvCouches(r,v,bas){ const I=(r.ing||[]).filter(i=>ING[i.id]&&i.r!=="rinse"), T=I.reduce((a,i)=>a+mlOf(i),0)||1, H=bas-v.y, out=[], creme=I.some(i=>i.id==="creme"&&i.r==="float"), mousse=r.m!=="build"&&I.some(i=>i.id==="blanc_oeuf"||i.id==="oeuf"); let haut=v.y, fond=bas;
+  const pose=(h,c)=>{ out.push([haut,h,c]); haut+=h; }; if(creme) pose(7,"#FBF6EC"); else if(mousse) pose(4.6,"#FBF6EC");
+  I.filter(i=>i.r==="float"&&i.id!=="creme").reverse().forEach(i=>{ const amer=ING[i.id].cat==="bitters", h=amer?5:Math.max(5,H*mlOf(i)/T), c=colOf(i.id); if(amer&&mousse) out.push([v.y+1.6,0,c]); else if(ING[i.id].sug>=40){ fond-=h; out.push([fond,h+20,c]); } else pose(h,c); });
+  return out.map(([y,h,c])=>h?`<rect x="-60" y="${+y.toFixed(1)}" width="120" height="${+h.toFixed(1)}" fill="${c}"/>`:[-6,0,6].map(x=>`<circle cx="${x}" cy="${y}" r="1.3" fill="${c}"/>`).join("")).join(""); }   // trois gouttes de bitter sur la mousse
 // o.pour : la boisson monte dans le verre ; o.vide : le verre seul ; o.niv : rempli à cette part de sa contenance
 function gvSVG(r,o){ o=o||{}; const v=GV_FORMES[r.g]||GV_FORMES.rocks, c="gv"+(++BT_N), d=btPath(v), rx=v.s[0], ry=v.s[1], bas=gvBas(v), w=v.tige===2?2:1.7, menthe=/menthe/i.test(r.gar||"");
   const niv=o.niv==null?null:gvDecal(r,o.niv), suit=(h,k)=>niv&&h?`<g class="niv${k?" gla":""}" style="transform:translateY(${niv[k]}px)">${h}</g>`:h;
@@ -281,11 +296,8 @@ function gvSVG(r,o){ o=o||{}; const v=GV_FORMES[r.g]||GV_FORMES.rocks, c="gv"+(+
   if(v.anse) s+=`<path d="M${rx-1} ${ry+8}Q${rx+12} ${ry+8} ${rx+12} ${(ry+88)/2+2}Q${rx+12} 80 ${rx-1.5} 80" fill="none" stroke="${v.metal||"var(--fb-bord)"}" stroke-width="${v.metal?4:3}"/>`;
   if(v.metal){ if(r.ice!=="none") s+=`<g fill="#EFF8FD" stroke="#C4DCEA" stroke-width=".8"><rect x="-12" y="${ry-6}" width="10" height="10" rx="2" transform="rotate(-10 -7 ${ry})"/><rect x="0" y="${ry-7}" width="10" height="10" rx="2" transform="rotate(12 5 ${ry})"/></g>`;
     s+=`<path d="${d}" fill="${v.metal}"/><g clip-path="url(#${c})"><path d="${d}" fill="url(#zc)"/>${v.tiki?`<path d="M-8 40h6v5h-6zM3 40h6v5H3zM-7 58h14v3H-7zM-7 64h14v3H-7z" fill="#1D5A45"/>`:""}</g>`; }
-  else { s+=`<path d="${d}" fill="var(--fb-verre)"/>${pied?`<g fill="var(--fb-verre)">${pied}</g><g fill="url(#zc)" opacity=".55">${pied}</g><g class="bord">${pied}</g>`:""}<g clip-path="url(#${c})">${o.vide?"":`<g class="tiltfix"><g class="liq">${suit(`<rect x="-60" y="${v.y}" width="120" height="120" fill="${r.col}"/><rect x="-60" y="${v.y}" width="120" height="1.2" fill="#fff" opacity=".6"/><rect x="-60" y="${v.y}" width="120" height="${bas-v.y}" fill="url(#zp)"/>`,0)}</g></g>`}`;
-    let gl=""; if(r.ice==="cubes") gl=[[-8,3,10,-9],[2,6,10,11],[-5,15,10,6]].filter(k=>v.y+k[1]+8<bas).map(k=>`<rect x="${k[0]}" y="${v.y+k[1]}" width="10" height="10" rx="2.2" transform="rotate(${k[3]} ${k[0]+5} ${v.y+k[1]+5})" fill="#fff" fill-opacity=".34" stroke="#fff" stroke-opacity=".75" stroke-width="1"/>`).join("");
-    if(r.ice==="big") gl=`<rect x="-10" y="${v.y+3}" width="20" height="20" rx="3" transform="rotate(-6 0 ${v.y+12})" fill="#fff" fill-opacity=".32" stroke="#fff" stroke-opacity=".8" stroke-width="1.1"/>`;
-    if(r.ice==="pilee") gl=[[-9,2],[-2,-1],[5,2],[-6,8],[2,7],[9,9],[-1,13]].map(([x,y])=>`<path d="M${x-3} ${v.y+y}l4 -3l4 3l-2 4l-5 .6z" fill="#fff" fill-opacity=".5"/>`).join("");
-    s+=suit(gl,1); if(v.fond) s+=`<rect x="-30" y="${v.fond}" width="60" height="6" fill="#fff" opacity=".55"/>`;
+  else { s+=`<path d="${d}" fill="var(--fb-verre)"/>${pied?`<g fill="var(--fb-verre)">${pied}</g><g fill="url(#zc)" opacity=".55">${pied}</g><g class="bord">${pied}</g>`:""}<g clip-path="url(#${c})">${o.vide?"":`<g class="tiltfix"><g class="liq">${suit(`<rect x="-60" y="${v.y}" width="120" height="120" fill="${gvCol(r)}"/>${gvCouches(r,v,bas)}<rect x="-60" y="${v.y}" width="120" height="1.2" fill="#fff" opacity=".6"/><rect x="-60" y="${v.y}" width="120" height="${bas-v.y}" fill="url(#zp)"/>`,0)}</g></g>`}`;
+    s+=suit(gvGlace(r,v,bas),1); if(v.fond) s+=`<rect x="-30" y="${v.fond}" width="60" height="6" fill="#fff" opacity=".55"/>`;
     s+=`<path d="${d}" fill="url(#zg)"/></g><path class="bord" d="${d}"/>`; }
   s+=suit(dessus,0); if(!menthe) s+=gar; return s+"</svg>"; }
 

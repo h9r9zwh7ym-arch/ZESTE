@@ -23,6 +23,10 @@ const acRec=r=>{ const X=status(r).miss; return acAff({k:r.id,id:r.id,n:r.n,d:ac
   r:X.length?"":rpRaison(r),go:X.length?`<p class="ac-m">Il te manque ${X.length<3?joinFr(X.map(reLe)):X.length+" ingrédients"}</p>`:acGo("barmode",r.id,"Préparer","Préparer "+r.n)}); };
 // une fête qui approche : sa couleur, le verre d'un de ses cocktails, sa sélection au toucher
 function acFete(){ const A=occActive()[0]; if(!A) return ""; const o=A.o, R=occRecs(o), r=R.find(x=>status(x).ok)||R[0]; return acAff({k:"fete",n:o.n,d:occDaysLabel(A.days),col:o.c,g:reVerre(r),r:o.t,a:`data-a="occasion" data-id="${o.id}"`,go:acGo("occasion",o.id,"Voir les idées")}); }
+// sa feuille : ses cocktails, puis ce qui manque, en une phrase
+function occasionSheet(id){ const o=OCCASIONS.find(x=>x.id===id); if(!o) return; const A=occActive().find(x=>x.o.id===id), d=A?A.days:Math.round((occNext(o)-new Date().setHours(0,0,0,0))/864e5);
+  const sh=feuille(()=>{ const R=occRecs(o), X=[...new Set(R.flatMap(r=>status(r).miss))]; return {title:o.n,body:`<div class="rp-h"><h2>${esc(o.n)}</h2><p>${esc(occDaysLabel(d).replace(/\s*!$/,""))}. ${esc(o.t)}</p></div><div class="fa-v ac-fv">${R.map(r=>fbV(r,seManque(r))).join("")}</div>${X.length?`<p class="fa-p">Pour tous les faire, il te manque ${joinFr(X.map(reLe))}.</p>`:""}`}; },null,"replus");
+  sh.el.classList.add("fnd"); sh.el.style.cssText+=";"+fondStyle(o.c); reTitre(sh); }
 // les dix premiers jours d'un trimestre : le précédent, à revoir
 function acTrimestre(now){ now=now||new Date(); if(now.getMonth()%3!==0||now.getDate()>10) return ""; const {y,q}=lastQuarter(now); if(!quarterEligible(y,q)) return ""; const t=quarterData(y,q).top, a=`data-a="rwquarter" data-y="${y}" data-q="${q}"`;
   return acAff({k:"tri",n:"Tes 3 mois",d:TRIM[q].replace("–"," à ")+" "+y,col:rwCol(t),g:reVerre(RMAP[t.id]),r:fbS(quarterCount(y,q),"cocktail")+" préparés",a,go:`<button class="ac-go" ${a}>Revoir</button>`}); }

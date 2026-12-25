@@ -52,9 +52,8 @@ function ajRes(q,tout){ const lien=`<button class="fa-lien" data-a="basics">Touj
   if(tout) return AJ_CATS.map(([c,t])=>`<h3 class="fa-h">${t}</h3>`+ajGrille(ajTous().filter(id=>ING[id].cat===c).sort((a,b)=>fbRang(a)-fbRang(b)).map(id=>[id,""]))).join("")+`<div class="fb-as">${lien}${ajMoi("")}</div>`;
   const A=ajTous().filter(caveHas).sort(ajTri).slice(0,24), F=ajTous().filter(id=>!caveHas(id)).sort(ajTri).slice(0,12), p=A.concat(F).map(ajGain).find(n=>n>1);
   return `<h3 class="fa-h">Les plus utiles</h3>${p?`<p class="fa-p">« +${p} » : ${p} cocktails de plus avec cette bouteille.</p>`:""}${ajGrille(A.map(id=>[id,""]))}<h3 class="fa-h">Softs, jus et frais</h3>${ajGrille(F.map(id=>[id,""]))}<div class="fb-as"><button class="fb-ac" data-a="ajtout">Tout voir</button>${lien}${ajMoi("")}</div>`; }
-addSheet=function(){ AJ_NEUF=""; const sh=feuille(()=>({title:"Ajouter",body:faChamp("aq","Alcool, marque ou soft")+`<div id="aq-res">${ajRes("")}</div>`,after:faEcoute("aq")}),
+function addSheet(){ AJ_NEUF=""; const sh=feuille(()=>({title:"Ajouter",body:faChamp("aq","Alcool, marque ou soft")+`<div id="aq-res">${ajRes("")}</div>`,after:faEcoute("aq")}),
   el=>{ el.querySelector("#aq-res").innerHTML=ajRes(el.querySelector("#aq").value.trim(),sh.tout); }); };
-quickAdd=function(){ addSheet(); };
 
 // ---------- ajouter, racheter ----------
 // une bouteille vide du même nom se remplit, sinon une nouvelle arrive ; la fonction rendue annule exactement cela

@@ -89,7 +89,6 @@ keepLeft=function(id){ const d=caveOf(id).map(caveKeep).filter(x=>x!=null); retu
 // prix : celui de la bouteille en cours, sinon d'une autre du même type, sinon le prix enregistré pour l'alcool
 { const _up=unitPrice; unitPrice=function(id){ const L=caveOf(id).filter(b=>b.p>0), a=caveActive(id), b=L.find(x=>a&&x.u===a.u)||L[0]; return b? b.p/b.v : _up(id); }; }
 { const _hp=hasPrices; hasPrices=function(){ return (S.bottles||[]).some(b=>b.p>0)||_hp(); }; }
-barValue=function(){ return (S.bottles||[]).reduce((t,b)=>t+b.p*b.q/b.v,0); };
 
 // ---------- enregistrement, réparation, sauvegardes ----------
 function caveHeal(list){ const seen=new Set(), num=x=>typeof x==="number"&&isFinite(x), date=x=>num(x)&&x>0&&x<Date.now()+864e5?x:0;

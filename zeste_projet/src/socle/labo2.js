@@ -59,7 +59,6 @@ function labAuto(){ const M=mixState(), av=M.m+M.gar; labMeth(); if(M.items.leng
 // ---------- verser ----------
 // Règle (1.61) : tout versement passe par labVerse, qui verse min(dose, place), arrondi vers le bas au 0,05 cl (traits, feuilles… : nombre entier),
 // sans jamais dépasser la contenance ; refus seulement verre plein, avec un seul message.
-function labFits(items){ const M=mixState(), {g,ice}=labGlass(); return labVol(items.map(it=>({id:it.id,q:it.q,u:unitOf(it.id),r:ING[it.id].fizz&&M.m!=="build"?"top":""})),M.m,ice)<=labAvail(g,ice)*1.03; }
 // le mélange tient-il, avec la méthode et le verre qu'il aurait alors ?
 function labFitsStrict(items){ const M=mixState(), bk=[M.items,M.m]; M.items=items; try{ labMeth(); const {g,ice}=labGlass(); return labVol(mixItems(),M.m,ice)<=labAvail(g,ice)+1e-6; } finally{ [S.mix.items,S.mix.m]=bk; } }
 const labPlus=(items,id,add)=>items.some(i=>i.id===id)? items.map(i=>i.id===id?Object.assign({},i,{q:Math.round((i.q+add)*100)/100}):i) : items.concat([{id,q:add}]);

@@ -16,16 +16,15 @@ const APP='file://'+path.join(__dirname,'../../dist/zeste.html');
     ids.forEach(id=>{ FB.sel=[]; fbSel(id); const vu=[...document.querySelectorAll('#v-bar .fb-co .fb-v[data-a="rec"]:not(.loin)')].map(v=>v.dataset.id), av=RECS.filter(r=>status(r).ok&&r.ing.some(i=>i.id===id&&i.r!=="opt")), n=new Set(av.map(r=>ficheDe(r.id))).size;
       if(vu.length!==n||new Set(vu.map(ficheDe)).size!==n||!vu.every(x=>av.some(r=>r.id===x))) bad.push(id+" "+vu.length+"/"+n); });
     const ide=[...document.querySelectorAll('#v-bar .fb-b[data-a="fbidee"]')].map(b=>[b.dataset.id,+T(b.querySelector('.fb-plus')).slice(1)]), max=Math.max(...bottleRecs().map(b=>fbGagne(b.id).length)); fbClear();
-    return {j, toF:toFinish().map(x=>x[0]), bad, n:ids.length, ide, max}; });
+    return {j, bad, n:ids.length, ide, max}; });
   if(R.j.sort().join()!=="prosecco 1 j,vermouth_rouge 5 j") fail.push("pastilles « à finir » : "+R.j.join());
-  if(R.toF.join()!=="prosecco,vermouth_rouge") fail.push("bouteilles à finir : "+R.toF.join());
   if(R.bad.length||R.n<9) fail.push("cocktails par bouteille faux : "+R.bad.join(", "));
   if(!R.ide.length||R.ide[0][1]!==R.max) fail.push("meilleur achat : "+JSON.stringify(R.ide)+", le mieux est +"+R.max);
-  // date d'ouverture : lillet plein → ¾
-  await p.evaluate(()=>ACT.setlvl({id:"lillet",l:"3"})); await p.waitForTimeout(300);
+  // date d'ouverture : un verre pris dans un Lillet plein l'ouvre, le remettre à plein l'efface
+  await p.evaluate(()=>{ caveTake("lillet",60); changed(); }); await p.waitForTimeout(300);
   const op=await p.evaluate(()=>{ const t=(S.opened||{}).lillet; return t&&Date.now()-t<6e4; }); if(!op) fail.push("ouverture du Lillet non enregistrée");
-  await p.evaluate(()=>ACT.refill({id:"lillet"})); await p.waitForTimeout(300);
-  if(await p.evaluate(()=>!!(S.opened||{}).lillet)) fail.push("Lillet rachetée : date d’ouverture non effacée");
+  await p.evaluate(()=>{ const b=caveOf("lillet")[0]; caveSet(b.u,b.v); changed(); }); await p.waitForTimeout(300);
+  if(await p.evaluate(()=>!!(S.opened||{}).lillet)) fail.push("Lillet remise à plein : date d’ouverture non effacée");
   // panneau d'une bouteille à finir : le délai, et des cocktails faisables sans doublon
   await p.evaluate(()=>{ switchTab('bar'); fbSel("prosecco"); }); await p.waitForTimeout(700);
   const F=await p.evaluate(()=>{ const c=document.querySelector('#v-bar .fb-co'), ids=[...c.querySelectorAll('[data-a="rec"]')].map(e=>e.dataset.id); return {ids, t:c.querySelector('.fb-fin')&&c.querySelector('.fb-fin').textContent, ok:ids.every(id=>status(RMAP[id]).ok)}; });

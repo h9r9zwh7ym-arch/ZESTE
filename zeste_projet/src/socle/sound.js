@@ -50,7 +50,6 @@ const SND=(()=>{
     pop(p=1){ osc("sine",320*p,0,0.08,0.13,{f2:900*p,att:0.002}); osc("sine",1800*p,0.035,0.03,0.03); },
     star(n){ const f=[523,587,659,784,1047][Math.max(0,Math.min(4,n-1))]; bell(f*2,0,0.07,0.5,0.35); if(n>=5) setTimeout(()=>api.sparkle(),120); },
     detent(v){ const step=Math.round(v*20), now=performance.now(); if(step===lastDet||now-lastT<28) return; lastDet=step; lastT=now; osc("sine",480+v*820,0,0.035,0.045,{att:0.001}); },
-    level(n){ const f=[330,392,494,587,698][Math.max(0,Math.min(4,n))]; osc("sine",f,0,0.12,0.08,{f2:f*1.15}); noise(0,0.08,0.03,{f:f*3,q:4}); },
     remove(){ osc("sine",420,0,0.12,0.08,{f2:180}); },
     clink(){ glass(2350,0,0.07); glass(3120,0.018,0.05); },
     ice(){ for(let k=0;k<3;k++){ const t=k*0.06+Math.random()*0.025; glass(2600+Math.random()*1800,t,0.035,0.35); noise(t,0.03,0.03,{type:"highpass",f:5000}); } },
@@ -83,12 +82,11 @@ const SND=(()=>{
 })();
 (function(){
   const W=(k,f)=>{ const g=ACT[k]; if(!g) return; ACT[k]=(d,t)=>{ const r=g(d,t); try{ f(d||{},t); }catch(e){} return r; }; };
-  ["tab","lt","cmain","cmode2","tf","tsort","bf","as","barview","unit","unit2","setcur","setexplore","settheme","setfxp","qznav","bmnav","mapzoom","radpreset","radmine","filters","ver","mult","bmmult","mm","mixtype","mixglass","mixglassauto","showall","region","mapreg","lineage","cmode","setmoment","famgo","nafilter"].forEach(k=>W(k,()=>SND.tap()));
+  ["tab","lt","cmain","cmode2","tf","tsort","unit","unit2","setcur","setexplore","settheme","setfxp","qznav","bmnav","mapzoom","radpreset","radmine","filters","ver","mult","bmmult","mm","mixtype","mixglass","mixglassauto","showall","region","mapreg","lineage","cmode","setmoment","famgo","nafilter"].forEach(k=>W(k,()=>SND.tap()));
   ["setna","setctx","setsplash","nobasic"].forEach(k=>W(k,()=>SND.toggle(true)));
   W("setfx",(d)=>SND.toggle(FX(d.k)));
   W("stepck",(d,t)=>t&&t.classList.contains("done")?SND.check():SND.uncheck()); W("bmck",()=>SND.check());
-  W("toggle",(d)=>d.id&&has(d.id)?SND.check():SND.remove()); W("addtoggle",(d)=>d.id&&has(d.id)?SND.check():SND.remove()); W("refill",()=>SND.pour(0.45));
-  W("lvl",(d)=>SND.level(+(d.n??d.l??d.v??2))); W("setlvl",(d)=>SND.level(+(d.n??d.l??d.v??2)));
+  W("toggle",(d)=>d.id&&has(d.id)?SND.check():SND.remove()); W("addtoggle",(d)=>d.id&&has(d.id)?SND.check():SND.remove());
   ["rmstock","mixrm","delcustom","delprep","adjreset"].forEach(k=>W(k,()=>SND.remove()));
   W("fav",(d)=>S.fav.includes(d.id)?SND.pop(1.2):SND.remove());
   ["mixgar","city","qzpick","term","trophy","chal","rlinfo","maprec"].forEach(k=>W(k,()=>SND.pop()));

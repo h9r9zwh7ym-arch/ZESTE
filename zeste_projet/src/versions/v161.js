@@ -88,10 +88,6 @@ reasons=function(r){
   if(W.top==="knn"&&W.best) return "Parce que tu as aimé "+RMAP[W.best].n;
   if(W.top==="ing"&&W.topI) return "Tu aimes "+lcArt(W.topI)+", et il y en a dedans";
   return ""; };
-// --- « bientôt à racheter » : autonomie de chaque bouteille, ≈ N verres (niveau × contenance ÷ dose moyenne), les plus urgentes d'abord ---
+// --- autonomie d'une bouteille : ≈ N verres (niveau × contenance ÷ dose moyenne) ---
 function glassesLeft(id){ const cap=((S.price||{})[id]&&S.price[id].v)||DEFVOL[ING[id].cat]||700; const d=[]; RECS.forEach(r=>r.ing.forEach(i=>{ if(i.id===id&&i.r!=="opt"){ const m=mlOf(i); if(m>0) d.push(m); } }));
   const dose=d.length? d.reduce((a,b)=>a+b,0)/d.length : 45; return Math.floor((S.stock[id]||0)/4*cap/dose); }
-{ const _lv=lowView; lowView=function(ids){ let h=_lv(ids);
-    h=h.replace(/(<button class="low-b" data-a="ing" data-id="([\w]+)">[\s\S]*?<b>[^<]*<\/b><span>)\d+ recettes? l’utilisen?t?(<\/span>)/g,(m,a,id,b)=>{ const n=glassesLeft(id); return a+(n>0?"≈ "+n+" verre"+(n>1?"s":""):"Plus de quoi faire un verre")+b; });
-    // tri par urgence (moins de verres d'abord) à l'intérieur de chaque niveau
-    return h.replace(/(<div class="group">)((?:<div class="row low-row">[\s\S]*?<\/div>)+)(<\/div>)/g,(m,a,rows,b)=>{ const R=rows.split(/(?=<div class="row low-row">)/); R.sort((x,y)=>glassesLeft(x.match(/data-id="([\w]+)"/)[1])-glassesLeft(y.match(/data-id="([\w]+)"/)[1])); return a+R.join("")+b; }); }; }

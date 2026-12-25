@@ -1,25 +1,5 @@
-// ================= ZESTE 1.42 : bar épuré, pictos du labo, Paramètres et À propos, nuit soignée =================
+// ================= ZESTE 1.42 : Paramètres et À propos =================
 
-// ---------- Mon bar : une seule ligne en tête, l'inventaire, et le reste dans une section qu'on déplie ----------
-// (l'étagère a été retirée : une seule vue ; l'eau gazeuse est un basique, voir data_more.js)
-if(S.settings&&S.settings.barView&&S.settings.barView!=="list") S.settings.barView="list";
-{ const _vb=vBar;
-  vBar=function(){ if(S.settings.barView!=="list") S.settings.barView="list"; let h=_vb();
-    // en tête : « 19 cocktails faisables › » seulement (les bouteilles ouvertes se voient dans la liste)
-    h=h.replace(/<div class="bar-head"><div class="bh">[\s\S]*?<\/div>(<button class="bh go"[\s\S]*?<\/button>)<\/div>/,(m,go)=>{ const n=lowCount();
-      return `<div class="bar-head one">${go}</div>${n?`<button class="low-line" data-a="lowsheet"><span class="ol-dot"></span>${n} bouteille${n>1?"s":""} bientôt à racheter${IC.chev}</button>`:""}`; });
-    // basiques et achats malins : une petite section repliée en bas
-    h=h.replace(/<div class="open-links">[\s\S]*?<\/div>(?=<div class="sp24"><\/div>)/,"");
-    const at=h.indexOf('<div class="sp24"></div><div class="btn-row"><button class="btn sec" data-a="addsheet">');
-    if(at>=0&&h.indexOf('class="bar-head one"')>=0){ const nb=BASICS.filter(id=>ING[id]&&!ING[id].al&&has(id)).length, br=bottleRecs();
-      const names=BASICS.filter(id=>ING[id]&&!ING[id].al&&has(id)).slice(0,3).map(id=>shortN(id)).join(", ");
-      const rows=`<button class="row tap" data-a="basics" style="--inset:20px"><div class="grow"><div class="t">Basiques toujours disponibles</div><div class="s">${esc(names)}…</div></div><span class="val">${nb}</span>${IC.chev}</button>`
-        +(br.length?`<button class="row tap" data-a="buysheet" style="--inset:20px"><div class="grow"><div class="t">Achats malins</div><div class="s">${esc(shortN(br[0].id))} : +${br[0].rs.length} cocktail${br[0].rs.length>1?"s":""}</div></div>${IC.chev}</button>`:"");
-      h=h.slice(0,at)+`<details class="bar-more"${BAR_MORE_OPEN?" open":""}><summary>Basiques et idées d’achat${IC.chev}</summary><div class="group">${rows}</div></details>`+h.slice(at); }
-    return h; };
-}
-let BAR_MORE_OPEN=false;
-document.addEventListener("toggle",e=>{ if(e.target&&e.target.classList&&e.target.classList.contains("bar-more")) BAR_MORE_OPEN=e.target.open; },true);
 
 // ---------- Paramètres : l'essentiel ; ce qui reste utile va dans « À propos » ----------
 { const strip=(fn,re)=>()=>fn().replace(re,"");
@@ -47,5 +27,3 @@ function aboutBody(){
     +`<div class="about-foot"><span>${esc(COPYRIGHT)}</span><span>À consommer avec modération. Santé !</span></div>`;
 }
 Object.assign(ACT,{ about:()=>subSheet("À propos",aboutBody) });
-// réglages détaillés des animations : sans paragraphe d'introduction
-{ const _fx=fxSheet; fxSheet=function(){ NEXT_SHEET_XFORM=o=>{ o.body=o.body.replace(/<p class="body"[^>]*>Active ou coupe[^<]*<\/p>/,""); return o; }; try{ return _fx(); } finally { NEXT_SHEET_XFORM=null; } }; }

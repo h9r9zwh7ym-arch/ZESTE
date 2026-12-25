@@ -24,16 +24,16 @@ require('../page.js')("Cave",async({page,ok,eq})=>{
     eq(await p.evaluate(()=>{ const [a,h]=caveOf("gin"); const x=caveDel(h.u); const n=caveOf("gin").length; cavePut(x); const m=caveOf("gin").length; caveDel(a.u); caveDel(h.u); return [n,m,S.stock.gin===undefined,inBar("gin")]; }),[1,2,true,false],"retirer, remettre, tout retirer"); await p.close(); }
   // 3. un ancien écran écrit S.stock : les bouteilles suivent
   { const p=await page({stock:{gin:4,campari:3}});
-    eq(await p.evaluate(()=>{ ACT.lvlset({id:"gin",l:"1"}); return [caveSum("gin"),S.stock.gin]; }),[175,1],"niveau choisi dans l’ancienne feuille");
+    eq(await p.evaluate(()=>{ S.stock.gin=1; save(); return [caveSum("gin"),S.stock.gin]; }),[175,1],"niveau écrit directement");
     eq(await p.evaluate(()=>{ caveAdd("gin"); S.stock.gin=2; save(); return [caveOf("gin").map(b=>b.q),S.stock.gin]; }),[[350,0],2],"niveau global réparti, la bouteille en cours d’abord");
-    eq(await p.evaluate(()=>{ ACT.refill({id:"campari"}); return [caveSum("campari"),S.stock.campari]; }),[700,4],"rachetée depuis l’ancien écran");
-    eq(await p.evaluate(()=>{ ACT.rmstock({id:"campari"}); return [caveOf("campari").length,S.stock.campari===undefined]; }),[0,true],"retirée depuis l’ancien écran");
-    eq(await p.evaluate(()=>{ ACT.addtoggle({id:"vodka"}); return [caveOf("vodka").map(b=>[b.v,b.q]),S.stock.vodka]; }),[[[700,700]],4],"ajoutée depuis l’ancien écran");
+    eq(await p.evaluate(()=>{ S.stock.campari=4; save(); return [caveSum("campari"),S.stock.campari]; }),[700,4],"remise à plein par le niveau");
+    eq(await p.evaluate(()=>{ ACT.rmstock({id:"campari"}); return [caveOf("campari").length,S.stock.campari===undefined]; }),[0,true],"retirée depuis la fiche");
+    eq(await p.evaluate(()=>{ ACT.addtoggle({id:"vodka"}); return [caveOf("vodka").map(b=>[b.v,b.q]),S.stock.vodka]; }),[[[700,700]],4],"ajoutée d’un toucher");
     eq(await p.evaluate(()=>{ ACT.addtoggle({id:"tonic"}); return [caveOf("tonic").length,S.stock.tonic,has("tonic")]; }),[0,1,true],"un soda reste « j’en ai »"); await p.close(); }
   // 4. dates d'ouverture : par bouteille, et la plus ancienne compte
   { const D=864e5, p=await page({stock:{prosecco:4,vermouth_rouge:4}});
     eq(await p.evaluate(()=>{ const b=caveOf("prosecco")[0], before=[b.o,keepLeft("prosecco")]; caveTake("prosecco",90); return [before,Date.now()-b.o<5000,S.opened.prosecco===b.o,keepLeft("prosecco")]; }),[[0,null],true,true,3],"ouverte au premier verre");
-    eq(await p.evaluate(D=>{ const a=caveOf("vermouth_rouge")[0]; caveTake("vermouth_rouge",30); a.o=Date.now()-28*D; caveAdd("vermouth_rouge"); save(); return [S.stock.vermouth_rouge,keepLeft("vermouth_rouge"),toFinish().some(x=>x[0]==="vermouth_rouge")]; },D),[4,2,true],"une bouteille neuve à côté ne cache pas celle à finir");
+    eq(await p.evaluate(D=>{ const a=caveOf("vermouth_rouge")[0]; caveTake("vermouth_rouge",30); a.o=Date.now()-28*D; caveAdd("vermouth_rouge"); save(); return [S.stock.vermouth_rouge,keepLeft("vermouth_rouge")]; },D),[4,2],"une bouteille neuve à côté ne cache pas celle à finir");
     eq(await p.evaluate(()=>{ const a=caveOf("vermouth_rouge")[0]; caveSet(a.u,a.v); return [a.o,S.opened.vermouth_rouge===undefined]; }),[0,true],"remise à plein : plus de date d’ouverture");
     eq(await p.evaluate(()=>{ const avant=S.bubbleSaved; caveTake("prosecco",5000); return [!avant,S.bubbleSaved]; }),[true,1],"bouteille pétillante finie à temps : trophée"); await p.close(); }
   // 5. données abîmées

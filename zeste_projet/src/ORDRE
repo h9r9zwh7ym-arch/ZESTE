@@ -40,16 +40,11 @@ versions/v139.js
 versions/v140.js
 versions/v141.js
 versions/v142.js
-versions/v143.js
 versions/v144.js
-versions/v147.js
 versions/v151.js
-versions/v152.js
 versions/v155.js
 versions/v156.js
-versions/v157.js
 versions/v158.js
-versions/v159.js
 versions/v160.js
 versions/v161.js
 versions/v162.js
@@ -64,7 +59,6 @@ versions/v172.js
 versions/v173.js
 versions/v174.js
 versions/v175.js
-versions/v176.js
 versions/v177.js
 versions/v178.js
 versions/v180.js
@@ -86,6 +80,7 @@ facade/servir.js
 facade/recette.js
 facade/accueil.js
 facade/labo.js
+facade/partage.js
 # — fin du socle : réglages, réparation des données, démarrage
 socle/ui_final.js
 # — après le démarrage : remplacements tardifs (v126, v130) et enveloppes qui doivent les suivre

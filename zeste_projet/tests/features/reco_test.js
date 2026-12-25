@@ -1,6 +1,6 @@
 // 1.59 (G) : règles du moteur visibles dans l'app — « N % pour toi » plafonné (95 % sous 15 notes, jamais 100 %),
 // « Surprends-moi » parmi les 15 meilleurs faisables (jamais noté ≤ 2 ni préparé récemment), explications réelles ou rien,
-// « bientôt à racheter » en « ≈ N verres » trié par urgence, achats malins par gain attendu.
+// idées d’achat classées par gain attendu.
 const {chromium}=require('playwright'); const path=require('path');
 const APP='file://'+path.join(__dirname,'../../dist/zeste.html');
 (async()=>{ const b=await chromium.launch(); const fail=[]; const errs=[];
@@ -21,11 +21,6 @@ const APP='file://'+path.join(__dirname,'../../dist/zeste.html');
   // 15 notes ou plus : le plafond passe à 99 %, jamais 100
   const hi=await p.evaluate(()=>{ RECS.slice(0,16).forEach((x,i)=>S.ratings[x.id]=i%2?5:4); SREV++; MODEL=null; return Math.max(...RECS.map(x=>matchPct(x))); });
   if(hi>=100||hi>99) fail.push('plafond à 15 notes : '+hi);
-  // bientôt à racheter : ≈ N verres, du plus urgent au moins urgent dans chaque niveau
-  await p.evaluate(()=>{ S.ratings={negroni:5}; SREV++; MODEL=null; ACT.lowsheet(); }); await p.waitForTimeout(700);
-  const L=await p.evaluate(()=>[...[...document.querySelectorAll('.sheet')].pop().querySelectorAll('.group')].map(g=>[...g.querySelectorAll('.low-row .grow>span')].map(s=>s.textContent)));
-  const flat=L.flat(); if(!flat.length||flat.some(t=>/recette/.test(t))||!flat.some(t=>/^≈\s\d+\sverres?$/.test(t))) fail.push('autonomie : '+JSON.stringify(L));
-  L.forEach(g=>{ const n=g.map(t=>+(t.match(/\d+/)||[0])[0]); if(n.some((v,i)=>i&&v<n[i-1])) fail.push('tri par urgence : '+JSON.stringify(g)); });
   if(errs.length) fail.push('erreurs JS : '+[...new Set(errs)].join(' | '));
-  console.log(fail.length?'ÉCHEC moteur : '+fail.join(' ; '):`Moteur : pourcentages calibrés et plafonnés (${r.maxPct} % au plus sous 15 notes, ${hi} % ensuite), Surprends-moi parmi ${r.pool.length} faisables autorisés, explications réelles (« ${r.why} ») ou rien, autonomie en verres triée par urgence, achats par gain attendu.`);
+  console.log(fail.length?'ÉCHEC moteur : '+fail.join(' ; '):`Moteur : pourcentages calibrés et plafonnés (${r.maxPct} % au plus sous 15 notes, ${hi} % ensuite), Surprends-moi parmi ${r.pool.length} faisables autorisés, explications réelles (« ${r.why} ») ou rien, achats par gain attendu.`);
   await b.close(); process.exit(fail.length?1:0); })();

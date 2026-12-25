@@ -95,7 +95,7 @@ const sw=(on,act,label,extra="")=>`<button class="switch ${on?"on":""}" data-a="
 const sseg=(key,cur,opts,act)=>`<div class="seg set-seg" data-k="${key}">${opts.map(([v,n])=>`<button class="${cur===v?"on":""}" data-a="${act}" data-v="${v}">${n}</button>`).join("")}</div>`;
 // (settingsSheet : v124, rangée en groupes par v137)
 function fxSheet(){
-  openSheet(()=>({title:"Animations",body:`<p class="body" style="margin-bottom:var(--z-s2)">Active ou coupe chaque animation. Les petites animations essentielles restent toujours là.</p><div class="group">${FX_LIST.map(([k,n,d])=>`<div class="row fx-row"><div class="grow"><div class="t">${esc(n)}</div><div class="s" style="white-space:normal">${esc(d)}</div></div>${sw(FX(k),"setfx",n,`data-k="${k}"`)}</div>`).join("")}</div><div class="sp16"></div><div class="btn-row"><button class="btn gray" data-a="fxpreview">${IC.play}Voir un aperçu</button></div>`}));
+  openSheet(()=>({title:"Animations",body:`<div class="group">${FX_LIST.map(([k,n,d])=>`<div class="row fx-row"><div class="grow"><div class="t">${esc(n)}</div><div class="s" style="white-space:normal">${esc(d)}</div></div>${sw(FX(k),"setfx",n,`data-k="${k}"`)}</div>`).join("")}</div><div class="sp16"></div><div class="btn-row"><button class="btn gray" data-a="fxpreview">${IC.play}Voir un aperçu</button></div>`}));
 }
 // voir les idées d'un autre moment ; revient sur « Automatique » à l'ouverture suivante (v120)
 function momentSheet(){ openSheet(()=>({title:"Moment",body:`<div class="group">${[["auto","Automatique"],...Object.entries(MOMENTS)].map(([k,n])=>{ const on=(S.settings.moment||"auto")===k; return `<button class="row tap" data-a="setmoment" data-v="${k}" aria-pressed="${on}"><div class="grow"><div class="t">${n}</div>${k==="auto"?'<div class="s">Suit l’heure</div>':""}</div>${on?`<span class="mo-ok">${IC.check}</span>`:""}</button>`; }).join("")}</div>`}),{short:true}); }
@@ -114,7 +114,7 @@ function revealIn(v){
   if(!FX("reveal")||!("IntersectionObserver" in window)) return;
   if(!RIO) RIO=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); RIO.unobserve(e.target); } }),{threshold:0.08});
   // #cx-res (résultats de la recherche cocktails) est un niveau plus profond que .content : mêmes classes, ciblées aussi à cet endroit.
-  v.querySelectorAll(".content > h2.sh, .content > .sh-sub, .content > .scroller, .content > .card, .content > .group, .content > .rw-card, .content > .stat-grid, .content > .trophies, #cx-res > h2.sh, #cx-res > .sh-sub, #cx-res > .group").forEach((el,i)=>{ el.classList.remove("in"); el.classList.add("rv"); el.style.setProperty("--rd",Math.min(i,6)*40+"ms"); RIO.observe(el); });
+  v.querySelectorAll(".content > h2.sh, .content > .sh-sub, .content > .scroller, .content > .card, .content > .group, .content > .rw-card, .content > .trophies, #cx-res > h2.sh, #cx-res > .sh-sub, #cx-res > .group").forEach((el,i)=>{ el.classList.remove("in"); el.classList.add("rv"); el.style.setProperty("--rd",Math.min(i,6)*40+"ms"); RIO.observe(el); });
 }
 
 

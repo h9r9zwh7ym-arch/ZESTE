@@ -6,13 +6,13 @@ const {chromium}=require('playwright'); const path=require('path');
 const APP='file://'+path.join(__dirname,'../../dist/zeste.html');
 (async()=>{ const b=await chromium.launch(); const fail=[]; const errs=[];
   const p=await b.newPage({viewport:{width:390,height:844}}); p.on('pageerror',e=>errs.push(e.message));
-  await p.addInitScript(()=>localStorage.setItem("zeste.v1",JSON.stringify({v:1,t:1,quizSkip:1,settings:{fx:{splash:false},barView:"shelf"},stock:{gin:3,campari:2,vermouth_rouge:1,rhum_blanc:1,tequila:1,triple_sec:0,whisky_bourbon:2,eau_gazeuse:0},ratings:{negroni:5,daiquiri:4}})));
+  await p.addInitScript(()=>localStorage.setItem("zeste.v1",JSON.stringify({v:1,t:1,quizSkip:1,settings:{fx:{splash:false}},stock:{gin:3,campari:2,vermouth_rouge:1,rhum_blanc:1,tequila:1,triple_sec:0,whisky_bourbon:2,eau_gazeuse:0},ratings:{negroni:5,daiquiri:4}})));
   await p.goto(APP); await p.waitForTimeout(2800); const q=(f,a)=>p.evaluate(f,a);
   // ---------- bar ----------
   await q(()=>switchTab("bar")); await p.waitForTimeout(900);
   // (2.0) ni étagère ni bascule, l'eau gazeuse est un basique (ni bouteille ni idée d'achat), les basiques se règlent dans Paramètres › Bar et recettes
-  const bar=await q(()=>{ const v=document.querySelector('#v-bar'); return {view:S.settings.barView, shelf:!!v.querySelector('[data-a="barview"],.b2-row,.b2-b'), h1:v.querySelector('h1').textContent, n:fbFaisables().length, gazBasic:BASICS.includes("eau_gazeuse")&&has("eau_gazeuse"), gazListed:!!v.querySelector('.fb-b[data-id="eau_gazeuse"]'), gazBuy:bottleRecs().some(x=>x.id==="eau_gazeuse")}; });
-  if(bar.view!=="list"||bar.shelf) fail.push('bar : l’étagère existe encore '+JSON.stringify(bar));
+  const bar=await q(()=>{ const v=document.querySelector('#v-bar'); return {shelf:!!v.querySelector('[data-a="barview"],.b2-row,.b2-b'), h1:v.querySelector('h1').textContent, n:fbFaisables().length, gazBasic:BASICS.includes("eau_gazeuse")&&has("eau_gazeuse"), gazListed:!!v.querySelector('.fb-b[data-id="eau_gazeuse"]'), gazBuy:bottleRecs().some(x=>x.id==="eau_gazeuse")}; });
+  if(bar.shelf) fail.push('bar : l’étagère existe encore '+JSON.stringify(bar));
   if(parseInt(bar.h1)!==bar.n) fail.push('bar : titre '+JSON.stringify(bar));
   if(!bar.gazBasic||bar.gazListed||bar.gazBuy) fail.push('eau gazeuse : '+JSON.stringify(bar));
   await q(()=>{ settingsSheet(); ACT.setgroup({g:"bar"}); }); await p.waitForTimeout(600); await p.click('.sheet:last-of-type [data-a="basics"]'); await p.waitForTimeout(600);
@@ -20,16 +20,16 @@ const APP='file://'+path.join(__dirname,'../../dist/zeste.html');
   await p.click('.sheet:last-of-type [data-a="nobasic"][data-id="citron"]'); await p.waitForTimeout(400); if(await q(()=>has("citron")||fbFaisables().some(r=>r.ing.some(i=>i.id==="citron"&&i.r!=="opt")))) fail.push('basiques : « pas de citron » sans effet sur les cocktails');
   await q(()=>{ S.settings.nobasic=[]; changed(); closeAll(); }); await p.waitForTimeout(500);
   // ---------- glace ----------
-  const ice=await q(()=>{ const host=document.createElement('div'); host.style.cssText="position:fixed;left:0;top:0;width:200px;height:260px"; document.body.appendChild(host); const out={big:{},crush:{}};
-    for(const g of ["rocks","highball","coupe","martini"]){ host.innerHTML=glassSVGRaw(Object.assign({},RMAP.negroni,{id:"_t42b"+g,g,ice:"big"}),{}); const e=host.querySelector('.ice .cube.big');
-      if(!e){ out.big[g]=null; continue; } const bb=e.getBBox(), sh=GLASS_SHAPES[g]; out.big[g]={sphere:!!e.querySelector('circle'), ratio:+(bb.width/(2*glassHalfW(sh,g,bb.y+bb.height/2))).toFixed(2), bottom:+(sh.bot-(bb.y+bb.height)).toFixed(1)}; }
-    for(const g of ["rocks","highball","coupe"]){ host.innerHTML=glassSVGRaw(Object.assign({},RMAP.negroni,{id:"_t42c"+g,g,ice:"pilee"}),{}); const sh=GLASS_SHAPES[g], cx=(sh.rim[0]+sh.rim[1])/2;
-      const sh2=[...host.querySelectorAll('.ice .crush .shard')]; out.crush[g]={n:sh2.length, out:sh2.filter(e=>{ const bb=e.getBBox(), x=bb.x+bb.width/2, y=bb.y+bb.height/2; return y<sh.rim[2]-1||y>sh.bot+2||Math.abs(x-cx)>glassHalfW(sh,g,y)+1.5; }).length}; }
-    host.remove(); return out; });
-  for(const g of ["rocks","highball"]){ const r=ice.big[g]; if(!r||r.sphere||r.ratio<0.5||r.bottom>3) fail.push('gros glaçon ('+g+') : '+JSON.stringify(r)); }
-  // (dans le V du martini, une sphère qui touche les parois fait 40 % de la largeur à sa hauteur)
-  for(const g of ["coupe","martini"]){ const r=ice.big[g]; if(!r||!r.sphere||r.ratio<(g==="martini"?0.38:0.5)) fail.push('gros glaçon ('+g+') : '+JSON.stringify(r)); }
-  for(const [g,r] of Object.entries(ice.crush)) if(r.n<30||r.out) fail.push('glace pilée ('+g+') : '+JSON.stringify(r));
+  // (2.0) dans tous les couples verre et glace des recettes, aucun morceau n'est coupé par la paroi ; le gros glaçon devient une sphère dans un verre à pied ; la pilée remplit le verre
+  const ice=await q(()=>{ const host=document.createElement('div'); host.style.cssText="position:fixed;left:0;top:0;width:200px"; document.body.appendChild(host); const mal=[], K=new Set(RECS.filter(r=>r.ice!=="none"&&!GV_FORMES[r.g].metal).map(r=>r.g+" "+r.ice)); ["coupe big","martini big","nick big"].forEach(k=>K.add(k)); let eclats=0;
+    K.forEach(k=>{ const [g,i]=k.split(" "); host.innerHTML=gvSVG({g,ice:i,col:"#C8502A",gar:"",ing:[]}); const svg=host.firstChild, F=svg.querySelector("clipPath path"), M=[...svg.querySelectorAll(".gl>*")], pied=GV_FORMES[g].tige===1;
+      const dedans=(x,y,m)=>{ let p=svg.createSVGPoint(); p.x=x; p.y=y; if(m) p=p.matrixTransform(m); return F.isPointInFill(p); };
+      if(!M.length) return mal.push(k+" : pas de glace"); if(i==="big"&&(M[0].tagName==="circle")!==pied) mal.push(k+" : "+M[0].tagName);
+      M.forEach(e=>{ const b=e.getBBox(), m=e.transform.baseVal.numberOfItems?e.transform.baseVal.consolidate().matrix:null, rond=e.tagName!=="rect"; const P=rond?[[b.x+b.width/2,b.y+b.height/2]].concat(e.tagName==="circle"?[[b.x,b.y+b.height/2],[b.x+b.width,b.y+b.height/2],[b.x+b.width*.85,b.y+b.height*.85]]:[]):[[b.x+1,b.y+1],[b.x+b.width-1,b.y+1],[b.x+1,b.y+b.height-1],[b.x+b.width-1,b.y+b.height-1]];
+        if(P.some(([x,y])=>!dedans(x,y,m))) mal.push(k+" : morceau hors du verre "+[b.x,b.y].map(Math.round)); });
+      if(i==="pilee"){ eclats=Math.max(eclats,M.length); const bas=Math.max(...M.map(e=>{ const b=e.getBBox(); return b.y+b.height; })); if(gvBas(GV_FORMES[g])-bas>14) mal.push(k+" : la pilée s’arrête à "+Math.round(bas)); } });
+    host.remove(); return {n:K.size,eclats,mal}; });
+  ice.mal.forEach(m=>fail.push('glace, '+m));
   // ---------- pictos du labo ----------
   await q(()=>switchTab("labo")); await p.waitForTimeout(800);
   // (2.0) chaque produit frais a son dessin, différent des autres et de la bouteille
@@ -55,5 +55,5 @@ const APP='file://'+path.join(__dirname,'../../dist/zeste.html');
   // ---------- le ciel de l'accueil n'existe plus (2.0) ----------
   if(await q(()=>!!document.querySelector('#ambient,.amb-moon,.amb-sun'))) fail.push('le ciel de l’accueil est encore dessiné');
   if(errs.length) fail.push('erreurs JS : '+[...new Set(errs)].join(' | '));
-  console.log(fail.length?'ÉCHEC 1.42 : '+fail.join(' ; '):`1.42 : bar sans étagère, basiques (eau gazeuse comprise) réglables dans Paramètres ; gros glaçon en bloc (${ice.big.rocks.ratio} de la largeur du tumbler) et en sphère dans les verres à pied, pilée en ${ice.crush.rocks.n} éclats tenus dans le verre ; un dessin par produit frais au Labo ; Paramètres à ${set.choices} choix sans textes inutiles, À propos complet ; plus de ciel derrière l’accueil.`);
+  console.log(fail.length?'ÉCHEC 1.42 : '+fail.join(' ; '):`1.42 : bar sans étagère, basiques (eau gazeuse comprise) réglables dans Paramètres ; ${ice.n} couples verre et glace sans rien de coupé, gros glaçon en sphère dans les verres à pied, pilée jusqu’en bas (${ice.eclats} éclats au plus) ; un dessin par produit frais au Labo ; Paramètres à ${set.choices} choix sans textes inutiles, À propos complet ; plus de ciel derrière l’accueil.`);
   await b.close(); process.exit(fail.length?1:0); })();

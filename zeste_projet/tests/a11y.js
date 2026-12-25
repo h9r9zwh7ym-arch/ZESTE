@@ -17,6 +17,5 @@ const AUDIT=()=>{ const out={sansNom:{},petites:{}};
   out.dessinsSansDescription=svgs; return out; };
 const {mesure}=require('./etats.js');
 (async()=>{ const b=await chromium.launch(), R=await mesure(b,["light"],AUDIT); let n=0;
-  // les cibles trop petites comptent sur les écrans refaits (façade, Labo) ; ailleurs elles sont seulement signalées
-  R.forEach(([,l,nom,r])=>{ const k=Object.keys(r.sansNom).length+r.dessinsSansDescription+(l==="facade"||l==="labo"?Object.keys(r.petites).length:0); n+=k; if(k||Object.keys(r.petites).length) console.log((k?"== ":"   ")+nom+" "+JSON.stringify(r)); });
+  R.forEach(([,l,nom,r])=>{ const k=Object.keys(r.sansNom).length+r.dessinsSansDescription+Object.keys(r.petites).length; n+=k; if(k) console.log("== "+nom+" "+JSON.stringify(r)); });
   console.log(n?`VoiceOver : ${n} problème(s)`:`VoiceOver : ${R.length} vues sans élément muet`); await b.close(); process.exit(n?1:0); })();

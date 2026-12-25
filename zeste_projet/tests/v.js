@@ -6,7 +6,7 @@ js=js.replace(/\ninit\(\);\napplyFx\(\);[^\n]*\n/,"\n"); // (1.64) seulement le 
 eval(js+`
 REC_RAW.forEach(r=>{ if(r[9]&&r[9].n){ r[9].tip=r[9].n; delete r[9].n; } }); buildRecipes([]);
 const ids=new Set(); let bad=[];
-REC_RAW.forEach(r=>{ if(ids.has(r[0])) bad.push('dup '+r[0]); ids.add(r[0]); r[7].forEach(i=>{ if(!ING[i[0]]) bad.push(r[0]+' ing '+i[0]); }); if(!GLASS_SHAPES[r[4]]) bad.push(r[0]+' glass '+r[4]); if(!FAMILIES[r[2]]) bad.push(r[0]+' fam'); if(!METH[r[3]]) bad.push(r[0]+' meth '+r[3]); (r[9].v||[]).forEach(v=>{ if(!ids.has(v)&&!REC_RAW.find(x=>x[0]==v)) bad.push(r[0]+' var '+v); }); });
+REC_RAW.forEach(r=>{ if(ids.has(r[0])) bad.push('dup '+r[0]); ids.add(r[0]); r[7].forEach(i=>{ if(!ING[i[0]]) bad.push(r[0]+' ing '+i[0]); }); if(!GV_FORMES[r[4]]) bad.push(r[0]+' glass '+r[4]); if(!FAMILIES[r[2]]) bad.push(r[0]+' fam'); if(!METH[r[3]]) bad.push(r[0]+' meth '+r[3]); (r[9].v||[]).forEach(v=>{ if(!ids.has(v)&&!REC_RAW.find(x=>x[0]==v)) bad.push(r[0]+' var '+v); }); });
 Object.values(SEASON).forEach(s=>s.r.forEach(id=>{ if(!RMAP[id]) bad.push('season '+id); }));
 PREP_TPL.forEach(t=>{ if(t[2]&&!ING[t[2]]) bad.push('prep '+t[2]); });
 Object.keys(PAIR).forEach(k=>PAIR[k].forEach(id=>{ if(!ING[id]) bad.push('pair '+id); }));

@@ -102,7 +102,7 @@ const FB_REPOS=()=>ACT.fbsers?`<div class="fb-re"><button class="fb-go" data-a="
 
 // ---------- la vue ----------
 const fbSous=()=>{ const n=S.bottles.filter(b=>b.q>0).length; return n>1?`avec tes ${n} bouteilles`:n?"avec ta bouteille":"Ajoute tes bouteilles, le reste suit."; };
-vBar=function(){ caveSync(); FB.vus=[]; const ids=fbIds();
+function vBar(){ caveSync(); FB.vus=[]; const ids=fbIds();
   FB.sel=FB.sel.filter((id,k,a)=>S.stock[id]!==undefined&&(a.length<2||has(id))); if(FB.idee&&(S.stock[FB.idee]!==undefined||!idees())) FB.idee="";
   const plus=`<button class="fb-plusb" data-a="addsheet" aria-label="Ajouter une bouteille">${FB_PLUS}</button>`, I=fbIdees().slice(0,ids.length?3:6);
   if(!ids.length) return `<div class="fb nu"><header class="fb-h"><div><h1>Ton bar est vide</h1><p>Ajoute tes bouteilles : tu verras tout ce que tu peux en faire.</p></div></header>${I.length?`<div class="fb-g">${I.map(fbIdee).join("")}</div>`:""}<div class="fb-bas">${fbPanneau()?fbCo(fbPanneau()):`<div class="fb-re"><button class="fb-go" data-a="addsheet">Ajouter une bouteille</button></div>`}</div></div>`;

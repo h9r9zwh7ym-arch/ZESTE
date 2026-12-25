@@ -20,10 +20,8 @@
 // Seuls les alcools gazeux perdent vite leurs bulles une fois débouchés
 const PERISH={prosecco:[0,3,"avant qu’il perde ses bulles"],champagne:[0,3,"avant qu’il perde ses bulles"],cidre:[0,3,"avant qu’il s’évente"],biere:[0,1,"avant qu’elle s’évente"]};
 function perishing(r){ const T=S.opened||{}, now=Date.now(); let best=null; for(const it of r.ing){ const p=PERISH[it.id]; if(!p||!T[it.id]||!(S.stock[it.id]>0)) continue; const d=(now-T[it.id])/864e5; if(d>=p[0]&&d<=p[1]&&(!best||p[1]<best[2])) best=[it.id,p[2],p[1]]; } return best; }
-(function(){ const W=k=>{ const g=ACT[k]; if(!g) return; ACT[k]=(d,t)=>{ const had=d&&d.id&&has(d.id); const r=g(d,t); if(d&&d.id&&!had&&has(d.id)) { markBought(d.id); save(); } return r; }; }; ["toggle","addtoggle","pickit","refill","setlvl","lvl"].forEach(W); })();
+(function(){ const W=k=>{ const g=ACT[k]; if(!g) return; ACT[k]=(d,t)=>{ const had=d&&d.id&&has(d.id); const r=g(d,t); if(d&&d.id&&!had&&has(d.id)) { markBought(d.id); save(); } return r; }; }; ["toggle","addtoggle","pickit"].forEach(W); })();
 const _reasons=reasons; reasons=function(r){ const rt=S.ratings[r.id]; if(!(rt>=4)){ const p=perishing(r); if(p){ const n=lc(shortN(p[0])); return "Pour finir "+(/^[aeiouyéèêàâîïôœ]/i.test(n)?"ton ":FEM.test(n)?"ta ":"ton ")+n+" ouvert"+(FEM.test(n)?"e":"")+" "+p[1]; } } return _reasons(r); };
-// (shelfView : remplacée plus loin, voir v125.js)
-// (1.42 : shelfpick retiré avec l'étagère)
 
 // ---------- Débouchage détecté automatiquement ----------
 function markOpened(id,silent){ S.opened=S.opened||{}; S.opened[id]=Date.now(); if(!silent){ const n=lc(shortN(id)), f=FEM.test(n); toast("Nouvelle bouteille "+de(n).replace(/^de /,"de ")+" débouchée : à finir dans les "+(PERISH[id][1]+1)+" jours pour garder les bulles"); } }
@@ -33,13 +31,3 @@ logMade=function(id,rate,roul){ const r=RMAP[id];
     if(v===4){ markOpened(it.id); S.stock[it.id]=3; }            // bouteille pleine : on vient de la déboucher
   });                                                              // déjà entamée : on garde sa date d'ouverture
   _logMade(id,rate,roul); };
-(function(){
-  const W=(k,f)=>{ const g=ACT[k]; if(!g) return; ACT[k]=(d,t)=>{ const before=d&&d.id!=null?S.stock[d.id]:undefined; const r=g(d,t); try{ f(d||{},before); }catch(e){} return r; }; };
-  const levelHook=(d,before)=>{ const id=d.id; if(!id||!PERISH[id]) return; const v=S.stock[id]; S.opened=S.opened||{};
-    if(v===4||v===0||v==null) delete S.opened[id];                 // pleine ou vide : pas de bouteille entamée
-    else if(before===4&&v<4&&!S.opened[id]) markOpened(id,true);  // on vient de l'entamer
-    save(); };
-  W("lvl",levelHook); W("setlvl",levelHook);
-  W("refill",(d)=>{ if(S.opened&&d.id) { delete S.opened[d.id]; save(); } });
-  W("toggle",(d)=>{ if(d.id&&!has(d.id)&&S.opened) { delete S.opened[d.id]; save(); } });
-})();

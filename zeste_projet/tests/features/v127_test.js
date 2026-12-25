@@ -30,7 +30,7 @@ const {chromium}=require('playwright'),path=require('path');
   if(!order) out.push('3) La pastille n’ouvre pas le détail avec « Ajouter une boisson » (obtenu : '+order+').');
 
   // 4) (2.0) un soft est là ou fini, et ça se lit sans l'ouvrir
-  await p.evaluate(()=>{ closeAll(); S.stock={gin:4,tonic:1,sucre:1}; S.settings.barView='shelf'; switchTab('bar'); dirty.bar=1; renderView('bar'); });
+  await p.evaluate(()=>{ closeAll(); S.stock={gin:4,tonic:1,sucre:1}; switchTab('bar'); dirty.bar=1; renderView('bar'); });
   await p.waitForTimeout(300);
   const soft=()=>p.evaluate(()=>{ const b=document.querySelector('#v-bar .fb-b[data-id="tonic"]'); return b&&[b.classList.contains('vide'),b.textContent.replace(/\s+/g,' ').trim(),b.getAttribute('aria-label')].join(' | '); });
   const la=await soft(); await p.evaluate(()=>{ S.stock.tonic=0; STC={}; MEMO={}; renderView('bar'); }); const fini=await soft();

@@ -3,7 +3,7 @@
 // fait vibrer (même invisible). Les boutons d'action ci-dessous deviennent donc des labels avec un switch caché :
 // l'action part sur « change » du switch (jamais via un .click() programmatique, que iOS bloque pour l'haptique).
 // Le distributeur de ui.js ignore les clics dans label.hap : pas de double déclenchement.
-const HAPTIC=new Set(["lvlset","toggle","addtoggle","refill","rmstock","finish","rate","made","mixserve"]);
+const HAPTIC=new Set(["toggle","addtoggle","rmstock","rate","made","mixserve"]);
 function hapt(root){
   if(!root||!root.querySelectorAll) return;
   const list=root.matches&&root.matches("button[data-a]")?[root]:[];

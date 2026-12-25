@@ -17,7 +17,6 @@ function duelPair(){ const seen=new Set((S.duels||[]).flatMap(d=>[d.a,d.b])), pa
   let best=null, bv=-1e9; for(let i=0;i<C.length;i++) for(let j=i+1;j<C.length;j++){ const A=C[i],B=C[j], sim=recSim(A.r,B.r); if(sim>=0.4) continue;
     const v=Q.ku*(A.u+B.u)+Q.kp*(A.p+B.p-6)+Q.kd*(1-sim)+Q.kc*(A.cov+B.cov)+Q.ks*(A.dn+B.dn)-Math.abs(A.p-B.p)*(Q.kg||1); if(v>bv){ bv=v; best=[A.r,B.r]; } }
   return best; }
-function duelPairRandom(rnd){ const seen=new Set((S.duels||[]).flatMap(d=>[d.a,d.b])); const C=RECS.filter(r=>!r.na&&!r.mine&&!S.ratings[r.id]&&!seen.has(r.id)); const a=C[Math.floor(rnd()*C.length)]; let b=C[Math.floor(rnd()*C.length)]; while(b===a) b=C[Math.floor(rnd()*C.length)]; return [a,b]; }
 // --- feuille « Affiner mon goût » : deux cocktails côte à côte, un toucher choisit (haptique comme une note), fin après 10 duels ou « Terminer » ---
 if(typeof HAPTIC!=="undefined") HAPTIC.add("duel");
 let DUEL_N=0, DUEL_P=null;

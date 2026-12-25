@@ -19,7 +19,7 @@ const APP='file://'+path.join(__dirname,'../../dist/zeste.html');
   await p.evaluate(()=>ACT.filters()); await p.waitForTimeout(700);
   const chip=p.locator('.sheet .chip', {hasText:'De saison'}); if(!await chip.count()) fail.push("puce « De saison » absente des filtres");
   else { await chip.first().click(); await p.waitForTimeout(400); await p.evaluate(()=>closeAll()); await p.waitForTimeout(700);
-    const C=await p.evaluate(()=>{ const ids=[...document.querySelectorAll('#v-cocktails [data-a="rec"]')].map(e=>e.dataset.id); const want=RECS.filter(r=>inSeason(r)).map(r=>r.id);
+    const C=await p.evaluate(()=>{ document.querySelector('#v-cocktails [data-a="cxtout"]')?.click(); /* variantes comprises */ const ids=[...document.querySelectorAll('#v-cocktails [data-a="rec"]')].map(e=>e.dataset.id); const want=RECS.filter(r=>inSeason(r)).map(r=>r.id);
       return {x:CF.x.slice(), ids:[...new Set(ids)], want}; });
     if(C.x.join()!=="season") fail.push("filtre non activé : "+C.x.join());
     if(!C.ids.length||C.ids.some(id=>!C.want.includes(id))||C.want.some(id=>!C.ids.includes(id))) fail.push("liste filtrée ≠ inSeason : "+C.ids.join()+" / "+C.want.join()); }

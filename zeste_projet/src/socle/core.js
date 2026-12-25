@@ -5,14 +5,10 @@ ING_RAW.forEach(([id,n,cat,abv,sug,ac,fl,x])=>{
   ING[id]=Object.assign({id,n,cat,abv,sug,ac,f},x||{});
 });
 BASICS.forEach(id=>{ if(ING[id]) ING[id].basic=1; });
-const SEGS=[["spirit","Spiritueux"],["liq","Liqueurs & amers"],["vin","Vins & vermouths"],["sirop","Sirops"],["soft","Softs & jus"],["add","Additionnel"]];
-const SEGCOL={spirit:"#C98A2E",liq:"#B8452E",vin:"#8A2A4A",sirop:"#D8A840",soft:"#3A8AC0",add:"#6A9A4A"};
-function segOf(id){ const i=ING[id]; if(i.basic||i.cat==="frais") return "add"; return {spirit:"spirit",liqueur:"liq",amaro:"liq",bitters:"liq",vin:"vin",sirop:"sirop",soft:"soft",jus:"soft"}[i.cat]; }
 const DEFCOL={spirit:"#D9A55A",liqueur:"#E0B060",amaro:"#B03020",vin:"#8A2A2A",bitters:"#7A2A14",sirop:"#EED8A0",jus:"#EEF0B0",soft:"#EEF3F2",frais:"#F2EEE2"};
 const JCOL={citron:"#F4EFA8",citron_vert:"#E4EDB0",orange:"#F5A93A",pamplemousse:"#F4B8A0",ananas:"#F5DB7A",canneberge:"#C8284A",pomme:"#E8C070",tomate:"#C0392B",ginger_beer:"#E8DDB0",ginger_ale:"#E8D8A8",cola:"#3A1E12",rivella:"#E8C890",soda_pamplemousse:"#F4C8B8",creme:"#F6F0E6",blanc_oeuf:"#F4F0E0",espresso:"#2A160C",cafe:"#3A2418",menthe:"#8CC870",basilic:"#6AAA50",creme_coco:"#F6F2EA",marmelade:"#E89A30"};
 const colOf = id => ING[id].col || JCOL[id] || DEFCOL[ING[id].cat];
 const tracked = id => !!CATS[ING[id].cat].track;
-const LVLN = ["Vide","¼","½","¾","Pleine"];
 
 function unitOf(id){
   const i=ING[id]; if(i.u) return i.u; if(i.cat==="bitters"||["fleur_oranger","tabasco","worcestershire"].includes(id)) return "d";
@@ -426,153 +422,8 @@ let GID=0;
 function mix(c1,c2,t){ const a=parseInt(c1.slice(1),16),b=parseInt(c2.slice(1),16);
   const r=Math.round(((a>>16)&255)*(1-t)+((b>>16)&255)*t), g=Math.round(((a>>8)&255)*(1-t)+((b>>8)&255)*t), bl=Math.round((a&255)*(1-t)+(b&255)*t);
   return "#"+((1<<24)+(r<<16)+(g<<8)+bl).toString(16).slice(1); }
-const GLASS_SHAPES={
-  coupe:{o:"M9 16H55C55 34 45 41 32 41C19 41 9 34 9 16Z",y:21,stem:[41,69],base:[21,43],rim:[9,55,16],hl:"M13.5 20.5Q15 30 22 35",bot:37},
-  martini:{o:"M8 12H56L32 40Z",y:16,stem:[40,69],base:[21,43],rim:[8,56,12],hl:"M14 16L23.5 27",bot:36},
-  rocks:{o:"M13 30H51L49 70Q48.6 73 45.6 73H18.4Q15.4 73 15 70Z",y:38,rim:[13,51,30],hl:"M17.5 35L19 66",bot:70,ice:{cubes:[[18,43,15,14,-8],[31,46,15,14,10]],big:[[20,42,24,23,-3]]}},
-  highball:{o:"M17 6H47L45 73Q44.8 75 42.8 75H21.2Q19.2 75 19 73Z",y:15,rim:[17,47,6],hl:"M21.5 11L23 68",bot:72,ice:{cubes:[[23,20,14,13,-7],[27,36,14,13,9],[22,52,14,13,-5]]}},
-  flute:{o:"M24 5H40C41 26 39 40 32 44C25 40 23 26 24 5Z",y:11,stem:[44,71],base:[23,41],rim:[24,40,5],hl:"M27.3 9Q26.8 25 29.5 36",bot:40},
-  vin:{o:"M15 8H49C50 30 44 43 32 43C20 43 14 30 15 8Z",y:19,stem:[43,71],base:[21,43],rim:[15,49,8],hl:"M19 12Q18.5 29 25 38",bot:40,ice:{cubes:[[20,21,12,11,-9],[32,23,12,11,11],[25.5,30,11,10,3]]}},
-  tasse:{o:"M17 14H47L44 52Q43.6 56 39.6 56H24.4Q20.4 56 20 52Z",y:19,stem:[56,70],base:[22,42],handle:"M46.2 22Q54 22 53 32Q52 42 44.8 42",rim:[17,47,14],hl:"M21 18L23 49",bot:53},
-  shot:{o:"M21 34H43L40.5 72Q40.2 74.5 37.7 74.5H26.3Q23.8 74.5 23.5 72Z",y:40,rim:[21,43,34],hl:"M24.8 38L26.3 69",bot:72},
-  mug:{mug:1}
-};
-// Glace dessinée selon la forme du verre (1.42) : un gros glaçon est un vrai bloc posé au fond (une sphère dans les
-// verres à pied), la glace pilée un amas dense d'éclats qui remplit le verre et bombe un peu au-dessus du liquide.
-const GLASS_BOTW={rocks:17,highball:13,coupe:6,martini:1,flute:3,vin:8,tasse:12,shot:8.5};
-const STEMMED=new Set(["coupe","martini","flute","vin"]);
-function glassHalfW(sh,g,y){ const [L,R,Y]=sh.rim, top=(R-L)/2, bot=GLASS_BOTW[g]!=null?GLASS_BOTW[g]:top*0.8, t=Math.max(0,Math.min(1,(y-Y)/Math.max(1,sh.bot-Y))); return top+(bot-top)*t; }
-function bigIceSVG(sh,g){
-  const [L,R,Y]=sh.rim, cx=(L+R)/2, H=sh.bot-Y;
-  if(STEMMED.has(g)){ const mt=g==="martini", cy=Y+H*(mt?0.33:0.56), rr=Math.max(5,Math.min(glassHalfW(sh,g,cy)*(mt?0.6:0.78),H*(mt?0.28:0.36)));
-    return `<g class="cube big" style="--d:.72s;--b:0s"><circle cx="${cx}" cy="${cy.toFixed(1)}" r="${rr.toFixed(1)}" fill="#fff" fill-opacity=".24" stroke="#fff" stroke-opacity=".75" stroke-width="1.1"/><path d="M${(cx-rr*0.62).toFixed(1)} ${(cy-rr*0.1).toFixed(1)}A${(rr*0.66).toFixed(1)} ${(rr*0.66).toFixed(1)} 0 0 1 ${(cx-rr*0.1).toFixed(1)} ${(cy-rr*0.62).toFixed(1)}" stroke="#fff" stroke-opacity=".9" stroke-width="1.3" fill="none" stroke-linecap="round"/><ellipse cx="${(cx+rr*0.3).toFixed(1)}" cy="${(cy+rr*0.35).toFixed(1)}" rx="${(rr*0.35).toFixed(1)}" ry="${(rr*0.2).toFixed(1)}" fill="#fff" fill-opacity=".12"/></g>`; }
-  const tall=g==="highball", w=Math.max(9,Math.min(glassHalfW(sh,g,sh.bot-4)*2*0.86,H*0.62)), h=tall?Math.min(H*0.74,w*2.4):w, x=cx-w/2, y=sh.bot-h-1.2, rx=(w*0.14).toFixed(1);
-  return `<g class="cube big" style="--d:.72s;--b:0s"><g transform="rotate(-3 ${cx} ${(y+h/2).toFixed(1)})"><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${rx}" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-opacity=".72" stroke-width="1.1"/><rect x="${(x+1.4).toFixed(1)}" y="${(y+1.4).toFixed(1)}" width="${(w-2.8).toFixed(1)}" height="${(Math.min(h,w)*0.24).toFixed(1)}" rx="${rx}" fill="#fff" fill-opacity=".3"/><rect x="${(x+w*0.7).toFixed(1)}" y="${(y+h*0.3).toFixed(1)}" width="${(w*0.22).toFixed(1)}" height="${(h*0.62).toFixed(1)}" rx="${rx}" fill="#000" fill-opacity=".06"/><path d="M${(x+3).toFixed(1)} ${(y+Math.min(h*0.5,w*0.6)).toFixed(1)}V${(y+3.4).toFixed(1)}H${(x+w*0.5).toFixed(1)}" stroke="#fff" stroke-opacity=".9" stroke-width="1.2" fill="none" stroke-linecap="round"/></g></g>`;
-}
-function crushedIceSVG(sh,g,key){
-  const [L,R,Y]=sh.rim, cx=(L+R)/2, top=Y+(sh.bot-Y)*0.06, bot=sh.bot+1; let o=`<rect x="-40" y="${top.toFixed(1)}" width="144" height="${(bot-top+4).toFixed(1)}" fill="#fff" fill-opacity=".14"/>`, k=0;
-  for(let y=bot-1.6;y>top-1;y-=2.9){ const hw=glassHalfW(sh,g,y), n=Math.max(1,Math.round(hw*2/3.4));
-    for(let j=0;j<n;j++){ const u=hrand(key+"u"+k), v=hrand(key+"v"+k), x=cx-hw+(j+0.2+u*0.6)*(hw*2/n), yy=y-v*1.6, rr=1.5+hrand(key+"r"+k)*1.6, nv=5+Math.floor(hrand(key+"n"+k)*3), a0=hrand(key+"a"+k)*6.28;
-      const pts=[...Array(nv)].map((_,q)=>{ const a=a0+q*6.283/nv, d=rr*(0.62+hrand(key+k+"d"+q)*0.38); return (x+Math.cos(a)*d).toFixed(1)+","+(yy+Math.sin(a)*d).toFixed(1); }).join(" ");
-      o+=`<polygon class="shard" points="${pts}" fill="#fff" fill-opacity="${(0.32+hrand(key+"o"+k)*0.4).toFixed(2)}" stroke="#fff" stroke-opacity=".5" stroke-width=".4"/>`; k++; } }
-  return `<g class="crush" style="--d:.8s">${o}</g>`;
-}
-function citrusCol(t){ return /vert/.test(t)?"#9CCB4A":/orange/.test(t)?"#F29A30":/pamplemousse/.test(t)?"#F2A38A":"#F2D84A"; }
-function garnishSVG(r, sh, g){
-  const t=(r.gar||"").toLowerCase().split(/ ou |, et une| si tu/)[0]; if(!t||/^aucune|^la mousse/.test(t)) return "";
-  const [L,R,Y]=sh.rim, mid=(L+R)/2; let s="";
-  const has=re=>re.test(t);
-  const segs=t.split(/,| et /).map(x=>x.trim()).filter(Boolean);
-  // emplacements réservés : le bord droit va d'abord aux agrumes, puis aux fruits
-  const citWheel=segs.filter(x=>/citron|orange|pamplemousse/.test(x)&&(/rondelle|roue|tranche|demi|quartier/.test(x)||/^(du |le |un )?(citron vert|citron|orange|pamplemousse)$/.test(x)));
-  const citTwist=segs.filter(x=>/citron|orange|pamplemousse/.test(x)&&/zeste|ruban|spirale/.test(x));
-  const longSpiral=has(/très long zeste|spirale|en spirale/)&&has(/citron|orange/);
-  const rightTaken=citWheel.length>0||(citTwist.length>0&&!longSpiral)||has(/ananas/);
-  // bord de sel ou de sucre
-  if(has(/bord (de sel|sucré|de sel fumé)|sel au céleri/)){ const half=has(/moitié/); for(let x=L+1;x<=(half?mid:R-1);x+=1.9) s+=`<circle cx="${x.toFixed(1)}" cy="${(Y-0.6+((x*7)%3)*0.25).toFixed(2)}" r=".85" fill="#FFFFFF" stroke="rgba(0,0,0,.18)" stroke-width=".3"/>`; }
-  // céleri
-  if(has(/céleri/)&&!has(/sel au céleri/)) s+=`<path d="M${mid-2} ${Y+30}L${mid-8} ${Y-12}" stroke="#8CC050" stroke-width="3.4" stroke-linecap="round"/><path d="M${mid-8} ${Y-12}l-3 -4M${mid-8} ${Y-12}l1 -5M${mid-8} ${Y-12}l4 -3" stroke="#6AA83A" stroke-width="1.6" stroke-linecap="round"/>`;
-  // herbes : menthe (petites feuilles dentelées, vert tendre) et basilic (grandes feuilles lisses et bombées, vert profond)
-  const mint=has(/menthe/), basil=has(/basilic/), rose=has(/romarin|thym/);
-  const hx=g==="highball"?mid-3:g==="rocks"?mid-4:mid-2;
-  const mintAt=(x,y)=>{ const c="#6CC04A"; return `<path d="M${x} ${y+4}C${x-7} ${y-2} ${x-5} ${y-10} ${x+1} ${y-9}C${x+2} ${y-3} ${x+1} ${y+1} ${x} ${y+4}Z" fill="${c}"/><path d="M${x+1} ${y+3}C${x+9} ${y} ${x+10} ${y-7} ${x+5} ${y-9}C${x+2} ${y-6} ${x} ${y} ${x+1} ${y+3}Z" fill="${mix(c,"#ffffff",.2)}"/><path d="M${x-2} ${y-6}l-1.2 -.8M${x-3} ${y-3}l-1.2 -.4M${x+6} ${y-7}l1.1 -.9M${x+7} ${y-4}l1.2 -.4" stroke="${mix(c,"#000000",.2)}" stroke-width=".5"/><path d="M${x} ${y+3}L${x+2} ${y-6}" stroke="${mix(c,"#000000",.25)}" stroke-width=".6"/>`; };
-  const basilAt=(x,y)=>{ const c="#2F8F3A", l=mix(c,"#ffffff",.25); return `<path d="M${x} ${y+4}C${x-9} ${y+1} ${x-10} ${y-9} ${x-2} ${y-11}C${x+1} ${y-6} ${x+1} ${y} ${x} ${y+4}Z" fill="${c}"/><path d="M${x} ${y+4}C${x+9} ${y+2} ${x+11} ${y-8} ${x+4} ${y-11}C${x+1} ${y-6} ${x} ${y} ${x} ${y+4}Z" fill="${l}"/><path d="M${x+1} ${y-4}C${x-3} ${y-8} ${x-1} ${y-15} ${x+3} ${y-15}C${x+5} ${y-11} ${x+4} ${y-7} ${x+1} ${y-4}Z" fill="${mix(c,"#ffffff",.12)}"/><path d="M${x} ${y+3}Q${x-3} ${y-3} ${x-2} ${y-10}M${x} ${y+3}Q${x+3} ${y-3} ${x+4} ${y-10}" stroke="${mix(c,"#000000",.3)}" stroke-width=".55" fill="none"/><path d="M${x-5} ${y-6}C${x-6} ${y-8} ${x-4} ${y-10} ${x-2} ${y-9}" stroke="#fff" stroke-opacity=".35" stroke-width=".7" fill="none"/>`; };
-  if(rose&&!mint&&!basil){ const c="#5A8A4A", x=hx, y=Y-1; s+=`<path d="M${x} ${y+4}L${x+3} ${y-12}" stroke="${c}" stroke-width="1.2"/>`+[0,1,2,3,4].map(k=>`<path d="M${x+0.6*k} ${y+2-3.2*k}l-3 -1.5M${x+0.6*k} ${y+2-3.2*k}l3 -2" stroke="${c}" stroke-width="1.1" stroke-linecap="round"/>`).join(""); }
-  if(mint&&basil){ s+=mintAt(hx-4,Y-1)+basilAt(hx+5,Y-1); }
-  else if(mint) s+=mintAt(hx,Y-1);
-  else if(basil) s+=basilAt(hx,Y-1);
-  // long zeste en spirale (Horse’s Neck) : il s’enroule contre la paroi intérieure et dépasse du bord
-  if(longSpiral){ const c=citrusCol(t), x0=R-3, bot=sh.bot-8; let d=`M${R+2} ${Y-4}Q${R} ${Y-6} ${x0} ${Y+1}`; let y=Y+1, side=1; while(y<bot){ const y2=Math.min(bot,y+7); d+=`Q${side>0?L+4:x0} ${y+3.5} ${side>0?L+5:x0} ${y2}`; y=y2; side=-side; }
-    s+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/><path d="${d}" fill="none" stroke="#fff" stroke-width=".6" stroke-linecap="round" opacity=".45"/>`; }
-  // agrumes : rondelle ou quartier au bord droit ; un zeste va au bord gauche si le droit est déjà pris
-  const wheel=(seg,x,y)=>{ const c=citrusCol(seg);
-    if(/quartier/.test(seg)) return `<path d="M${x-6} ${y}A6.5 6.5 0 0 0 ${x+7} ${y}Z" fill="${c}" stroke="${mix(c,"#000000",.25)}" stroke-width="1"/><path d="M${x-4} ${y}A4.4 4.4 0 0 0 ${x+5} ${y}Z" fill="${mix(c,"#ffffff",.45)}"/>`;
-    return `<circle cx="${x}" cy="${y}" r="6" fill="${c}" stroke="${mix(c,"#000000",.22)}" stroke-width="1"/><circle cx="${x}" cy="${y}" r="4.3" fill="${mix(c,"#ffffff",.5)}"/>`+[0,1,2,3,4,5].map(k=>{ const a=k*Math.PI/3; return `<path d="M${x} ${y}L${(x+Math.cos(a)*4.1).toFixed(2)} ${(y+Math.sin(a)*4.1).toFixed(2)}" stroke="${mix(c,"#ffffff",.15)}" stroke-width=".7"/>`; }).join(""); };
-  const twist=(seg,x,y,flip)=>{ const c=citrusCol(seg); return flip?`<path d="M${x+3} ${y}c-3 -5 -9 -3 -7 2c2 5 8 3 6 -1c-2 -3 -6 -2 -6 1" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/>`:`<path d="M${x-3} ${y}c3 -5 9 -3 7 2c-2 5 -8 3 -6 -1c2 -3 6 -2 6 1" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/>`; };
-  if(g!=="shot"&&g!=="tasse"){ citWheel.slice(0,2).forEach((seg,i)=>{ s+=wheel(seg,R-1-i*9,Y-1+i*1.5); }); }
-  if(!longSpiral) citTwist.slice(0,1).forEach(seg=>{ s+= citWheel.length? twist(seg,L+4,Y-1,true) : twist(seg,R,Y-1); });
-  // concombre (bord gauche)
-  const cucLeft=has(/concombre/);
-  if(cucLeft) s+=`<circle cx="${L+3}" cy="${Y-1}" r="5.5" fill="#6AA84A"/><circle cx="${L+3}" cy="${Y-1}" r="4.3" fill="#DDEFC0"/><circle cx="${L+3}" cy="${Y-1}" r="1.6" fill="#C0DC98"/>`;
-  // ananas
-  if(has(/ananas/)){ const x=citWheel.length?L+2:R; s+=`<path d="M${x-4} ${Y+2}L${x+7} ${Y+2}L${x+1} ${Y-8}Z" fill="#F5D24A" stroke="#C8A020" stroke-width=".8"/><path d="M${x+1} ${Y-8}l-3 -6M${x+1} ${Y-8}l1 -7M${x+1} ${Y-8}l4 -5" stroke="#6AA83A" stroke-width="1.6" stroke-linecap="round"/>`; }
-  // fraise (vraie forme) ou petites baies ; elles vont à gauche si le bord droit est pris
-  const fx=rightTaken?(cucLeft?mid+5:L+3):R-1, fy=Y-2;
-  if(has(/fraise/)&&!has(/framboise|mûre/)) s+=`<path d="M${fx} ${fy+6}C${fx-6} ${fy+2} ${fx-5} ${fy-4} ${fx} ${fy-3}C${fx+5} ${fy-4} ${fx+6} ${fy+2} ${fx} ${fy+6}Z" fill="#E0283A"/>`+[[-2,0],[1.5,-.5],[0,2.5],[-2.5,-2.2],[2.6,1.5]].map(([dx,dy])=>`<ellipse cx="${fx+dx}" cy="${fy+dy}" rx=".35" ry=".55" fill="#FFE68A"/>`).join("")+`<path d="M${fx-3} ${fy-3.3}L${fx} ${fy-1.6}L${fx+3} ${fy-3.3}L${fx+1} ${fy-4.5}L${fx} ${fy-6.2}L${fx-1} ${fy-4.5}Z" fill="#4A9A32"/>`;
-  else if(has(/framboise|mûre|fruits rouges|fraise/)){ const c=has(/mûre/)?"#4A1438":"#D8284A"; s+=[[fx-1,fy],[fx+3.5,fy-1.5],[fx+1.5,fy+2.8]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.6" fill="${c}"/><circle cx="${x-0.8}" cy="${y-0.8}" r=".7" fill="#fff" opacity=".45"/>`).join(""); }
-  // olive ou oignons sur pique
-  if(has(/olive|oignon/)){ const x0=L+8, y0=Y-10, x1=mid+2, y1=sh.y+10, on=has(/oignon/);
-    s+=`<path d="M${x0} ${y0}L${x1} ${y1}" stroke="#B89060" stroke-width="1.2" stroke-linecap="round"/>`;
-    [0.55,0.8].forEach(k=>{ const x=x0+(x1-x0)*k, y=y0+(y1-y0)*k; s+= on? `<circle cx="${x}" cy="${y}" r="3.2" fill="#F4F0E4" stroke="#D8D0B8" stroke-width=".6"/>` : `<ellipse cx="${x}" cy="${y}" rx="3.8" ry="3" fill="#8AA83A" stroke="#6A8A2A" stroke-width=".6"/><circle cx="${x+1.6}" cy="${y-0.3}" r="1.1" fill="#D8403A"/>`; }); }
-  // cerise
-  if(has(/cerise/)&&!has(/olive/)){ const hb=g==="highball"||g==="mug", x=hb?(rightTaken?L+5:R-4):mid+2, y=hb?Y+2:(sh.bot-5); s+=`<path d="M${x} ${y-2}Q${x+3} ${y-10} ${x+8} ${y-12}" stroke="#5A7A2A" stroke-width="1.1" fill="none"/><circle cx="${x}" cy="${y}" r="3.6" fill="#B0102A"/><circle cx="${x-1.2}" cy="${y-1.2}" r="1" fill="#fff" opacity=".5"/>`; }
-  // grains de café
-  if(has(/grains de café/)) s+=[-5,0,5].map(dx=>`<ellipse cx="${mid+dx}" cy="${sh.y+1.4}" rx="2" ry="1.4" fill="#3A1E10"/><path d="M${mid+dx-1.4} ${sh.y+1.4}H${mid+dx+1.4}" stroke="#6A4028" stroke-width=".4"/>`).join("");
-  // muscade, cannelle, chocolat râpés
-  if(has(/muscade|copeaux|cannelle.*bord/)) for(let k=0;k<12;k++){ const x=mid-9+hrand("n"+k)*18, y=sh.y+0.6+hrand("m"+k)*1.8; s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r=".6" fill="#6A3A1A" opacity=".8"/>`; }
-  // fleur
-  if(has(/fleur/)){ const x=R-2, y=Y-2; s+=[0,1,2,3,4].map(k=>{ const a=k*Math.PI*2/5-Math.PI/2; return `<ellipse cx="${(x+Math.cos(a)*2.6).toFixed(2)}" cy="${(y+Math.sin(a)*2.6).toFixed(2)}" rx="2.2" ry="1.5" transform="rotate(${k*72} ${(x+Math.cos(a)*2.6).toFixed(2)} ${(y+Math.sin(a)*2.6).toFixed(2)})" fill="${has(/sureau/)?"#FFF8E0":"#F2A8C8"}"/>`; }).join("")+`<circle cx="${x}" cy="${y}" r="1.4" fill="#F2C94C"/>`; }
-  // bâton de cannelle
-  if(has(/bâton de cannelle|cannelle,/)&&!has(/bord/)) s+=`<path d="M${mid+4} ${Y+18}L${R+3} ${Y-10}" stroke="#8A4A1E" stroke-width="3" stroke-linecap="round"/><path d="M${mid+4} ${Y+18}L${R+3} ${Y-10}" stroke="#B8703A" stroke-width="1" stroke-linecap="round"/>`;
-  return s;
-}
-// (2.0) Le verre du Bar partout (gvSVG, facade/dessins.js) ; avec opt.fill, le dessin d'avant : le verre du Labo, qui se remplit,
-// change de forme et fait des vagues (glassSVGRaw), et les images à partager.
-function glassSVG(r, opt={}){ return opt.fill==null? gvSVG(r,opt) : glassSVGRaw(r,opt); }
-function glassSVGRaw(r, opt={}){
-  if(typeof FX==="function"&&opt.live&&!FX("live")) opt=Object.assign({},opt,{live:0});
-  const g=r.g||"rocks", col=r.col||"#D9A55A", id="g"+(++GID); let sh=GLASS_SHAPES[g]||GLASS_SHAPES.rocks;
-  if(opt.fill!=null&&!sh.mug){ const f=Math.max(0,Math.min(1,opt.fill)); sh=Object.assign({},sh,{y:sh.bot-f*(sh.bot-(sh.rim[2]+1.8))}); }
-  const light=mix(col,"#ffffff",.22), deep=mix(col,"#000000",.1);
-  const fizz=r.ing&&r.ing.some(i=>ING[i.id]&&ING[i.id].fizz), cream=r.ing&&r.ing.some(i=>(i.id==="creme"&&i.r==="float"));
-  const foam=r.ing&&r.ing.some(i=>i.id==="blanc_oeuf"||i.id==="oeuf")&&r.m!=="build";
-  const pour=(opt.pour||opt.live)?` class="${opt.pour?"pour ":""}${opt.live?"live":""}"`:"";
-  let s=`<svg viewBox="0 0 64 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" overflow="visible" style="overflow:visible"${pour}><defs><linearGradient id="${id}l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${light}"/><stop offset="1" stop-color="${deep}"/></linearGradient>`;
-  if(sh.mug){
-    s+=`<linearGradient id="${id}c" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B8683A"/><stop offset=".45" stop-color="#E8A878"/><stop offset="1" stop-color="#9A5028"/></linearGradient><clipPath id="${id}m"><ellipse cx="30" cy="20.5" rx="16" ry="2.6"/></clipPath></defs>`;
-    s+=`<path d="M46 30H51Q55 30 55 34V52Q55 56 51 56H46" fill="none" stroke="#A85A30" stroke-width="3.2" stroke-linecap="round"/>`;
-    s+=`<path d="M14 20H46V67Q46 72 41 72H19Q14 72 14 67Z" fill="url(#${id}c)"/><g clip-path="url(#${id}m)"><g class="liq"><rect x="12" y="17" width="36" height="8" fill="${col}"/></g></g><g class="ice"><rect x="19" y="15.5" width="9" height="7" rx="2" fill="#fff" fill-opacity=".55" transform="rotate(-10 23 19)"/><rect x="29" y="16" width="8" height="6.5" rx="2" fill="#fff" fill-opacity=".45" transform="rotate(12 33 19)"/></g><ellipse cx="30" cy="20.5" rx="16" ry="2.6" fill="none" stroke="#C07848" stroke-width="1.2"/>`;
-    s+=`<rect x="18" y="26" width="3" height="38" rx="1.5" fill="#fff" opacity=".28"/><g class="garn">${opt.garnish===false?"":garnishSVG(Object.assign({},r,{gar:(r.garList&&r.garList.length?r.garList.join(", "):r.gar)||"Rondelle de citron vert"}),{rim:[16,44,20],y:20.5,bot:70},"mug")}</g>`;
-    return s+`</svg>`;
-  }
-  s+=`<clipPath id="${id}k"><path d="${sh.o}"/></clipPath></defs>`;
-  if(sh.handle) s+=`<path d="${sh.handle}" fill="none" stroke="var(--glass-stroke)" stroke-width="1.6" stroke-linecap="round"/>`;
-  s+=`<path d="${sh.o}" fill="var(--glass-fill)"/>`;
-  s+=`<g clip-path="url(#${id}k)"><g class="tiltfix"><g class="liq"${opt.smilFrom!=null?` transform="translate(0 ${opt.smilFrom.toFixed(1)})"`:""}>${opt.smilFrom!=null?`<animateTransform class="smil" attributeName="transform" type="translate" from="0 ${opt.smilFrom.toFixed(1)}" to="0 0" dur="${opt.smilDur||1.1}s" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.25 0.8 0.3 1"/>`:""}<rect x="-40" y="${sh.y}" width="144" height="110" fill="url(#${id}l)" opacity=".96"/>${opt.live?`<path class="wave" d="M-64 ${sh.y+0.6}${" q4 -1.4 8 0 t8 0".repeat(24)}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.3"/>`:`<rect x="-40" y="${sh.y}" width="144" height="1.3" fill="#fff" opacity=".5"/>`}<rect x="-40" y="${sh.y+1.3}" width="144" height="5" fill="#fff" opacity=".08"/>`;
-  // couches : les ingrédients versés en surface flottent, les liqueurs très sucrées coulent au fond
-  const main=r.ing?r.ing.filter(i=>i.r!=="float"&&i.r!=="rinse").reduce((a,i)=>a+mlOf(i),0):0, flo=r.ing?r.ing.filter(i=>i.r==="float"&&i.id!=="creme"&&ING[i.id]&&(mlOf(i)>=5||ING[i.id].cat==="bitters")):[];
-  if(flo.length&&main>0){ const H=sh.bot-sh.y, tot=main+flo.reduce((a,i)=>a+mlOf(i),0); let top=sh.y, bot=sh.bot;
-    flo.slice().reverse().forEach(i=>{ const h=Math.max(4,H*mlOf(i)/tot), cc=colOf(i.id), sink=ING[i.id].sug>=40;
-      if(sink){ bot-=h; s+=`<rect x="-40" y="${bot}" width="144" height="${h+30}" fill="${cc}" opacity=".92"/><rect x="-40" y="${bot-4}" width="144" height="4" fill="${cc}" opacity=".35"/>`; }
-      else if(ING[i.id].cat==="bitters"){ s+=`<linearGradient id="${id}b${top|0}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${cc}" stop-opacity=".85"/><stop offset="1" stop-color="${cc}" stop-opacity="0"/></linearGradient><rect x="-40" y="${top}" width="144" height="14" fill="url(#${id}b${top|0})"/>`; }
-      else { s+=`<rect x="-40" y="${top}" width="144" height="${h}" fill="${cc}" opacity=".95"/><rect x="-40" y="${top+h}" width="144" height="3" fill="${cc}" opacity=".35"/><rect x="-40" y="${top}" width="144" height="1.3" fill="#fff" opacity=".45"/>`; top+=h; } }); }
-  if(foam) s+=`<rect x="-40" y="${sh.y-1.5}" width="144" height="5.5" fill="#FBF6EA" opacity=".94"/>`;
-  if(cream) s+=`<rect x="-40" y="${sh.y-1}" width="144" height="8" fill="#FBF6EC"/>`;
-  s+=`</g><g class="ice">`;
-  const ice=r.ice; let cubes=ice==="big"?null:(sh.ice&&sh.ice.cubes);
-  if(ice==="big") s+=bigIceSVG(sh,g);
-  if(!cubes&&ice==="cubes"){ // placement générique pour les verres sans positions prévues
-    const [L,R,Y]=sh.rim, w=R-L, top=Math.max(Y+3,sh.y-2), h=sh.bot-top, cx=(L+R)/2;
-    if(ice==="big"){ const s=Math.max(8,Math.min(w*0.55,h*0.8)), hh=g==="highball"?Math.min(h*0.72,s*2.6):s; cubes=[[cx-s/2,Math.min(sh.bot-hh-1.5,top+h*0.1),s,hh,-3]]; }
-    else { const s=Math.max(6,Math.min(w*0.32,h*0.45)); cubes=[[cx-s*1.05,top+h*0.12,s,s*0.92,-9],[cx+s*0.05,top+h*0.2,s,s*0.92,10]]; if(h>s*2.2) cubes.push([cx-s/2,top+h*0.5,s*0.95,s*0.9,4]); }
-  }
-  if(ice==="cubes"&&cubes) cubes.forEach(([x,y,w,h,a],k)=>{ s+=`<g class="cube" style="--d:${(0.72+k*0.09).toFixed(2)}s;--b:${(k*0.7).toFixed(1)}s"><g transform="rotate(${a} ${x+w/2} ${y+h/2})"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(w,h)*0.24}" fill="#fff" fill-opacity=".26" stroke="#fff" stroke-opacity=".62" stroke-width="1"/><path d="M${x+2.5} ${y+h*0.35}V${y+2.5}H${x+w*0.45}" stroke="#fff" stroke-opacity=".75" stroke-width="1.1" fill="none" stroke-linecap="round"/></g></g>`; });
-  else if(ice==="pilee") s+=crushedIceSVG(sh,g,String(r.id||"x"));
-  s+=`</g><g class="fz">`;
-  if(fizz){ for(let k=0;k<9;k++){ const x=(sh.rim[0]+5)+hrand("b"+k+r.id)*(sh.rim[1]-sh.rim[0]-10), y=sh.y+5+hrand("y"+k+r.id)*Math.max(10,(sh.bot-sh.y-8)); s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r=".9" fill="#fff" opacity=".8"/>`; } }
-  const straw=(g==="highball"&&(r.ice==="pilee"||r.fam==="tiki"))||/paille/i.test((r.garList||[r.gar||""]).join(" "));
-  const [sL,sR,sY]=sh.rim, sx0=(sL+sR)/2+1, sy0=sh.bot-6, sx1=sR+3, sy1=sY-13;
-  if(straw&&opt.garnish!==false) s+=`<g opacity=".55"><path d="M${sx0} ${sy0}L${sx1} ${sy1}" stroke="#E8584A" stroke-width="2.6" stroke-linecap="round"/><path d="M${sx0} ${sy0}L${sx1} ${sy1}" stroke="#fff" stroke-width="2.6" stroke-dasharray="2.5 3" opacity=".85"/></g>`;
-  s+=`</g></g></g>`;
-  if(straw&&opt.garnish!==false){ const k=(sY-sy0)/(sy1-sy0), xr=sx0+(sx1-sx0)*k; s+=`<g class="garn"><path d="M${xr.toFixed(2)} ${sY}L${sx1} ${sy1}" stroke="#E8584A" stroke-width="2.6" stroke-linecap="round"/><path d="M${xr.toFixed(2)} ${sY}L${sx1} ${sy1}" stroke="#fff" stroke-width="2.6" stroke-dasharray="2.5 3" opacity=".85"/></g>`; }
-  s+=`<path d="${sh.o}" fill="none" stroke="var(--glass-stroke)" stroke-width="1.6" stroke-linejoin="round"/>`;
-  s+=`<path d="${sh.hl}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/>`;
-  if(sh.stem) s+=`<path d="M32 ${sh.stem[0]}V${sh.stem[1]}" stroke="var(--glass-stroke)" stroke-width="1.8"/><path d="M${sh.base[0]} ${sh.stem[1]+1}H${sh.base[1]}" stroke="var(--glass-stroke)" stroke-width="2.4" stroke-linecap="round"/>`;
-  const GTXT=r.garList&&r.garList.length? r.garList.join(", ") : r.gar;
-  s+=`<g class="garn">${opt.garnish===false?"":garnishSVG(Object.assign({},r,{gar:GTXT}),sh,g)}</g>`;
-  return s+`</svg>`;
-}
-// (2.0) la bouteille du Bar (facade/dessins.js), niveau de 0 à 4 ; pour le frais et l'épicerie, leur dessin
+// (2.0) le verre et la bouteille du Bar partout (gvSVG et dsSVG, facade/dessins.js) ; niveau de la bouteille de 0 à 4
+const glassSVG=(r,opt)=>gvSVG(r,opt);
 function bottleSVG(id, level){ return dsSVG(id,(level==null?4:level)/4); }
 function radarSVG(vals, cmp, size=150){
   const n=8,c=size/2,R=size/2-24; const pt=(i,v)=>[c+Math.sin(i/n*2*Math.PI)*R*v, c-Math.cos(i/n*2*Math.PI)*R*v];
@@ -580,7 +431,7 @@ function radarSVG(vals, cmp, size=150){
   let s=`<svg class="radar" viewBox="0 0 ${size} ${size}" overflow="visible" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Profil de goût : ${desc}">`;
   [0.33,0.66,1].forEach(r=>s+=`<polygon points="${[...Array(n)].map((_,i)=>pt(i,r).join(",")).join(" ")}" fill="none" stroke="var(--sep)" stroke-width="1"/>`);
   for(let i=0;i<n;i++){ const [x,y]=pt(i,1); s+=`<line x1="${c}" y1="${c}" x2="${x}" y2="${y}" stroke="var(--sep)" stroke-width=".7"/>`;
-    const [lx,ly]=pt(i,1.2); s+=`<text x="${lx}" y="${ly+4}" text-anchor="middle" font-size="13" fill="var(--label2)" font-family="ZesteSans,-apple-system,sans-serif">${DIMS[i]}</text>`; }
+    const [lx,ly]=pt(i,1.2); s+=`<text x="${lx}" y="${ly+4}" text-anchor="middle" font-size="13" fill="var(--label2)" font-family="ZesteUI,-apple-system,sans-serif">${DIMS[i]}</text>`; }
   if(cmp) s+=`<polygon points="${cmp.slice(0,8).map((v,i)=>pt(i,Math.max(.04,v)).join(",")).join(" ")}" fill="none" stroke="var(--label3)" stroke-width="1.2" stroke-dasharray="3 3"/>`;
   s+=`<polygon points="${vals.slice(0,8).map((v,i)=>pt(i,Math.max(.04,v)).join(",")).join(" ")}" fill="var(--tint)" fill-opacity=".22" stroke="var(--tint)" stroke-width="1.8" stroke-linejoin="round"/>`;
   return s+`</svg>`;
@@ -629,7 +480,6 @@ function costOf(items, mult=1){
   return {tot:tot+est, est, miss:[...new Set(miss)]};
 }
 function chf(x){ const c=(S.settings&&S.settings.cur)||"CHF"; return (c==="CHF"?(Math.round(x*20)/20):Math.round(x*100)/100).toFixed(2).replace(".",",")+" "+(c==="EUR"?"€":"CHF"); }
-function barValue(){ let v=0; Object.entries(S.stock).forEach(([id,l])=>{ const p=(S.price||{})[id]; if(p&&p.p&&tracked(id)&&l>0) v+=p.p*l/4; }); return v; }
 
 // ================= MOMENT DE LA JOURNÉE =================
 const MOMENTS={matin:"Matin",aprem:"Après-midi",apero:"Apéro",soir:"Soir",nuit:"Nuit"};

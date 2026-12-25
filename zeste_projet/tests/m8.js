@@ -19,6 +19,8 @@ const cnt={}; pool.forEach(r=>r.ing.forEach(i=>{ if(!ING[i.id].basic) cnt[i.id]=
 const GROUPS=["gin","rhum","whisky","agave","vodka","brandy","amer"];
 const ARCH=[[0,0,2.8,1.4,0,0.6,0,0.4,-1.2],[1.8,0,-1.8,-1.2,2.2,0,0,0,0.8],[-.4,2.2,-.4,0,.6,2.4,0,-1,-1.2],[-.6,-1.2,.6,1.4,0,0,1.8,2.4,0],[1.6,0,0,0,.4,0,0,.8,2.4],[-1.6,1,1,1,0,1.2,0,0,-1.4]];
 const popw=r=>(POPIDX[r.id]!=null?3:0)+(r.c?1:0.3);
+// paire tirée au hasard, pour mesurer ce que le choix des paires (duelPair) apporte
+function duelPairRandom(rnd){ const seen=new Set((S.duels||[]).flatMap(d=>[d.a,d.b])); const C=RECS.filter(r=>!r.na&&!r.mine&&!S.ratings[r.id]&&!seen.has(r.id)); const a=C[Math.floor(rnd()*C.length)]; let b=C[Math.floor(rnd()*C.length)]; while(b===a) b=C[Math.floor(rnd()*C.length)]; return [a,b]; }
 const ingSet=r=>new Set(r.ing.filter(i=>!ING[i.id].basic).map(i=>i.id));
 const dist=(a,b)=>{ const A=ingSet(a),B=ingSet(b); let n=0; A.forEach(x=>{ if(B.has(x)) n++; }); const j=n/((A.size+B.size-n)||1); return 1-(0.5*j+0.25*(a.fam===b.fam?1:0)+0.25*(baseGroup(a)===baseGroup(b)?1:0)); };
 const pLike=r=>(typeof likeProb==="function"? likeProb(r) : matchPct(r)/100);

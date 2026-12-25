@@ -29,7 +29,7 @@ require('../page.js')("Ajout, fiche et verre",async({page,ok,eq})=>{
     await p.close(); },
   // ---------- 2. prix, rachat, correction ----------
   async()=>{ const p=await page(bar([B("g1","gin",350,{n:"Hendrick’s",p:45}),B("c1","campari",0)]));
-    eq(await p.evaluate(()=>[hasPrices(),Math.round(unitPrice("gin")*1000),barValue()]),[true,64,22.5],"prix d’une bouteille : coût des recettes et valeur du bar");
+    eq(await p.evaluate(()=>[hasPrices(),Math.round(unitPrice("gin")*1000)]),[true,64],"prix d’une bouteille : coût des recettes");
     eq(await p.evaluate(()=>{ S.price={gin:{p:20,v:500}}; const a=caveAdd("gin",{n:"Gordon’s London Dry"}), b=caveAdd("gin"), c=caveAdd("gin",{n:"Hendrick’s"}); const r=[[a.p,a.v],[b.p,b.v],[c.p,c.v]]; [a,b,c].forEach(x=>caveDel(x.u)); S.price={}; return r; }),[[0,700],[20,500],[45,700]],"une autre marque ne reprend ni le prix ni la contenance de sa voisine");
     eq(await p.evaluate(()=>{ const c=caveRachat("c1"), g=caveRachat("g1"); return [c.u,c.q,g.u!=="g1",g.n,g.q,g.p,caveOf("gin").map(b=>b.q)]; }),["c1",700,true,"Hendrick’s",700,45,[350,700]],"rachetée : la vide se remplit, l’entamée en reçoit une deuxième");
     eq(await p.evaluate(()=>{ caveEdit("g1",{v:500}); const a=[caveBy("g1").v,caveBy("g1").q]; caveEdit("g1",{id:"old_tom",n:"Ransom",a:44}); const b=caveBy("g1"); return [a,[b.id,b.n,b.a,b.q],S.stock.old_tom,caveOf("gin").length]; }),[[500,250],["old_tom","Ransom",44,250],2,1],"corriger la contenance garde la part restante ; changer d’alcool met les deux à jour");

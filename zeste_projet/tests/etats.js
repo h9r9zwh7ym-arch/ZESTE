@@ -43,10 +43,22 @@ module.exports={
     ["récap de l’année",()=>{ closeAll(); S.hist=["negroni","negroni","mojito","daiquiri"].map((id,k)=>({id,t:Date.now()-k*864e5})); changed(); openRewind(); }],["récap, ton cocktail",()=>rwShow(1)],["récap, ton alcool",()=>rwShow(2)],["récap, tes familles",()=>rwShow(3)],["récap, la fin",()=>rwShow(RW.slides.length-1)],
     ["trophée débloqué",()=>{ rwClose(); TRO_Q=["fam"]; TRO_SHOW=false; showTrophy(); }],
     ["accueil, le matin",()=>{ document.querySelector(".tro-pop").click(); ACT.setmoment({v:"matin"}); switchTab("today"); }],["accueil, bar vide",()=>{ S.stock={}; S.bottles=[]; ACT.setmoment({v:"soir"}); }],["accueil, rien de faisable",()=>{ S.stock={vermouth_rouge:3}; S.settings.nobasic=["eau_gazeuse","citron","citron_vert","orange","oeuf","blanc_oeuf"]; SREV++; STC={}; MEMO={}; changed(); }]
+  ],
+  // ce qu'on ouvre plus rarement : confirmation, stockage, carnet, glossaire, carte plein écran, recherche, prix, minuteur, quiz
+  reste:[
+    ["confirmation",()=>{ checkTrophies=()=>{}; switchTab("profil"); ACT.reset(); }],["espace de stockage",()=>{ closeAll(); ACT.storage(); }],["carnet vide",()=>{ closeAll(); carnetSheet("hist"); }],
+    ["carnet, historique",()=>{ closeAll(); S.hist=["negroni","mojito","daiquiri","negroni","old_fashioned","margarita"].map((id,k)=>({id,t:Date.now()-k*864e5})); S.ratings.margarita=4; changed(); carnetSheet("hist"); }],["carnet, familles",()=>{ closeAll(); carnetSheet("fam"); }],["carnet, spiritueux",()=>{ closeAll(); carnetSheet("spi"); }],["carnet, mieux notés",()=>{ closeAll(); carnetSheet("best"); }],
+    ["un trophée à paliers",()=>{ closeAll(); document.querySelector("[data-a=tiertrophy]")?0:allTrophiesSheet(); tierTrophySheet(document.querySelector("[data-a=tiertrophy]").dataset.k); }],["alcoolémie, trois verres",()=>{ closeAll(); S.settings.weightKg=70; S.settings.sex="h"; S.hist=[0,1,2].map(k=>({id:"negroni",t:Date.now()-k*36e5})); changed(); bacDetailSheet(); }],
+    ["une fiche avec des mots à expliquer",()=>{ closeAll(); recSheet("daiquiri"); }],["un mot expliqué",()=>{ const e=document.querySelector(".sheet .term"); showTerm(e.dataset.k,e); }],["carte plein écran",()=>{ document.getElementById("pop")?.classList.remove("show"); closeAll(); ACT.mapfs(); }],["carte plein écran, une ville",()=>{ mfSelect(0); }],
+    ["recherche sans résultat",()=>{ ACT.mapclose(); switchTab("cocktails"); CF.mode="list"; CF.q="zzzz"; dirty.cocktails=1; renderView("cocktails"); }],["recherche en une phrase",()=>{ CF.q="gin sans campari"; renderView("cocktails"); }],["cocktails sans alcool",()=>{ CF.q=""; CF.type=["sans"]; renderView("cocktails"); }],["cocktails faisables",()=>{ CF.type=[]; ACT.gofaisables({}); }],
+    ["un basique et son prix",()=>{ closeAll(); ingSheet("campari"); }],["toujours chez toi",()=>{ closeAll(); ACT.basics({}); }],
+    ["préparer, ta version",()=>{ closeAll(); S.adj={daiquiri:{s:-1,a:0,f:0}}; barMode("daiquiri"); }],["préparer, le minuteur",()=>{ BM.i=bmSteps().findIndex(s=>s.timer); paintBM(); }],["préparer, le minuteur tourne",()=>ACT.bmtimer({s:bmSteps()[BM.i].timer})],
+    ["quiz, plusieurs réponses",()=>{ closeOverlay(); openQuiz(); QZ.i=QUIZ.findIndex(q=>q.multi); QZ.a={aromes:["fruit","bois"]}; paintQuiz(); }],["surprends-moi, le résultat",()=>{ closeOverlay(); paintRL(RMAP.negroni,false); document.getElementById("overlay").classList.add("open"); }],
+    ["écran en panne",()=>{ closeOverlay(); switchTab("profil"); document.querySelector("#v-profil").innerHTML=failBox("profil"); }]
   ]
 };
 const M=module.exports, coupe=M.autres.findIndex(x=>x[0]==="trophées");
-M.listes={facade:M.etats,labo:M.labo,autres:M.autres.slice(0,coupe),profil:M.autres.slice(coupe)};
+M.listes={facade:M.etats,labo:M.labo,autres:M.autres.slice(0,coupe),profil:M.autres.slice(coupe),reste:M.reste};
 // passe `audit` sur chaque écran, quatre pages à la fois : [[thème, liste, nom, résultat]…] ; « labo,facade » en argument ne prend que ces listes
 M.mesure=async(b,themes,audit)=>{ const noms=(process.argv[2]||Object.keys(M.listes).join()).split(","), T=noms.flatMap(l=>themes.map(t=>[t,l])), R=[];
   await Promise.all([0,1,2,3].map(async()=>{ for(let x;x=T.shift();){ const [t,l]=x, p=await b.newPage({viewport:{width:390,height:844},colorScheme:t}), L=[]; R.push(L); let err=""; p.on("pageerror",e=>{ err=e.message; });

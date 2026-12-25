@@ -3,7 +3,6 @@
 //    (Dry January tout le mois, Oktoberfest 16 jours, Escalade 2 jours) : affichées « En ce moment » pendant leur durée.
 // 2. « De saison » : badge dans la fiche et filtre dans Cocktails > Filtres (sélection du mois de SEASON, fruits frais du moment,
 //    cocktails chauds en hiver).
-// 3. La carte « De saison » de l'accueil prend une teinte discrète de la saison.
 
 OCCASIONS.push(
  {id:"dryjan",n:"Dry January",ic:"glass-water",d:[1,1],lead:3,span:31,r:["nojito","gt_0","hugo_0","crodino_spritz","sureau_tonic","virgin_mule","espresso_tonic","most_chaud"],t:"Un mois sans alcool, pas sans plaisir.",c:"#2E9E6B"},
@@ -37,12 +36,5 @@ function inSeason(r,mo){ mo=mo||new Date().getMonth()+1; const se=SEASON[mo];
   return !!r&&((se&&se.r.includes(r.id))||(r.m==="hot"&&[11,12,1,2].includes(mo))||r.ing.some(i=>(SEASON_FRESH[i.id]||[]).includes(mo))); }
 XF.push(["season","De saison"]);
 { const _f=filtered; filtered=function(ig){ const L=_f(ig); return CF.x.includes("season")? L.filter(r=>inSeason(r)) : L; }; }
-// badge dans la fiche, avec les autres
-{ const _rs=recSheet;
-  recSheet=function(id){ const ret=_rs(id), sh=SHEETS[SHEETS.length-1]; if(!sh||sh.recId!==id||!sh.render) return ret; const r0=sh.render;
-    sh.render=()=>{ const o=r0(); if(!inSeason(RMAP[id])||o.body.includes('class="badge season"')) return o;
-      o.body=o.body.replace(/(<div class="tags">[\s\S]*?)(<\/div>)/,`$1<span class="badge season">De saison</span>$2`); return o; };
-    paintSheet(sh); return ret; };
-}
 function seasonKey(mo){ mo=mo||new Date().getMonth()+1; return [12,1,2].includes(mo)?"hiver":[3,4,5].includes(mo)?"printemps":[6,7,8].includes(mo)?"ete":"automne"; }
 // (1.74) pas de « Tout voir » ici : l'accueil est à son budget de choix (loi de Hick, 36) ; le filtre est dans Cocktails > Filtres

@@ -57,9 +57,6 @@ document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==
 const _pending=pendingRatings; pendingRatings=function(){ return S.settings.remind===false?[]:_pending(); };
 // Créations suisses non testées : incluses ou non dans les suggestions
 const _tonightRaw=tonightRaw; tonightRaw=function(){ const L=_tonightRaw(); return S.settings.untested===true? L : L.filter(r=>!r.cr); };
-// Nombre de verres par défaut dans les fiches
-const _recSheet=recSheet; recSheet=function(id){ const sh=_recSheet(id); return sh; };
-(function(){ const f=ACT.mult; })();
 
 // ---------- 3. Trophées cachés ----------
 const HIDDEN=new Set();
@@ -82,8 +79,6 @@ hid("sober","Soirée zéro degré","Prépare 3 recettes sans alcool différentes
   const seeCity=i=>{ S.citiesSeen=S.citiesSeen||[]; if(!S.citiesSeen.includes(i)){ S.citiesSeen.push(i); save(); checkTrophies(); } };
   W("city",(d)=>seeCity(+d.i));
   const _mfs=mfSelect; mfSelect=function(i){ _mfs(i); seeCity(i); };
-  const lv=(d,b)=>{ if(PERISH[d.id]&&S.stock[d.id]===0&&b&&b.op&&(Date.now()-b.op)/864e5<=PERISH[d.id][1]+1){ S.bubbleSaved=1; save(); checkTrophies(); } };
-  W("lvl",lv,(d)=>({op:(S.opened||{})[d.id]})); W("setlvl",lv,(d)=>({op:(S.opened||{})[d.id]}));
 })();
 // affichage : un trophée caché non débloqué ne révèle ni son nom, ni sa condition
 const _medal=medal; medal=function(k,on,prog){ if(HIDDEN.has(k)&&!on){ return `<svg viewBox="0 0 80 88" class="medal off secret"><circle cx="40" cy="40" r="28" fill="var(--md)"/><circle cx="40" cy="40" r="23.5" fill="none" stroke="var(--mg)" stroke-opacity=".45" stroke-width="1.4" stroke-dasharray="3 3"/><text x="40" y="49" text-anchor="middle" font-size="26" font-weight="700" fill="var(--mg)" font-family="ZesteUI,-apple-system,sans-serif">?</text></svg>`; } return _medal(k,on,prog); };
@@ -121,11 +116,11 @@ function openMonthRewind(y,m){
   const [from,to]=monthRange(y,m), D=rewindRange(from,to), top=D.top&&RMAP[D.top.id], best=D.best&&RMAP[D.best], col=rwCol(D.top), label=MOIS[m]+" "+y;
   const slides=[];
   slides.push({c:col,h:`<div class="rw-small">Ton mois de ${esc(label)}</div><div class="rw-big" data-count="${D.count}">0</div><div class="rw-mid">cocktail${D.count>1?"s":""} préparé${D.count>1?"s":""}</div><div class="rw-note">${D.distinct} recette${D.distinct>1?"s":""} différente${D.distinct>1?"s":""}${D.discoveries.length?`, dont ${D.discoveries.length} découverte${D.discoveries.length>1?"s":""}`:""}</div>`});
-  if(top) slides.push({c:col,h:`<div class="rw-small">Ton cocktail du mois</div><div class="rw-glass">${glassSVG(top,{pour:true})}</div><div class="rw-name">${esc(top.n)}</div><div class="rw-note">préparé ${D.top.n} fois</div>`});
+  if(top) slides.push({c:col,h:`<div class="rw-small">Ton cocktail du mois</div><div class="rw-glass">${reVerre(top,{pour:true})}</div><div class="rw-name">${esc(top.n)}</div><div class="rw-note">préparé ${D.top.n} fois</div>`});
   if(D.count>=2){ const mx=Math.max(...D.hours,1); const bars=[...Array(8)].map((_,k)=>{ const v=D.hours.slice(k*3,k*3+3).reduce((a,b)=>a+b,0); return v; }); const bm=Math.max(...bars,1);
     slides.push({c:"#D9486E",h:`<div class="rw-small">Ton moment préféré</div><div class="rw-name">${esc(momentOfHour(D.peakH).replace(/^./,c=>c.toUpperCase()))}</div><div class="rw-note">Surtout entre ${D.peakH} h et ${D.peakH+3} h${Math.max(...D.days)>1?`, et le ${JOURS[D.peakD]} est ton jour favori`:""}.</div><div class="rw-months">${bars.map((v,k)=>`<div class="rw-m ${v===bm?"top":""}"><i style="--h:${Math.round(v/bm*100)}%;animation-delay:${0.2+k*0.06}s"></i><span>${k*3}h</span></div>`).join("")}</div>`}); }
   if(D.bases.length){ const mx=D.bases[0][1]; slides.push({c:"#C98A2E",h:`<div class="rw-small">Ton alcool du mois</div><div class="rw-name">${esc(D.bases[0][0])}</div><div class="rw-bars">${D.bases.slice(0,4).map(([n,v],k)=>`<div class="rw-bar"><span>${esc(n)}</span><i style="--w:${Math.round(v/mx*100)}%;animation-delay:${0.3+k*0.12}s"></i><b>${v}</b></div>`).join("")}</div>`}); }
-  if(best&&best!==top) slides.push({c:recFond(best),h:`<div class="rw-small">Ton coup de cœur</div><div class="rw-glass">${glassSVG(best,{pour:true})}</div><div class="rw-name">${esc(best.n)}</div><div class="rw-stars">${[1,2,3,4,5].map(k=>`<span class="${k<=S.ratings[best.id]?"on":""}" style="animation-delay:${0.5+k*0.1}s">${IC.star}</span>`).join("")}</div>`});
+  if(best&&best!==top) slides.push({c:recFond(best),h:`<div class="rw-small">Ton coup de cœur</div><div class="rw-glass">${reVerre(best,{pour:true})}</div><div class="rw-name">${esc(best.n)}</div><div class="rw-stars">${[1,2,3,4,5].map(k=>`<span class="${k<=S.ratings[best.id]?"on":""}" style="animation-delay:${0.5+k*0.1}s">${IC.star}</span>`).join("")}</div>`});
   if(D.avgCost!=null&&D.priced>=2) slides.push({c:"#C8A020",h:`<div class="rw-small">Côté porte-monnaie</div><div class="rw-big money">${chf(D.avgCost)}</div><div class="rw-mid">le verre en moyenne ce mois-ci</div>`});
   slides.push({c:col,end:1,h:`<div class="rw-small">C’était ${esc(label)}</div><div class="rw-sum"><div><b>${D.count}</b><span>verres</span></div><div><b>${D.distinct}</b><span>recettes</span></div><div><b>${D.fams.length}</b><span>familles</span></div><div><b>${D.discoveries.length}</b><span>découvertes</span></div></div>${D.na?`<div class="rw-note">dont ${D.na} sans alcool</div>`:""}<div class="rw-actions"><button class="btn gray" data-a="rwclose">Terminer</button></div>`});
   rwOuvre({slides,D:Object.assign({},D,{tro:(S.tro||[]).length})});
@@ -139,15 +134,6 @@ const _labScore=labScore; labScore=function(A){ const R=_labScore(A); const W={b
   R.goals=R.goals.map(g=>[g[0],g[0]==="gar"?"Décor (bonus)":g[1],g[0]==="gar"?Math.max(g[2],0):g[2],W[g[0]]]); R.score=Math.round(R.goals.reduce((a,g)=>a+g[2]*g[3],0)); return R; };
 const _labSummary=labSummary; labSummary=function(A,SC){ const S2=Object.assign({},SC,{goals:SC.goals.filter(g=>g[0]!=="gar")}); return _labSummary(A,S2); };
 
-// ---------- 7. Mon bar : les bouteilles presque vides ----------
-function lowView(ids){
-  const LV=["Vides","Environ ¼","Environ ½"], L=ids.filter(id=>tracked(id)&&S.stock[id]<=2).sort((a,b)=>S.stock[a]-S.stock[b]||ING[a].n.localeCompare(ING[b].n,"fr"));
-  if(!L.length) return `<div class="empty-low"><div class="el-ic">${bottleSVG("gin",4)}</div><b>Tout va bien</b><span>Aucune bouteille n’est à moitié vide ou moins.</span></div>`;
-  let o="";
-  [0,1,2].forEach(lv=>{ const G=L.filter(id=>S.stock[id]===lv); if(!G.length) return;
-    o+=`<div class="list-h"><b>${LV[lv]}</b><span>${G.length}</span></div><div class="group">${G.map(id=>`<div class="row low-row"><button class="low-b" data-a="ing" data-id="${id}"><span class="low-svg">${bottleSVG(id,lv)}</span><span class="grow"><b>${esc(ING[id].n)}</b><span>${(()=>{ const n=RECS.filter(r=>r.ing.some(i=>i.id===id&&i.r!=="opt")).length; return n+" recette"+(n>1?"s":"")+" l’utilisent"; })()}</span></span></button>${lv===0?`<button class="btn small" data-a="refill" data-id="${id}">Racheté</button>`:`<span class="low-l l${lv}">${["","¼","½"][lv]}</span>`}</div>`).join("")}</div>`; });
-  return o; // (1.56) sans phrase en pied : l’en-tête de groupe (« Environ ½ ») suffit
-}
 
 // ---------- 8. Environnement selon l'heure locale de l'appareil ----------
 // Le moment choisi dans les réglages n'est plus qu'un aperçu temporaire : au prochain lancement, l'app suit à nouveau l'heure du téléphone.

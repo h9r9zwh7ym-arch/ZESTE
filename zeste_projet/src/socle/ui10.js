@@ -15,12 +15,6 @@ setInterval(()=>{ if(S&&S.settings) applyAmbient(); },60000);
 // (l’accueil : facade/accueil.js)
 
 // ---------- Coût par verre ----------
-function costLine(items, mult, id){
-  if(!hasPrices()) return "";
-  const c=costOf(items,mult);
-  if(!c.miss.length) return `<div class="cost ok"><span class="cost-ic">${IC.coin}</span><div class="grow"><b>${chf(c.tot)}</b><span>${mult>1?"pour "+mult+" verres":"le verre"}${c.est>0.01?", basiques estimés compris":""}</span></div></div>`;
-  return `<div class="cost"><span class="cost-ic">${IC.coin}</span><div class="grow"><b>Coût partiel${c.tot>0.01?" : "+chf(c.tot):""}</b><span>Prix à renseigner : ${c.miss.map(x=>`<button class="link" data-a="ing" data-id="${x}">${esc(shortN(x))}</button>`).join(", ")}</span></div></div>`;
-}
 function priceBlock(id){
   const i=ING[id]; if(i.basic) return `<div class="gf">Coût estimé automatiquement (environ ${chf((BASIC_COST[id]||0)*(["menthe","basilic","oeuf","sucre","concombre","worcestershire","tabasco","fleur_oranger","marmelade"].includes(id)?1:10))} ${["menthe","basilic"].includes(id)?"la feuille":id==="oeuf"?"l’œuf":id==="sucre"?"le morceau":id==="concombre"?"la rondelle":["worcestershire","tabasco","fleur_oranger"].includes(id)?"le trait":id==="marmelade"?"la cuillère":"les 10 ml"}).</div>`;
   const p=(S.price||{})[id]||{}, v=p.v||DEFVOL[i.cat]||700, sizes=i.cat==="bitters"?[100,200,500]:[200,500,700,750,1000];
@@ -53,11 +47,11 @@ function openRewind(){
   const col=rwCol(D.top);
   const slides=[];
   slides.push({c:col,h:`<div class="rw-small">Ton année Zeste</div><div class="rw-big" data-count="${D.count}">0</div><div class="rw-mid">cocktails préparés</div><div class="rw-note">dont ${D.distinct} recettes différentes</div>`});
-  if(top) slides.push({c:col,h:`<div class="rw-small">Ton cocktail de l’année</div><div class="rw-glass">${glassSVG(top,{pour:true})}</div><div class="rw-name">${esc(top.n)}</div><div class="rw-note">préparé ${D.top.n} fois${S.ratings[top.id]?", noté "+S.ratings[top.id]+" sur 5":""}</div>`});
+  if(top) slides.push({c:col,h:`<div class="rw-small">Ton cocktail de l’année</div><div class="rw-glass">${reVerre(top,{pour:true})}</div><div class="rw-name">${esc(top.n)}</div><div class="rw-note">préparé ${D.top.n} fois${S.ratings[top.id]?", noté "+S.ratings[top.id]+" sur 5":""}</div>`});
   if(D.bases.length){ const mx=D.bases[0][1]; slides.push({c:"#C98A2E",h:`<div class="rw-small">Ton alcool fétiche</div><div class="rw-name">${esc(D.bases[0][0])}</div><div class="rw-bars">${D.bases.slice(0,5).map(([n,v],k)=>`<div class="rw-bar"><span>${esc(n)}</span><i style="--w:${Math.round(v/mx*100)}%;animation-delay:${0.3+k*0.12}s"></i><b>${v}</b></div>`).join("")}</div>`}); }
   slides.push({c:"#6A9A4A",h:`<div class="rw-small">Tu as exploré</div><div class="rw-big" data-count="${D.fams.length}">0</div><div class="rw-mid">famille${D.fams.length>1?"s":""} de cocktails sur ${Object.keys(FAMILIES).length}</div><div class="rw-chips">${Object.keys(FAMILIES).map((f,k)=>`<span class="${D.fams.includes(f)?"on":""}" style="animation-delay:${0.4+k*0.06}s">${esc(FAMILIES[f])}</span>`).join("")}</div>`});
   if(D.count>=3){ const mx=Math.max(...D.months,1); slides.push({c:"#D9486E",h:`<div class="rw-small">Ton mois le plus festif</div><div class="rw-name">${esc(D.monthNames[D.topMonth].charAt(0).toUpperCase()+D.monthNames[D.topMonth].slice(1))}</div><div class="rw-months">${D.months.map((v,k)=>`<div class="rw-m ${k===D.topMonth?"top":""}"><i style="--h:${Math.round(v/mx*100)}%;animation-delay:${0.2+k*0.05}s"></i><span>${esc(D.monthNames[k].slice(0,1).toUpperCase())}</span></div>`).join("")}</div>`}); }
-  if(best&&best!==top) slides.push({c:recFond(best),h:`<div class="rw-small">Ton coup de cœur</div><div class="rw-glass">${glassSVG(best,{pour:true})}</div><div class="rw-name">${esc(best.n)}</div><div class="rw-stars">${[1,2,3,4,5].map(k=>`<span class="${k<=S.ratings[best.id]?"on":""}" style="animation-delay:${0.5+k*0.1}s">${IC.star}</span>`).join("")}</div>`});
+  if(best&&best!==top) slides.push({c:recFond(best),h:`<div class="rw-small">Ton coup de cœur</div><div class="rw-glass">${reVerre(best,{pour:true})}</div><div class="rw-name">${esc(best.n)}</div><div class="rw-stars">${[1,2,3,4,5].map(k=>`<span class="${k<=S.ratings[best.id]?"on":""}" style="animation-delay:${0.5+k*0.1}s">${IC.star}</span>`).join("")}</div>`});
   if(D.style){ const rv=tasteRadar(); slides.push({c:"#8A4AB8",h:`<div class="rw-small">Ton style</div><div class="rw-name">${esc(D.style)}</div>${rv?`<div class="rw-radar">${radarSVG(rv)}</div>`:""}`}); }
   if(D.avgCost!=null&&D.priced>=2) slides.push({c:"#C8A020",h:`<div class="rw-small">Côté porte-monnaie</div><div class="rw-big money">${chf(D.avgCost)}</div><div class="rw-mid">le verre en moyenne</div><div class="rw-note">Au bar, compte plutôt entre 14 et 20 CHF. Ton bar à la maison est rentable.</div>`});
   slides.push({c:col,end:1,h:`<div class="rw-small">C’était ton année</div><div class="rw-sum"><div><b>${D.count}</b><span>verres</span></div><div><b>${D.distinct}</b><span>recettes</span></div><div><b>${D.fams.length}</b><span>familles</span></div><div><b>${D.tro}</b><span>trophées</span></div></div>${top?`<div class="rw-note">Cocktail de l’année : <b>${esc(top.n)}</b></div>`:""}<div class="rw-actions"><button class="btn" data-a="rwsave">${IC.share}Enregistrer ma carte</button><button class="btn gray" data-a="rwclose">Terminer</button></div>`});
@@ -87,36 +81,10 @@ function rwShow(i){
 }
 function rwGo(d){ if(!RW) return; const n=RW.i+d; if(n<0) return rwShow(0); if(n>=RW.slides.length) return; rwShow(n); }
 function rwClose(){ if(RW) cancelAnimationFrame(RW.timer); RW=null; const el=document.getElementById("rewind"); if(el){ el.classList.remove("open"); setTimeout(()=>{ el.innerHTML=""; },350); } }
-function svgStandalone(s){ return s.replace(/var\(--glass-stroke\)/g,"rgba(255,245,230,.7)").replace(/var\(--glass-fill\)/g,"rgba(255,255,255,.08)").replace(/ class="[^"]*"/g,"").replace(/ style="[^"]*"/g,""); }
-async function rwSave(){
-  const D=RW&&RW.D; if(!D) return; const top=D.top&&RMAP[D.top.id], col=top?top.col:"#2E7A52";
-  const W=1080,H=1350; const g=top? svgStandalone(glassSVG(top)).replace("<svg",`<svg x="340" y="300" width="400" height="500"`) : "";
-  const st=(x,y,v,l)=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="92" fill="#fff">${v}</text><text x="${x}" y="${y+48}" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="32" fill="rgba(255,255,255,.72)">${l}</text>`;
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><radialGradient id="bg" cx="50%" cy="32%" r="80%"><stop offset="0" stop-color="${col}"/><stop offset=".55" stop-color="${mix(col,"#000000",.65)}"/><stop offset="1" stop-color="#0C0810"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#bg)"/>
-    <text x="540" y="150" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-weight="700" font-size="40" letter-spacing="3" fill="rgba(255,255,255,.8)">${esc((RW.lab&&RW.lab.head)||"MON ZESTE REWIND")}</text>
-    <text x="540" y="240" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="76" fill="#fff">${esc((RW.lab&&RW.lab.title)||String(new Date().getFullYear()))}</text>${g}
-    ${top?`<text x="540" y="880" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="66" fill="#fff">${esc(top.n)}</text><text x="540" y="935" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="32" fill="rgba(255,255,255,.72)">${esc((RW.lab&&RW.lab.top)||"mon cocktail de l’année")}</text>`:""}
-    ${st(200,1110,D.count,"verres")}${st(420,1110,D.distinct,"recettes")}${st(640,1110,D.fams.length,"familles")}${st(860,1110,...((RW.lab&&RW.lab.s4)||[D.tro,"trophées"]))}
-    ${(typeof zesteMark==="function"?zesteMark({round:true}).replace(/ class="[^"]*"/g,"").replace(/ aria-hidden="true"/,"").replace("<svg",'<svg x="444" y="1222" width="64" height="64"'):"")}<text x="${typeof zesteMark==="function"?522:540}" y="1270" text-anchor="${typeof zesteMark==="function"?"start":"middle"}" font-family="Georgia,serif" font-weight="700" font-size="44" fill="rgba(255,255,255,.9)">zeste</text></svg>`;
-  try{
-    const img=new Image(); img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg); await img.decode();
-    const cv=document.createElement("canvas"); cv.width=W; cv.height=H; cv.getContext("2d").drawImage(img,0,0);
-    const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
-    try{ const dl=window.claude&&await claude.use("downloads"); if(dl){ await dl.save({filename:((RW&&RW.lab&&RW.lab.file)||"zeste-rewind.png"),data:blob}); return; } }catch(e){ if(e&&e.code==="declined") return; }
-    try{ const f=new File([blob],((RW&&RW.lab&&RW.lab.file)||"zeste-rewind.png"),{type:"image/png"}); if(navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f]}); return; } }catch(e){ return; }
-    const url=URL.createObjectURL(blob); rwClose(); openSheet(()=>({title:"Ta carte",body:`<p class="body" style="margin-bottom:var(--z-s2)">Appuie longuement sur l’image pour l’enregistrer.</p><div style="padding:0 16px"><img src="${url}" alt="Carte Zeste Rewind" style="width:100%;border-radius:16px"></div>`}));
-  }catch(e){ toast("Impossible de créer l’image ici"); }
-}
 
-// ---------- Animations spectaculaires ----------
-function clink(r){
-  if(!FX("clink")) return;
-  const el=document.createElement("div"); el.className="clink"; const gl=glassSVG(r);
-  el.innerHTML=`<div class="ck-l">${gl}</div><div class="ck-r">${gl}</div><div class="ck-burst"></div><div class="ck-drops">${[...Array(12)].map((_,k)=>`<i style="--a:${k*30}deg;--c:${r.col}"></i>`).join("")}</div><div class="ck-txt">Santé !</div>`;
-  document.body.appendChild(el); setTimeout(()=>el.remove(),1900);
-}
+// ---------- Le verre penche sous le doigt ----------
 let TILT=null, TILT_CLICK=0;
-document.addEventListener("pointerdown",e=>{ if(!FX("tilt")) return; const h=e.target.closest(".hg,.dg"); if(!h) return; TILT={h,x:e.clientX,y:e.clientY,a:0,drag:false}; },{passive:true});
+document.addEventListener("pointerdown",e=>{ if(!FX("tilt")) return; const h=e.target.closest(".dg"); if(!h) return; TILT={h,x:e.clientX,y:e.clientY,a:0,drag:false}; },{passive:true});
 document.addEventListener("pointermove",e=>{ if(!TILT) return; const dx=e.clientX-TILT.x, dy=e.clientY-TILT.y;
   if(!TILT.drag){ if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)){ TILT.drag=true; TILT.h.classList.add("tilting"); } else if(Math.abs(dy)>10){ TILT=null; return; } else return; }
   const a=Math.max(-32,Math.min(32,dx*0.22)); TILT.a=a; TILT.h.style.rotate=a+"deg"; const tf=TILT.h.querySelector(".tiltfix"); if(tf) tf.style.transform=`rotate(${-a}deg)`; },{passive:true});
@@ -125,7 +93,7 @@ function tiltEnd(){ if(!TILT) return; const {h,drag,a}=TILT; TILT=null; if(!drag
   if(Math.abs(a)>14){ const b=h.getBoundingClientRect(); bubbles(b.left+b.width/2+(a>0?30:-30),b.top+b.height*0.3); }
   setTimeout(()=>h.classList.remove("tilt-back"),700); }
 document.addEventListener("pointerup",tiltEnd,{passive:true}); document.addEventListener("pointercancel",tiltEnd,{passive:true});
-document.addEventListener("click",e=>{ if(Date.now()-TILT_CLICK<250&&e.target.closest(".hg,.dg")){ e.stopPropagation(); e.preventDefault(); } },true);
+document.addEventListener("click",e=>{ if(Date.now()-TILT_CLICK<250&&e.target.closest(".dg")){ e.stopPropagation(); e.preventDefault(); } },true);
 
 // ---------- Actions ----------
 Object.assign(ACT,{

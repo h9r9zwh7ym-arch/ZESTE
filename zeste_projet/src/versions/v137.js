@@ -46,35 +46,6 @@ Object.assign(ACT,{ alltro:()=>allTrophiesSheet() });
   };
 }
 
-// ---------- Bar : une jauge = un seul bouton (cible de 44 px), choix du niveau en grand ----------
-lvlCtl=function(id,v){ let s=`<button class="lvl one ${v===0?"empty":""}" data-a="lvlpick" data-id="${id}" aria-label="Niveau : ${esc(LVLN[v]||"")}. Modifier">`; for(let l=1;l<=4;l++) s+=`<i data-l="${l}" class="${v>=l?"on":""}" style="height:${6+l*5}px"></i>`; return s+"</button>"; };
-{ const _ps=patchStock; patchStock=function(id){ const r=_ps(id); const row=document.getElementById("sr-"+id), v=S.stock[id];
-    if(r&&row){ const b=row.querySelector(".lvl.one"); if(b){ b.classList.toggle("empty",v===0); b.setAttribute("aria-label","Niveau : "+(LVLN[v]||"")+". Modifier");
-      b.querySelectorAll("i[data-l]").forEach(i=>{ const on=v>=+i.dataset.l; if(on&&!i.classList.contains("on")){ i.classList.remove("bump"); void i.offsetWidth; i.classList.add("bump"); } i.classList.toggle("on",on); }); } }
-    return r; }; }
-function levelSheet(id){
-  openSheet(()=>{ const v=S.stock[id]; return {title:ING[id].n,body:`<div class="card"><div class="lvl-big">${[0,1,2,3,4].map(l=>`<button class="${v===l?"on":""}" data-a="lvlset" data-id="${id}" data-l="${l}">${bottleSVG(id,l)}${LVLN[l]}</button>`).join("")}</div></div><div class="sp8"></div><div class="group"><button class="row tap" data-a="lvlmore" data-id="${id}" style="--inset:20px"><div class="grow">Fiche de la bouteille</div>${IC.chev}</button></div>`}; },{short:true});
-}
-Object.assign(ACT,{
-  lvlpick:(d)=>levelSheet(d.id),
-  lvlset:(d)=>{ const v=S.stock[d.id], l=+d.l; closeSheet(); if(v===l) return; S.stock[d.id]=l; if(!(v>0)&&l>0) markBought(d.id);
-    if(l>0&&patchStock(d.id)) softChanged();
-    else if(l===0){ patchStock(d.id); softChanged(); setTimeout(()=>{ renderView("bar"); },380); toast(ING[d.id].n+" ajouté à la liste à racheter",{action:{label:"Annuler",fn:()=>{ S.stock[d.id]=v; changed(); }}}); }
-    else changed(); },
-  lvlmore:(d)=>{ closeSheet(); ingSheet(d.id); }
-});
-{ const _vBar=vBar;
-  vBar=function(){
-    const n=Object.keys(S.stock).filter(id=>ING[id]&&!ING[id].basic).length, few=n<24;
-    if(few) BF=""; // les sections suffisent : pas de deuxième rangée de filtres pour un petit bar
-    const sc=segChips; if(few) segChips=(cur,act,all,list)=>act==="bf"?"":sc(cur,act,all,list);
-    let html; try{ html=_vBar(); } finally { segChips=sc; }
-    // les basiques en une ligne au lieu d'un nuage d'étiquettes
-    return html.replace(/<div class="basics">([\s\S]*?)<\/div><\/div>/,(m,inner)=>{ const L=[...inner.matchAll(/<span>([^<]*)<\/span>/g)].map(x=>x[1]);
-      return `<div class="basics-line">${L.slice(0,4).join(", ")}${L.length>4?` et ${L.length-4} autres`:""}.</div></div>`; });
-  };
-}
-
 
 // ---------- Fiche ingrédient : 5 recettes, les faisables d'abord, puis « Voir les N autres » ----------
 { const _ing=ingSheet;

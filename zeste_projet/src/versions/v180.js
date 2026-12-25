@@ -4,15 +4,6 @@
 // maintenant m (nombre de verres) et v:"mine" (ta version), et l'estimation en tient compte.
 // Le nombre de verres ne change pas les compteurs (historique, trophées, récaps) : une préparation reste une entrée.
 
-// 1. La fiche recette expose son nombre de verres et sa version (variables locales de recSheet)
-{ const _rs=recSheet;
-  recSheet=function(id){ const ret=_rs(id), sh=SHEETS[SHEETS.length-1]; if(!sh||sh.recId!==id) return ret;
-    sh._mult=S.settings.glasses||1; sh._ver=getAdj(id)?"mine":"orig";
-    const sm=sh.setMult, sv=sh.setVer;
-    if(sm) sh.setMult=d=>{ sh._mult=Math.max(1,Math.min(8,sh._mult+d)); return sm(d); };
-    if(sv) sh.setVer=v=>{ sh._ver=v; return sv(v); };
-    return ret; };
-}
 // 2. Au moment de « Je l'ai fait » (fiche) ou de la fin du mode barman : on note le contexte, logMade l'attache
 let MADE_CTX=null;
 { const W=(k,ctx)=>{ const g=ACT[k]; if(!g) return; ACT[k]=(d,t)=>{ MADE_CTX=ctx(d||{}); try{ return g(d,t); } finally { MADE_CTX=null; } }; };
