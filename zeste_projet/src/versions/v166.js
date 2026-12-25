@@ -62,23 +62,10 @@ labScore=function(A){
   const goals=[["bal","Équilibre",bal,60],["abv","Force",abv,40],["fill","Remplissage",fillS,0],["ice","Glace",iceS,0],["gar","Décor (bonus)",G0.v,0]];
   return {score: raw>=98-1e-9? 100 : Math.floor(raw+1e-9), raw, red:why.length>0, why, goals, fill, avail, sug:G0.sug, eth, Q, T, dbg:{res:dRes,s:dS,a:dA,abvD:dAbv,bit:dBit,stD:dSt,nk,iceS,fillS,fill,eth,alc,shot,acid,ov:fill>P.ovf}}; };
 
-// ---------- Cohérence (5) : jauge de remplissage = sous-score Remplissage ; verdict = sous-scores ----------
-// Jauge : verte si Remplissage ≥ 0,70, orange entre 0,40 et 0,70, rouge sous 0,40 (au-delà de 135 % : débordement).
-// Le rouge « refusé » d'un versement impossible (.shake-no) ne dure que le temps de l'animation.
-function labFillClass(v){ return v>=0.7? "" : v>=0.4? "mid" : "bad"; }
-{ const _vc=vCompose; vCompose=function(){ let h=_vc(); const M=mixState(); if(!M.items.length) return h;
-    const A=analyze(); if(!A) return h; const SC=labScore(A), f=SC.goals.find(g=>g[0]==="fill"), v=SC.none? 1 : f[2];
-    h=h.replace('class="lab-stage over','class="lab-stage');
-    if(!SC.none&&SC.fill>L3.ovf) h=h.replace('class="lab-stage','class="lab-stage over');
-    return h.replace(/<div class="lab-gbar"><i /,`<div class="lab-gbar"><i class="${labFillClass(v)}" `); }; }
-{ const clear=()=>setTimeout(()=>{ const el=document.querySelector(".lab-stage"); if(el) el.classList.remove("shake-no"); },600);
-  const _o=labOverflow; labOverflow=function(){ const r=_o.apply(this,arguments); clear(); return r; };
-  const _n=labNope; labNope=function(){ const r=_n.apply(this,arguments); clear(); return r; }; }
 // Verdict : « À améliorer » = les sous-scores sous 70 (Équilibre, Force, Remplissage, Glace), rien d'autre
 labSummary=function(A,SC){ const p=profileOf(A.items,A.met), av=avgProfile();
   const top=p.slice(0,8).map((v,i)=>[v-av[i],i]).sort((a,b)=>b[0]-a[0]).slice(0,2).map(x=>DIMS[x[1]].toLowerCase());
   const weak=(SC.goals||[]).filter(x=>x[0]!=="gar"&&x[2]<0.7).map(x=>x[1].toLowerCase());
   return "Plutôt "+joinFr(top)+"."+(weak.length?" À améliorer : "+joinFr(weak)+".":""); };
-// Pas de note sans deux rôles : on ne sert pas, on le dit
-{ const _s=ACT.mixserve; ACT.mixserve=(d,t)=>{ const M=mixState(); if(M.items.length){ const A=analyze(); if(A&&labScore(A).none){ toast("Ajoute un second ingrédient"); return; } } return _s(d,t); }; }
+// un mélange sans note (moins de deux rôles) ne réussit aucun défi
 { const _c=chalCheck; chalCheck=function(c,A,SC){ return _c(c,A,SC&&SC.none? Object.assign({},SC,{score:-1}) : SC); }; }

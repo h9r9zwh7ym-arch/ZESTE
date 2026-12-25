@@ -22,7 +22,7 @@ const byName={}; RECS.forEach(r=>{ byName[key(r.n)]=byName[key(r.n)]||r; byName[
 const ibaRec=c=>PAIRS[c.title]&&RMAP[PAIRS[c.title]]||byName[key(c.title)]||null;
 const ibaSet=new Set(IBA.map(ibaRec).filter(Boolean));
 const LG=new Set(LGLASS.map(x=>x[0])), DUMP=[]; let TAG="";
-const lscore=(x)=>{ S.mix={m:x.m,g:LG.has(x.g)?x.g:"rocks",gUser:1,ice:x.ice||"none",gar:x.gar||[],t:x.t||"auto",items:x.items.map(i=>({id:i.id,q:i.q}))}; STC={}; MEMO={};
+const lscore=(x)=>{ S.mix={m:x.m,mUser:1,g:LG.has(x.g)?x.g:"rocks",gUser:1,ice:x.ice||"none",gar:x.gar||[],t:x.t||"auto",items:x.items.map(i=>({id:i.id,q:i.q}))}; STC={}; MEMO={};
   const A=analyze(); if(!A) return null; const SC=labScore(A);
   if(process.env.DUMP){ const it=mixItems(), {g,ice}=labGlass(); DUMP.push({tag:TAG,id:x.id||"",iba:!!(x.id&&ibaSet.has(RMAP[x.id])),t:S.mix.t,st:A.st,m:x.m,g,ice,vol:A.met.vol,abv:A.met.abv,sug:A.met.sug,acid:A.met.acid,
     avail:labAvail(g,ice),cap:capOf(g),eth:SC.eth,amer:profileOf(it,A.met)[2],score:SC.score,none:!!SC.none,dbg:SC.dbg||null,rk:[...labRoles(it)].sort().join('+'),spS:it.filter(i=>ING[i.id].cat==='spirit').reduce((a,i)=>a+mlOf(i),0)/Math.max(1,it.filter(i=>!ING[i.id].fizz).reduce((a,i)=>a+mlOf(i),0)),bitS:it.filter(i=>ING[i.id].cat==='bitters').reduce((a,i)=>a+mlOf(i),0)/Math.max(1,A.met.pre),subs:SC.goals.map(g=>g[2]),why:SC.why||[],ids:it.map(i=>i.id+":"+i.q).join(" ")}); }
@@ -78,7 +78,7 @@ const GL=["coupe","martini","rocks","highball","flute","vin"], ICE=["none","cube
 const pick=a=>a[Math.floor(rnd()*a.length)];
 TAG="rand"; const rand=[]; let randNone=0; for(let n=0;n<1000;n++){ const items=[{id:pick(SP),q:10*(2+Math.floor(rnd()*7))}]; const k=1+Math.floor(rnd()*3); for(let j=0;j<k;j++){ const id=pick(OT); if(items.some(i=>i.id===id)) continue; items.push({id,q:10*(ING[id].fizz?(5+Math.floor(rnd()*11)):(1+Math.floor(rnd()*6)))}); }
   const fizz=items.some(i=>ING[i.id].fizz), acid=items.some(i=>ING[i.id].ac>3), m=fizz?"build":acid?"shake":"stir";
-  let g,ice; if(rnd()<0.5){ g=pick(GL); ice=pick(ICE); } else { S.mix={m,g:null,gUser:0,ice:null,gar:[],t:"auto",items}; STC={}; MEMO={}; const G=labGlass(); g=G.g; ice=G.ice; }
+  let g,ice; if(rnd()<0.5){ g=pick(GL); ice=pick(ICE); } else { S.mix={m,mUser:1,g:null,gUser:0,ice:null,gar:[],t:"auto",items}; STC={}; MEMO={}; const G=labGlass(); g=G.g; ice=G.ice; }
   const s=lscore({items,m,g,ice,t:"auto"}); if(s==null) randNone++; else rand.push(s); }
 if(process.env.DUMP) fs.writeFileSync(process.env.DUMP,JSON.stringify(DUMP));
 const qtl=(a,p)=>{ const s=a.slice().sort((x,y)=>x-y); return s[Math.min(s.length-1,Math.floor(p*(s.length-1)+0.5))]; };

@@ -7,9 +7,3 @@
       inner=inner.replace(/<span class="adj-end" aria-hidden="true">[−+]<\/span>/g,"");
       return `<div class="adj-dots">${step(-1,IC.minus,"moins")}<div class="adj-track">${inner}</div>${step(1,IC.plus,"plus")}</div>`; });
     return o; }; }
-// Pictos de l'étagère du Labo : même teinte de famille, assombrie (clair) ou éclaircie (sombre) jusqu'à 3,2:1 contre le fond de la tuile
-function picLum(h){ const n=parseInt(h.slice(1),16), f=v=>{ v/=255; return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4); }; return .2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255); }
-function picCol(hex,bg,toward){ if(!/^#[0-9a-f]{6}$/i.test(hex||"")) return hex; const lb=picLum(bg); let c=hex;
-  for(let t=0;t<=1;t+=.04){ c=t?mix(hex,toward,t):hex; const l=picLum(c); if((Math.max(l,lb)+.05)/(Math.min(l,lb)+.05)>=3.2) break; } return c; }
-// Labo : plus de pastille de dose sur les tuiles (la dose est déjà dans « Les ingrédients ») ; la sélection reste la bordure d'accent
-{ const _vc=vCompose; vCompose=function(){ return _vc().replace(/<span class="sh-q">[^<]*<\/span>/g,""); }; }

@@ -91,9 +91,9 @@ const SND=(()=>{
   W("lvl",(d)=>SND.level(+(d.n??d.l??d.v??2))); W("setlvl",(d)=>SND.level(+(d.n??d.l??d.v??2)));
   ["rmstock","mixrm","delcustom","delprep","adjreset"].forEach(k=>W(k,()=>SND.remove()));
   W("fav",(d)=>S.fav.includes(d.id)?SND.pop(1.2):SND.remove());
-  ["mixgar","city","qzpick","svgoal","labgoal","term","trophy","chal","rlinfo","maprec"].forEach(k=>W(k,()=>SND.pop()));
+  ["mixgar","city","qzpick","term","trophy","chal","rlinfo","maprec"].forEach(k=>W(k,()=>SND.pop()));
   ["rate","remind","bmrate"].forEach(k=>W(k,(d)=>SND.star(+d.n||3)));
-  W("mixpour",()=>SND.pour(0.55)); W("mixfit",()=>SND.pour(0.4)); W("mixice",(d)=>d.v==="none"?SND.tap():SND.ice()); W("mixfix",()=>SND.pour(0.4)); W("mixadd1",()=>SND.pour(0.4)); W("advdo",()=>SND.pop(1.3));
+  W("mixfit",()=>SND.pour(0.4)); W("mixice",(d)=>d.v==="none"?SND.tap():SND.ice()); W("advdo",()=>SND.pop(1.3));
   W("made",()=>setTimeout(()=>SND.clink(),FX("clink")?520:0)); W("bmfinish",()=>setTimeout(()=>SND.clink(),120)); W("rlgo",()=>SND.clink());
   W("jiggle",()=>SND.clink()); W("mapfs",()=>SND.whoosh()); W("mapclose",()=>SND.whoosh(false)); W("adj",(d)=>SND.detent((+d.v+2)/4));
   const _os=openSheet; openSheet=function(r,o){ const s=_os(r,o); SND.sheet(); return s; };
@@ -105,7 +105,6 @@ const SND=(()=>{
     if(m==="shake") SND.shake(1.3); else if(m==="stir") SND.stir(1.3);
     const tTool=m==="build"?150:1350; setTimeout(()=>{ if(SV){ SND.pour(0.9); SND.ice(); } },tTool);
     setTimeout(()=>{ if(!SV) return; for(let k=0;k<10;k++) setTimeout(()=>SV&&SND.detent(0.15+k*0.085),k*95); },tTool+1250);
-    setTimeout(()=>{ if(!SV) return; document.querySelectorAll(".sv-goal").forEach((g,i)=>setTimeout(()=>SND.pop(1+i*0.08),i*110)); },tTool+2150);
     setTimeout(()=>{ if(!SV) return; SV.score>=LAB_FETE?SND.fanfare():SV.score>=70?SND.chime():SND.ding(); const ch=document.querySelector(".sv-chal"); if(ch) setTimeout(()=>ch.classList.contains("win")?SND.success():SND.fail(),700); },tTool+3000); };
   document.addEventListener("pointerup",()=>{ if(typeof TILT!=="undefined"&&TILT&&TILT.drag&&Math.abs(TILT.a)>8) SND.slosh(); },{capture:true,passive:true});
   document.addEventListener("pointermove",()=>{ if(typeof RADDRAG!=="undefined"&&RADDRAG!=null&&RAD) SND.detent(RAD[RADDRAG]); },{passive:true});

@@ -14,7 +14,7 @@ const APP='file://'+path.join(__dirname,'../../dist/zeste.html');
     const avail=()=>{ const {g,ice}=labGlass(); return labAvail(g,ice); };
     const vol=()=>labVol(S.mix.items.map(it=>({id:it.id,q:it.q,u:unitOf(it.id),r:ING[it.id].fizz&&S.mix.m!=="build"?"top":""})),S.mix.m,labGlass().ice);
     // remplit avec du gin (et éventuellement l'ingrédient testé déjà présent) pour laisser « space » ml
-    const setup=(space,withId,m)=>{ S.mix=Object.assign(S.mix,{m:m||"build",g:"highball",gUser:1,ice:"cubes",gar:[],items:[{id:"gin",q:10}].concat(withId?[{id:withId,q:unitOf(withId)==="ml"?10:2}]:[])});
+    const setup=(space,withId,m)=>{ S.mix=Object.assign(S.mix,{m:m||"build",mUser:1,g:"highball",gUser:1,ice:"cubes",gar:[],items:[{id:"gin",q:10}].concat(withId?[{id:withId,q:unitOf(withId)==="ml"?10:2}]:[])});
       let lo=0,hi=2000; for(let k=0;k<60;k++){ const mid=(lo+hi)/2; S.mix.items[0].q=mid; if(vol()<=avail()-space) lo=mid; else hi=mid; } S.mix.items[0].q=lo; STC={}; MEMO={}; };
     const toastN=()=>{ const t=document.getElementById('toast'); return t&&t.classList.contains('show')&&/Plus de place/.test(t.textContent)?1:0; };
     const q=id=>(S.mix.items.find(i=>i.id===id)||{q:0}).q;

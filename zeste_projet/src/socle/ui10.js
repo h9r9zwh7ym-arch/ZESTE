@@ -7,13 +7,6 @@ function ctxInfo(){ const h=new Date().getHours(), m=new Date().getMonth()+1;
   return {moment,saison,label:{matin:"Pour ce matin",aprem:"Pour cet après-midi",apero:"Pour l’apéro",soir:"Pour ce soir",nuit:"Pour finir la soirée"}[moment]}; }
 
 // ---------- Moment de la journée ----------
-const MO_IC={ // Lucide (sunrise, sun, sunset, moon, moon-star) ; les rayons et l'étoile restent animables
- matin:lu("sunrise").replace('<path d="m4.93','<g class="rays"><path d="m4.93').replace('<path d="M22 22H2"/>','</g><path d="M22 22H2"/>'),
- aprem:lu("sun").replace('<path d="M12 2v2"/>','<g class="rays"><path d="M12 2v2"/>').replace('</svg>','</g></svg>'),
- apero:lu("sunset"),
- soir:lu("moon"),
- nuit:lu("moon-star").replace('<path d="M18 5h4"/><path d="M20 3v4"/>','<g class="tw"><path d="M18 5h4"/><path d="M20 3v4"/></g>')
-};
 // (2.0) plus de ciel dessiné ni d'étoiles : quand le moment change (matin, apéro, soir…), l'accueil se remet à l'heure, c'est tout
 let AMB_M=null;
 function applyAmbient(){ const m=currentMoment(); if(AMB_M!==null&&AMB_M!==m){ dirty.today=1; if(TAB==="today") renderView("today"); } AMB_M=m; }
@@ -138,7 +131,6 @@ document.addEventListener("click",e=>{ if(Date.now()-TILT_CLICK<250&&e.target.cl
 Object.assign(ACT,{
   rewind:()=>openRewind(), rwclose:()=>rwClose(), rwsave:()=>rwSave(),
   setvol:(d)=>{ S.price=S.price||{}; S.price[d.id]=Object.assign({},S.price[d.id]||{},{v:+d.v}); changed(); },
-  setmoment:(d)=>{ S.settings.moment=d.v; save(); applyAmbient(); changed(); },
   setsplash:()=>{ S.settings.splash=S.settings.splash===false; changed(); }
 });
 const _made=ACT.made; ACT.made=(d,t)=>{ _made(d,t); clink(RMAP[d.id]); };

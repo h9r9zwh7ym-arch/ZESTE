@@ -209,26 +209,6 @@ function patchStock(id){
 
 // ---------- Labo ----------
 let LT="compose";
-function vLabo(){
-  let o=nav("Labo")+`<div class="content"><h1 class="lt">Labo</h1><div class="seg">${[["compose","Composer"],["tech","Techniques"],["prep","Préparations"]].map(([k,n])=>`<button class="${LT===k?"on":""}" data-a="lt" data-t="${k}">${n}</button>`).join("")}</div>`;
-  if(LT==="tech") o+=`<div class="sp16"></div><div class="group">${TECH.map(t=>`<button class="row tap" data-a="tech" data-id="${t.id}"><div class="grow"><div class="t">${esc(t.n)}</div><div class="s">${esc(t.t)}, ${esc(t.lvl.toLowerCase())}</div></div>${IC.chev}</button>`).join("")}</div>`;
-  else if(LT==="prep") o+=vPreps();
-  else o+=vCompose();
-  return o+`<div class="sp24"></div></div>`;
-}
-function prepRow(p){
-  const t=PREP_TPL.find(x=>x[0]===p.tpl)||[null,"Préparation",null,30], dl=daysLeft(p), life=p.life||t[3];
-  const frac=clamp01(dl/life), col=dl<0?"var(--red)":dl<=3?"var(--orange)":"var(--green)", C=2*Math.PI*18;
-  const ring=`<svg class="prep-ring" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--fill)" stroke-width="4"/><circle cx="22" cy="22" r="18" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C*frac} ${C}" transform="rotate(-90 22 22)"/><text x="22" y="26" text-anchor="middle" font-size="12" font-weight="700" fill="var(--label)" font-family="-apple-system,sans-serif">${dl<0?"!":dl}</text></svg>`;
-  return `<button class="row tap" data-a="prep" data-pid="${p.id}" style="--inset:72px">${ring}<div class="grow"><div class="t">${esc(p.name||t[1])}</div><div class="s">${dl<0?"Périmé, à jeter":dl===0?"À utiliser aujourd’hui":dl===1?"Encore 1 jour":"Encore "+dl+" jours"}</div></div>${IC.chev}</button>`;
-}
-function vPreps(){
-  const L=(S.preps||[]).slice().sort((a,b)=>daysLeft(a)-daysLeft(b));
-  let o=`<div class="sp16"></div>`;
-  if(!L.length) o+=`<div class="empty">${IC.flask}<b>Aucune préparation en cours</b>Sirops, infusions, cordials : note ce que tu fabriques et l’app te prévient avant que ça tourne.</div>`;
-  else o+=`<div class="group">${L.map(prepRow).join("")}</div><div class="gf">Durées indicatives au frigo. Au moindre doute (trouble, odeur, moisissure), jette.</div>`;
-  return o+`<div class="sp16"></div><div class="btn-row"><button class="btn" data-a="newprep">${IC.plus}Nouvelle préparation</button></div>`;
-}
 
 function mixItems(){ S.mix.items=(S.mix.items||[]).filter(i=>i&&ING[i.id]); return S.mix.items.map(it=>({id:it.id,q:it.q,u:unitOf(it.id),r:ING[it.id].fizz&&S.mix.m!=="build"?"top":""})); }
 // (mixIce : remplacée plus loin, voir labo2.js)
@@ -258,7 +238,6 @@ function analyze(){
   if(!out.length) out.push({warn:0,t:"Bien équilibré",why:"Ton mélange tombe dans les proportions des "+z.n+" recettes du même style de la base."});
   return {met,st,z,ratio,diag:out.slice(0,2),items};
 }
-function zoneBar(v,z,max){ const X=x=>clamp01(x/max)*100; return `<div class="zone"><i style="left:${X(z[0])}%;width:${X(z[2])-X(z[0])}%"></i><b style="left:${X(v)}%"></b></div>`; }
 function pairings(items){
   const inMix=new Set(items.map(i=>i.id)); const base=baseOf(items); let g=base&&SPIRIT_GROUP[base]; if(!g&&items.some(i=>i.id==="ginger_beer")) g="gingembre";
   let L=(PAIR[g]||PAIR.gin).slice(); if(items.some(i=>i.id==="ginger_beer"||i.id==="sirop_gingembre")) L=L.concat(PAIR.gingembre);
@@ -270,7 +249,6 @@ function nearest(items){
   const a=vec(items); const cs=(x,y)=>{ let d=0,nx=0,ny=0; for(const k in x){ nx+=x[k]*x[k]; if(y[k]) d+=x[k]*y[k]; } for(const k in y) ny+=y[k]*y[k]; return d/Math.sqrt(nx*ny||1); };
   return RECS.map(r=>[r,cs(a,vec(r.ing))]).filter(x=>x[1]>0.62).sort((p,q2)=>q2[1]-p[1]).slice(0,3);
 }
-// (vCompose : remplacée plus loin, voir labo2.js)
 function defaultQ(id){ const i=ING[id], u=unitOf(id); if(u==="d") return 2; if(u==="f") return 6; if(u==="u") return 1; if(u==="bs") return 1; if(u==="br") return 2; if(u==="gt") return 3;
   if(id==="blanc_oeuf") return 20; if(i.fizz) return 100; return {spirit:45,liqueur:15,amaro:22.5,vin:30,sirop:15,jus:(i.ac>3?22.5:60),frais:30}[i.cat]||30; }
 function stepQ(q,u,d){ if(u==="d"||u==="f"||u==="u"||u==="bs"||u==="br"||u==="gt") return Math.max(1,q+d); const st=q<30||(q===30&&d<0)?2.5:q<100||(q===100&&d<0)?5:10; return Math.max(2.5,Math.round((q+d*st)*10)/10); }
@@ -471,45 +449,14 @@ function addSheet(){
 function basicsSheet(){
   openSheet(()=>({title:"Toujours chez toi",body:`<p class="body" style="margin-bottom:var(--z-s2)">Zeste compte ces ingrédients sans te les demander. Coupe ceux que tu n’as jamais sous la main.</p><div class="group">${BASICS.filter(id=>ING[id]&&!ING[id].al).map(id=>`<div class="row"><div class="grow"><div class="t">${esc(ING[id].n)}</div></div><button class="switch ${has(id)?"on":""}" data-a="nobasic" data-id="${id}" aria-label="${esc(ING[id].n)}"></button></div>`).join("")}</div>`}));
 }
-let PS="spirit";
-function pickIngSheet(cb){
-  let qq="";
-  const results=()=>{ const L=Object.values(ING).filter(i=>i.id!=="eau"&&!i.al&&(qq? norm(i.n).includes(norm(qq)) : segOf(i.id)===PS));
-    const mine=L.filter(i=>has(i.id)).sort((a,b)=>a.n.localeCompare(b.n,"fr")), rest=L.filter(i=>!has(i.id)).sort((a,b)=>a.n.localeCompare(b.n,"fr"));
-    const rows=A=>A.map(i=>`<button class="row tap" data-a="pickit" data-id="${i.id}"><i style="width:8px;height:8px;border-radius:4px;background:${SEGCOL[segOf(i.id)]};flex:none"></i><div class="grow"><div class="t">${esc(i.n)}</div></div>${IC.plus.replace("<svg","<svg width='20' height='20' style='color:var(--tint)'")}</button>`).join("");
-    return `${qq?"":segChips(PS,"ps",false)}${mine.length?`<div class="gh">Disponible chez toi</div><div class="group">${rows(mine)}</div>`:""}${rest.length?`<div class="gh">À acheter</div><div class="group">${rows(rest)}</div>`:""}`; };
-  const sh=openSheet(()=>({title:"Ajouter au mélange",body:`<label class="search">${IC.search}<input id="pq" type="search" enterkeyhint="search" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Rechercher" value="${esc(qq)}" autocomplete="off"></label><div id="pq-res">${results()}</div>`,
-      after:el=>{ const inp=el.querySelector("#pq"); inp.oninput=()=>{ qq=inp.value; const res=el.querySelector("#pq-res"); if(res){ res.innerHTML=results(); animateSegs(res); } }; }}));
-  sh.cb=cb;
-}
 
 function quickAdd(){
   const common=["gin","vodka","rhum_blanc","rhum_ambre","tequila","bourbon","scotch","triple_sec","campari","aperol","vermouth_rouge","vermouth_dry","angostura","prosecco","kirsch","williamine","citron","citron_vert","orange","eau_gazeuse","tonic","ginger_beer","cola","menthe"];
   openSheet(()=>({title:"Ajout rapide",right:`<button class="link" data-a="closesheet" style="font-weight:600">OK</button>`,body:`<p class="body" style="margin-bottom:var(--z-s2)">Touche ce que tu as. Tu pourras régler les niveaux ensuite dans l’onglet Bar.</p><div class="chips" style="flex-wrap:wrap;gap:var(--z-s1)">${common.map(id=>{ const on=inBar(id)&&(tracked(id)?S.stock[id]>0:S.stock[id]===1); return `<button class="chip ${on?"on":""}" data-a="addtoggle" data-id="${id}" style="height:38px;font-size:calc(16rem / 17)">${esc(shortN(id))}</button>`; }).join("")}</div><div class="sp24"></div><div class="btn-row"><button class="btn sec" data-a="addsheet">Voir tous les ingrédients</button></div>`}),{short:true});
 }
-function techSheet(id){
-  const t=TECH.find(x=>x.id===id);
-  openSheet(()=>({title:"",body:`<div style="padding:0 20px"><h1 style="font-family:var(--serif);font-size:calc(30rem / 17);margin:4px 0 6px">${esc(t.n)}</h1><div style="display:flex;gap:6px;margin-bottom:var(--z-s2)"><span class="badge">${esc(t.t)}</span><span class="badge">${esc(t.lvl)}</span></div><p class="hist" style="font-size:calc(17rem / 17)">${esc(t.d)}</p></div><div class="gh">Étapes</div><div class="group"><ol class="steps">${t.st.map(s=>`<li>${esc(s)}</li>`).join("")}</ol></div>${t.k?`<div class="gh">Conservation</div><div class="card" style="font-size:calc(15rem / 17)">${esc(t.k)}</div>`:""}${t.p.length?`<div class="sp16"></div><div class="btn-row"><button class="btn" data-a="startprep" data-tpl="${t.p[0]}">Je lance une préparation</button></div><div class="gf">Elle apparaîtra dans Préparations, avec un compte à rebours de conservation.</div>`:""}${t.u.length?`<div class="gh">Pour</div><div class="group">${[...new Set(RECS.filter(r=>r.ing.some(i=>t.u.includes(i.id))).map(r=>r.id))].slice(0,8).map(x=>recRow(RMAP[x])).join("")}</div>`:""}`}));
-}
-function newPrepSheet(){
-  openSheet(()=>({title:"Nouvelle préparation",body:`<div class="group" style="margin-top:6px">${PREP_TPL.map(t=>`<button class="row tap" data-a="startprep" data-tpl="${t[0]}"><div class="grow"><div class="t">${esc(t[1])}</div><div class="s">Se garde environ ${t[3]>=60?Math.round(t[3]/30)+" mois":t[3]+" jours"}</div></div>${IC.plus.replace("<svg","<svg width='20' height='20' style='color:var(--tint)'")}</button>`).join("")}</div>`}));
-}
-function prepSheet(pid){
-  openSheet(()=>{ const p=(S.preps||[]).find(x=>x.id===pid); if(!p) return {title:"",body:`<div class="empty">Préparation supprimée.</div>`};
-    const t=PREP_TPL.find(x=>x[0]===p.tpl), dl=daysLeft(p), tech=TECH.find(x=>x.p.includes(p.tpl));
-    return {title:"",body:`<div style="padding:0 20px;text-align:center"><h1 style="font-family:var(--serif);font-size:calc(28rem / 17);margin:6px 0 4px">${esc(p.name||t[1])}</h1><div class="muted">${dl<0?"Périmé depuis "+(-dl)+" jour"+(-dl>1?"s":""):"Encore environ "+dl+" jour"+(dl>1?"s":"")}</div></div>
-    <div class="gh">Détails</div><div class="group"><div class="row"><div class="grow">Nom</div><input data-prepname="${pid}" value="${esc(p.name||t[1])}" style="border:0;background:transparent;text-align:right;outline:none;color:var(--label2);width:55%"></div><div class="row"><div class="grow">Préparé le</div><input type="date" data-prepdate="${pid}" value="${p.d.slice(0,10)}" style="border:0;background:transparent;color:var(--tint);outline:none"></div><div class="row"><div class="grow">Conservation</div><div class="stepper"><button data-a="preplife" data-pid="${pid}" data-d="-1">${IC.minus}</button><span>${p.life||t[3]} j</span><button data-a="preplife" data-pid="${pid}" data-d="1">${IC.plus}</button></div></div></div>
-    ${t[2]?`<div class="gf">Tant qu’elle est valable, ${esc(lc(ING[t[2]].n))} compte comme disponible dans ton bar.</div>`:""}
-    ${tech?`<div class="sp16"></div><div class="group"><button class="row tap" data-a="tech" data-id="${tech.id}"><div class="grow link">Revoir la technique</div>${IC.chev}</button></div>`:""}
-    <div class="sp16"></div><div class="btn-row"><button class="btn danger" data-a="delprep" data-pid="${pid}">Terminée ou jetée</button></div>`};
-  });
-}
 
 function textSheet(title,text){
   openSheet(()=>({title,body:`<p class="body" style="margin-bottom:var(--z-s1)">Sélectionne le texte et copie-le, ou utilise le partage.</p><div class="group"><textarea class="note" readonly style="min-height:260px;font-size:calc(14rem / 17)" id="tt">${esc(text)}</textarea></div><div class="sp16"></div>${navigator.share?`<div class="btn-row"><button class="btn" data-a="sharetxt">${IC.share}Partager</button></div>`:""}`,after:el=>{ const t=el.querySelector("#tt"); setTimeout(()=>{t.focus();t.select();},300); el._text=text; }}));
-}
-function nameSheet(){
-  openSheet(()=>({title:"Enregistrer",body:`<p class="body" style="margin-bottom:var(--z-s2)">Donne un nom à ta création : elle rejoindra la liste des cocktails, avec ses étapes et son profil.</p><div class="group"><div class="row"><input id="nm" placeholder="Nom du cocktail" style="flex:1;border:0;background:transparent;outline:none;font-size:calc(17rem / 17)" maxlength="40"></div></div><div class="sp16"></div><div class="btn-row"><button class="btn" data-a="savemix">Enregistrer</button></div>`,after:el=>setTimeout(()=>el.querySelector("#nm").focus(),350)}),{short:true});
 }
 
 
@@ -618,10 +565,8 @@ const ACT={
   listmore:(d)=>{ CF.lim=CF.lim||{}; CF.lim[d.k]=(CF.lim[d.k]||(d.k==="all"?40:30))+60; renderView("cocktails"); },
   bf:(d)=>{ BF=d.s; renderView("bar"); },
   as:(d)=>{ AS=d.s; const sh=SHEETS[SHEETS.length-1]; sh&&paintSheet(sh); },
-  ps:(d)=>{ PS=d.s; const sh=SHEETS[SHEETS.length-1]; sh&&paintSheet(sh); },
   basics:()=>basicsSheet(),
   nobasic:(d)=>{ const L=S.settings.nobasic, i=L.indexOf(d.id); if(i<0) L.push(d.id); else L.splice(i,1); changed(); },
-  tolab:(d)=>{ const r=RMAP[d.id]; const mm={shake:"shake",mshake:"shake",stir:"stir"}; S.mix={m:mm[r.m]||"build",items:r.ing.filter(i=>i.r!=="rinse"&&i.r!=="opt").map(i=>({id:i.id,q:i.q}))}; LT="compose"; closeAll(); changed(); switchTab("labo"); toast(r.n+" chargé dans le labo"); },
   cmode:()=>{ CF.mode=CF.mode==="list"?"map":"list"; renderView("cocktails"); },
   lvl:(d)=>{ const l=+d.l, v=S.stock[d.id], nv=(v===l)? l-1 : l; S.stock[d.id]=nv; if(!(v>0)&&nv>0) markBought(d.id);
     if(nv>0 && patchStock(d.id)) softChanged(); else if(nv===0){ patchStock(d.id); softChanged(); setTimeout(()=>{ renderView("bar"); },380); toast(ING[d.id].n+" ajouté à la liste à racheter",{action:{label:"Annuler",fn:()=>{ S.stock[d.id]=v; changed(); }}}); } else changed(); },
@@ -635,14 +580,8 @@ const ACT={
   startprep:(d)=>{ S.preps=S.preps||[]; const t=PREP_TPL.find(x=>x[0]===d.tpl); S.preps.push({id:"p"+Date.now(),tpl:d.tpl,d:new Date().toISOString(),name:t[1]}); S.prepCount=(S.prepCount||0)+1; LT="prep"; closeAll(); changed(); switchTab("labo"); toast(t[1]+" : c’est parti"); },
   delprep:(d)=>{ S.preps=S.preps.filter(p=>p.id!==d.pid); closeSheet(); changed(); },
   preplife:(d)=>{ const p=S.preps.find(x=>x.id===d.pid); const t=PREP_TPL.find(x=>x[0]===p.tpl); p.life=Math.max(1,(p.life||t[3])+(+d.d)); changed(); },
-  mm:(d)=>{ S.mix.m=d.m; changed(); },
-  mixadd:()=>pickIngSheet(id=>{ S.mix.items.push({id,q:defaultQ(id)}); changed(); }),
-  mixadd1:(d)=>{ S.mix.items.push({id:d.id,q:defaultQ(d.id)}); changed(); },
   pickit:(d)=>{ const sh=SHEETS[SHEETS.length-1]; const cb=sh&&sh.cb; closeSheet(); cb&&cb(d.id); },
   mixrm:(d)=>{ S.mix.items.splice(+d.k,1); changed(); },
-  mixq:(d)=>{ const it=S.mix.items[+d.k]; it.q=stepQ(it.q,unitOf(it.id),+d.d); changed(); },
-  mixfix:(d)=>{ const ex=S.mix.items.find(i=>i.id===d.id); if(ex) ex.q=Math.round((ex.q+ +d.q)*10)/10; else S.mix.items.push({id:d.id,q:+d.q}); changed(); },
-  mixclear:()=>{ S.mix.items=[]; changed(); },
   mixsave:()=>{ if(!S.mix.items.length) return; nameSheet(); },
   savemix:()=>{ const n=($("#nm")||{}).value; if(!n||!n.trim()) return toast("Donne-lui un nom"); const A=analyze();
     const famMap={sour:"sour",stirred:"stirred",long:"highball",spritz:"bulles",cremeux:"dessert"};

@@ -13,6 +13,5 @@
 
 // 3. Sons perdus quand l'action a été réécrite après le câblage de sound.js (le son est rejoué après l'action, comme dans sound.js)
 { const W=(k,f)=>{ const g=ACT[k]; if(!g) return; ACT[k]=(d,t)=>{ const r=g(d,t); try{ if(typeof SND!=="undefined") f(d||{}); }catch(e){} return r; }; };
-  W("mixfit",()=>SND.pour(0.4));
   W("advdo",()=>SND.pop(1.3));
   W("mapclose",()=>SND.whoosh(false)); }

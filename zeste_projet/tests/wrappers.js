@@ -3,15 +3,11 @@
 // Le test échoue sur tout nouveau cas ; les remplacements voulus sont listés ci-dessous avec leur raison.
 // usage (depuis zeste_projet/) : NODE_PATH=$(npm root -g) node tests/wrappers.js
 const VOULU={
-  "labScore@v165.js":"barème v2 continu (1.61) remplace l'ancien barème",
   "labScore@v166.js":"barème v3 (1.62) remplace le v2 ; le décor est hors note dans v3",
   "labSummary@v166.js":"résumé v3 : exclut déjà le décor",
   "tonightRaw@v161.js":"moteur 1.59 ; le filtre « créations à tester » est rétabli par v174",
   "reasons@v161.js":"explications 1.59 ; « Pour finir … ouvert » rétabli par v174",
-  "ACT.mixq@v168.js":"« + » des quantités muet à la demande (1.63)",
-  "ACT.mixadd1@v164.js":"labPour joue le son de versement","ACT.mixfix@v164.js":"labPour joue le son de versement",
-  "ACT.mixpour@v164.js":"labPour joue le son de versement","ACT.mixfit@v164.js":"son rétabli par v174",
-  "ACT.mixice@v141.js":"joue lui-même le son de la glace","ACT.setfx@ui_final.js":"joue lui-même le son (1.70)",
+  "ACT.setfx@ui_final.js":"joue lui-même le son (1.70)",
   "ACT.advdo@v117.js":"son rétabli par v174","ACT.mapfs@v117.js":"openMapFS joue le souffle","ACT.mapclose@v117.js":"son rétabli par v174",
   "vBar@bar.js":"2.0 : nouvel écran Bar, dessiné d'un bloc ; les retouches de l'ancien (v137 à v175) n'ont plus d'objet",
   "recSheet@recette.js":"2.0 : fiche recette neuve ; note, remarques, version, saison, coût, partage et suppression sont repris par recPlus, _mult et _ver par la fiche"

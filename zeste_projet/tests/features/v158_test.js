@@ -1,5 +1,5 @@
 // 1.58, adapté en 2.0 : « Ta version » (− et + de 44×44, valeur en mots, hauteur de ligne fixe, bornes),
-// pictos de l'étagère ≥ 3:1 dans les deux thèmes, plus de pastille de dose (bordure d'accent gardée, aussi en sombre), à 375 et 390 px.
+// à 375 et 390 px, dans les deux thèmes (l'étagère du Labo n'existe plus, voir labo_test.js).
 const {chromium}=require('playwright'); const path=require('path');
 const APP='file://'+path.join(__dirname,'../../dist/zeste.html');
 const LUM=`window.__lum=c=>{ const m=c.match(/[\\d.]+/g).map(Number), f=v=>{ v/=255; return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4); }; return .2126*f(m[0])+.7152*f(m[1])+.0722*f(m[2]); }; window.__ratio=(a,b)=>{ const x=__lum(a), y=__lum(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); };`;
@@ -19,13 +19,7 @@ const LUM=`window.__lum=c=>{ const m=c.match(/[\\d.]+/g).map(Number), f=v=>{ v/=
     if(await q(()=>S.adj.daiquiri.s!==-1)) fail.push(k+' le + ne règle pas Sucre');
     await p.tap('.sheet.replus [data-a="adj"][data-k="f"][aria-label="Plus léger"]'); await p.waitForTimeout(500);
     if(await q(()=>S.adj.daiquiri.f!==0)) fail.push(k+' le − ne règle pas Force');
-    // Labo
-    await q(()=>{ closeAll(); S.mix=Object.assign(S.mix,{m:"shake",g:"coupe",gUser:1,ice:"none",gar:[],items:[{id:"rhum_blanc",q:60},{id:"citron_vert",q:30}]}); LT="compose"; switchTab("labo"); dirty.labo=1; renderView("labo"); }); await p.waitForTimeout(800);
-    const L=await q(()=>({pics:[...document.querySelectorAll('#v-labo .shelf .sh-pic')].map(s=>s.closest('.shelf').dataset.id+":"+__ratio(getComputedStyle(s).color,getComputedStyle(s.closest('.shelf')).backgroundColor).toFixed(2)), shq:document.querySelectorAll('#v-labo .sh-q').length, ring:getComputedStyle(document.querySelector('#v-labo .shelf.in')).boxShadow}));
-    if(!L.pics.length||L.pics.some(x=>+x.split(":")[1]<3)) fail.push(k+' pictos : '+L.pics.join(" "));
-    if(L.shq) fail.push(k+' pastille de dose encore là');
-    if(!/inset/.test(L.ring)) fail.push(k+' tuile choisie sans bordure d’accent : '+L.ring);
     await p.close(); }
   if(errs.length) fail.push('erreurs JS : '+[...new Set(errs)].join(' | '));
-  console.log(fail.length?'ÉCHEC 1.58 : '+fail.join(' ; '):'1.58 : « Ta version » en piste pleine largeur avec − et + de 44×44 (bornes, réglage), pictos de l’étagère ≥ 3:1 en clair et en sombre, plus de pastille de dose (bordure d’accent gardée) ; 375 et 390 px.');
+  console.log(fail.length?'ÉCHEC 1.58 : '+fail.join(' ; '):'1.58 : « Ta version » en piste pleine largeur avec − et + de 44×44 (bornes, réglage) ; 375 et 390 px, clair et sombre.');
   await b.close(); process.exit(fail.length?1:0); })();

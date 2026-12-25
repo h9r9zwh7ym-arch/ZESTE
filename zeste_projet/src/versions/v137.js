@@ -75,19 +75,6 @@ Object.assign(ACT,{
   };
 }
 
-// ---------- Labo : six décors à la fois (les choisis, les conseillés, puis les plus courants) ----------
-{ const _vc=vCompose;
-  vCompose=function(){
-    const html=_vc(); if(MORE_OPEN.has("labgar")) return html;
-    return html.replace(/<div class="lab-gars">([\s\S]*?)<\/div>(?=<h2)/,(m,inner)=>{
-      const bs=inner.split(/(?=<button class="lgar)/).filter(x=>x.trim()); if(bs.length<=7) return m;
-      const pri=b=>/lgar on/.test(b)?0:/ sug"/.test(b)||/\bsug\b/.test(b.slice(0,60))?1:2;
-      const idx=bs.map((b,i)=>[i,pri(b)]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);
-      const keep=new Set(idx.slice(0,Math.max(6,idx.filter(x=>x[1]<2).length)).map(x=>x[0]));
-      const shown=bs.filter((b,i)=>keep.has(i));
-      return `<div class="lab-gars">${shown.join("")}</div>${moreBtn("labgar",bs.length-shown.length,"Plus de décors ("+(bs.length-shown.length)+")")}`; });
-  };
-}
 
 // ---------- Fiche ingrédient : 5 recettes, les faisables d'abord, puis « Voir les N autres » ----------
 { const _ing=ingSheet;
@@ -104,15 +91,15 @@ Object.assign(ACT,{
 // ---------- Paramètres : « Toi » sur place, le reste en groupes (une feuille chacun, avec Retour) ----------
 function subSheet(title,body,foot){ openSheet(()=>({title,left:`<button class="link back-link" data-a="closesheet">${IC.chev.replace('class="chev"','class="chev back"')}Paramètres</button>`,right:"",body:body()}),{child:true}); }
 const SET_GROUPS={
-  look:["Apparence","theme",()=>{ const s=S.settings, MN={auto:"Auto",matin:"Matin",aprem:"Après-midi",apero:"Apéro",soir:"Soir",nuit:"Nuit"};
-    return `<div class="group">${srow("theme","Thème","")}<div class="row set-sub">${sseg("theme",s.theme||"auto",[["auto","Système"],["light","Clair"],["dark","Sombre"]],"settheme")}</div>${srow("txt","Taille du texte","")}<div class="row set-sub">${sseg("txt",String(s.txt||"auto"),[["auto","Système"],["1","Standard"],["1.15","Grand"],["1.3","Très grand"]],"settxt")}</div>${srow("clock","Aperçu d’un moment",`<span class="val">${(s.moment||"auto")==="auto"?"Auto":MN[s.moment]}</span>`,"momentsheet")}</div><div class="gf">Les suggestions suivent l’heure de ton téléphone. Un aperçu dure jusqu’à la prochaine ouverture.</div>`; },
+  look:["Apparence","theme",()=>{ const s=S.settings;
+    return `<div class="group">${srow("theme","Thème","")}<div class="row set-sub">${sseg("theme",s.theme||"auto",[["auto","Système"],["light","Clair"],["dark","Sombre"]],"settheme")}</div>${srow("txt","Taille du texte","")}<div class="row set-sub">${sseg("txt",String(s.txt||"auto"),[["auto","Système"],["1","Standard"],["1.15","Grand"],["1.3","Très grand"]],"settxt")}</div></div>`; },
     ()=>({auto:"Système",light:"Clair",dark:"Sombre"})[S.settings.theme||"auto"]],
   snd:["Sons et animations","snd",()=>{ const s=S.settings, PN={complet:"Complet",standard:"Standard",reduit:"Réduit",perso:"Personnalisé"};
     return `<div class="gh">Sons</div><div class="group">${srow("snd","Sons",sw(s.sound!==false,"setsound","Sons"))}${s.sound!==false?`${srow("snd","Volume","")}<div class="row set-sub">${sseg("vol",String(s.vol??0.7),[["0.35","Doux"],["0.7","Normal"],["1","Fort"]],"sndvol")}</div><button class="row tap" data-a="soundtest" style="--inset:58px">${sic("snd")}<div class="grow">Écouter un exemple</div></button>`:""}</div><div class="gf">Glaçons, shaker, versement, trophées… Si ton iPhone est en mode silencieux, les sons restent coupés.</div>
     <div class="gh">Animations</div><div class="group">${srow("anim","Niveau","")}<div class="row set-sub">${sseg("fxp",fxPreset(),[["complet","Complet"],["standard","Standard"],["reduit","Réduit"]],"setfxp")}</div>${srow("anim","Réglages détaillés",`<span class="val">${PN[fxPreset()]}</span>`,"fxsheet")}</div>${REDUCED.matches?`<div class="gf">Ton iPhone demande de réduire les animations : Zeste s’y conforme.</div>`:""}`; },
     ()=>S.settings.sound===false?"Sons coupés":({complet:"Complet",standard:"Standard",reduit:"Réduit",perso:"Personnalisé"})[fxPreset()]],
   reco:["Suggestions","reco",()=>{ const s=S.settings;
-    return `<div class="group">${srow("reco","Style","")}<div class="row set-sub">${sseg("explore",String(s.explore),[["0","Valeurs sûres"],["1","Équilibré"],["2","Aventurier"]],"setexplore")}</div>${srow("ctx","Selon le moment",sw(s.ctx!==false,"setctx","Suggestions selon le moment"))}${srow("na","Inclure le sans alcool",sw(!!s.na,"setna","Inclure le sans alcool"))}${srow("star","Rappels « Alors, ce … ? »",sw(s.remind!==false,"setremind","Rappels de note"))}${srow("quiz","Inclure les créations à tester",sw(s.untested===true,"setuntested","Inclure les créations à tester"))}</div><div class="gf">${["Valeurs sûres : surtout des cocktails proches de ce que tu aimes déjà.","Équilibré : tes favoris, avec une découverte de temps en temps.","Aventurier : davantage de découvertes hors de tes habitudes."][s.explore]}</div><div class="sp16"></div><div class="group">${srow("brain","Réinitialiser l’apprentissage","","resetlearn")}</div>`; },
+    return `<div class="group">${srow("reco","Style","")}<div class="row set-sub">${sseg("explore",String(s.explore),[["0","Valeurs sûres"],["1","Équilibré"],["2","Aventurier"]],"setexplore")}</div>${srow("ctx","Selon le moment",sw(s.ctx!==false,"setctx","Suggestions selon le moment"))}${s.ctx!==false?srow("clock","Moment",`<span class="val">${MOMENTS[s.moment]||"Auto"}</span>`,"momentsheet"):""}${srow("na","Inclure le sans alcool",sw(!!s.na,"setna","Inclure le sans alcool"))}${srow("star","Rappels « Alors, ce … ? »",sw(s.remind!==false,"setremind","Rappels de note"))}${srow("quiz","Inclure les créations à tester",sw(s.untested===true,"setuntested","Inclure les créations à tester"))}</div><div class="gf">${["Valeurs sûres : surtout des cocktails proches de ce que tu aimes déjà.","Équilibré : tes favoris, avec une découverte de temps en temps.","Aventurier : davantage de découvertes hors de tes habitudes."][s.explore]}</div><div class="sp16"></div><div class="group">${srow("brain","Réinitialiser l’apprentissage","","resetlearn")}</div>`; },
     ()=>["Valeurs sûres","Équilibré","Aventurier"][S.settings.explore]||""],
   bar:["Bar et recettes","unit",()=>{ const s=S.settings;
     return `<div class="group">${srow("unit","Unités","")}<div class="row set-sub">${sseg("unit",s.unit,[["cl","Centilitres"],["ml","Millilitres"]],"unit2")}</div>${srow("money","Devise","")}<div class="row set-sub">${sseg("cur",s.cur||"CHF",[["CHF","Franc suisse"],["EUR","Euro"]],"setcur")}</div>${srow("unit","Verres par défaut","")}<div class="row set-sub">${sseg("glasses",String(s.glasses||1),[["1","1 verre"],["2","2 verres"],["4","4 verres"]],"setglasses")}</div>${srow("clock","Écran allumé en préparation",sw(s.wake!==false,"setwake","Écran allumé en préparation"))}</div>`; },

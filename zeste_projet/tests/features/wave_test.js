@@ -1,7 +1,7 @@
 // 1.86 : vague à « Préparer ». Le toucher lance une vague de la couleur du cocktail, le mode préparation s'ouvre pendant
 // que l'écran est couvert (sans fondu), la vague disparaît ensuite ; un double toucher ne lance qu'une vague et qu'un
-// mode préparation ; en mouvement réduit, ouverture immédiate sans vague. Paysage : la scène du Labo reste sous la
-// barre de titre, et le mode préparation s'écarte de l'encoche (zone sûre latérale).
+// mode préparation ; en mouvement réduit, ouverture immédiate sans vague. Paysage : le panneau du Labo tient dans l'écran,
+// et le mode préparation s'écarte de l'encoche (zone sûre latérale).
 // (2.0) l'écran ouvert ne clignote plus : il s'effaçait puis revenait 0,7 s après ; la vague a la couleur de la fiche. Le test part de la
 // fiche du Negroni, et plus de l'accueil, où la suggestion change avec la date et l'heure.
 const {chromium}=require('playwright'); const path=require('path');
@@ -29,12 +29,11 @@ const ST={v:1,t:1,quizSkip:1,settings:{fx:{splash:false},hintSwipe:1},stock:{gin
   p=await open({viewport:{width:932,height:430}}); const c=await p.context().newCDPSession(p);
   try{ await c.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:0,bottom:21,left:59,right:59}}); }catch(e){}
   await p.evaluate(()=>switchTab('labo')); await p.waitForTimeout(700);
-  await p.evaluate(()=>{ const v=document.getElementById('v-labo'); v.scrollTop=400; v.dispatchEvent(new Event('scroll')); }); await p.waitForTimeout(500);
-  const L=await p.evaluate(()=>{ const st=document.querySelector('#v-labo .lab-stage').getBoundingClientRect(), nb=document.querySelector('#v-labo .navbar').getBoundingClientRect(); return {top:Math.round(st.top),bot:Math.round(st.bottom),nb:Math.round(nb.bottom),vh:innerHeight,inset:getComputedStyle(document.documentElement).getPropertyValue('--rail')}; });
-  if(L.top<L.nb||L.bot>L.vh) fail.push("Labo en paysage : scène coupée "+JSON.stringify(L));
+  const L=await p.evaluate(()=>{ const v=document.getElementById('v-labo'), R=e=>e.getBoundingClientRect(), c=R(v.querySelector('.lb-co')), b=[...v.querySelectorAll('.fb-b')].map(e=>R(e).left); return {gauche:Math.round(Math.min(...b)),haut:Math.round(c.top),bas:Math.round(innerHeight-c.bottom),droite:Math.round(innerWidth-c.right),encoche:getComputedStyle(document.documentElement).getPropertyValue('--rail')}; });
+  if(L.haut<0||L.bas<0||L.droite<0||L.gauche<59) fail.push("Labo en paysage : panneau ou bouteilles coupés "+JSON.stringify(L));
   await p.evaluate(()=>barMode("negroni")); await p.waitForTimeout(500);
   const O=await p.evaluate(()=>{ const x=document.querySelector('#overlay [data-a="bmclose"]').getBoundingClientRect(); return {x:Math.round(x.left),pl:getComputedStyle(document.getElementById('overlay')).paddingLeft}; });
   if(O.pl==="59px"&&O.x<59) fail.push("mode préparation sous l’encoche : "+JSON.stringify(O));
   if(errs.length) fail.push("erreurs : "+errs.join(" | "));
-  console.log(fail.length? "Vague : "+fail.length+" échec(s)\n  "+fail.join("\n  ") : "Vague : une seule vague de la couleur du cocktail, mode préparation ouvert dessous sans fondu, vague retirée, ouverture immédiate en mouvement réduit ; paysage : scène du Labo sous la barre de titre, mode préparation hors de l’encoche.");
+  console.log(fail.length? "Vague : "+fail.length+" échec(s)\n  "+fail.join("\n  ") : "Vague : une seule vague de la couleur du cocktail, mode préparation ouvert dessous sans fondu, vague retirée, ouverture immédiate en mouvement réduit ; paysage : panneau du Labo entier, mode préparation hors de l’encoche.");
   await b.close(); process.exit(fail.length?1:0); })();

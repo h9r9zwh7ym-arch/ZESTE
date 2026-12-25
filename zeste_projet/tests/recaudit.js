@@ -31,7 +31,7 @@ REC_RAW.forEach(x=>{ const r=RMAP[x[0]], seen={}; x[7].forEach(([id,q,u,ro])=>{ 
 all.forEach(r=>{ const alc=r.ing.some(i=>(ING[i.id].abv||0)>=0.5&&i.r!=="opt"); if(r.na&&alc) add("na mais alcool",r,r.ing.filter(i=>ING[i.id].abv>=0.5).map(i=>i.id).join(",")); if(!r.na&&!alc&&r.m!=="hot") add("sans alcool sans drapeau na",r); });
 // 4) volume et note du Labo, recette faite telle quelle
 const fromRec=r=>({items:r.ing.filter(i=>i.r!=="opt"&&i.r!=="rinse"&&ING[i.id]).map(i=>({id:i.id,q:labQ(i)})),m:({shake:"shake",mshake:"shake",stir:"stir"})[r.m]||"build",g:r.g,ice:r.ice,t:TFAM[r.fam]||"auto"});
-all.filter(r=>r.m!=="hot").forEach(r=>{ const x=fromRec(r); S.mix={m:x.m,g:LG.has(x.g)?x.g:"rocks",gUser:1,ice:x.ice||"none",gar:[],t:x.t,items:x.items}; STC={}; MEMO={};
+all.filter(r=>r.m!=="hot").forEach(r=>{ const x=fromRec(r); S.mix={m:x.m,mUser:1,g:LG.has(x.g)?x.g:"rocks",gUser:1,ice:x.ice||"none",gar:[],t:x.t,items:x.items}; STC={}; MEMO={};
   if(!LG.has(r.g)) add("verre hors Labo",r,r.g);
   const A=analyze(); if(!A) return; const SC=labScore(A); if(SC.none){ add("pas de note au Labo",r); return; }
   if(SC.fill>1.0001) add("déborde du verre",r,Math.round(SC.fill*100)+" % de "+r.g+" ("+Math.round(A.met.vol)+" ml)");

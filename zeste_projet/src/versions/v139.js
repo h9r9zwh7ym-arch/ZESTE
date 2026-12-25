@@ -65,17 +65,3 @@ function recapRows(){
 }
 Object.assign(ACT,{ gofaisables:()=>{ CF.main="ok"; CF.q=""; CF.mode="list"; CF.fam=[]; CF.base=[]; CF.type=[]; CF.x=[]; dirty.cocktails=1; switchTab("cocktails"); } });
 
-// ---------- Labo : le verre, puis les ingrédients (l'essentiel), puis « Le service » en sous-réglages ----------
-{ const _vc=vCompose;
-  vCompose=function(){ const h=_vc(), at=n=>h.indexOf(`<h2 class="sh lab-h"><span class="lab-n">${n}</span>`);
-    const i1=at(1),i2=at(2),i3=at(3),i4=at(4),i5=at(5); if([i1,i2,i3,i4,i5].some(x=>x<0)||!(i1<i2&&i2<i3&&i3<i4&&i4<i5)) return h;
-    const pre=h.slice(0,i1), s1=h.slice(i1,i2), s2=h.slice(i2,i3), s3=h.slice(i3,i4), s4=h.slice(i4,i5), r5=h.slice(i5);
-    const mm=r5.match(/^<h2 class="sh lab-h"><span class="lab-n">5<\/span>La méthode<\/h2><div class="seg" data-k="labm">[\s\S]*?<\/div>/); if(!mm) return h;
-    let tail=r5.slice(mm[0].length);
-    const sub=(s,name)=>s.replace(/^<h2 class="sh lab-h"><span class="lab-n">\d<\/span>[^<]*/,`<div class="lab-sub">${name}`).replace("</h2>","</div>");
-    // point de départ conseillé quand le verre est vide : juste sous le verre, pas tout en bas
-    let start=""; tail=tail.replace(/<div class="sp16"><\/div><div class="card lab-start">[\s\S]*?<div class="starter">([\s\S]*?)<\/div><\/div>/,(m,chips)=>{ start=`<div class="lab-classics"><span>Ou pars d’un classique</span><div class="starter">${chips}</div></div>`; return ""; });
-    const ing=s3.replace(/^<h2 class="sh lab-h"><span class="lab-n">3<\/span>/,'<h2 class="sh lab-h">').replace("Touche une bouteille pour verser, ou choisis dans toute la carte.","Touche une bouteille pour verser.");
-    return pre+start+ing+`<h2 class="sh">Le service</h2>`+sub(s2,"Verre")+sub(s4,"Glace et décor")+sub(mm[0],"Méthode")+sub(s1,"Style")+tail;
-  };
-}

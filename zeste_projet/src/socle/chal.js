@@ -28,16 +28,6 @@ function weekChallenges(){
 function chalDone(key){ return ((S.chal||{})[key])||0; }
 function chalActive(){ return weekChallenges().find(c=>c.key===S.chalOn)||null; }
 function chalCheck(c,A,SC){ const res=c.c.map(([n,f])=>{ let ok=false; try{ ok=!!f(A); }catch(e){} return [n,ok]; }); res.push(["Score de "+c.min+" ou plus",SC?SC.score>=c.min:false]); return res; }
-function chalCards(){
-  const W=weekChallenges(), LV=["","Facile","Moyen","Difficile"];
-  const days=7-((new Date().getDay()+6)%7);
-  return `<h2 class="sh">Défis de la semaine<span class="more muted" style="font-size:calc(14rem / 17)">encore ${days} jour${days>1?"s":""}</span></h2><div class="scroller chal-row">${W.map(c=>{ const done=chalDone(c.key), on=S.chalOn===c.key; return `<button class="chal lv${c.lvl} ${on?"on":""} ${done?"done":""}" data-a="chal" data-k="${c.key}"><span class="ch-lv">${LV[c.lvl]}</span><b>${esc(c.t)}</b><span class="ch-d">${esc(c.d)}</span><span class="ch-f">${done?`${IC.check} Réussi, ${done}/100`:on?"Défi en cours":"Relever le défi"}</span></button>`; }).join("")}</div>`;
-}
-function chalBanner(A,SC){
-  const c=chalActive(); if(!c) return ""; const R=chalCheck(c,A||null,SC);
-  return `<div class="chal-ban"><div class="cb-t"><b>${esc(c.t)}</b><button class="link" data-a="chal" data-k="${c.key}">Arrêter</button></div><div class="cb-c">${R.map(([n,ok])=>`<span class="${ok?"ok":""}">${ok?IC.check:"○"} ${esc(n)}</span>`).join("")}</div></div>`;
-}
-Object.assign(ACT,{ chal:(d)=>{ S.chalOn=S.chalOn===d.k?null:d.k; save(); dirty.labo=1; renderView("labo"); if(S.chalOn) toast("Défi activé : les contraintes s’affichent sous ton verre"); } });
 TROPHIES.push(
  ["chal1","Premier défi","Réussis un défi du labo",1,()=>Object.keys(S.chal||{}).length],
  ["chalweek","Semaine parfaite","Réussis les trois défis d’une même semaine",3,()=>{ const by={}; Object.keys(S.chal||{}).forEach(k=>{ const w=k.split("_").pop(); by[w]=(by[w]||0)+1; }); return Math.max(0,...Object.values(by)); }],
@@ -46,19 +36,5 @@ TROPHIES.push(
 );
 Object.assign(TIER_OF,{chal1:"bronze",chalweek:"gold",chalhard:"gold",chal10:"plat"});
 Object.assign(TRO_GLYPH,{chal1:"target",chalweek:"cal",chalhard:"star",chal10:"crown"});
-// insertion dans le labo et dans la fenêtre de service
-const _vCompose=vCompose;
-vCompose=function(){ let h=_vCompose(); const M=mixState(); const A=M.items.length?analyze():null, SC=A?labScore(A):null;
-  // 1.38 : les défis passent sous l'atelier (le labo s'ouvre sur le verre, pas sur un carrousel)
-  h=h+chalCards();
-  const ban=chalBanner(A,SC); if(ban) h=h.replace('<h2 class="sh lab-h"><span class="lab-n">1</span>',ban+'<h2 class="sh lab-h"><span class="lab-n">1</span>');
-  return h; };
-const _openServe=openServe;
-openServe=function(){ const c=chalActive(), M=mixState(); let res=null;
-  if(c&&M.items.length){ const A=analyze(), SC=labScore(A), R=chalCheck(c,A,SC), win=R.every(x=>x[1]); res={c,R,win};
-    if(win&&!chalDone(c.key)){ S.chal=S.chal||{}; S.chal[c.key]=SC.score; if(c.lvl===3) S.chalHard=(S.chalHard||0)+1; save(); } }
-  _openServe();
-  if(res&&SV){ const el=SV.el, box=document.createElement("div"); box.className="sv-chal "+(res.win?"win":"lose");
-    box.innerHTML=res.win?`<span class="svc-ic">${IC.check}</span><div><b>Défi réussi !</b><span>${esc(res.c.t)}</span></div>`:`<span class="svc-ic">!</span><div><b>Défi pas encore réussi</b><span>${esc(res.R.filter(x=>!x[1]).map(x=>x[0]).join(", "))}</span></div>`;
-    const g=el.querySelector(".sv-goals"); if(g) g.parentNode.insertBefore(box,g); }
-};
+// relever un défi, ou l'abandonner
+Object.assign(ACT,{ chal:d=>{ S.chalOn=S.chalOn===d.k?null:d.k; closeSheet(); changed(); } });

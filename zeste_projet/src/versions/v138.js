@@ -35,20 +35,6 @@ const lowCount=()=>barIds().filter(id=>tracked(id)&&S.stock[id]>0&&S.stock[id]<=
 }
 Object.assign(ACT,{ lowsheet:()=>openSheet(()=>({title:"Presque vides",body:lowView(barIds())})) });
 
-// ---------- Labo : Composer | Fait maison (préparations en cours + recettes et techniques) ----------
-function homemadeView(){
-  const P=(S.preps||[]).slice().sort((a,b)=>daysLeft(a)-daysLeft(b)), withP=TECH.filter(t=>t.p&&t.p.length), gest=TECH.filter(t=>!t.p||!t.p.length);
-  const row=t=>`<button class="row tap" data-a="tech" data-id="${t.id}"><div class="grow"><div class="t">${esc(t.n)}</div><div class="s">${esc(t.t)}, ${esc(t.lvl.toLowerCase())}</div></div>${IC.chev}</button>`;
-  let o="";
-  if(P.length) o+=`<h2 class="sh">En cours</h2><div class="group">${P.map(prepRow).join("")}</div><div class="gf">Durées indicatives au frigo. Au moindre doute (trouble, odeur, moisissure), jette.</div>`;
-  o+=`<h2 class="sh">À faire soi-même</h2><div class="group">${withP.map(row).join("")}</div>`;
-  if(gest.length) o+=`<h2 class="sh">Gestes de bar</h2><div class="group">${gest.map(row).join("")}</div>`;
-  return o+`<div class="sp16"></div><div class="btn-row"><button class="btn sec" data-a="newprep">${IC.plus}Noter une autre préparation</button></div>`;
-}
-vLabo=function(){ if(LT==="tech"||LT==="prep") LT="home";
-  let o=nav("Labo")+`<div class="content"><h1 class="lt">Labo</h1><div class="seg">${[["compose","Composer"],["home","Fait maison"]].map(([k,n])=>`<button class="${LT===k?"on":""}" data-a="lt" data-t="${k}">${n}</button>`).join("")}</div>`;
-  o+= LT==="home"? homemadeView() : vCompose();
-  return o+`<div class="sp24"></div></div>`; };
 
 // ---------- Profil : les récaps (mois et année) réunis au même endroit ----------
 function recapCards(){

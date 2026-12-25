@@ -632,7 +632,7 @@ function chf(x){ const c=(S.settings&&S.settings.cur)||"CHF"; return (c==="CHF"?
 function barValue(){ let v=0; Object.entries(S.stock).forEach(([id,l])=>{ const p=(S.price||{})[id]; if(p&&p.p&&tracked(id)&&l>0) v+=p.p*l/4; }); return v; }
 
 // ================= MOMENT DE LA JOURNÉE =================
-const MOMENTS={matin:{n:"Ce matin",k:"Bonne matinée"},aprem:{n:"Cet après-midi",k:"Bel après-midi"},apero:{n:"L’heure de l’apéro",k:"C’est l’heure dorée"},soir:{n:"Ce soir",k:"Belle soirée"},nuit:{n:"Tard dans la nuit",k:"Pour les noctambules"}};
+const MOMENTS={matin:"Matin",aprem:"Après-midi",apero:"Apéro",soir:"Soir",nuit:"Nuit"};
 // Plages horaires explicites, sur l’heure locale de l’appareil (Date#getHours)
 function momentForHour(h){ if(h>=5&&h<12) return "matin"; if(h>=12&&h<17) return "aprem"; if(h>=17&&h<20) return "apero"; if(h>=20&&h<23) return "soir"; return "nuit"; }
 function currentMoment(){ const m=S.settings&&S.settings.moment; return m&&m!=="auto"?m:ctxInfo().moment; }

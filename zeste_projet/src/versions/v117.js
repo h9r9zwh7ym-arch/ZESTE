@@ -38,29 +38,17 @@ function goalAdvice(k){
   if(k==="fill"){ t="Remplissage";
     if(ok) txt="Le verre est bien rempli.";
     else if(SC.fill>1.02){ txt="Ça déborde : il faut environ "+fmtMl(met.vol-SC.avail)+" de place en plus."; acts.push(["Ajuster au verre",()=>ACT.mixfit()]); }
-    else { txt="Le verre paraît à moitié vide. Ajoute du volume, ou prends un verre plus petit."; acts.push(["Ajuster au verre",()=>ACT.mixfit()]); const small={highball:"rocks",vin:"coupe",rocks:"coupe",mug:"rocks"}[g]; if(small) acts.push(["Prendre "+LGLASS.find(x=>x[0]===small)[1].toLowerCase(),()=>ACT.mixglass({v:small})]); } }
-  if(k==="glass"){ t="Verre"; if(ok) txt="Ce verre convient parfaitement au style.";
-    else { txt="Pour ce style, le barman conseille "+GLASSES[rec.g]+"."; acts.push(["Prendre "+LGLASS.find(x=>x[0]===rec.g)[1].toLowerCase(),()=>ACT.mixglass({v:rec.g})]); } }
+    else { txt="Le verre paraît à moitié vide. Ajoute du volume, ou prends un verre plus petit."; acts.push(["Ajuster au verre",()=>ACT.mixfit()]); const small={highball:"rocks",vin:"coupe",rocks:"coupe",mug:"rocks"}[g]; if(small) acts.push(["Prendre "+GLASSES[small],()=>ACT.mixglass({v:small})]); } }
   if(k==="ice"){ t="Glace"; const L={long:"Un long drink se sert sur beaucoup de glaçons : ils le gardent frais sans le diluer trop vite.",spritz:"Un spritz se sert sur des glaçons.",stirred:"Un cocktail sec se sert sur un gros glaçon, ou sans glace dans un verre bien froid.",sour:"Un cocktail court se sert plutôt sans glace, bien froid.",cremeux:"Plutôt sans glace."};
-    if(ok) txt="La glace est adaptée."; else { txt=L[A.st]||"Adapte la glace au style."; acts.push([LICE.find(x=>x[0]===rec.ice)[1],()=>ACT.mixice({v:rec.ice})]); } }
+    if(ok) txt="La glace est adaptée."; else { txt=L[A.st]||"Adapte la glace au style."; acts.push([({none:"Servir sans glace",cubes:"Mettre des glaçons",big:"Mettre un gros glaçon",pilee:"Mettre de la glace pilée"})[rec.ice],()=>ACT.mixice({v:rec.ice})]); } }
   if(k==="gar"){ t="Décor"; if(ok) txt="La garniture va très bien avec ce mélange.";
     else { txt=M.gar.length?"Ta garniture ne correspond pas vraiment aux saveurs. Essaie plutôt :":"Un cocktail sans décor, c’est dommage. Avec ce mélange, essaie :"; SC.sug.slice(0,3).filter(x=>!M.gar.includes(x)).forEach(x=>acts.push([LGAR.find(y=>y[0]===x)[1]+" "+LGARTXT[x],()=>ACT.mixgar({v:x})])); } }
   return {t,txt,acts,ok,v};
 }
 let ADV_ACTS=[];
-function advHTML(k){ const a=goalAdvice(k); ADV_ACTS=a.acts.map(x=>x[1]); return `<div class="adv ${a.ok?"ok":""}"><div class="adv-h"><b>${esc(a.t)}</b><span>${Math.round(a.v*100)} %</span></div><p>${esc(a.txt)}</p>${a.acts.length?`<div class="adv-b">${a.acts.map((x,i)=>`<button class="btn small ${i?"sec":""}" data-a="advdo" data-i="${i}">${esc(x[0])}</button>`).join("")}</div>`:""}</div>`; }
-const _openServe2=openServe;
-openServe=function(){ _openServe2(); if(!SV) return; const el=SV.el; const keys=["bal","abv","fill","glass","ice","gar"];
-  el.querySelectorAll(".sv-goal").forEach((g,i)=>{ g.setAttribute("data-a","svgoal"); g.setAttribute("data-k",keys[i]); g.setAttribute("role","button"); });
-  const gs=el.querySelector(".sv-goals"); if(gs){ const box=document.createElement("div"); box.className="sv-adv"; gs.after(box); const hint=document.createElement("div"); hint.className="sv-hint"; hint.textContent="Touche un objectif pour savoir comment l’améliorer"; box.before(hint); } };
 Object.assign(ACT,{
-  svgoal:(d,t)=>{ const box=document.querySelector(".sv-adv"); if(!box) return; document.querySelectorAll(".sv-goal").forEach(g=>g.classList.toggle("sel",g===t)); box.innerHTML=advHTML(d.k); box.classList.remove("show"); void box.offsetWidth; box.classList.add("show"); setTimeout(()=>box.scrollIntoView({behavior:"smooth",block:"nearest"}),50); },
-  labgoal:(d)=>{ openSheet(()=>({title:"Comment améliorer",body:advHTML(d.k)}),{short:true}); },
   advdo:(d)=>{ const f=ADV_ACTS[+d.i]; if(!f) return; if(SV) svClose(()=>f()); else { closeAll(); f(); } }
 });
-// les objectifs du labo deviennent touchables eux aussi
-const _vComposeG=vCompose; vCompose=function(){ const keys={"Équilibre":"bal","Force":"abv","Remplissage":"fill","Verre":"glass","Glace":"ice","Décor":"gar","Décor (bonus)":"gar"};
-  return _vComposeG().replace(/<span class="goal ([^"]*)"><i>([\s\S]*?)<\/i>([^<]+)<\/span>/g,(m,c,i,n)=>`<button class="goal ${c}" data-a="labgoal" data-k="${keys[n]||"bal"}"><i>${i}</i>${n}</button>`); };
 
 // ---------- Carte plein écran : glisser et zoomer ----------
 let MFS=null;

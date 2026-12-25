@@ -30,10 +30,6 @@ function labMethodAdvice(items,ice){
   if(wine/V>=0.5) return R("build",["build","stir"],"vin");  // Kir, Cardinal : apéritif au vin construit dans le verre
   const ok=["stir"]; if(iced) ok.push("build"); return R("stir",ok,"clair");
 }
-const METH_TXT={vin:"Apéritif au vin : construis-le",fizz:"Des bulles : construis-le",long:"Long drink : construis-le",clair:"Alcools seuls : remue-le",
-  acid:"Des agrumes : au shaker",jus:"Du jus : au shaker",cafe:"Du café : au shaker"};
-function methodText(adv,items){ if(adv.why==="oeuf"){ const ids=items.map(i=>i.id); return (ids.some(id=>["blanc_oeuf","jaune_oeuf","oeuf","eierlikor"].includes(id))?"De l’œuf":"De la crème")+" : au shaker"; }
-  return METH_TXT[adv.why]; }
 // conseil affichable : méthode actuelle non admise, et la bonne méthode ne fait pas baisser la note
 let LAB_METH={k:"",v:null};
 function labMethodTip(){ const M=mixState(), items=mixItems(); if(!items.length) return null;
@@ -41,11 +37,5 @@ function labMethodTip(){ const M=mixState(), items=mixItems(); if(!items.length)
   let out=null; const adv=labMethodAdvice(items);
   if(adv&&!adv.ok.has(M.m)){ const cur=labEvalItems(M.items.map(i=>({id:i.id,q:i.q})));
     const bk=M.m; M.m=adv.best; let nx; try{ nx=labEvalItems(M.items.map(i=>({id:i.id,q:i.q}))); } finally{ M.m=bk; }
-    if(!cur||!nx||nx.s>=cur.s) out={m:adv.best,txt:methodText(adv,items),from:cur&&cur.s,to:nx&&nx.s}; }
+    if(!cur||!nx||nx.s>=cur.s) out={m:adv.best,why:adv.why,from:cur&&cur.s,to:nx&&nx.s}; }
   LAB_METH={k:key,v:out}; return out; }
-if(typeof vCompose==="function"){ const _vc=vCompose; vCompose=function(){ let h=_vc(); const t=labMethodTip(); if(!t) return h;
-  const row=`<div class="tip-r tip-one tip-meth">${lu("lightbulb","tip-bulb")}<span class="tip-t">${esc(t.txt)}</span><button class="btn small sec tip-b" data-a="mm" data-m="${t.m}" aria-label="${esc(t.txt)}">Appliquer</button></div>`;
-  if(/<div class="group lab-tips">/.test(h)) return h.replace(/<div class="group lab-tips">/,m=>m+row);
-  const at=h.indexOf('<div class="btn-row"><button class="btn lab-serve"'); if(at<0) return h;
-  const sp=h.lastIndexOf('<div class="sp16"></div>',at); const pos=sp>=0&&sp>at-40? sp : at;
-  return h.slice(0,pos)+`<div class="group lab-tips">${row}</div>`+h.slice(pos); }; }

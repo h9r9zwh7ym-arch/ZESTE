@@ -1,5 +1,5 @@
 // Écrans et états mesurés par contrast.js (contraste) et a11y.js (VoiceOver, taille des cibles) : [nom, ce qu'on fait dans l'app].
-// Chaque nouvel écran s'ajoute ici une fois, et passe dans les deux audits.
+// Chaque nouvel écran s'ajoute ici une fois, et passe dans les deux audits. Chaque liste part d'une page neuve.
 const G=(n,q,k)=>({u:"g"+k,id:"gin",n,v:700,q,o:0,b:0,l:k,p:0});
 module.exports={
   // l'écran est posé : une demi-seconde au moins, puis plus aucune animation courte en cours
@@ -18,6 +18,15 @@ module.exports={
     ["fiche d’une bouteille",()=>{ closeAll(); btSheet("g3"); }],["fiche d’une bouteille à finir",()=>{ closeAll(); btSheet(caveOf("prosecco")[0].u); }],["fiche d’un alcool",()=>{ closeAll(); ingSheet("gin"); }],
     ["je me sers",()=>{ closeAll(); servirSheet(); }],["reçu d’un cocktail",()=>{ closeAll(); recuShow(servirCocktail("negroni")); }],["reçu d’un verre sec",()=>recuShow(servirSec("g3"))]
   ],
+  // le Labo, d'un bout à l'autre
+  labo:[
+    ["labo, au repos",()=>{ checkTrophies=()=>{}; switchTab("labo"); }],["labo, un verre",()=>{ S.mix={items:[{id:"gin",q:45}]}; changed(); }],["labo, un mélange",()=>{ S.mix={items:[{id:"gin",q:30},{id:"campari",q:30},{id:"vermouth_rouge",q:30}]}; changed(); }],
+    ["labo, un conseil",()=>{ S.mix={items:[{id:"gin",q:60},{id:"citron_vert",q:40}]}; changed(); }],["labo, trop plein",()=>{ S.mix={items:[{id:"gin",q:60},{id:"tonic",q:200}],g:"coupe",gUser:1}; changed(); }],["labo, clair",()=>{ S.mix={items:[{id:"gin",q:45},{id:"tonic",q:120}]}; changed(); }],
+    ["labo, un défi relevé",()=>{ S.chalOn=weekChallenges()[0].key; changed(); }],["labo, les défis",()=>defisSheet()],["labo, le service",()=>{ closeAll(); S.chalOn=null; changed(); servSheet(); }],["labo, l’analyse",()=>{ closeAll(); anaSheet(); }],
+    ["labo, pars d’un cocktail",()=>{ closeAll(); partSheet(); }],["labo, verser autre chose",()=>{ closeAll(); ACT.mixadd({}); }],["labo, un nom",()=>{ closeAll(); nameSheet(); }],
+    ["labo, d’après un cocktail",()=>{ closeAll(); ACT.tolab({id:"margarita"}); }],["labo, servi",()=>{ openServe(); svSkip(); }],["labo, fait maison",()=>{ svClose(); ACT.lt({t:"home"}); }],
+    ["labo, une technique",()=>techSheet("sirops")],["labo, une préparation à noter",()=>{ closeAll(); newPrepSheet(); }],["labo, préparations en cours",()=>{ closeAll(); S.preps=[{id:"p1",tpl:"gingembre",d:new Date(Date.now()-13*864e5).toISOString()},{id:"p2",tpl:PREP_TPL[0][0],d:new Date().toISOString()}]; changed(); }],["labo, une préparation",()=>ACT.prep({pid:"p1"})]
+  ],
   // (2.0) les écrans pas encore refaits : onglets, réglages, feuilles et plein écran, dans une page à part.
   // « trophées » ne dépend d'aucun état d'avant : la liste se coupe là, pour la mesurer dans deux pages à la fois.
   autres:[
@@ -25,7 +34,6 @@ module.exports={
     ["réglages, bar",()=>{ closeSheet(); ACT.setgroup({g:"bar"}); }],["réglages, données",()=>{ closeSheet(); ACT.setgroup({g:"data"}); }],["animations",()=>{ closeSheet(); fxSheet(); }],["à propos",()=>{ closeSheet(); ACT.about(); }],["moment affiché",()=>{ closeAll(); momentSheet(); }],
     ["cocktails, radar",()=>{ closeAll(); switchTab("cocktails"); ACT.cmode2({v:"radar"}); }],["cocktails, lignées",()=>ACT.cmode2({v:"tree"})],["cocktails, monde",()=>ACT.cmode2({v:"world"})],["une ville",()=>citySheet(0)],["filtres",()=>{ closeAll(); ACT.cmode2({v:"list"}); filterSheet(); }],
     ["surprends-moi",()=>{ closeAll(); switchTab("today"); roulette(); }],["une occasion",()=>{ closeOverlay(); closeAll(); occasionSheet("valentin"); }],
-    ["labo, un mélange",()=>{ closeAll(); S.mix={items:[{id:"gin",q:45},{id:"campari",q:30},{id:"vermouth_rouge",q:30}],m:"stir",gar:["zo"]}; changed(); switchTab("labo"); }],["labo, fait maison",()=>ACT.lt({t:"home"})],["une technique",()=>techSheet("sirops")],["une préparation",()=>{ closeAll(); newPrepSheet(); }],
     ["trophées",()=>{ closeAll(); switchTab("profil"); allTrophiesSheet(); }],["un trophée",()=>trophySheet("fam")],["alcoolémie",()=>{ closeAll(); bacDetailSheet(); }],["ajouter une boisson",()=>{ closeAll(); bacAddSheet(); }],["duels",()=>{ closeAll(); duelSheet(); }],["carnet",()=>{ closeAll(); carnetSheet("hist"); }],
     ["préparer, les verres",()=>{ closeAll(); barMode("negroni"); }],["préparer, une étape",()=>{ BM.i=2; paintBM(); }],["préparer, la fin",()=>{ BM.i=bmSteps().length-1; paintBM(); }],
     ["quiz",()=>{ closeOverlay(); openQuiz(); }],["quiz, une question",()=>ACT.qzintro()],["quiz, la fin",()=>{ S.quiz={t:1}; paintQuizEnd(); }],
@@ -33,6 +41,16 @@ module.exports={
     ["accueil, une fête",()=>{ occActive=()=>[{o:OCCASIONS.find(o=>o.id==="noel"),days:1}]; dirty.today=1; renderView("today"); const a=document.querySelector("#v-today .ac-a"); a.scrollLeft=a.querySelector('[data-k="fete"]').offsetLeft-60; }],
     ["accueil, un verre à noter et l’alcoolémie",()=>{ S.settings.weightKg=70; S.settings.sex="h"; S.hist=[{id:"americano",t:Date.now()-36e5}]; changed(); }],["accueil, une préparation à finir",()=>{ S.hist=[]; S.preps=[{id:"p1",tpl:"gingembre",d:new Date(Date.now()-13*864e5).toISOString()}]; changed(); }],["accueil, le poids manque",()=>{ S.preps=[]; delete S.settings.weightKg; S.drinks=[{id:"b",t:Date.now()-36e5,ml:330,abv:5}]; changed(); }],["aperçu, appui long",()=>recPeek("negroni")],
     ["récap de l’année",()=>{ closeAll(); S.hist=["negroni","negroni","mojito","daiquiri"].map((id,k)=>({id,t:Date.now()-k*864e5})); changed(); openRewind(); }],["récap, ton cocktail",()=>rwShow(1)],["récap, ton alcool",()=>rwShow(2)],["récap, tes familles",()=>rwShow(3)],["récap, la fin",()=>rwShow(RW.slides.length-1)],
-    ["trophée débloqué",()=>{ rwClose(); TRO_Q=["fam"]; TRO_SHOW=false; showTrophy(); }],["labo, servi",()=>{ document.querySelector(".tro-pop").click(); S.mix={items:[{id:"gin",q:45},{id:"campari",q:30},{id:"vermouth_rouge",q:30}],m:"stir",gar:["zo"]}; changed(); switchTab("labo"); openServe(); svSkip(); }],
-    ["accueil, le matin",()=>{ svClose(); ACT.setmoment({v:"matin"}); switchTab("today"); }],["accueil, bar vide",()=>{ S.stock={}; S.bottles=[]; ACT.setmoment({v:"soir"}); }],["accueil, rien de faisable",()=>{ S.stock={vermouth_rouge:3}; S.settings.nobasic=["eau_gazeuse","citron","citron_vert","orange","oeuf","blanc_oeuf"]; SREV++; STC={}; MEMO={}; changed(); }]
-  ]};
+    ["trophée débloqué",()=>{ rwClose(); TRO_Q=["fam"]; TRO_SHOW=false; showTrophy(); }],
+    ["accueil, le matin",()=>{ document.querySelector(".tro-pop").click(); ACT.setmoment({v:"matin"}); switchTab("today"); }],["accueil, bar vide",()=>{ S.stock={}; S.bottles=[]; ACT.setmoment({v:"soir"}); }],["accueil, rien de faisable",()=>{ S.stock={vermouth_rouge:3}; S.settings.nobasic=["eau_gazeuse","citron","citron_vert","orange","oeuf","blanc_oeuf"]; SREV++; STC={}; MEMO={}; changed(); }]
+  ]
+};
+const M=module.exports, coupe=M.autres.findIndex(x=>x[0]==="trophées");
+M.listes={facade:M.etats,labo:M.labo,autres:M.autres.slice(0,coupe),profil:M.autres.slice(coupe)};
+// passe `audit` sur chaque écran, quatre pages à la fois : [[thème, liste, nom, résultat]…] ; « labo,facade » en argument ne prend que ces listes
+M.mesure=async(b,themes,audit)=>{ const noms=(process.argv[2]||Object.keys(M.listes).join()).split(","), T=noms.flatMap(l=>themes.map(t=>[t,l])), R=[];
+  await Promise.all([0,1,2,3].map(async()=>{ for(let x;x=T.shift();){ const [t,l]=x, p=await b.newPage({viewport:{width:390,height:844},colorScheme:t}), L=[]; R.push(L); let err=""; p.on("pageerror",e=>{ err=e.message; });
+    await p.addInitScript(s=>localStorage.setItem("zeste.v1",JSON.stringify(s)),M.depart); await p.goto("file://"+require("path").resolve(__dirname,"..","dist","zeste.html")); await p.waitForFunction(()=>window.__ZT); await p.waitForTimeout(400);
+    for(const [nom,f] of M.listes[l]){ await p.evaluate(f); await M.pose(p); if(err) throw new Error("erreur de l'app, "+nom+" : "+err); L.push([t,l,nom,await p.evaluate(audit)]); }
+    await p.close(); } }));
+  return R.flat(); };

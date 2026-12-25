@@ -15,7 +15,7 @@ const run=async(b,fakeISO,fn)=>{ const p=await b.newPage({viewport:{width:390,he
     const U=await p.evaluate(()=>{ const f=t=>{ const d=new Date(t); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); };
       return {lq:lastQuarter(), r4:quarterRange(2026,3).map(f), r1:quarterRange(2027,0).map(f), n:quarterCount(2026,3), n3:quarterCount(2026,2), el3:quarterEligible(2026,2), D:(({months,topM,count,distinct})=>({months,topM,count,distinct}))(quarterData(2026,3))}; });
     await p.evaluate(()=>switchTab('today')); await p.waitForTimeout(800);
-    const card=await p.evaluate(()=>{ const c=document.querySelector('#v-today [data-a="rwquarter"]'); return c&&{y:c.dataset.y,q:c.dataset.q,t:c.textContent}; });
+    const card=await p.evaluate(()=>{ const c=document.querySelector('#v-today [data-a="rwquarter"]'); return c&&{y:c.dataset.y,q:c.dataset.q,t:(c.closest('.ac-p')||c).textContent}; });
     await p.evaluate(()=>switchTab('profil')); await p.waitForTimeout(800);
     const row=await p.evaluate(()=>{ const c=document.querySelector('#v-profil [data-a="rwquarter"]'); return c&&c.textContent; });
     await p.evaluate(()=>openQuarterRewind(2026,3)); await p.waitForTimeout(400);
@@ -28,7 +28,7 @@ const run=async(b,fakeISO,fn)=>{ const p=await b.newPage({viewport:{width:390,he
   if(R.U.r4.join()!=="2026-10-1,2027-1-1"||R.U.r1.join()!=="2027-1-1,2027-4-1") fail.push("bornes : "+R.U.r4+" / "+R.U.r1);
   if(R.U.n!==7||R.U.n3!==2||R.U.el3) fail.push("comptes : T4 "+R.U.n+", T3 "+R.U.n3+" éligible="+R.U.el3);
   if(R.U.D.months.join()!=="1,4,2"||R.U.D.topM!==1||R.U.D.count!==7) fail.push("mois fort : "+JSON.stringify(R.U.D));
-  if(!R.card||R.card.y!=="2026"||R.card.q!=="3"||!/Octobre–décembre 2026/.test(R.card.t)) fail.push("carte d’accueil : "+JSON.stringify(R.card));
+  if(!R.card||R.card.y!=="2026"||R.card.q!=="3"||!/octobre à décembre 2026/.test(R.card.t)) fail.push("carte d’accueil : "+JSON.stringify(R.card));
   if(!R.row||!/Octobre–décembre 2026/.test(R.row)) fail.push("ligne du profil : "+R.row);
   if(R.slides.some(t=>/NaN|undefined|null/.test(t))) fail.push("diapositive avec une valeur vide : "+R.slides.find(t=>/NaN|undefined|null/.test(t)));
   if(!R.slides.some(t=>/Novembre/.test(t))) fail.push("mois fort absent des diapositives");

@@ -1,7 +1,7 @@
 // ================= VERSION FINALE =================
 const FX_LIST=[
  ["splash","Animation de lancement","Le zeste se déroule une demi-seconde à l’ouverture"],
- ["live","Verre du Labo vivant","Vagues, bulles et glaçons qui flottent pendant que tu composes"],
+ ["live","Vague de couleur","La couleur du cocktail recouvre l’écran quand tu touches « Préparer »"],
  ["tilt","Verre inclinable","Fais pencher le verre du bout du doigt, le liquide reste à niveau"],
  ["clink","Trinquer","Deux verres qui trinquent quand tu indiques avoir préparé un cocktail"],
  ["confetti","Confettis et cœurs","Pour les coups de cœur, les favoris et les trophées"],
@@ -97,10 +97,8 @@ const sseg=(key,cur,opts,act)=>`<div class="seg set-seg" data-k="${key}">${opts.
 function fxSheet(){
   openSheet(()=>({title:"Animations",body:`<p class="body" style="margin-bottom:var(--z-s2)">Active ou coupe chaque animation. Les petites animations essentielles restent toujours là.</p><div class="group">${FX_LIST.map(([k,n,d])=>`<div class="row fx-row"><div class="grow"><div class="t">${esc(n)}</div><div class="s" style="white-space:normal">${esc(d)}</div></div>${sw(FX(k),"setfx",n,`data-k="${k}"`)}</div>`).join("")}</div><div class="sp16"></div><div class="btn-row"><button class="btn gray" data-a="fxpreview">${IC.play}Voir un aperçu</button></div>`}));
 }
-function momentSheet(){
-  const L=[["auto","Automatique","Suit l’heure réelle"],["matin","Matin","Aube pêche et soleil levant"],["aprem","Après-midi","Ciel bleu et plein soleil"],["apero","Apéro","L’heure dorée"],["soir","Soir","Mauve et premières étoiles"],["nuit","Nuit","Ciel étoilé et étoiles filantes"]];
-  openSheet(()=>({title:"Moment affiché",body:`<div class="group">${L.map(([k,n,d])=>`<button class="row tap" data-a="setmoment" data-v="${k}"><span class="mo-ic mo-${k==="auto"?ctxInfo().moment:k}" style="width:24px;height:24px">${MO_IC[k==="auto"?(()=>{ const h=new Date().getHours(); return momentForHour(h); })():k]}</span><div class="grow"><div class="t">${n}</div><div class="s">${d}</div></div>${(S.settings.moment||"auto")===k?`<span style="color:var(--tint);width:22px;height:22px;display:grid">${IC.check}</span>`:""}</button>`).join("")}</div>`}),{short:true});
-}
+// voir les idées d'un autre moment ; revient sur « Automatique » à l'ouverture suivante (v120)
+function momentSheet(){ openSheet(()=>({title:"Moment",body:`<div class="group">${[["auto","Automatique"],...Object.entries(MOMENTS)].map(([k,n])=>{ const on=(S.settings.moment||"auto")===k; return `<button class="row tap" data-a="setmoment" data-v="${k}" aria-pressed="${on}"><div class="grow"><div class="t">${n}</div>${k==="auto"?'<div class="s">Suit l’heure</div>':""}</div>${on?`<span class="mo-ok">${IC.check}</span>`:""}</button>`; }).join("")}</div>`}),{short:true}); }
 
 // ---------- Tirer pour une surprise ----------
 let PULL=null;

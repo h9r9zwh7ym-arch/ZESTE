@@ -5,9 +5,10 @@
 
 // ---------- notes d'un mélange candidat (sans toucher au mélange en cours) ----------
 let LAB_EVAL=0;
-function labEvalItems(items){ const bk=S.mix.items; S.mix.items=items; LAB_EVAL++;
-  try{ const A=analyze(); if(!A) return null; const SC=labScore(A); return SC.none? null : {s:SC.score,raw:SC.raw}; }
-  finally{ S.mix.items=bk; LAB_EVAL--; } }
+// (2.0) avec la méthode que ce mélange aurait : un gain annoncé est celui qu'on obtient
+function labEvalItems(items){ const M=S.mix, bk=[M.items,M.m]; M.items=items; LAB_EVAL++;
+  try{ labMeth(); const A=analyze(); if(!A) return null; const SC=labScore(A); return SC.none? null : {s:SC.score,raw:SC.raw}; }
+  finally{ [M.items,M.m]=bk; LAB_EVAL--; } }
 const LAB_ACIDS=["citron_vert","citron"], LAB_LONG=["eau_gazeuse","soda","tonic","ginger_beer","ginger_ale"];
 const r25=x=>Math.round(x/2.5)*2.5;
 // corrections candidates : ajouter un acide, un sucre, la base, un allongeur (styles longs) ; réduire un ingrédient
@@ -49,14 +50,6 @@ function fixToDiag(c){ const ex=(S.mix.items.find(i=>i.id===c.id)||{q:0}).q; ret
     const diag=F.map(fixToDiag).concat(ok? [] : keep).slice(0,2);
     A.diag=diag.length? diag : [{warn:0,t:"Bien équilibré",why:"Ton mélange tombe dans les proportions des recettes du même style."}];
     return A; }; }
-// « Réduire » : quantité négative → nouvelle quantité (jamais sous 2,5 ml) ; « Ajouter » : versement normal (labPour)
-{ const _fx=ACT.mixfix; ACT.mixfix=(d,t)=>{ const q=+d.q; if(!(q<0)) return _fx(d,t);
-    const it=S.mix.items.find(i=>i.id===d.id); if(!it) return; it.q=Math.max(2.5,Math.round((it.q+q)*100)/100); LAB_SERVE=null; changed(); }; }
-// rendu : le conseil de réduction s'affiche « Réduire le sirop à 10 ml » avec un « − »
-if(typeof vCompose==="function"){ const _vc=vCompose; vCompose=function(){ let h=_vc();
-  return h.replace(/(<div class="tip-r tip-one[^"]*">[\s\S]*?<span class="tip-t">)([^<]*)(<\/span><button class="btn small sec tip-b"[^>]*data-a="mixfix" data-id="([\w]+)" data-q="(-[\d.]+)"[^>]*>)[\s\S]*?(<\/button>)/g,(m,a,t,b,id,q,e)=>{
-    const it=S.mix.items.find(i=>i.id===id); if(!it) return m; const nq=Math.max(2.5,Math.round((it.q+ +q)*100)/100);
-    return a+esc("Réduire "+lcArt(id)+" à "+fmtQ({q:nq,u:unitOf(id)}))+b.replace(/aria-label="[^"]*"/,'aria-label="Réduire"')+lu("minus")+e; }); }; }
 // fiche « Équilibre / Force » : mêmes corrections vérifiées (jamais un bouton qui fait baisser la note)
 if(typeof goalAdvice==="function"){ const _ga=goalAdvice; goalAdvice=function(k){ const a=_ga(k); if(a.ok||(k!=="bal"&&k!=="abv")) return a;
   const F=labBestFixes(analyze());

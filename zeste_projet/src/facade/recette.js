@@ -8,6 +8,10 @@ const reMin=id=>lc(caveType(id));
 const reLe=id=>{ const n=reMin(id); return /^clous/.test(n)?"les "+n:/^[aeiouyéèêàâîïôœ]/i.test(n)?"l’"+n:(FEM.test(n)?"la ":"le ")+n; };
 const reDu=id=>{ const a=reLe(id); return a.startsWith("le ")?"du "+a.slice(3):a.startsWith("les ")?"des "+a.slice(4):"de "+a; };
 
+// les noms de cocktails : « le Negroni », « l’Americano », « la Margarita » ; et « ce », « cet », « cette »
+const COF=/margarita|colada|lemonade|^(paloma|caipir|absinthe [àf]|canch|floradora|pink lady|white lady|mauresque|michelada|sangria|bicicletta|contessa|piscola|limonade|citronnade|canneberge|pomme d|suze)/i, COV=/^[aeiouyéèêàâîïôœ]/i;
+const coLe=r=>/^(el|les?|la) /i.test(r.n)?r.n:COV.test(r.n)?"l’"+r.n:(COF.test(r.n)?"la ":"le ")+r.n, coCe=r=>(COF.test(r.n)?"cette ":COV.test(r.n)?"cet ":"ce ")+r.n;
+
 // ---------- change une bouteille, change de cocktail ----------
 // k : combien d'ingrédients changent ; plus : ceux qui arrivent. Le sucre vaut le sirop, l'eau ne compte pas, et ce qui est facultatif d'un côté n'est pas une différence.
 const RE_EQ={sucre_poudre:"sirop_sucre",sucre:"sirop_sucre"}, RE_LIBRE={opt:1,rinse:1};

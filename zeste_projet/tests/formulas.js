@@ -55,7 +55,7 @@ RECS.forEach(r=>{ const m=metricsR(r), p=profileR(r);
 let sd=7; const rn=()=>{ sd=(sd*16807)%2147483647; return sd/2147483647; }; const ids=Object.keys(ING).filter(id=>!ING[id].al);
 const GL=LGLASS.map(x=>x[0]), ICE=["none","cubes","big","pilee"], MS=["shake","stir","build"];
 for(let n=0;n<2000;n++){ const k=1+Math.floor(rn()*5), items=[]; for(let j=0;j<k;j++){ const id=ids[Math.floor(rn()*ids.length)]; if(items.some(i=>i.id===id)) continue; const u=unitOf(id); items.push({id,q:u==="ml"?Math.round(rn()*120)+1:1+Math.floor(rn()*4)}); }
-  S.mix={m:MS[n%3],g:rn()<0.7?GL[Math.floor(rn()*GL.length)]:null,gUser:rn()<0.7?1:0,ice:rn()<0.7?ICE[Math.floor(rn()*4)]:null,gar:[],t:"auto",items}; STC={}; MEMO={};
+  S.mix={m:MS[n%3],mUser:1,g:rn()<0.7?GL[Math.floor(rn()*GL.length)]:null,gUser:rn()<0.7?1:0,ice:rn()<0.7?ICE[Math.floor(rn()*4)]:null,gar:[],t:"auto",items}; STC={}; MEMO={};
   try{ const A=analyze(); if(!A) continue; const SC=labScore(A); const ma=labMethodAdvice(); const fx=labBestFixes(A); const tip=labMethodTip();
     if(!SC.none){ B(fin(SC.score)&&SC.score>=0&&SC.score<=100, "labo score "+SC.score+" "+JSON.stringify(items)); B(SC.goals.every(g=>fin(g[2])&&g[2]>=0&&g[2]<=1.0001), "labo sous-score "+JSON.stringify(SC.goals.map(g=>g[2]))+" "+JSON.stringify(items)); }
     B(fin(A.met.vol)&&fin(A.met.abv), "labo met "+JSON.stringify(items));

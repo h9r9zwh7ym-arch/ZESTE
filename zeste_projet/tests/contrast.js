@@ -1,5 +1,5 @@
-// Audit de contraste WCAG 2.2 des textes visibles, thèmes clair et sombre : NODE_PATH=$(npm root -g) node tests/contrast.js
-const {chromium}=require('playwright'),path=require('path');
+// Audit de contraste WCAG 2.2 des textes visibles, thèmes clair et sombre : NODE_PATH=$(npm root -g) node tests/contrast.js [labo,facade…]
+const {chromium}=require('playwright');
 const AUDIT=()=>{ const P=s=>{ const m=s.match(/rgba?\(([^)]+)\)/); if(!m) return null; const v=m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return [v[0],v[1],v[2],v.length>3?v[3]:1]; };
   const L=c=>{ const f=x=>{ x/=255; return x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4); }; return 0.2126*f(c[0])+0.7152*f(c[1])+0.0722*f(c[2]); };
   const over=(a,b)=>[a[0]*a[3]+b[0]*(1-a[3]),a[1]*a[3]+b[1]*(1-a[3]),a[2]*a[3]+b[2]*(1-a[3]),1];
@@ -14,11 +14,7 @@ const AUDIT=()=>{ const P=s=>{ const m=s.match(/rgba?\(([^)]+)\)/); if(!m) retur
     const a=L(fg),b=L(bg), ratio=(Math.max(a,b)+0.05)/(Math.min(a,b)+0.05), px=parseFloat(cs.fontSize), bold=+cs.fontWeight>=700, large=px>=24||(px>=18.66&&bold), need=large?3:4.5;
     if(ratio<need){ const k=(el.className&&el.className.baseVal===undefined?el.className:el.tagName)+"|"+cs.color; if(seen.has(k)) return; seen.add(k); out.push(ratio.toFixed(2)+" < "+need+" | "+px+"px | ."+String(el.className).slice(0,28)+" | "+cs.color+" | « "+txt.slice(0,40)+" »"); } });
   return out; };
-const {depart,etats,pose}=require('./etats.js');
-(async()=>{ const b=await chromium.launch(); let n=0;
-  const lignes=await Promise.all(["light","dark"].map(async scheme=>{ const p=await b.newPage({viewport:{width:390,height:844},colorScheme:scheme}), out=[];
-    await p.addInitScript(s=>localStorage.setItem("zeste.v1",JSON.stringify(s)),depart);
-    await p.goto("file://"+path.resolve(__dirname,"..","dist","zeste.html")); await p.waitForTimeout(2500);
-    for(const [nom,f] of etats){ await p.evaluate(f); await pose(p); const r=await p.evaluate(AUDIT); n+=r.length; out.push("== "+scheme+" / "+nom+" : "+r.length+" problème(s)",...r.map(x=>"  "+x)); }
-    await p.close(); return out; }));
-  console.log(lignes.flat().join("\n")); console.log(n?`Contraste : ${n} problème(s)`:`Contraste : ${etats.length*2} vues, aucun problème`); await b.close(); process.exit(n?1:0); })();
+const {mesure}=require('./etats.js');
+(async()=>{ const b=await chromium.launch(), R=await mesure(b,["light","dark"],AUDIT), n=R.reduce((a,x)=>a+x[3].length,0);
+  R.forEach(([t,l,nom,r])=>{ if(r.length) console.log("== "+(t==="light"?"clair":"sombre")+" / "+nom+" : "+r.length+" problème(s)\n"+r.map(x=>"  "+x).join("\n")); });
+  console.log(n?`Contraste : ${n} problème(s)`:`Contraste : ${R.length} vues, aucun problème`); await b.close(); process.exit(n?1:0); })();

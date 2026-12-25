@@ -21,7 +21,7 @@ const LG=new Set(LGLASS.map(x=>x[0]));
 const TFAM={sour:"court",stirred:"sec",highball:"long",bulles:"spritz",shot:"shot"};
 const fromRec=r=>({items:r.ing.filter(i=>i.r!=="opt"&&i.r!=="rinse"&&ING[i.id]).map(i=>({id:i.id,q:labQ(i)})),
   m:({shake:"shake",mshake:"shake",stir:"stir"})[r.m]||"build",g:r.g,ice:r.ice,t:TFAM[r.fam]||"auto"});
-const setMix=x=>{ S.mix={m:x.m,g:LG.has(x.g)?x.g:"rocks",gUser:1,ice:x.ice||"none",gar:[],t:x.t||"auto",items:x.items.map(i=>({id:i.id,q:i.q}))}; STC={}; MEMO={}; };
+const setMix=x=>{ S.mix={m:x.m,mUser:1,g:LG.has(x.g)?x.g:"rocks",gUser:1,ice:x.ice||"none",gar:[],t:x.t||"auto",items:x.items.map(i=>({id:i.id,q:i.q}))}; STC={}; MEMO={}; };
 const now=()=>{ const A=analyze(); if(!A) return null; const SC=labScore(A); return SC.none? null : {s:SC.score,A,fill:SC.fill}; };
 const pool=RECS.filter(r=>!r.mine&&r.m!=="hot");
 const sweet=i=>ING[i.id].cat==="sirop"||["sucre","sucre_poudre","miel"].includes(i.id)||(ING[i.id].cat==="liqueur"&&ING[i.id].sug>=20), sour=i=>ING[i.id].ac>3, spirit=i=>ING[i.id].cat==="spirit";
@@ -37,7 +37,7 @@ const SP=Object.keys(ING).filter(k=>ING[k].cat==="spirit"&&unitOf(k)==="ml"&&!IN
 const pick=a=>a[Math.floor(rnd()*a.length)];
 for(let n=0;n<600;n++){ const items=[{id:pick(SP),q:10*(2+Math.floor(rnd()*7))}]; const k=1+Math.floor(rnd()*3); for(let j=0;j<k;j++){ const id=pick(OT); if(items.some(i=>i.id===id)) continue; items.push({id,q:10*(ING[id].fizz?(5+Math.floor(rnd()*11)):(1+Math.floor(rnd()*6)))}); }
   const fizz=items.some(i=>ING[i.id].fizz), acid=items.some(i=>ING[i.id].ac>3), m=fizz?"build":acid?"shake":"stir";
-  S.mix={m,g:null,gUser:0,ice:null,gar:[],t:"auto",items}; STC={}; MEMO={}; const G=labGlass(); check("aléatoires",{items,m,g:G.g,ice:G.ice,t:"auto"}); }
+  S.mix={m,mUser:1,g:null,gUser:0,ice:null,gar:[],t:"auto",items}; STC={}; MEMO={}; const G=labGlass(); check("aléatoires",{items,m,g:G.g,ice:G.ice,t:"auto"}); }
 // (1.69) conseil de méthode : accord des règles avec les recettes de l'app ; mauvaise méthode → conseil qui ne fait pas baisser la note
 const MM={shake:"shake",mshake:"shake",stir:"stir",build:"build",mbuild:"build"}; let agr=0, agrN=0; const disagree=[]; const MT={shown:0,blocked:0,worse:0,stays:0,n:0}; let mex=null;
 pool.forEach(r=>{ if(!MM[r.m]) return; const b=fromRec(r); const items=b.items.map(i=>({id:i.id,q:i.q,u:unitOf(i.id),r:ING[i.id].fizz&&MM[r.m]!=="build"?"top":""}));

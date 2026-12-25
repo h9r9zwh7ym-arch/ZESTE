@@ -64,8 +64,6 @@ let TRO_SEEN=null; try{ TRO_SEEN=JSON.parse(localStorage.getItem("zeste.troSeen"
     return h; };
 }
 
-// ---------- Labo : les liens d'action discrets sous « Servir » ----------
-{ const _vc=vCompose; vCompose=function(){ return _vc().replace('<div class="btn-row"><button class="btn sec" data-a="mixsave">','<div class="btn-row lab-links"><button class="btn sec" data-a="mixsave">'); }; }
 
 // ---------- Fiche recette : l'annexe (histoire, profil de goût, bouteilles) posée sur le fond ----------
 // La retouche s'applique AVANT le premier dessin (un second dessin couperait l'animation du verre qui se remplit).
