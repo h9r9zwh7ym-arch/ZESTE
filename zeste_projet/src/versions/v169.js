@@ -44,9 +44,10 @@ function zBackupAge(){ const b=S.backupT; if(!b) return {t:"jamais",due:(S.hist|
   const n=Math.floor((Date.now()-b)/864e5); return {t:n===0?"aujourd’hui":n===1?"hier":`il y a ${n} j`, due:n>=21}; }
 exportData=async function(){ const json=JSON.stringify(S,null,1), d=new Date(), name=`zeste-sauvegarde-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}.json`;
   let ok=false;
-  try{ const dl=window.claude&&await claude.use("downloads"); if(dl){ await dl.save({filename:name,data:json}); ok=true; } }catch(e){ if(e&&e.code&&e.code!=="unavailable") return; }
+  try{ const dl=window.claude&&await claude.use("downloads"); if(dl){ await dl.save({filename:name,data:json}); ok=true; } }catch(e){ const c=e&&e.code; if(c==="declined") return; if(c==="rate_limited") return toast("Réessaie dans un instant"); }   // tout autre refus : la voie suivante
   if(!ok) try{ const f=new File([json],name,{type:"application/json"}); if(navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f],title:"Sauvegarde Zeste"}); ok=true; } }catch(e){ if(e&&e.name==="AbortError") return; }
-  if(!ok) try{ const a=document.createElement("a"), u=URL.createObjectURL(new Blob([json],{type:"application/json"})); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); ok=true; }catch(e){}
+  // dans claude.ai, une page ne peut pas télécharger seule : ce clic ne ferait rien, et annoncerait une sauvegarde qui n'existe pas
+  if(!ok&&!window.claude) try{ const a=document.createElement("a"), u=URL.createObjectURL(new Blob([json],{type:"application/json"})); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); ok=true; }catch(e){}
   if(!ok){ textSheet("Sauvegarde",json); return; }
   S.backupT=Date.now(); save(); refreshSheets(); toast("Sauvegarde prête"); };
 

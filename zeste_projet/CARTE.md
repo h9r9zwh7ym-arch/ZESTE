@@ -118,7 +118,7 @@ _Générée par `tools/carte.js` à partir des sources (ne pas modifier à la ma
 | `versions/v165.js` | 44 | 1.61 (B) : score du Labo, les références |  |
 | `versions/v166.js` | 72 | 1.62 (B) : barème du Labo v3 | ~chalCheck, !labScore, !labSummary |
 | `versions/v167.js` | 10 | 1.62 (C) : le mot de la note, les seuils | !labGrade |
-| `versions/v169.js` | 79 | ZESTE 1.65 : données 100 % locales, copie de secours, sauvegardes (inspiré d'ASCEN) | !save, !exportData ; actions : storage |
+| `versions/v169.js` | 80 | ZESTE 1.65 : données 100 % locales, copie de secours, sauvegardes (inspiré d'ASCEN) | !save, !exportData ; actions : storage |
 | `versions/v170.js` | 14 | ---------- 1.66 : Profil > « Mes créations » (tous les cocktails créés dans le Labo, du pl | ~vProfil ; actions : gocreate |
 | `versions/v171.js` | 77 | ZESTE 1.67 : Labo — conseils vérifiés par la note ; plafonds adoucis ; prédiction — créati | ~analyze, ~goalAdvice, ~labScore, ~trainSet, ~predict |
 | `versions/v172.js` | 9 | ZESTE 1.68 : modèle de goût — une variante compte comme son ingrédient de base | ~shares |

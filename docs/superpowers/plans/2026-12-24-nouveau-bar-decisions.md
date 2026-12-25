@@ -133,6 +133,9 @@ Chaque ligne dit ce qui a été décidé, pourquoi, puis (en italique) ce que co
 - **Les idées d'achat finissent la dernière rangée au lieu d'être toujours trois.** Plus de silhouette isolée ; avec 5 bouteilles, une seule idée, la meilleure. *Si faux : fbRange.*
 - **Pas de synchronisation entre l'app en service et l'essai ; la sauvegarde fait le passage.** Comme avant entre deux appareils. *Si faux : une nouvelle fonction.*
 - **Une sauvegarde de la 2.0 rouverte dans la 1.86 garde les niveaux au quart mais pas le détail par bouteille.** Revenir en arrière est une exception, et la 2.0 retrouve tout si on ne restaure pas. *Si faux : rien à récupérer dans l'ancienne version.*
+- **Le nombre de bouteilles est le même partout : chacune compte si elle a encore quelque chose, sans les softs ni le frais.** Trois gins comptent pour trois, y compris dans les trophées et l'espace de stockage. *Si faux : barCount.*
+- **Si claude.ai refuse d'enregistrer la sauvegarde, l'app montre le texte à copier au lieu d'annoncer « Sauvegarde prête ».** Une page y est incapable de télécharger seule : l'annonce était fausse. *Coût nul si faux.*
+- **Le matin, l'accueil ne propose toujours rien à boire.** Règle de la 1.27, gardée. *Si faux : une ligne dans acAffiches.*
 - **« encore N verres » reste une estimation sur la dose moyenne des recettes.** La réglette corrige à tout moment. *Si faux : caveGlasses.*
 - **Cocktails et Profil gardent leur mise en page (couleurs et police refaites).** Étapes suivantes de la direction A, non demandées ici. *Si faux : le chantier suivant.*
 - **Les variantes sont regroupées à la main, sans relecture extérieure.** À relire par le propriétaire. *Si faux : une ligne par cocktail dans variantes.js.*

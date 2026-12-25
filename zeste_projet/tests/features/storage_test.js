@@ -28,6 +28,14 @@ const SRV=http.createServer((q,r)=>{ r.writeHead(200,{"Content-Type":"text/html;
   await p.evaluate(()=>exportData()); await p.waitForTimeout(400);
   const bk=await p.evaluate(()=>({saved:window.__saved, t:S.backupT, age:zBackupAge().t}));
   ok(bk.saved===1&&bk.t>0&&bk.age==="aujourd’hui","sauvegarde : "+JSON.stringify(bk));
+  // claude.ai ne peut pas enregistrer : jamais « Sauvegarde prête » sans fichier (une page y est incapable de télécharger seule), ni un bouton muet.
+  // Refusé par la personne : rien ne s'ouvre. Trop de demandes : on le dit.
+  const essai=async code=>p.evaluate(async code=>{ closeAll(); document.getElementById("toast").textContent=""; delete S.backupT; const de=window.claude.use, a=HTMLAnchorElement.prototype.click; let clic=0; HTMLAnchorElement.prototype.click=function(){ clic++; };
+    window.claude.use=async()=>code==="absent"?null:{save:async()=>{ throw {code,message:"x"}; }}; await exportData(); await new Promise(r=>setTimeout(r,500)); window.claude.use=de; HTMLAnchorElement.prototype.click=a;
+    const s=SHEETS[SHEETS.length-1], z=s&&s.el.querySelector("textarea"); return [z?JSON.parse(z.value).ratings.daiquiri:0,!!S.backupT,clic,document.getElementById("toast").textContent]; },code);
+  for(const [code,x] of [["absent",[4,false,0,""]],["unavailable",[4,false,0,""]],["not_granted",[4,false,0,""]],["host_unavailable",[4,false,0,""]],["un_code_inconnu",[4,false,0,""]],["declined",[0,false,0,""]],["rate_limited",[0,false,0,"Réessaie dans un instant"]]]){
+    const r=await essai(code); ok(JSON.stringify(r)===JSON.stringify(x),`sauvegarde, réponse « ${code} » : ${JSON.stringify(r)} au lieu de ${JSON.stringify(x)}`); }
+  await p.evaluate(()=>{ closeAll(); S.backupT=Date.now(); });
   await p.evaluate(()=>{ closeAll(); settingsSheet(); ACT.setgroup({g:"data"}); }); await p.waitForTimeout(500);
   const grp=await p.evaluate(()=>document.querySelector(".sheet:last-of-type, .sheet").closest("body").textContent);
   ok(/Faire une sauvegarde/.test(grp)&&/Espace de stockage/.test(grp)&&/rien n’est envoyé/.test(grp),"groupe Données incomplet");
@@ -37,5 +45,5 @@ const SRV=http.createServer((q,r)=>{ r.writeHead(200,{"Content-Type":"text/html;
   const ab=await p.evaluate(()=>aboutBody());
   ok(/rien n’est envoyé/.test(ab)&&!/synchronis/i.test(ab),"À propos : texte des données");
   if(errs.length) fail.push("erreurs : "+errs.join(" | "));
-  console.log(fail.length? "Stockage local : "+fail.length+" échec(s)\n  "+fail.join("\n  ") : "Stockage local : rien n’est envoyé (ni « db » ni « user »), copie de secours compressée écrite et reprise si les données sont vidées, données illisibles mises de côté, sauvegarde datée, écran « Espace de stockage », À propos à jour.");
+  console.log(fail.length? "Stockage local : "+fail.length+" échec(s)\n  "+fail.join("\n  ") : "Stockage local : rien n’est envoyé (ni « db » ni « user »), copie de secours compressée écrite et reprise si les données sont vidées, données illisibles mises de côté, sauvegarde datée et jamais annoncée sans fichier, écran « Espace de stockage », À propos à jour.");
   await b.close(); process.exit(fail.length?1:0); })();
