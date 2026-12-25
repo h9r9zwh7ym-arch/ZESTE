@@ -1,4 +1,4 @@
-// 2.0 : l'écran Bar. Une place par alcool (les bouteilles d'un même alcool s'empilent), six par rangée ; toucher une bouteille
+// 2.2 : l'écran Bar. Une place par alcool (les bouteilles d'un même alcool s'empilent), sur des rangées qui glissent ; toucher une bouteille
 // ouvre un panneau à sa couleur : ce qu'il en reste, la réglette du niveau, les cocktails faisables ; une deuxième bouteille
 // croise les deux. Idées d'achat, bouteilles à finir, bar vide, noms piégés, petit écran, gros texte, soixante bouteilles, paysage.
 const D=864e5;
@@ -26,8 +26,18 @@ require('../page.js')("Écran Bar",async({page,ok,eq})=>{
         n:fbFaisables().length, uniq:new Set(fbFaisables().map(r=>ficheDe(r.id))).size, cr:fbFaisables().some(r=>r.cr), notok:fbFaisables().some(r=>!status(r).ok), tous:RECS.filter(r=>status(r).ok&&!r.cr).every(r=>fbFaisables().some(x=>ficheDe(x.id)===ficheDe(r.id))),
         tete:fbFaisables().every(r=>r.id===ficheDe(r.id)||!RMAP[ficheDe(r.id)]||!status(RMAP[ficheDe(r.id)]).ok), pleines:S.bottles.filter(b=>b.q>0).length}; });
     eq(new Set(g.ids).size,g.ids.length,"une place par alcool"); eq(g.ids.length,21,"nombre de places (18 alcools, 3 softs)");
-    for(let k=0;k<18;k+=6) ok(new Set(g.rows.slice(k,k+6)).size===1&&(k===0||g.rows[k]>g.rows[k-1]),"rangée de six n° "+(k/6+1)+" : "+g.rows.slice(k,k+6));
-    ok(g.xs.every((x,i)=>!i||x>g.xs[i-1]),"places de gauche à droite");
+    // trois rangées qui glissent : ce qui fait la base, ce qui l'accompagne, ce qui l'allonge
+    const R=await p.evaluate(()=>{ const V=document.getElementById("v-bar"), RA=[...V.querySelectorAll(".fb-ra")]; return {n:RA.map(e=>e.getAttribute("aria-label")), cats:RA.map(e=>[...new Set([...e.querySelectorAll(".fb-b")].map(b=>ING[b.dataset.id].cat))]), lignes:RA.map(e=>new Set([...e.children].map(b=>Math.round(b.getBoundingClientRect().top))).size), glisse:RA.map(e=>e.scrollWidth>e.clientWidth+4), page:V.scrollWidth-V.clientWidth,
+      coupe:RA.map(e=>{ const z=e.getBoundingClientRect().right; return e.scrollWidth<=e.clientWidth+4||[...e.children].some(b=>{ const r=b.querySelector(".fb-d").getBoundingClientRect(); return r.left<z-6&&r.right>z+4||b.getBoundingClientRect().left<z-14&&b.getBoundingClientRect().right>z+14; }); }), haut:RA[0].querySelector(".fb-d").offsetHeight, bas:Math.round(RA[RA.length-1].getBoundingClientRect().bottom), bouton:Math.round(V.querySelector(".fb-re").getBoundingClientRect().top)}; });
+    eq(R.n,["Spiritueux","Liqueurs, amers et vins","Softs et frais"],"les trois rangées"); eq(R.lignes,[1,1,1],"une seule ligne par rangée"); eq(R.glisse.slice(0,2),[true,true],"les deux premières glissent"); eq(R.page,0,"la page, elle, ne glisse pas de côté"); eq(R.coupe,[true,true,true],"la dernière place est coupée par le bord : on voit que ça continue");
+    ok(R.cats[0].every(c=>c==="spirit")&&R.cats[1].every(c=>["amaro","vin","liqueur","bitters"].includes(c)),"qui va où : "+JSON.stringify(R.cats)); ok(R.haut>=115,"des bouteilles plus grandes : "+R.haut); ok(R.bas<=R.bouton+2,"tout tient sans faire défiler la page : "+R.bas+" / "+R.bouton);
+    // la position de chaque rangée survit : un niveau changé, un autre onglet, un nouveau rendu
+    await p.evaluate(()=>{ document.querySelectorAll("#v-bar .fb-ra")[1].scrollLeft=120; }); await p.waitForTimeout(80); await p.evaluate(()=>changed()); eq(await p.evaluate(()=>[...document.querySelectorAll("#v-bar .fb-ra")].map(e=>e.scrollLeft).slice(0,2)),[0,120],"la rangée revient au début quand le Bar se redessine");
+    await p.evaluate(()=>{ switchTab("labo"); changed(); switchTab("bar"); }); await p.waitForTimeout(350); eq(await p.evaluate(()=>document.querySelectorAll("#v-bar .fb-ra")[1].scrollLeft),120,"la rangée revient au début en changeant d'onglet");
+    // la bouteille qu'on vient d'ajouter, ou celle qu'on touche au bord, glisse en entier à l'écran
+    const loin=await p.evaluate(()=>{ const e=document.querySelector("#v-bar .fb-ra"); e.scrollLeft=0; const b=[...e.children].filter(b=>!b.classList.contains("vide")).pop(); fbSel(b.dataset.id); return b.dataset.id; }); await p.waitForTimeout(700);
+    const X=await p.evaluate(id=>{ const r=document.querySelector(`#v-bar .fb-b[data-id="${id}"]`).getBoundingClientRect(); return [r.left>=0,r.right<=innerWidth]; },loin); eq(X,[true,true],"bouteille touchée hors de l'écran"); await p.evaluate(()=>{ fbClear(); document.querySelectorAll("#v-bar .fb-ra").forEach(e=>e.scrollLeft=0); }); await calme(p); await p.waitForTimeout(250);
+    ok(g.xs.slice(0,4).every((x,i)=>!i||x>g.xs[i-1]),"places de gauche à droite");
     eq(T(g.h1),g.n+" cocktails","titre"); eq(T(g.sub),"avec tes "+g.pleines+" bouteilles","sous-titre");
     ok(g.n>10&&g.uniq===g.n&&!g.cr&&!g.notok&&g.tous&&g.tete,"cocktails comptés : un par fiche, faisables, sans création, la tête quand elle est faisable "+JSON.stringify([g.n,g.uniq,g.cr,g.notok,g.tous,g.tete]));
     ok(g.ids.indexOf("bourbon")>=0&&g.ids.includes("scotch")&&g.ids.includes("islay"),"bourbon, scotch et scotch tourbé gardent chacun leur place");
@@ -133,7 +143,7 @@ require('../page.js')("Écran Bar",async({page,ok,eq})=>{
   { const X='<img src=x onerror="window.__piege=1">', L="Un nom de bouteille beaucoup trop long pour tenir";
     await Promise.all([[320,568,1],[390,844,1.3],[320,568,1.3],[430,932,1]].map(async([w,h,txt])=>{
       const S0=bar([["gin",500,{n:X}],["gin",300,{n:L.slice(0,40)}],["vodka",300,{n:L.slice(0,40)}],["campari",500],["vermouth_rouge",500,{o:Date.now()-26*D}],["appenzeller",300],["st_germain",300],["tonic",1]]); const p=await page(S0,{w,h}); if(txt!==1) await p.evaluate(k=>{ document.documentElement.style.fontSize=17*k+"px"; document.documentElement.classList.add("txt-big"); },txt); await go(p);
-      const m=n=>p.evaluate(()=>{ const V=document.querySelector('#v-bar'), W=V.clientWidth, bad=[]; V.querySelectorAll('.fb-b,.fb-h,.fb-co,.fb-co>*,.fb-t').forEach(e=>{ const r=e.getBoundingClientRect(); if(r.width&&(r.left<-1||r.right>W+1)) bad.push(e.className); }); return [V.scrollWidth<=W,[...new Set(bad)],!!window.__piege,!!V.querySelector('img')]; }).then(a=>eq(a,[true,[],false,false],`${w} px, texte × ${txt}, ${n}`));
+      const m=n=>p.evaluate(()=>{ const V=document.querySelector('#v-bar'), W=V.clientWidth, bad=[]; V.querySelectorAll('.fb-b,.fb-h,.fb-co,.fb-co>*,.fb-t').forEach(e=>{ const r=e.getBoundingClientRect(); if(r.width&&(r.left<-1||r.right>W+1)&&!e.closest('.fb-ra')) bad.push(e.className); }); return [V.scrollWidth<=W,[...new Set(bad)],!!window.__piege,!!V.querySelector('img')]; }).then(a=>eq(a,[true,[],false,false],`${w} px, texte × ${txt}, ${n}`));
       await m("au repos"); await ouvre(p,"gin"); await m("pile ouverte"); await ouvre(p,"campari"); await m("deux bouteilles"); await p.close(); })); }
   },
   async()=>{
@@ -143,7 +153,7 @@ require('../page.js')("Écran Bar",async({page,ok,eq})=>{
   },
   async()=>{
   { const p=await page(BAR(),{w:844,h:390}); await go(p); await ouvre(p,"gin");
-    const a=await p.evaluate(()=>{ const V=document.querySelector('#v-bar'), g=document.querySelector('#v-bar .fb-g').getBoundingClientRect(), c=document.querySelector('#v-bar .fb-co').getBoundingClientRect(); return {over:V.scrollWidth>V.clientWidth, cote:g.right<=c.left+1, bas:c.bottom<=innerHeight+1, w:c.width}; }); ok(!a.over&&a.cote&&a.bas&&a.w>=260,"paysage : "+JSON.stringify(a)); await p.close(); }
+    const a=await p.evaluate(()=>{ const V=document.querySelector('#v-bar'), g=document.querySelector('#v-bar .fb-ra').getBoundingClientRect(), c=document.querySelector('#v-bar .fb-co').getBoundingClientRect(); return {over:V.scrollWidth>V.clientWidth, cote:g.right<=c.left+1, bas:c.bottom<=innerHeight+1, w:c.width}; }); ok(!a.over&&a.cote&&a.bas&&a.w>=260,"paysage : "+JSON.stringify(a)); await p.close(); }
   // ce que l'œil a trouvé : aplat jaune d'un nom sur deux lignes, bouteille sans cocktail possible, bouteille vide, panneau plus haut que l'écran, titre coupé en paysage
   },
   async()=>{
@@ -163,7 +173,7 @@ require('../page.js')("Écran Bar",async({page,ok,eq})=>{
   // les bouteilles qui dépassent du panneau ne se posent sur aucun nom de l'étagère, quelle que soit la bouteille touchée
   await Promise.all([[390,844],[375,667]].map(async([w,h])=>{ const p=await page(BAR(),{w,h}); await go(p); const ids=await p.evaluate(()=>[...document.querySelectorAll('#v-bar .fb-b')].filter(b=>!b.classList.contains("vide")).map(b=>b.dataset.id)), bad=[];
     for(const L of ids.map(i=>[i]).concat([["gin","campari"],["vodka","orange"]])){ await p.evaluate(()=>{ fbClear(); document.getElementById("v-bar").scrollTop=0; }); await p.waitForTimeout(190); for(const id of L) await ouvre(p,id);
-      const r=await p.evaluate(()=>{ const c=document.querySelector('#v-bar .fb-co'); if(!c) return []; const y=c.getBoundingClientRect().top, T=[...c.querySelectorAll('.fb-cb svg')].map(s=>s.getBoundingClientRect()).filter(s=>s.top<y-1); return [...document.querySelectorAll('#v-bar .fb-g .fb-n,#v-bar .fb-g .fb-t i')].filter(e=>{ const a=e.getBoundingClientRect(); return +getComputedStyle(e).opacity>.1&&T.some(s=>a.left<s.right-4&&a.right>s.left+4&&a.top<y&&a.bottom>s.top+1); }).map(e=>e.textContent); }); if(r.length) bad.push(L.join(" + ")+" sur « "+r.join(" », « ")+" »");
+      const r=await p.evaluate(()=>{ const c=document.querySelector('#v-bar .fb-co'); if(!c) return []; const y=c.getBoundingClientRect().top, T=[...c.querySelectorAll('.fb-cb svg')].map(s=>s.getBoundingClientRect()).filter(s=>s.top<y-1); return [...document.querySelectorAll('#v-bar .fb-ra .fb-n,#v-bar .fb-ra .fb-t i')].filter(e=>{ const a=e.getBoundingClientRect(); return +getComputedStyle(e).opacity>.1&&T.some(s=>a.left<s.right-4&&a.right>s.left+4&&a.top<y&&a.bottom>s.top+1); }).map(e=>e.textContent); }); if(r.length) bad.push(L.join(" + ")+" sur « "+r.join(" », « ")+" »");
       // celui de la bouteille touchée, lui, se lit toujours ; et tout revient quand le panneau se ferme
       const n=await p.evaluate(id=>+getComputedStyle(document.querySelector(`#v-bar .fb-b[data-id="${id}"] .fb-n`)).opacity,L[L.length-1]); if(n<1) bad.push(L.join(" + ")+" : son propre nom est effacé"); }
     await p.evaluate(()=>fbClear()); await p.waitForTimeout(400); eq(await p.evaluate(()=>document.querySelectorAll('#v-bar .sous').length),0,"panneau fermé : tous les noms reviennent");
@@ -189,7 +199,9 @@ require('../page.js')("Écran Bar",async({page,ok,eq})=>{
     const r=await q.evaluate(()=>{ const V=document.querySelector('#v-bar'); const t0=performance.now(); renderView("bar"); void V.offsetHeight; const t1=performance.now(); fbSel("gin"); void V.offsetHeight; const t2=performance.now(); const g=V.querySelector('.fb-b[data-id="gin"]'), U=V.querySelectorAll('.fb-u');
       return {n:S.bottles.length, svg:g.querySelectorAll('.bt').length, t:g.querySelector('.fb-t').textContent.replace(/\s+/g," "), u:U.length, over:V.scrollWidth>V.clientWidth, peint:Math.round(t1-t0), touche:Math.round(t2-t1), rows:[...V.querySelectorAll('.fb-b')].slice(0,36).map(b=>Math.round(b.getBoundingClientRect().top)), gris:V.querySelectorAll('.fb-b.non').length}; });
     ok(r.n>=50&&r.svg===3&&/12 bouteilles/.test(r.t)&&r.u===12&&!r.over,"grand bar : "+JSON.stringify(Object.assign({},r,{rows:0}))); ok(r.peint<250&&r.touche<250,"grand bar trop lent : "+r.peint+" et "+r.touche+" ms");
-    for(let k=0;k<36;k+=6) ok(new Set(r.rows.slice(k,k+6)).size===1,"grand bar : rangée de six n° "+(k/6+1)); await q.close(); }
+    ok(new Set(r.rows).size<=2,"grand bar : une rangée passe à la ligne : "+[...new Set(r.rows)]); await q.close(); }
+  // un petit bar tient sur une seule rangée d'alcools
+  { const q=await page(bar([["gin",500],["campari",400],["vermouth_rouge",600]])); await go(q); eq(await q.evaluate(()=>[...document.querySelectorAll("#v-bar .fb-ra")].map(e=>[e.getAttribute("aria-label"),[...e.querySelectorAll('[data-a="fbsel"]')].map(b=>b.dataset.id)])).then(x=>x[0]),["Alcools",["gin","campari","vermouth_rouge"]],"petit bar"); await q.close(); }
   // bar vide : une invitation, qui ouvre l'ajout
-  return "une place par alcool et six par rangée, piles dépliées au toucher, réglette au centilitre avec « Annuler », croisement de deux bouteilles, « +N » exact, à finir, vide et softs, noms piégés, 320 px, gros texte, grand bar, bar vide, paysage.";
+  return "une place par alcool, trois rangées qui glissent et gardent leur place, piles dépliées au toucher, réglette au centilitre avec « Annuler », croisement de deux bouteilles, « +N » exact, à finir, vide et softs, noms piégés, 320 px, gros texte, grand bar, bar vide, paysage.";
 });

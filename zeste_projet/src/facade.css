@@ -12,7 +12,7 @@
 .om *{fill:var(--fb-ombre)}
 .niv{transition:transform .5s cubic-bezier(.3,.9,.3,1)}
 
-/* ---------- le Bar (facade/bar.js) : fond nu, six places par rangée, un panneau à la couleur de la bouteille touchée ---------- */
+/* ---------- le Bar (facade/bar.js) : fond nu, des rangées qui glissent, un panneau à la couleur de la bouteille touchée ---------- */
 :root{--fb-voile:rgba(0,0,0,.09);--fb-piste:rgba(0,0,0,.14)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fb-voile:rgba(255,255,255,.15);--fb-piste:rgba(255,255,255,.22)}}
 :root[data-theme="dark"]{--fb-voile:rgba(255,255,255,.15);--fb-piste:rgba(255,255,255,.22)}
@@ -28,7 +28,13 @@
 .content .fb-plusb svg{width:23px;height:23px}
 .fb-h+h2.sh{margin-top:12px}
 .fb-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(calc(57rem / 17),15.5%),1fr));padding:0 10px;row-gap:16px}
-.fb-g.frais{margin-top:16px}
+/* une rangée qui glisse : la dernière place visible est coupée par le bord, pour qu'on le voie. La marge du haut laisse la bouteille grandir ou se pencher. */
+.fb-ra,.lb-ra{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:18px 10px 0;scroll-padding:0 10px}
+.fb-ra::-webkit-scrollbar,.lb-ra::-webkit-scrollbar{display:none}
+.fb-ra{--fb-bh:clamp(calc(96rem / 17),15.4vh,calc(136rem / 17));padding-top:20px}
+.fb-ra .fb-b{flex:0 0 max(calc(var(--fb-bh) * .6),21.6%)}
+.fb-ra .fb-t{font-size:calc(13.5rem / 17);line-height:calc(14.5rem / 17)}
+.fb-ra[aria-label^=Softs]{--fb-bh:clamp(calc(84rem / 17),11.4vh,calc(104rem / 17))}
 .fb-b{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center}
 .fb-b[hidden]{display:none}
 .fb-d{position:relative;display:block;flex:none;height:var(--fb-bh);width:calc(var(--fb-bh) * .431);transform-origin:50% 100%;transition:transform .3s cubic-bezier(.3,1.5,.5,1),opacity .2s}
@@ -128,6 +134,7 @@
   #v-bar,#v-labo{padding-bottom:env(safe-area-inset-bottom,0px)}
   .fb{max-width:1240px;display:grid;grid-template-columns:minmax(0,1fr) 336px;align-content:start}
   .fb-g{grid-column:1;padding-top:14px}
+  .fb-ra{grid-column:1;min-width:0}
   .fb>.fb-h{grid-column:2;grid-row:1 / 9;align-self:start;position:sticky;top:0}
   .fb-bas{grid-column:2;grid-row:1 / 9;align-self:end;margin-top:0}
   .fb-bas::after{content:none}
@@ -143,14 +150,12 @@
 .lb .fb-h{padding-top:20px;padding-bottom:8px}
 .lb .fb-h>div{padding-top:0}
 .lb .fb-h p{margin-top:-4px}
-/* trois rangées qui glissent : la dernière place visible est coupée par le bord, pour qu'on le voie. La marge du haut laisse la bouteille se pencher. */
-.lb-ra{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:18px 10px 0;scroll-padding:0 10px}
 .lb-ra[hidden]{display:none}
-.lb-ra::-webkit-scrollbar{display:none}
 .lb-ra .fb-b{flex:0 0 max(calc(57rem / 17),15.4%)}
 .lb-ra.bas .fb-d{margin-top:calc(-30rem / 17)}
-@media (min-width:600px){.lb-ra .fb-b{flex-basis:calc(68rem / 17)}}
-@media (min-width:1000px){.lb-ra{flex-wrap:wrap}}
+.fb-ra.bas .fb-d{margin-top:calc(var(--fb-bh) * -.33)}
+@media (min-width:600px){.lb-ra .fb-b{flex-basis:calc(68rem / 17)}.fb-ra .fb-b{flex-basis:calc(92rem / 17)}}
+@media (min-width:1000px){.fb-ra,.lb-ra{flex-wrap:wrap}}
 .lb-au{display:grid;place-items:end center}
 .lb-au svg{width:22px;height:22px;margin-bottom:12px}
 .lb .fb-b,.lb-d .rc-p{touch-action:manipulation;-webkit-touch-callout:none}

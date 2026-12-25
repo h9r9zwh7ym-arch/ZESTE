@@ -28,8 +28,7 @@ function lbRangees(){ const I=mixState().items; if(!I.length) LB.v.clear(); I.fo
 const lbBas=(h,k)=>k===1&&!LB_HAUTS.some(id=>h.includes(`data-id="${id}"`));
 const lbRa=(h,k)=>`<div class="lb-ra${lbBas(h,k)?" bas":""}" role="group" aria-label="${LB_RANGS[k]}"${h?"":" hidden"}>${h}</div>`;
 // ce qu'on ajoute vient tout entier à l'écran dans sa rangée ; la place touchée, elle, passe aussi au-dessus du panneau
-function lbMontre(id){ const V=lbVue(), b=V&&V.querySelector(`.lb-ra .fb-b[data-id="${id}"]`), e=b&&b.parentElement; if(!e) return; const r=b.getBoundingClientRect(), z=e.getBoundingClientRect(), g=r.left-z.left-10, d=r.right-z.right+28;
-  if(g<0||d>0) e.scrollBy({left:g<0?g:d,behavior:REDUCED.matches?"auto":"smooth"}); if(LB.t===id) fbMontre(id,V); LB.t=""; }
+function lbMontre(id){ const V=lbVue(), b=V&&V.querySelector(`.lb-ra .fb-b[data-id="${id}"]`), e=b&&b.parentElement; if(!e) return; raMontre(b); if(LB.t===id) fbMontre(id,V); LB.t=""; }
 // ce qui est dans le verre : la bouteille grandit, sa dose s'écrit sous son nom
 function lbDoses(V){ const I=mixState().items; V.querySelectorAll('.fb-b[data-a="mixpour"]').forEach(b=>{ const it=I.find(i=>i.id===b.dataset.id), t=b.querySelector(".fb-t"), q=it?lbQ(it):""; let i=t.querySelector("i"); b.setAttribute("aria-pressed",!!it);
   if(q&&!i){ i=document.createElement("i"); t.appendChild(i); } if(i){ if(!q) i.remove(); else if(i._h!==q){ i.textContent=q; i._h=q; } } b.setAttribute("aria-label",caveType(b.dataset.id)+(q?", "+q:"")); }); }

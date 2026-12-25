@@ -1,5 +1,5 @@
 // ================= ZESTE 2.0, façade : l'écran Bar =================
-// Une place par alcool, six par rangée, sur fond nu. Les bouteilles d'un même alcool s'empilent, celle en cours devant.
+// Une place par alcool, sur fond nu, en rangées qui glissent : spiritueux ; liqueurs, amers et vins ; softs et frais. Les bouteilles d'un même alcool s'empilent, celle en cours devant.
 // Toucher une place ouvre le panneau du bas, à la couleur de la boisson : ce qu'il reste, la réglette du niveau, les verres possibles ;
 // une pile s'y déplie, bouteille par bouteille. Toucher une deuxième place croise les deux.
 // FB : sel ce qui est touché (types, dans l'ordre), u la bouteille choisie par type, idee l'idée d'achat ouverte,
@@ -12,6 +12,13 @@ const FB_DEVANT=("gin old_tom gin_rose gin_0 vodka vodka_vanille rhum_blanc rhum
   +"cognac calvados pisco kirsch williamine pflumli abricotine trasch grappa pastis absinthe vermouth_rouge vermouth_dry vermouth_blanc lillet porto porto_blanc sherry prosecco champagne cidre poire vin_blanc vin_rouge vin_rose sake prosecco_0").split(" ");
 let FB_RANG=null;
 function fbRang(id){ if(!FB_RANG){ FB_RANG={}; Object.keys(ING).forEach((k,i)=>{ const d=FB_DEVANT.indexOf(k); FB_RANG[k]=FB_CATS.indexOf(ING[k].cat)*1e4+(d<0?1e3+i:d); }); } return FB_RANG[id]; }
+const fbRg=id=>ING[id].cat==="spirit"?0:["amaro","vin","liqueur","bitters"].includes(ING[id].cat)?1:2;
+const FB_RANGS=["Spiritueux","Liqueurs, amers et vins","Softs et frais"];
+// [nom, places] ; jusqu'à cinq bouteilles, une seule rangée d'alcools ; les idées d'achat au bout de la leur
+function fbRangees(ids,I){ const R=[[],[],[]], D=[[],[],[]]; ids.forEach(id=>R[fbRg(id)].push(id)); I.forEach(b=>D[fbRg(b.id)].push(b)); const N=FB_RANGS.slice();
+  if(R[0].length+R[1].length<6){ R[0]=R[0].concat(R[1]); D[0]=D[0].concat(D[1]); R[1]=[]; D[1]=[]; N[0]="Alcools"; }
+  const T=R[2].concat(D[2].map(b=>b.id)), bas=!T.some(id=>ING[id].cat==="sirop"||LB_HAUTS.includes(id));      // que de petites bouteilles : la rangée remonte
+  return N.map((n,k)=>[n,R[k].map(fbPlace).join("")+D[k].map(fbIdee).join(""),k===2&&bas]).filter(x=>x[1]); }
 const fbIds=()=>Object.keys(S.stock).filter(id=>ING[id]&&!ING[id].basic).sort((a,b)=>fbRang(a)-fbRang(b));
 
 // ---------- les cocktails : un par fiche ----------
@@ -107,9 +114,8 @@ function vBar(){ caveSync(); FB.vus=[]; const ids=fbIds();
   FB.sel=FB.sel.filter((id,k,a)=>S.stock[id]!==undefined&&(a.length<2||has(id))); if(FB.idee&&(S.stock[FB.idee]!==undefined||!idees())) FB.idee="";
   const plus=`<button class="fb-plusb" data-a="addsheet" aria-label="Ajouter une bouteille">${FB_PLUS}</button>`, I=fbIdees().slice(0,ids.length?3:6);
   if(!ids.length) return `<div class="fb nu"><header class="fb-h"><div><h1>Ton bar est vide</h1><p>Ajoute tes bouteilles : tu verras tout ce que tu peux en faire.</p></div></header>${I.length?`<div class="fb-g">${I.map(fbIdee).join("")}</div>`:""}<div class="fb-bas">${fbPanneau()?fbCo(fbPanneau()):`<div class="fb-re"><button class="fb-go" data-a="addsheet">Ajouter une bouteille</button></div>`}</div></div>`;
-  const k=ids.findIndex(id=>!caveHas(id)), B=k<0?ids:ids.slice(0,k), F=k<0?[]:ids.slice(k), P=fbPanneau(), n=FB.n==null?fbFaisables().length:FB.n;
-  return `<div class="fb"><header class="fb-h"><div><h1>${fbS(n,"cocktail")}</h1><p>${fbSous()}</p></div>${plus}</header><div class="fb-g" role="group" aria-label="Tes bouteilles">${B.map(fbPlace).join("")}${I.map(fbIdee).join("")}</div>`
-    +(F.length?`<div class="fb-g frais" role="group" aria-label="Softs, jus et frais">${F.map(fbPlace).join("")}</div>`:"")+`<p class="fb-sr" id="fb-dit" role="status"></p><div class="fb-bas">${P?fbCo(P):FB_REPOS()}</div></div>`; };
+  const P=fbPanneau(), n=FB.n==null?fbFaisables().length:FB.n;
+  return `<div class="fb"><header class="fb-h"><div><h1>${fbS(n,"cocktail")}</h1><p>${fbSous()}</p></div>${plus}</header>${fbRangees(ids,I).map(([n,h,b])=>`<div class="fb-ra${b?" bas":""}" role="group" aria-label="${n}">${h}</div>`).join("")}<p class="fb-sr" id="fb-dit" role="status"></p><div class="fb-bas">${P?fbCo(P):FB_REPOS()}</div></div>`; };
 // le titre va du dernier compte au nouveau
 function fbTitre(){ const h=document.querySelector("#v-bar .fb:not(.nu) h1"); if(!h) return; const n=fbFaisables().length, de=FB.n==null?n:FB.n, t0=performance.now(), tour=++FB.t; FB.n=n;
   const p=document.querySelector("#v-bar .fb-h p"); if(p) p.textContent=fbSous(); if(de===n||!FX("reveal")){ h.textContent=fbS(n,"cocktail"); return; }
@@ -117,7 +123,8 @@ function fbTitre(){ const h=document.querySelector("#v-bar .fb:not(.nu) h1"); if
 // ce qui est touché, et ce qui ne va pas avec
 function fbClasses(){ const V=document.getElementById("v-bar"), un=FB.idee||FB.sel.some(id=>has(id)), C=FB.idee?fbIng(fbGagne(FB.idee)):fbIng(FB.sel.length?fbTous(FB.sel):[]);
   V.querySelectorAll(".fb-b").forEach(b=>{ const id=b.dataset.id, on=FB.idee===id||FB.sel.includes(id); b.setAttribute("aria-pressed",on); b.classList.toggle("non",!!un&&!on&&!C.has(id)); }); }
-{ const _rv=renderView; renderView=function(t){ const r=_rv.apply(this,arguments); if(t==="bar"){ fbRange(); fbHaut(); fbClasses(); fbAnime(); fbTitre(); fbDerriere(); } return r; }; }
+// chaque rangée garde sa place d'un rendu à l'autre
+{ const _rv=renderView, ra=()=>[...document.querySelectorAll("#v-bar .fb-ra")]; renderView=function(t){ const X=t==="bar"?ra().map(e=>[e.getAttribute("aria-label"),e.scrollLeft]):[], r=_rv.apply(this,arguments); if(t==="bar"){ ra().forEach(e=>{ const x=X.find(x=>x[0]===e.getAttribute("aria-label")); if(x&&x[1]) e.scrollLeft=x[1]; }); fbHaut(); fbClasses(); fbAnime(); fbTitre(); fbDerriere(); } return r; }; }
 
 // ---------- redessiner le bas seulement (la grille ne bouge pas) ----------
 const fbVient=B=>{ const e=B.firstElementChild; if(e) e.classList.add("vient"); };      // le bouton du bas revient en douceur
@@ -128,20 +135,20 @@ function fbPaint(){ const V=document.getElementById("v-bar"), B=V&&V.querySelect
   fbHaut(); FB.neuf=""; fbAnime(); fbDerriere(); const d=document.getElementById("fb-dit"), c=B.querySelector(".fb-co:not(.part)"); if(d) d.textContent=P&&c?[c.querySelector("h2").textContent,c.querySelector(".fb-tx").textContent,fbS(c.querySelectorAll('.fb-v[data-a="rec"]').length,"cocktail")+" en bas de l’écran"].join(", "):""; }
 // petit écran et gros texte : un panneau plus haut que la place libre défile au lieu de sortir par le haut
 function fbHaut(vue){ const V=vue||document.getElementById("v-bar"), c=V.querySelector(".fb-co:not(.part)"); if(!c) return; c.classList.remove("haut"); c.style.maxHeight=""; const h=V.clientHeight-parseFloat(getComputedStyle(V).paddingBottom)-parseFloat(getComputedStyle(c).marginBottom)-6; if(c.offsetHeight>h){ c.classList.add("haut"); c.style.maxHeight=h+"px"; } }
-// les idées d'achat finissent la dernière rangée ; elles n'en ouvrent une nouvelle que si elle est pleine
-function fbRange(){ const g=document.querySelector("#v-bar .fb:not(.nu) .fb-g"), I=g?[...g.querySelectorAll('[data-a="fbidee"]')]:[]; if(!I.length) return;
-  const c=getComputedStyle(g).gridTemplateColumns.split(" ").length, r=(g.children.length-I.length)%c; I.forEach((e,k)=>{ e.hidden=r>0&&k>=c-r; }); }
-// l'écran tourne : les idées et la hauteur du panneau suivent ; depuis un autre onglet, le Bar se repeindra en s'ouvrant
-{ let a=0; window.addEventListener("resize",()=>{ a=a||requestAnimationFrame(()=>{ a=0; const V=document.getElementById("v-bar"); if(!V||!V.querySelector(".fb")) return; if(!V.clientHeight){ dirty.bar=1; return; } fbRange(); fbHaut(); fbDerriere(); }); }); }
+// l'écran tourne : la hauteur du panneau suit ; depuis un autre onglet, le Bar se repeindra en s'ouvrant
+{ let a=0; window.addEventListener("resize",()=>{ a=a||requestAnimationFrame(()=>{ a=0; const V=document.getElementById("v-bar"); if(!V||!V.querySelector(".fb")) return; if(!V.clientHeight){ dirty.bar=1; return; } fbHaut(); fbDerriere(); }); }); }
 // le bord du panneau une fois posé, et les bouteilles qui en dépassent
 const fbBord=(V,c)=>V.getBoundingClientRect().bottom-parseFloat(getComputedStyle(V).paddingBottom)-c.offsetHeight-parseFloat(getComputedStyle(c).marginBottom);
 function fbDepasse(V,c){ const y=fbBord(V,c), h=c.getBoundingClientRect().top; return getComputedStyle(c).overflowY!=="visible"?[]:[...c.querySelectorAll(".fb-cb svg")].map(s=>s.getBoundingClientRect()).filter(s=>s.top<h).map(s=>({l:s.left,r:s.right,t:y+s.top-h})); }
 // un nom de l'étagère qui se trouve juste derrière elles s'efface : les deux se mêlaient
 function fbDerriere(){ const V=document.getElementById("v-bar"), c=V&&V.querySelector(".fb-co:not(.part)"), T=c?fbDepasse(V,c):[], y=c?fbBord(V,c):0; if(!V) return;
-  V.querySelectorAll(".fb-g .fb-n,.fb-g .fb-t>i").forEach(e=>{ const r=T.length&&e.getBoundingClientRect(); e.classList.toggle("sous",!!r&&T.some(s=>r.left<s.r&&r.right>s.l&&r.top<y&&r.bottom>s.t)); }); }
+  V.querySelectorAll(".fb-ra .fb-n,.fb-ra .fb-t>i").forEach(e=>{ const r=T.length&&e.getBoundingClientRect(); e.classList.toggle("sous",!!r&&T.some(s=>r.left<s.r&&r.right>s.l&&r.top<y&&r.bottom>s.t)); }); }
 { let a=0; document.addEventListener("scroll",e=>{ if(e.target.id!=="v-bar"||a) return; a=requestAnimationFrame(()=>{ a=0; fbDerriere(); }); },{capture:true,passive:true}); }
+// une place au bord de sa rangée : elle glisse en entier à l'écran
+function raMontre(b){ const e=b&&b.parentElement; if(!e||e.scrollWidth<=e.clientWidth) return; const r=b.getBoundingClientRect(), z=e.getBoundingClientRect(), g=r.left-z.left-10, d=r.right-z.right+28;
+  if(g<0||d>0) e.scrollBy({left:g<0?g:d,behavior:REDUCED.matches?"auto":"smooth"}); }
 // la bouteille touchée ne reste pas cachée sous le panneau
-function fbMontre(id,vue){ const V=vue||document.getElementById("v-bar"), b=V&&V.querySelector(`.fb-b[data-id="${id}"]`), B=V&&V.querySelector(".fb-bas"), c=B&&B.querySelector(".fb-co"); if(!b||!c) return;
+function fbMontre(id,vue){ const V=vue||document.getElementById("v-bar"), b=V&&V.querySelector(`.fb-b[data-id="${id}"]`), B=V&&V.querySelector(".fb-bas"), c=B&&B.querySelector(".fb-co"); if(b&&!vue) raMontre(b); if(!b||!c) return;
   const r=b.getBoundingClientRect(), v=V.getBoundingClientRect(), p=B.getBoundingClientRect(); if(p.left>=r.right) return;          // paysage : le panneau est à côté
   const haut=Math.min(fbBord(V,c),...fbDepasse(V,c).filter(s=>r.left<s.r&&r.right>s.l).map(s=>s.t))-6, d=r.bottom-haut; if(d>0) V.scrollBy({top:Math.min(d,Math.max(0,r.top-v.top-4)),behavior:REDUCED.matches?"auto":"smooth"}); }
 

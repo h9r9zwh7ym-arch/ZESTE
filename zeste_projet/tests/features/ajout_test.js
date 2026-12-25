@@ -85,7 +85,7 @@ require('../page.js')("Ajout, fiche et verre",async({page,ok,eq})=>{
     eq(await p.evaluate(()=>["Rhum du voisin","Talisker 57° North","Whisky Säntis","Tequila Fortaleza","Crème de cassis de Bourgogne","Limoncello maison","Truc","Vermouth du Valais","Gin rosé d’été"].map(ajDevine)),["rhum_ambre","islay","scotch","tequila","cassis","limoncello","","vermouth_rouge","gin_rose"],"alcool deviné par le nom");
     // corriger une bouteille : mêmes champs, la part restante est gardée
     await p.evaluate(()=>{ closeAll(); caveSet("g1",350); persoSheet("","g1"); }); await calme(p); await p.fill('#pn','<b>Mon gin</b>'); await p.click('[data-a="pvol"][data-v="1000"]'); await tape(p,'[data-a="pok"]'); eq(await p.evaluate(()=>{ const b=caveBy("g1"); return [b.n,b.v,b.q,S.bottles.filter(x=>x.u==="g1").length]; }),["<b>Mon gin</b>",1000,500,1],"bouteille corrigée");
-    ok(await p.evaluate(()=>!document.querySelector('#v-bar .fb-g b')),"un nom contenant du HTML s’exécute"); await p.close(); },
+    ok(await p.evaluate(()=>!document.querySelector('#v-bar .fb-ra b')),"un nom contenant du HTML s’exécute"); await p.close(); },
   // ---------- 5. la fiche d'une bouteille ----------
   async()=>{ const p=await page(bar([B("g1","gin",350,{n:"Larusée Gintiane",v:500,o:Date.now()-9*864e5}),B("c1","campari",420),B("r1","rye",700)])); await go(p);
     await tape(p,'#v-bar .fb-b[data-id="gin"]'); await tape(p,'#v-bar .fb-co h2 button'); const f=await p.evaluate(()=>{ const s=document.querySelector('.sheet.fa'); return {t:s.textContent.replace(/\s+/g," "), r:+s.querySelector('.fb-l input').value, m:+s.querySelector('.fb-l input').max, bg:getComputedStyle(s.querySelector('.fnd')).backgroundColor}; });
