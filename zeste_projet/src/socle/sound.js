@@ -89,7 +89,7 @@ const SND=(()=>{
   W("toggle",(d)=>d.id&&has(d.id)?SND.check():SND.remove()); W("addtoggle",(d)=>d.id&&has(d.id)?SND.check():SND.remove());
   ["rmstock","mixrm","delcustom","delprep","adjreset"].forEach(k=>W(k,()=>SND.remove()));
   W("fav",(d)=>S.fav.includes(d.id)?SND.pop(1.2):SND.remove());
-  ["mixgar","city","qzpick","term","trophy","chal","rlinfo","maprec"].forEach(k=>W(k,()=>SND.pop()));
+  ["mixgar","city","qzpick","term","trophy","rlinfo","maprec"].forEach(k=>W(k,()=>SND.pop()));
   ["rate","remind","bmrate"].forEach(k=>W(k,(d)=>SND.star(+d.n||3)));
   W("mixfit",()=>SND.pour(0.4)); W("mixice",(d)=>d.v==="none"?SND.tap():SND.ice()); W("advdo",()=>SND.pop(1.3));
   W("made",()=>setTimeout(()=>SND.clink(),FX("clink")?520:0)); W("bmfinish",()=>setTimeout(()=>SND.clink(),120)); W("rlgo",()=>SND.clink());
@@ -103,7 +103,7 @@ const SND=(()=>{
     if(m==="shake") SND.shake(1.3); else if(m==="stir") SND.stir(1.3);
     const tTool=m==="build"?150:1350; setTimeout(()=>{ if(SV){ SND.pour(0.9); SND.ice(); } },tTool);
     setTimeout(()=>{ if(!SV) return; for(let k=0;k<10;k++) setTimeout(()=>SV&&SND.detent(0.15+k*0.085),k*95); },tTool+1250);
-    setTimeout(()=>{ if(!SV) return; SV.score>=LAB_FETE?SND.fanfare():SV.score>=70?SND.chime():SND.ding(); const ch=document.querySelector(".sv-chal"); if(ch) setTimeout(()=>ch.classList.contains("win")?SND.success():SND.fail(),700); },tTool+3000); };
+    setTimeout(()=>{ if(!SV) return; SV.score>=LAB_FETE?SND.fanfare():SV.score>=70?SND.chime():SND.ding(); },tTool+3000); };
   document.addEventListener("pointerup",()=>{ if(typeof TILT!=="undefined"&&TILT&&TILT.drag&&Math.abs(TILT.a)>8) SND.slosh(); },{capture:true,passive:true});
   document.addEventListener("pointermove",()=>{ if(typeof RADDRAG!=="undefined"&&RADDRAG!=null&&RAD) SND.detent(RAD[RADDRAG]); },{passive:true});
   document.addEventListener("touchmove",()=>{ const p=document.getElementById("pull"); if(!p) return; if(p.classList.contains("armed")&&!p.dataset.snd){ p.dataset.snd=1; SND.select(); } else if(!p.classList.contains("armed")) delete p.dataset.snd; },{passive:true});

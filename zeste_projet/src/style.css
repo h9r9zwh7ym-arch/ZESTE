@@ -256,7 +256,9 @@ h2.sh{font-size:var(--z-fs-h);margin:34px 20px 4px}
 @keyframes tpop{0%{transform:translate(-50%,30px) scale(.8)}100%{transform:translate(-50%,0) scale(1)}}
 
 /* mouvements */
-.view.enter{animation:vin .32s cubic-bezier(.2,.8,.2,1)}
+/* jamais d’écran vide entre deux onglets : la vue arrive déjà lisible */
+.view.enter{animation:vue .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes vue{from{opacity:.55}}
 @keyframes vin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .btn,.chip,.fbtn,.card.buy,.stars button{transition:transform .18s cubic-bezier(.3,.7,.4,1),opacity .18s,background .2s}
 .btn:active,.chip:active,.fbtn:active,.card.buy:active{transform:scale(.965)}
@@ -272,10 +274,11 @@ h2.sh{font-size:var(--z-fs-h);margin:34px 20px 4px}
 
 @keyframes tick{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:none}}
 
-.ov-body.fwd{animation:sfwd .32s cubic-bezier(.2,.8,.2,1)}
-.ov-body.back{animation:sback .32s cubic-bezier(.2,.8,.2,1)}
-@keyframes sfwd{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
-@keyframes sback{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+/* d’une étape à l’autre : jamais d’écran vide, et la barre de progression ne bouge pas */
+.ov-body.fwd>:not(.bm-prog){animation:sfwd .26s cubic-bezier(.2,.8,.2,1)}
+.ov-body.back>:not(.bm-prog){animation:sback .26s cubic-bezier(.2,.8,.2,1)}
+@keyframes sfwd{from{opacity:.55;transform:translateX(18px)}}
+@keyframes sback{from{opacity:.55;transform:translateX(-18px)}}
 .timer.done{animation:tick .6s cubic-bezier(.3,1.6,.5,1) 2}
 .bm-item .ck{transition:background .2s,box-shadow .2s}
 
@@ -349,7 +352,6 @@ h2.sh{font-size:var(--z-fs-h);margin:34px 20px 4px}
 .bm-prog{display:flex;gap:4px;margin:2px 0 var(--z-s2)}
 .bm-prog i{flex:1;height:4px;border-radius:2px;background:var(--fill);transition:background .3s}
 .bm-prog i.done,.bm-prog i.now{background:var(--tint)}
-.bm-prog i.now{animation:qzin .4s both}
 
 svg{min-width:0;min-height:0}
 #toast span{flex:1;min-width:0}
@@ -500,10 +502,10 @@ body.sheet-open .tabbar{transform:translateY(100%)}
 .tilt-back .tiltfix{transition:transform .7s cubic-bezier(.3,1.7,.45,1)}
 .tiltfix.slosh .liq{transform-box:view-box;transform-origin:32px 46px;animation:slosh 1s cubic-bezier(.3,1.2,.5,1) both!important}
 @keyframes slosh{0%{transform:rotate(var(--sl))}35%{transform:rotate(calc(var(--sl) * -.55))}65%{transform:rotate(calc(var(--sl) * .25))}100%{transform:none}}
-.view.enter.from-r{animation:vinr .4s cubic-bezier(.2,.8,.2,1)}
-.view.enter.from-l{animation:vinl .4s cubic-bezier(.2,.8,.2,1)}
-@keyframes vinr{from{opacity:0;transform:translateX(34px)}to{opacity:1;transform:none}}
-@keyframes vinl{from{opacity:0;transform:translateX(-34px)}to{opacity:1;transform:none}}
+.view.enter.from-r{animation:vinr .28s cubic-bezier(.2,.8,.2,1)}
+.view.enter.from-l{animation:vinl .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes vinr{from{opacity:.55;transform:translateX(18px)}}
+@keyframes vinl{from{opacity:.55;transform:translateX(-18px)}}
 .clink{position:fixed;inset:0;z-index:250;pointer-events:none}
 
 .ck-l,.ck-r{position:absolute;top:30%;width:120px;height:150px}

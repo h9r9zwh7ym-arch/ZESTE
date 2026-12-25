@@ -120,10 +120,11 @@ function fbClasses(){ const V=document.getElementById("v-bar"), un=FB.idee||FB.s
 { const _rv=renderView; renderView=function(t){ const r=_rv.apply(this,arguments); if(t==="bar"){ fbRange(); fbHaut(); fbClasses(); fbAnime(); fbTitre(); fbDerriere(); } return r; }; }
 
 // ---------- redessiner le bas seulement (la grille ne bouge pas) ----------
+const fbVient=B=>{ const e=B.firstElementChild; if(e) e.classList.add("vient"); };      // le bouton du bas revient en douceur
 function fbPaint(){ const V=document.getElementById("v-bar"), B=V&&V.querySelector(".fb-bas"); if(!B) return; fbClasses(); const P=fbPanneau(), co=B.querySelector(".fb-co:not(.part)");
   if(P&&co){ co.style.cssText=fondStyle(P.col); co.innerHTML=P.html; } else if(P){ B.style.minHeight=""; B.innerHTML=fbCo(P,"neuf"); }
   else if(co){ const h=co.offsetHeight; co.classList.add("part"); B.style.minHeight=h+"px"; void B.offsetHeight;    // la page se referme en douceur, même tout en bas
-    setTimeout(()=>{ if(!co.isConnected) return; co.remove(); B.innerHTML=V.querySelector(".fb.nu")?`<div class="fb-re"><button class="fb-go" data-a="addsheet">Ajouter une bouteille</button></div>`:FB_REPOS(); B.style.minHeight="0px"; },REDUCED.matches?0:170); }
+    setTimeout(()=>{ if(!co.isConnected) return; co.remove(); B.innerHTML=V.querySelector(".fb.nu")?`<div class="fb-re"><button class="fb-go" data-a="addsheet">Ajouter une bouteille</button></div>`:FB_REPOS(); fbVient(B); B.style.minHeight="0px"; },REDUCED.matches?0:200); }
   fbHaut(); FB.neuf=""; fbAnime(); fbDerriere(); const d=document.getElementById("fb-dit"), c=B.querySelector(".fb-co:not(.part)"); if(d) d.textContent=P&&c?[c.querySelector("h2").textContent,c.querySelector(".fb-tx").textContent,fbS(c.querySelectorAll('.fb-v[data-a="rec"]').length,"cocktail")+" en bas de l’écran"].join(", "):""; }
 // petit écran et gros texte : un panneau plus haut que la place libre défile au lieu de sortir par le haut
 function fbHaut(vue){ const V=vue||document.getElementById("v-bar"), c=V.querySelector(".fb-co:not(.part)"); if(!c) return; c.classList.remove("haut"); c.style.maxHeight=""; const h=V.clientHeight-parseFloat(getComputedStyle(V).paddingBottom)-parseFloat(getComputedStyle(c).marginBottom)-6; if(c.offsetHeight>h){ c.classList.add("haut"); c.style.maxHeight=h+"px"; } }

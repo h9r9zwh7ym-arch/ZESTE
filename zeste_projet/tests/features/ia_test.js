@@ -25,10 +25,10 @@ const {chromium}=require('playwright'); const path=require('path');
   await q(()=>switchTab("bar")); await p.waitForTimeout(600);
   const bar=await q(()=>({seg:document.querySelectorAll('#v-bar [data-a="barview"]').length, y:["gin","campari","vermouth_rouge"].map(id=>+document.querySelector(`#v-bar .fb-b[data-id="${id}"] .niv`).style.transform.match(/([\d.]+)px/)[1]), tip:/Astuce/.test(document.querySelector('#v-bar').textContent)}));
   if(bar.seg||!(bar.y[0]<bar.y[1]&&bar.y[1]<bar.y[2])||bar.tip) fail.push('bar : '+JSON.stringify(bar));
-  // Labo : Composer | Fait maison (préparations en cours et recettes réunies), défis sous l'atelier
+  // Labo : Composer | Fait maison (préparations en cours et recettes réunies), plus de défis
   await q(()=>switchTab("labo")); await p.waitForTimeout(600);
-  const lab=await q(()=>{ const v=document.querySelector('#v-labo'), h=v.innerHTML; return {seg:[...v.querySelectorAll('[data-a="lt"]')].map(b=>b.textContent), chalAfter:h.indexOf("Défis de la semaine")>h.indexOf("lab-stage")}; });
-  if(lab.seg.join("|")!=="Composer|Fait maison"||!lab.chalAfter) fail.push('labo : '+JSON.stringify(lab));
+  const lab=await q(()=>{ const v=document.querySelector('#v-labo'), h=v.innerHTML; return {seg:[...v.querySelectorAll('[data-a="lt"]')].map(b=>b.textContent), defis:/défi/i.test(h)}; });
+  if(lab.seg.join("|")!=="Composer|Fait maison"||lab.defis) fail.push('labo : '+JSON.stringify(lab));
   await p.click('#v-labo [data-a="lt"][data-t="home"]'); await p.waitForTimeout(500);
   const home=await q(()=>({prep:document.querySelectorAll('#v-labo [data-a="prep"]').length, tech:document.querySelectorAll('#v-labo [data-a="tech"]').length}));
   if(!home.prep||home.tech<10) fail.push('fait maison : '+JSON.stringify(home));

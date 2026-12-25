@@ -17,7 +17,7 @@ const APP='file://'+path.join(__dirname,'../../dist/zeste.html');
   // paysage iPhone
   await p.setViewportSize({width:844,height:390}); await p.waitForTimeout(500);
   r=await look("today"); if(r.dir!=="column"||r.vleft<r.rail-1||!r.indIn||!r.cote||!r.tient||r.wide) fail.push("paysage, accueil : "+JSON.stringify(r));
-  r=await look("labo"); const lab=await p.evaluate(()=>{ const g=document.querySelector('#v-labo .fb-g').getBoundingClientRect(), c=document.querySelector('#v-labo .lb-co').getBoundingClientRect(); return {bouteilles:Math.round(g.right), panneau:Math.round(c.left), bas:Math.round(innerHeight-c.bottom)}; });
+  r=await look("labo"); const lab=await p.evaluate(()=>{ const g=document.querySelector('#v-labo .lb-ra').getBoundingClientRect(), c=document.querySelector('#v-labo .lb-co').getBoundingClientRect(); return {bouteilles:Math.round(g.right), panneau:Math.round(c.left), bas:Math.round(innerHeight-c.bottom)}; });
   if(!r.indIn||!(lab.panneau>=lab.bouteilles)||lab.bas<0||r.wide) fail.push("paysage, Labo : "+JSON.stringify({r,lab}));
   for(const t of ["cocktails","bar","profil"]){ r=await look(t); if(r.wide||!r.indIn) fail.push("paysage, "+t+" : "+JSON.stringify(r)); }
   // iPad

@@ -34,7 +34,7 @@ function healState(){
   const soon=Date.now()+864e5;
   S.hist=S.hist.filter(h=>obj(h)&&str(h.id)&&known.has(h.id)&&num(h.t)&&h.t>0&&h.t<soon);
   S.fav=[...new Set(S.fav.filter(x=>str(x)&&known.has(x)))];
-  S.tro=S.tro.filter(k=>str(k)&&k!=="dish6");      // « Fin gourmet » (accords mets) est parti avec les repas
+  S.tro=S.tro.filter(k=>str(k)&&!["dish6","chal1","chalweek","chalhard","chal10"].includes(k));      // partis avec les repas et les défis de la semaine
   S.drinks=(S.drinks||[]).filter(x=>obj(x)&&num(x.t)&&num(x.ml)&&x.ml>0&&x.ml<5000&&num(x.abv)&&x.abv>=0&&x.abv<=100);
   S.preps=S.preps.filter(x=>obj(x)&&str(x.id)&&str(x.tpl));
   if(!obj(S.mix)) S.mix=D.mix;

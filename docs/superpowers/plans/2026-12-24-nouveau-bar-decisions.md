@@ -100,8 +100,12 @@ Chaque ligne dit ce qui a été décidé, pourquoi, puis (en italique) ce que co
 
 ## Le Labo
 
+- **(2.1) Les bitters et les sirops sont dans la rangée des extras, les jus dans celle des softs.** Trois rangées demandées : ce qui est la base, ce qui allonge, ce qui ajuste. *Si faux : une ligne, `lbRangDe`.*
+- **(2.1) Le Bar garde sa grille ; seules les rangées du Labo glissent.** Au Bar, tout voir d'un coup sert à savoir ce qu'il reste. *Si faux : reprendre `.lb-ra` dans le Bar.*
+- **(2.1) Les quatre trophées des défis partent, même gagnés ; les scores des défis restent dans les données.** Ils récompensaient un écran qui n'existe plus. *Si faux : un trophée de moins au compteur.*
+
 - **Le moteur du Labo (v164, v168 et les retouches v146 à v179) est réuni dans socle/labo2.js, huit fichiers de versions supprimés.** Une seule écriture au lieu de dix enveloppes ; notes identiques avant et après sur m3, m5 à m10, recaudit et formulas. *Si faux : les anciens fichiers sont dans git.*
-- **Un seul conseil à la fois, caché à partir de 85 points sauf défi en cours.** La demande « vraiment simple » ; tout le reste est dans l'analyse, au toucher. *Si faux : un seuil dans lbConseil.*
+- **Un seul conseil à la fois, caché à partir de 85 points.** La demande « vraiment simple » ; tout le reste est dans l'analyse, au toucher. *Si faux : un seuil dans lbConseil.*
 - **Le verre choisi par Zeste grandit dès qu'il déborde, sans la tolérance de 3 % d'avant.** Il refusait les derniers millilitres au lieu de prendre un verre plus grand ; m10 donne 700 conseils au lieu de 692, aucun ne baisse la note. *Si faux : un facteur dans v141.*
 - **Le décor et la méthode choisis par Zeste comptent dans l'essai d'un versement ou d'un conseil (mUser:1 ajouté aux mélanges faits main des tests du moteur).** Le conseil affiché doit être celui qui monte vraiment la note. *Si faux : un écart de quelques points.*
 - **La note chiffrée n'apparaît qu'en servant, un mot suffit pendant qu'on compose ; les quatre sous-notes sont derrière ce mot.** Moins de chiffres à l'écran. *Si faux : une ligne dans lbPanneau.*

@@ -18,5 +18,5 @@ function waveSweep(col,mid){ if(!(typeof FX==="function"&&FX("live"))||REDUCED.m
   // l'écran est ouvert : retirée en route, elle relançait le fondu, et « Préparer » clignotait
   setTimeout(()=>{ const ov=document.getElementById("overlay"); if(ov) ov.classList.add("no-in"); try{ mid(); }catch(e){} el.classList.add("out"); },540);
   setTimeout(()=>el.remove(),1250); }
-{ const g=ACT.barmode; if(g) ACT.barmode=(d,t)=>{ const r=RMAP[d&&d.id]; if(!r) return g(d,t); if(document.querySelector(".wave-sweep")) return; /* double toucher : une seule vague */ closeAll(); waveSweep(recFond(r),()=>g(d,t)); }; }
+{ const g=ACT.barmode; if(g) ACT.barmode=(d,t)=>{ const r=RMAP[d&&d.id]; if(!r) return g(d,t); if(document.querySelector(".wave-sweep")) return; /* double toucher : une seule vague */ waveSweep(recFond(r),()=>{ closeAll(); g(d,t); }); }; }      // (2.1) la fiche reste en place jusqu'à ce que la vague la couvre
 { const _c=closeOverlay; closeOverlay=function(){ const r=_c.apply(this,arguments); document.getElementById("overlay").classList.remove("no-in"); return r; }; }

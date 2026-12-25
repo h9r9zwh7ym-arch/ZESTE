@@ -22,7 +22,7 @@ module.exports={
   labo:[
     ["labo, au repos",()=>{ checkTrophies=()=>{}; switchTab("labo"); }],["labo, un verre",()=>{ S.mix={items:[{id:"gin",q:45}]}; changed(); }],["labo, un mélange",()=>{ S.mix={items:[{id:"gin",q:30},{id:"campari",q:30},{id:"vermouth_rouge",q:30}]}; changed(); }],
     ["labo, un conseil",()=>{ S.mix={items:[{id:"gin",q:60},{id:"citron_vert",q:40}]}; changed(); }],["labo, trop plein",()=>{ S.mix={items:[{id:"gin",q:60},{id:"tonic",q:200}],g:"coupe",gUser:1}; changed(); }],["labo, clair",()=>{ S.mix={items:[{id:"gin",q:45},{id:"tonic",q:120}]}; changed(); }],
-    ["labo, un défi relevé",()=>{ S.chalOn=weekChallenges()[0].key; changed(); }],["labo, les défis",()=>defisSheet()],["labo, le service",()=>{ closeAll(); S.chalOn=null; changed(); servSheet(); }],["labo, l’analyse",()=>{ closeAll(); anaSheet(); }],
+    ["labo, le service",()=>{ closeAll(); servSheet(); }],["labo, l’analyse",()=>{ closeAll(); anaSheet(); }],
     ["labo, pars d’un cocktail",()=>{ closeAll(); partSheet(); }],["labo, verser autre chose",()=>{ closeAll(); ACT.mixadd({}); }],["labo, un nom",()=>{ closeAll(); nameSheet(); }],
     ["labo, d’après un cocktail",()=>{ closeAll(); ACT.tolab({id:"margarita"}); }],["labo, servi",()=>{ openServe(); svSkip(); }],["labo, fait maison",()=>{ svClose(); ACT.lt({t:"home"}); }],
     ["labo, une technique",()=>techSheet("sirops")],["labo, une préparation à noter",()=>{ closeAll(); newPrepSheet(); }],["labo, préparations en cours",()=>{ closeAll(); S.preps=[{id:"p1",tpl:"gingembre",d:new Date(Date.now()-13*864e5).toISOString()},{id:"p2",tpl:PREP_TPL[0][0],d:new Date().toISOString()}]; changed(); }],["labo, une préparation",()=>ACT.prep({pid:"p1"})]

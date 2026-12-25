@@ -24,7 +24,6 @@ socle/ui10.js
 socle/labo2.js
 socle/trophies.js
 socle/explore.js
-socle/chal.js
 socle/sound.js
 # — versions : chaque fichier vNNN apporte une version de l’app
 versions/v117.js

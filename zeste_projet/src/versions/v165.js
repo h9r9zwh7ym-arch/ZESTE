@@ -35,9 +35,6 @@ function labRef(){ if(LAB_REF&&LAB_REF_FOR===RECS) return LAB_REF;
   LAB_REF_FOR=RECS; return LAB_REF=R; }
 function labGarS(items,gar){ const sug=labSuggestGar(items); return {sug, v:!gar.length?0:gar.some(x=>sug.includes(x))?1:0.5}; }
 // ---------- Seuils qui dépendent du score (recalés sur la nouvelle échelle, mesurée par tests/m9.js) ----------
-// Défis : niveau 1 ≈ la moitié des mélanges plausibles, niveau 2 ≈ un quart, niveau 3 ≈ un sur six, « La perfection » ≈ un sur douze.
-// Les défis déjà réussis gardent leur score (S.chal) ; les trophées obtenus restent (S.tro, S.troT, S.tierSeen) ; S.labBest n'est pas recalculé.
-const CHAL_MIN={ing:93,mini:94,long:93,light:93,swiss:94,red:94,zero:95,deco:95,bitter:95,strong:95,bubbles:95,mystery:96,five:96,perfect:97};
-CHAL_T.forEach(t=>{ const mk=t.make; t.make=w=>{ const c=mk(w); if(CHAL_MIN[t.id]!=null) c.min=CHAL_MIN[t.id]; return c; }; });
+// Les trophées obtenus restent (S.tro, S.troT, S.tierSeen) ; S.labBest n'est pas recalculé.
 { const T=TROPHIES.find(t=>t[0]==="labpro"); if(T){ T[2]="Obtiens 96/100 au labo"; T[3]=96; } }
 let LAB_FETE=95; // confettis et fanfare au service (avant : 85)
