@@ -95,7 +95,7 @@ function lbTient(e,el,delai,fais){ const g=LBT={p:e.pointerId,x:e.clientX,y:e.cl
 document.addEventListener("pointerdown",e=>{ if(!e.target.closest||(e.pointerType==="mouse"&&e.button)) return; if(LBT) LBT.fin(); const b=e.target.closest('#v-labo .fb-b[data-a="mixpour"]'), q=!b&&e.target.closest('#v-labo [data-a="mixq"]');
   if(b){ const id=b.dataset.id; if(unitOf(id)!=="ml"||Date.now()-LB.gl<120) return;      // le doigt arrête une rangée lancée : il ne verse pas
     const d=defaultQ(id), [pas,ms]=d>=60?[5,80]:d<=15?[2.5,190]:[2.5,120];
-    lbTient(e,b,280,n=>{ const v=labVerse(id,pas); LB.t=id; if(v) lbPaint(true); else labOverflow(id,pas); if(v&&n%5===1&&typeof SND!=="undefined") SND.pour(.7);
+    lbTient(e,b,280,()=>{ const v=labVerse(id,pas); LB.t=id; if(v) lbPaint(true); else labOverflow(id,pas);
       S.labTenu=1; return v?ms:0; }); }
   else if(q){ const id=q.closest(".lb-d").dataset.id, d=+q.dataset.d; lbTient(e,q,380,()=>{ const it=S.mix.items.find(i=>i.id===id); if(!it) return 0; const n=stepQ(it.q,unitOf(id),d); if(d<0){ if(n>=it.q) return 0; it.q=n; } else if(!labVerse(id,n-it.q)){ labOverflow(id,n-it.q); return 0; } lbPaint(true); return 90; }); } },{passive:true});
 document.addEventListener("pointermove",e=>{ const g=LBT; if(g&&e.pointerId===g.p&&!g.on&&Math.hypot(e.clientX-g.x,e.clientY-g.y)>10) g.fin(); },{passive:true});
@@ -109,7 +109,7 @@ document.addEventListener("contextmenu",e=>{ if(e.target.closest&&e.target.close
 // ---------- taper une dose ----------
 function labQtyShown(it){ return unitOf(it.id)==="ml"?num(Math.round(it.q/10*100)/100):String(it.q); }
 function labQtySet(k,raw){ const it=S.mix.items[+k]; if(!it) return; const ml=unitOf(it.id)==="ml", v=parseFloat(String(raw).replace(",",".").replace(/[^\d.]/g,"")); if(!isFinite(v)) return changed();
-  const veut=ml?Math.round(v*200)/20:Math.round(v); if(veut<=0) return ACT.mixrm({k}); if(veut<=it.q){ it.q=Math.max(ml?.5:1,veut); return changed(); } if(!labPourQuiet(it.id,veut-it.q)) changed(); }
+  const veut=ml?Math.round(v*200)/20:Math.round(v); if(veut<=0) return ACT.mixrm({k}); if(veut<=it.q){ it.q=Math.max(ml?.5:1,veut); return changed(); } if(!labPour(it.id,veut-it.q)) changed(); }
 
 // ---------- les feuilles ----------
 const lbB=(a,v,t,on,x)=>`<button class="pe-b" data-a="${a}" data-${x||"v"}="${v}" aria-pressed="${!!on}">${esc(t)}</button>`;

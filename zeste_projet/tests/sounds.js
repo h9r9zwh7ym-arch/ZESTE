@@ -1,6 +1,6 @@
 // Mesure hors ligne du niveau de chaque son (crête et intensité RMS en dBFS) : NODE_PATH=$(npm root -g) node tests/sounds.js
 const {chromium}=require('playwright'),path=require('path');
-const NAMES=["clink","ice","pour","shake","stir","slosh","star","ding","chime","fanfare","jingle"];
+const NAMES=["clink","ice","shake","stir","star","ding","chime","fanfare","jingle"];
 (async()=>{ const b=await chromium.launch(), p=await b.newPage(); const res=[];
   for(const n of NAMES){
     await p.addInitScript(()=>{ window.AudioContext=class extends OfflineAudioContext{ constructor(){ super(2,44100*4,44100); window.__ctx=this; } resume(){ return Promise.resolve(); } get state(){ return "running"; } }; window.webkitAudioContext=window.AudioContext;

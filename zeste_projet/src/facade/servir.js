@@ -16,7 +16,7 @@ function seRes(q,tout){ const B=S.bottles.filter(b=>b.q>0&&secOk(b.id)).sort((a,
     +(C.length?`<h3 class="fa-h">Cocktails</h3>`+seCo(C.slice(0,tout?999:12).map(r=>fbV(r,"","servc")))+(tout||C.length<13?"":`<div class="fb-as"><button class="fb-ac" data-a="ajtout">Voir les ${C.length-12} autres</button></div>`):"")||`<p class="fa-p">Ton bar est vide, mais tu peux chercher ce que tu as bu.</p>`; }
 function servirSheet(){ const sh=feuille(()=>({title:"Je me sers",body:faChamp("sq","Cocktail ou bouteille")+`<div id="sq-res">${seRes("")}</div>`,after:faEcoute("sq")}),
   el=>{ el.querySelector("#sq-res").innerHTML=seRes(el.querySelector("#sq").value.trim(),sh.tout); }); }
-const seNote=ref=>{ if(!ref) return; if(typeof SND!=="undefined") SND.pour(.5); recuShow(ref); };
+const seNote=ref=>{ if(!ref) return; recuShow(ref); };
 
 // ---------- le reçu ----------
 let RECU=null;      // le verre affiché : {k,t} du journal

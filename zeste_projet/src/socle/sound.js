@@ -1,6 +1,6 @@
 // ================= SONS 3.0 (2.8) : enregistrements générés avec ElevenLabs =================
-// Règle du propriétaire (2.8) : aucun son d'interface (boutons, réglages, feuilles), rien d'agressif : attaques douces, peu d'aigus.
-// Seuls sonnent les gestes du bar (verser, glace, shaker, trinquer) et les moments (étoiles, idée, trophée, ouverture).
+// Règle du propriétaire (2.8) : aucun son d'interface (boutons, réglages, feuilles), pas de son de liquide (verser, remous), rien d'agressif : attaques douces, peu d'aigus.
+// Seuls sonnent les gestes du bar (glace, shaker, cuillère, trinquer) et les moments (étoiles, idée, trophée, ouverture).
 // Les fichiers sont dans assets/sons ; build.sh les inclut dans l'app (const SONS, en base64).
 // Tout est réglé ici : niveau, hauteur, enchaînements.
 const SND=(()=>{
@@ -53,10 +53,8 @@ const SND=(()=>{
     // les gestes du bar
     clink(){ joue("verres",0.34,{r:peu(0.03)}); },
     ice(){ joue("glace",0.22,{r:peu(0.01)}); },
-    pour(d=0.6){ d=Math.min(1.4,Math.max(0.5,d+0.2)); joue("verse",0.42,{dur:d,r:peu(0.01)}); },
     shake(d=1.2){ joue("shaker",0.22,{dur:Math.min(1.4,d)}); },
     stir(d=1.1){ joue("cuillere",0.24,{dur:Math.min(1.5,d)}); },
-    slosh(){ joue("remous",0.24,{r:peu(0.01)}); },
     // les moments : notes et accords feutrés, tous en do
     star(n){ if(n>=5) joue("cinq",0.34); else joue("note",0.3,{r:hz([0,2,4,7][Math.max(0,n-1)])}); },
     ding(){ joue("idee",0.32); },
@@ -70,14 +68,13 @@ const SND=(()=>{
 (function(){
   const W=(k,f)=>{ const g=ACT[k]; if(!g) return; ACT[k]=(d,t)=>{ const r=g(d,t); try{ f(d||{},t); }catch(e){} return r; }; };
   ["rate","remind"].forEach(k=>W(k,(d)=>SND.star(+d.n||3)));
-  W("mixfit",()=>SND.pour(0.4)); W("mixice",(d)=>{ if(d.v!=="none") SND.ice(); });
+  W("mixice",(d)=>{ if(d.v!=="none") SND.ice(); });
   W("made",()=>setTimeout(()=>SND.clink(),FX("clink")?520:0)); W("jiggle",()=>SND.clink());
   const _p=paintRL; paintRL=function(r,spinning){ _p(r,spinning); if(!spinning) SND.ding(); };
   const _st=showTrophy; showTrophy=function(){ const had=TRO_Q.length&&!TRO_SHOW; _st(); if(had&&TRO_SHOW) setTimeout(()=>SND.fanfare(),250); };
   const _serve=openServe; openServe=function(){ const m=S.mix.m; _serve(); if(!SV) return;
     if(m==="shake") SND.shake(1.3); else if(m==="stir") SND.stir(1.3);
-    const tTool=m==="build"?150:1350; setTimeout(()=>{ if(SV){ SND.pour(0.9); SND.ice(); } },tTool);
+    const tTool=m==="build"?150:1350; setTimeout(()=>{ if(SV&&labGlass().ice!=="none") SND.ice(); },tTool);
     setTimeout(()=>{ if(!SV) return; SV.score>=LAB_FETE?SND.fanfare():SV.score>=70?SND.chime():SND.ding(); },tTool+3000); };
-  document.addEventListener("pointerup",()=>{ if(typeof TILT!=="undefined"&&TILT&&TILT.drag&&Math.abs(TILT.a)>8) SND.slosh(); },{capture:true,passive:true});
   Object.assign(ACT,{ sndvol:(d)=>{ const v=+d.v; S.settings.sound=v>0; if(v) S.settings.vol=v; save(); if(v) SND.clink(); refreshSheets(); } });
 })();

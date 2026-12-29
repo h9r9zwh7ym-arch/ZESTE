@@ -72,9 +72,7 @@ function labVerse(id,want){ const I=S.mix.items; let add=0;
   if(unitOf(id)==="ml"){ if(labFitsStrict(labPlus(I,id,want))) add=want; else { let lo=0, hi=want; for(let k=0;k<30;k++){ const mid=(lo+hi)/2; if(labFitsStrict(labPlus(I,id,mid))) lo=mid; else hi=mid; } add=Math.floor(lo*2+1e-6)/2; } }
   else for(let n=Math.round(want);n>=1;n--) if(labFitsStrict(labPlus(I,id,n))){ add=n; break; }
   if(add>0) S.mix.items=labPlus(I,id,add); return Math.max(0,add); }
-function labPour(id,want){ if(!labVerse(id,want)){ labOverflow(id,want); return false; } hideToast(); changed(); if(typeof SND!=="undefined"&&SND.pour) SND.pour(0.4); return true; }
-// « + » et quantité tapée : le même versement, sans le son
-function labPourQuiet(id,want){ const P=typeof SND!=="undefined"&&SND.pour; if(P) SND.pour=()=>{}; try{ return labPour(id,want); } finally{ if(P) SND.pour=P; } }
+function labPour(id,want){ if(!labVerse(id,want)){ labOverflow(id,want); return false; } hideToast(); changed(); return true; }
 // « Ajuster » fait de la place à ce qui vient d'être refusé
 function labOverflow(id,want){ const e=document.querySelector("#v-labo .lb-v"); if(e){ e.classList.remove("non"); void e.offsetWidth; e.classList.add("non"); }
   toast("Plus de place dans ce verre !",{action:{label:"Ajuster",fn:()=>{ if(id) S.mix.items=labPlus(S.mix.items,id,want); ACT.mixfit(); }}}); }
@@ -84,7 +82,7 @@ Object.assign(ACT,{
   mixpour:d=>{ const it=S.mix.items.find(i=>i.id===d.id); return labPour(d.id,it?stepQ(it.q,unitOf(d.id),1)-it.q:defaultQ(d.id)); },
   mixadd:()=>pickIngSheet(id=>labPour(id,defaultQ(id))), mixadd1:d=>labPour(d.id,defaultQ(d.id)),
   // au minimum, « − » retire
-  mixq:d=>{ const it=S.mix.items[+d.k]; if(!it) return; const q=stepQ(it.q,unitOf(it.id),+d.d); if(+d.d>0) return labPourQuiet(it.id,q-it.q); if(q>=it.q) return ACT.mixrm({k:d.k}); it.q=q; changed(); },
+  mixq:d=>{ const it=S.mix.items[+d.k]; if(!it) return; const q=stepQ(it.q,unitOf(it.id),+d.d); if(+d.d>0) return labPour(it.id,q-it.q); if(q>=it.q) return ACT.mixrm({k:d.k}); it.q=q; changed(); },
   // un conseil : ajouter, ou réduire (quantité négative, jamais sous 2,5 ml)
   mixfix:d=>{ const q=+d.q, it=S.mix.items.find(i=>i.id===d.id); if(!(q<0)) return labPour(d.id,q); if(it){ it.q=Math.max(2.5,Math.round((it.q+q)*100)/100); changed(); } },
   // remplit la contenance sans la dépasser, en gardant les proportions
