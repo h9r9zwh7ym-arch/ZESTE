@@ -1,5 +1,5 @@
 # Ordre de chargement de Zeste (1.84) : un fichier par ligne, relatif à src/. build.sh les concatène dans cet ordre.
-# L'ordre compte : chaque version enveloppe les fonctions définies avant elle (voir CARTE.md).
+# L'ordre compte : chaque version enveloppe les fonctions définies avant elle (node tools/carte.js écrit la carte).
 # Nouvelle version : ajouter versions/vNNN.js juste avant socle/ui_final.js (qui pose des actions ACT après les modules),
 # sauf si elle enveloppe une fonction que v126/v130 remplacent : alors tout à la fin (cas de v186.js).
 
@@ -59,7 +59,7 @@ versions/v183.js
 versions/v184.js
 versions/v185.js
 versions/v187.js
-# — façade (2.0) : un module par écran neuf, voir docs/superpowers
+# — façade (2.0) : un module par écran neuf
 donnees/variantes.js
 donnees/marques.js
 facade/cave.js
