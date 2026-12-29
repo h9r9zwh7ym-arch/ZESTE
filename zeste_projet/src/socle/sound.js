@@ -41,7 +41,7 @@ const SND=(()=>{
   function charge(){ const c=ctx, L=Object.keys(SONS).filter(k=>!BUF[k]); if(!L.length) return pret;
     return pret=Promise.all(L.map(k=>{ const t=atob(SONS[k]), u=new Uint8Array(t.length); for(let i=0;i<t.length;i++) u[i]=t.charCodeAt(i);
       return c.decodeAudioData(u.buffer).then(b=>{ const x=b.getChannelData(0); let i=0; while(i<x.length&&Math.abs(x[i])<0.012) i++; BUF[k]={b,d:Math.max(0,i/b.sampleRate-0.002)}; }).catch(()=>{}); })); }
-  const hz=n=>Math.pow(2,n/12), un=L=>L[Math.floor(Math.random()*L.length)], peu=a=>1+(Math.random()*2-1)*a;
+  const hz=n=>Math.pow(2,n/12), peu=a=>1+(Math.random()*2-1)*a;
   // joue un enregistrement : t départ (s), v niveau, r vitesse (hauteur), de et dur pour n'en prendre qu'un morceau, wet réverbération
   function joue(k,v,o={}){ const c=live(), s=BUF[k]; if(!c||!s) return; const {t=0,r=1,de=0,dur=0,wet=0}=o, t0=c.currentTime+t;
     const n=c.createBufferSource(), g=c.createGain(); n.buffer=s.b; n.playbackRate.value=r; g.gain.value=v; n.connect(g); g.connect(out);
@@ -52,15 +52,15 @@ const SND=(()=>{
     _ctx(){ return ctx; }, _pret(){ return pret; }, _sons(){ return Object.fromEntries(Object.entries(BUF).map(([k,s])=>[k,s.b.duration])); }, // pour les tests
     // les gestes du bar
     clink(){ joue("verres",0.34,{r:peu(0.03)}); },
-    ice(){ joue(un(["glace","glace2"]),0.2,{r:peu(0.05)}); },
-    pour(d=0.6){ d=Math.min(1.4,Math.max(0.5,d+0.2)); joue("verse",0.42,{de:Math.random()*(1.45-d),dur:d,r:peu(0.04)}); },
+    ice(){ joue("glace",0.22,{r:peu(0.01)}); },
+    pour(d=0.6){ d=Math.min(1.4,Math.max(0.5,d+0.2)); joue("verse",0.42,{dur:d,r:peu(0.01)}); },
     shake(d=1.2){ joue("shaker",0.22,{dur:Math.min(1.4,d)}); },
     stir(d=1.1){ joue("cuillere",0.24,{dur:Math.min(1.5,d)}); },
-    slosh(){ joue("remous",0.24,{r:peu(0.05)}); },
+    slosh(){ joue("remous",0.24,{r:peu(0.01)}); },
     // les moments : notes et accords feutrés, tous en do
     star(n){ if(n>=5) joue("cinq",0.34); else joue("note",0.3,{r:hz([0,2,4,7][Math.max(0,n-1)])}); },
     ding(){ joue("idee",0.32); },
-    chime(){ [0,4,7,12].forEach((n,i)=>joue("cristal",0.1,{t:i*0.09,r:hz(n),wet:0.4})); },
+    chime(){ joue("cinq",0.34); },
     fanfare(){ joue("trophee",0.42); },
     jingle(){ joue("ouverture",0.38); },
     jingleSplash(stillOpen){ if(!on()) return; const c=ac(); if(!c) return; c.resume().then(()=>pret).then(()=>{ if(stillOpen()) api.jingle(); }).catch(()=>{}); }
