@@ -59,7 +59,7 @@ function aboutBody(){ const L=RECS.filter(r=>!r.mine), H=(t,b)=>`<h3 class="fa-h
     +H("Ton alcoolémie",P("Une estimation (Widmark) selon ton poids, ton sexe et tes verres. Jamais une mesure : ne t’y fie pas pour conduire."))
     +H("Tes données",P("Tout reste sur ton téléphone, rien n’est envoyé. Fais une sauvegarde de temps en temps dans Paramètres, Sauvegarde."))
     +H("Les recettes",P("Les 102 cocktails officiels de l’IBA, vérifiés un à un, dosages compris."))
-    +`<p class="rg-t rg-fin">${esc(COPYRIGHT)}<br>À consommer avec modération. Santé !</p>`; }
+    +`<p class="rg-t rg-fin">${esc(COPYRIGHT)}<br>Sons créés avec ElevenLabs (elevenlabs.io).<br>À consommer avec modération. Santé !</p>`; }
 Object.assign(ACT,{
   setgroup:d=>{ let sh=SHEETS.find(s=>s.rg); if(!sh) sh=settingsSheet(); RG.o=RG.o===d.g?"":d.g; rgMaj(sh.el); if(RG.o) setTimeout(()=>rgMontre(sh.el,d.g),REDUCED.matches?30:340); },
   about:()=>{ feuille(()=>({title:"À propos",body:`<div class="rg-ab">${aboutBody()}</div>`}),el=>{ const x=el.querySelector(".rg-ab"), h=aboutBody(); if(x._h!==h) x.innerHTML=x._h=h; }); }

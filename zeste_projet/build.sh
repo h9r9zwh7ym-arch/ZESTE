@@ -13,6 +13,8 @@ echo '<title>Zeste</title><meta name="claude:search" content="Zeste gère ton ba
 echo "@font-face{font-family:ZesteUI;src:url(data:font/woff2;base64,$FUI) format('woff2');font-weight:400 800;font-stretch:75% 110%;font-display:swap}"
 cat src/style.css src/facade.css
 echo '</style></head><body><div id="etat" aria-hidden="true"></div><div id="app"><div class="view" id="v-today"></div><div class="view" id="v-cocktails"></div><div class="view" id="v-bar"></div><div class="view" id="v-labo"></div><div class="view" id="v-profil"></div></div><nav class="tabbar" aria-label="Onglets"></nav><div id="sheets"></div><div id="overlay" role="dialog"></div><div id="toast" role="status" aria-live="polite"></div><script>'
+# les sons (2.8), inclus aussi : une constante SONS, nom du fichier → mp3 en base64
+printf 'const SONS={'; for F in assets/sons/*.mp3; do printf '%s:"%s",' "$(basename "$F" .mp3)" "$(base64 -w0 "$F")"; done; echo '};'
 cd src; cat $(sed -e 's/#.*//' ORDRE | grep -v '^[[:space:]]*$'); cd .. # ordre de chargement : src/ORDRE (1.84)
 echo '</script></body></html>'
 } > dist/zeste.html

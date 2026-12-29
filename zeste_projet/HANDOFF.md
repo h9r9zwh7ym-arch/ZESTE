@@ -15,7 +15,7 @@ L'ancien guide complet, l'historique des versions et les documents de la refonte
 ## Livrer
 
 1. Écrire d'abord le test qui échoue, puis le code.
-2. Version actuelle : **2.7**. Incrémenter `APP_VERSION` (`src/versions/v117.js`) et `CACHE` (`sw.js`, `zeste-v52` à la 2.7), sinon les iPhone gardent l'ancienne.
+2. Version actuelle : **2.8**. Incrémenter `APP_VERSION` (`src/versions/v117.js`) et `CACHE` (`sw.js`, `zeste-v53` à la 2.8), sinon les iPhone gardent l'ancienne.
 3. Depuis `zeste_projet/` : `NODE_PATH=$(npm root -g) sh tests/all.sh` (assemble, teste tout, copie vers `../index.html` et `../sw.js`). Il faut Node avec Playwright, et Python ≥ 3.12 avec `playwright`.
 4. Une fois tout passé, **toujours mettre en ligne sans redemander** : `main` (GitHub Pages) et l'artifact https://claude.ai/artifact/S4FstFgJfmaipC6JGEtoiw.
 
@@ -27,6 +27,8 @@ L'ancien guide complet, l'historique des versions et les documents de la refonte
 - Recette : `[id, nom, famille, méthode, verre, glace, couleur, [[ingrédient, quantité, unité?, rôle?]…], garniture, {options}]`.
 - `data-a="nom"` déclenche `ACT.nom(dataset, élément, événement)`.
 - État : objet `S`, dans `localStorage` (`zeste.v1`) avec une copie dans IndexedDB, uniquement sur l'appareil. `S.bottles` est la cave (`facade/cave.js`) ; `S.stock` en est déduit.
+
+- Sons : `assets/sons/*.mp3` (générés avec ElevenLabs, mono, 22 fichiers), inclus par `build.sh` dans `SONS`. `socle/sound.js` règle niveaux, hauteurs et enchaînements ; `node tests/sounds.js` mesure le volume de chacun. Formule gratuite d'ElevenLabs : citer ElevenLabs (fait dans À propos), pas d'usage commercial.
 
 ## Pièges
 

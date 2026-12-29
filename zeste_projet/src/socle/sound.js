@@ -1,6 +1,8 @@
-// ================= SONS 2.0 (synthétisés, aucun fichier) =================
+// ================= SONS 3.0 (2.8) : enregistrements générés avec ElevenLabs =================
+// Verre, glace, liquide, bois. Les fichiers sont dans assets/sons ; build.sh les inclut dans l'app (const SONS, en base64).
+// Tout est réglé ici : niveau, hauteur, enchaînements. Les notes sont une seule prise de cristal, accordée par demi-tons.
 const SND=(()=>{
-  let ctx=null, out=null, rev=null, noiseBuf=null, unlocked=false;
+  let ctx=null, out=null, rev=null, unlocked=false, pret=null; const BUF={};
   const on=()=>S.settings&&S.settings.sound!==false;
   const vol=()=>(S.settings&&S.settings.vol!=null?S.settings.vol:0.7);
   function build(){
@@ -8,7 +10,7 @@ const SND=(()=>{
     const comp=ctx.createDynamicsCompressor(); comp.threshold.value=-18; comp.knee.value=12; comp.ratio.value=3; comp.attack.value=0.003; comp.release.value=0.15; comp.connect(ctx.destination);
     out=ctx.createGain(); out.connect(comp);
     rev=ctx.createGain(); rev.gain.value=0.22;
-    noiseBuf=ctx.createBuffer(1,Math.floor(ctx.sampleRate*1.2),ctx.sampleRate); const nd=noiseBuf.getChannelData(0); for(let i=0;i<nd.length;i++) nd[i]=Math.random()*2-1;
+    charge();
     // la réverbération est préparée juste après, sans bloquer le geste en cours
     setTimeout(()=>{ try{ const len=Math.floor(ctx.sampleRate*0.9), ir=ctx.createBuffer(2,len,ctx.sampleRate); const a=ir.getChannelData(0), b=ir.getChannelData(1); for(let i=0;i<len;i++){ const e=Math.pow(1-i/len,3.2); a[i]=(Math.random()*2-1)*e; b[i]=(Math.random()*2-1)*e; } const conv=ctx.createConvolver(); conv.buffer=ir; rev.connect(conv); conv.connect(comp); }catch(e){} },60);
   }
@@ -32,51 +34,55 @@ const SND=(()=>{
   document.addEventListener("visibilitychange",wake); window.addEventListener("pageshow",wake); window.addEventListener("focus",wake);
   // le contexte audio est créé en tâche de fond après le démarrage (il reste en veille jusqu'au premier geste)
   setTimeout(()=>{ if(on()&&!ctx){ const go=()=>{ try{ build(); out.gain.value=vol()*0.9; }catch(e){} }; (window.requestIdleCallback||setTimeout)(go,{timeout:2000}); } },2600);
-  const T=t=>ctx.currentTime+(t||0);
-  function osc(type,f,t,dur,v,o={}){ const c=live(); if(!c) return; const {f2,wet=0,att=0.004}=o; const n=c.createOscillator(), g=c.createGain(); g.gain.value=0.0001; n.type=type; n.frequency.setValueAtTime(f,T(t)); if(f2) n.frequency.exponentialRampToValueAtTime(f2,T(t)+dur*0.9);
-    g.gain.setValueAtTime(0.0001,T(t)); g.gain.exponentialRampToValueAtTime(v,T(t)+att); g.gain.exponentialRampToValueAtTime(0.0001,T(t)+dur); n.connect(g); g.connect(out); if(wet){ const w=c.createGain(); w.gain.value=wet; g.connect(w); w.connect(rev); } n.start(T(t)); n.stop(T(t)+dur+0.05); }
-  function noise(t,dur,v,o={}){ const c=live(); if(!c) return; const {type="bandpass",f=1000,q=1,f2,wet=0,att=0.01}=o; const s=c.createBufferSource(); s.buffer=noiseBuf; const fl=c.createBiquadFilter(); fl.type=type; fl.frequency.setValueAtTime(f,T(t)); if(f2) fl.frequency.exponentialRampToValueAtTime(f2,T(t)+dur); fl.Q.value=q; const g=c.createGain(); g.gain.value=0.0001;
-    g.gain.setValueAtTime(0.0001,T(t)); g.gain.exponentialRampToValueAtTime(v,T(t)+att); g.gain.exponentialRampToValueAtTime(0.0001,T(t)+dur); s.connect(fl); fl.connect(g); g.connect(out); if(wet){ const w=c.createGain(); w.gain.value=wet; g.connect(w); w.connect(rev); } s.start(T(t),Math.random()*0.8); s.stop(T(t)+dur+0.05); }
-  function glass(f,t,v,wet=0.5){ [[1,1,0.9],[2.32,0.45,0.55],[4.25,0.25,0.3],[6.63,0.12,0.18]].forEach(([m,a,d])=>osc("sine",f*m,t,d,v*a,{wet})); }
-  function bell(f,t,v,d=1.2,wet=0.6){ osc("sine",f,t,d,v,{wet}); osc("sine",f*2.01,t,d*0.5,v*0.3,{wet}); osc("sine",f*3.02,t,d*0.25,v*0.12,{wet}); }
+  // décodage, une seule fois : les sons décodés servent aussi au contexte suivant. d : début réel, car le mp3 commence par un
+  // court silence (réserve de l'encodeur) que tous les navigateurs ne retirent pas et qui retarderait chaque toucher.
+  function charge(){ const c=ctx, L=Object.keys(SONS).filter(k=>!BUF[k]); if(!L.length) return pret;
+    return pret=Promise.all(L.map(k=>{ const t=atob(SONS[k]), u=new Uint8Array(t.length); for(let i=0;i<t.length;i++) u[i]=t.charCodeAt(i);
+      return c.decodeAudioData(u.buffer).then(b=>{ const x=b.getChannelData(0); let i=0; while(i<x.length&&Math.abs(x[i])<0.012) i++; BUF[k]={b,d:Math.max(0,i/b.sampleRate-0.002)}; }).catch(()=>{}); })); }
+  const hz=n=>Math.pow(2,n/12), un=L=>L[Math.floor(Math.random()*L.length)], peu=a=>1+(Math.random()*2-1)*a;
+  // joue un enregistrement : t départ (s), v niveau, r vitesse (hauteur), de et dur pour n'en prendre qu'un morceau, wet réverbération
+  function joue(k,v,o={}){ const c=live(), s=BUF[k]; if(!c||!s) return; const {t=0,r=1,de=0,dur=0,wet=0}=o, t0=c.currentTime+t;
+    const n=c.createBufferSource(), g=c.createGain(); n.buffer=s.b; n.playbackRate.value=r; g.gain.value=v; n.connect(g); g.connect(out);
+    if(wet){ const w=c.createGain(); w.gain.value=wet; g.connect(w); w.connect(rev); }
+    if(dur){ g.gain.setValueAtTime(0.0001,t0); g.gain.linearRampToValueAtTime(v,t0+0.04); g.gain.setValueAtTime(v,t0+Math.max(0.05,dur-0.16)); g.gain.linearRampToValueAtTime(0.0001,t0+dur); }
+    n.start(t0,s.d+de); if(dur) n.stop(t0+dur+0.02); }
+  const note=(n,t,v)=>joue("note",v,{t,r:hz(n),wet:0.5});
   let lastDet=-1, lastT=0;
   const api={
-    _ctx(){ return ctx; }, // pour les tests
-    tap(){ osc("sine",1250,0,0.045,0.06,{f2:820,att:0.002}); },
-    select(){ osc("sine",880,0,0.06,0.05,{f2:1100,att:0.002}); osc("sine",1320,0.03,0.08,0.03,{wet:0.3}); },
-    toggle(onOff){ if(onOff){ osc("sine",660,0,0.07,0.06,{att:0.002}); osc("sine",990,0.055,0.09,0.06,{att:0.002}); } else { osc("sine",880,0,0.07,0.05,{att:0.002}); osc("sine",590,0.055,0.09,0.05,{att:0.002}); } },
-    check(){ osc("triangle",1320,0,0.08,0.05,{att:0.002}); osc("sine",1980,0.045,0.14,0.05,{wet:0.3}); },
-    uncheck(){ osc("sine",700,0,0.07,0.04,{f2:520,att:0.002}); },
-    pop(p=1){ osc("sine",320*p,0,0.08,0.13,{f2:900*p,att:0.002}); osc("sine",1800*p,0.035,0.03,0.03); },
-    star(n){ const f=[523,587,659,784,1047][Math.max(0,Math.min(4,n-1))]; bell(f*2,0,0.07,0.5,0.35); if(n>=5) setTimeout(()=>api.sparkle(),120); },
-    detent(v){ const step=Math.round(v*20), now=performance.now(); if(step===lastDet||now-lastT<28) return; lastDet=step; lastT=now; osc("sine",480+v*820,0,0.035,0.045,{att:0.001}); },
-    remove(){ osc("sine",420,0,0.12,0.08,{f2:180}); },
-    clink(){ glass(2350,0,0.07); glass(3120,0.018,0.05); },
-    ice(){ for(let k=0;k<3;k++){ const t=k*0.06+Math.random()*0.025; glass(2600+Math.random()*1800,t,0.035,0.35); noise(t,0.03,0.03,{type:"highpass",f:5000}); } },
-    pour(d=0.6){ const c=live(); if(!c) return; const s=c.createBufferSource(); s.buffer=noiseBuf; const bp=c.createBiquadFilter(); bp.type="bandpass"; bp.Q.value=2.2; bp.frequency.value=800; const lfo=c.createOscillator(), lg=c.createGain(); lfo.frequency.value=7+Math.random()*4; lg.gain.value=320; lfo.connect(lg); lg.connect(bp.frequency);
-      const g=c.createGain(); g.gain.value=0.0001; g.gain.setValueAtTime(0.0001,T()); g.gain.exponentialRampToValueAtTime(0.14,T()+0.06); g.gain.setValueAtTime(0.14,T()+d*0.7); g.gain.exponentialRampToValueAtTime(0.0001,T()+d); s.connect(bp); bp.connect(g); g.connect(out); s.start(T(),Math.random()*0.6); s.stop(T()+d+0.05); lfo.start(T()); lfo.stop(T()+d+0.05);
-      for(let k=0;k<Math.round(d*9);k++) osc("sine",500+Math.random()*700,k*0.1+Math.random()*0.05,0.05,0.025,{f2:1300+Math.random()*600}); },
-    shake(d=1.2){ const n=Math.round(d/0.14); for(let k=0;k<n;k++){ const t=k*0.14, a=k%2?0.7:1; noise(t,0.1,0.16*a,{f:3200,q:1.6,att:0.004}); noise(t,0.06,0.06*a,{type:"highpass",f:6000,att:0.002}); if(k%2===0) glass(2800+Math.random()*1400,t+0.02,0.018,0.1); } },
-    stir(d=1.1){ for(let k=0;k<Math.round(d/0.3);k++){ glass(3000+Math.random()*900,k*0.3,0.022,0.3); noise(k*0.3,0.22,0.02,{f:1400,q:3}); } },
-    slosh(){ noise(0,0.45,0.1,{type:"lowpass",f:900,q:1.5,f2:260}); },
-    whoosh(up=true){ noise(0,0.3,0.045,{f:up?400:2000,f2:up?2200:500,q:0.8,att:0.08}); },
-    sheet(){ noise(0,0.22,0.022,{f:600,f2:1800,q:0.7,att:0.05}); osc("sine",520,0.02,0.1,0.018,{f2:760}); },
-    spin(){ noise(0,0.018,0.07,{f:2600,q:3,att:0.001}); osc("sine",1500+Math.random()*120,0,0.02,0.02,{att:0.001}); },
-    ding(){ bell(1318,0,0.09,1.1); bell(1976,0.07,0.06,1.0); },
-    chime(){ [1047,1319,1568,2093].forEach((f,i)=>bell(f,i*0.08,0.07,1.1)); },
-    success(){ bell(1175,0,0.08,0.8); bell(1760,0.1,0.08,1.2); api.sparkle(0.15); },
-    fanfare(){ [784,988,1175,1568].forEach((f,i)=>{ bell(f,i*0.09,0.08,1.3); osc("triangle",f/2,i*0.09,0.4,0.03); }); [523,659,784].forEach(f=>osc("triangle",f,0.42,1.6,0.035,{wet:0.5})); api.sparkle(0.45); },
-    sparkle(t0=0){ for(let k=0;k<9;k++) osc("sine",2600+Math.random()*3200,t0+k*0.045+Math.random()*0.03,0.12,0.018,{wet:0.6,att:0.002}); },
-    fail(){ osc("sine",520,0,0.14,0.06,{f2:440}); osc("sine",440,0.12,0.22,0.05,{f2:360}); },
-    flip(){ noise(0,0.18,0.05,{f:1200,f2:3000,q:0.9,att:0.02}); osc("sine",700,0.1,0.08,0.03,{f2:1000}); },
+    _ctx(){ return ctx; }, _pret(){ return pret; }, _sons(){ return Object.fromEntries(Object.entries(BUF).map(([k,s])=>[k,s.b.duration])); }, // pour les tests
+    // touchers : très courts, avec une légère variation pour ne pas lasser
+    tap(){ joue(un(["touche","touche2"]),0.14,{r:peu(0.04)}); },
+    select(){ joue("touche2",0.1); joue("tinte",0.035,{t:0.03,r:hz(7),wet:0.3}); },
+    toggle(onOff){ if(onOff){ joue("touche",0.13); joue("tinte",0.05,{t:0.05,wet:0.3}); } else joue("feutre",0.15); },
+    check(){ joue(un(["tinte","tinte2"]),0.11,{r:peu(0.02),wet:0.3}); },
+    uncheck(){ joue("feutre",0.13,{r:peu(0.04)}); },
+    pop(p=1){ joue("bouchon",0.22,{r:p*peu(0.05)}); },
+    remove(){ joue(un(["pose","pose2"]),0.22,{r:peu(0.05)}); },
+    detent(v){ const step=Math.round(v*20), now=performance.now(); if(step===lastDet||now-lastT<28) return; lastDet=step; lastT=now; joue("touche",0.07,{r:0.85+v*0.7}); },
+    spin(){ joue("touche",0.07,{r:peu(0.06)}); },
+    // le bar
+    clink(){ joue(un(["verres","verres2"]),0.6,{r:peu(0.03),wet:0.35}); },
+    ice(){ joue(un(["glace","glace2","glace3"]),0.24,{r:peu(0.06),wet:0.15}); },
+    pour(d=0.6){ d=Math.min(1.35,Math.max(0.3,d)); joue(un(["verse","verse2"]),0.36,{de:Math.random()*(1.42-d),dur:d,r:peu(0.04),wet:0.1}); },
+    shake(d=1.2){ joue("shaker",0.24,{dur:Math.min(1.35,d),wet:0.1}); },
+    stir(d=1.1){ joue("cuillere",0.18,{dur:Math.min(1.05,d),wet:0.2}); },
+    slosh(){ joue("remous",0.14,{r:peu(0.06)}); },
+    // mouvements
+    whoosh(up=true){ joue("soie",0.05,{r:up?1.15:0.85}); },
+    sheet(){ joue("soie",0.025,{r:peu(0.05)}); },
+    flip(){ joue("soie",0.045,{r:1.3}); joue("touche2",0.06,{t:0.12}); },
+    // notes de cristal
+    star(n){ n=Math.max(1,Math.min(5,n)); note([0,2,4,7,12][n-1],0,0.12); if(n>=5) api.sparkle(0.1); },
+    ding(){ note(4,0,0.17); note(7,0.08,0.13); },
+    chime(){ [0,4,7,12].forEach((n,i)=>note(n,i*0.08,0.11)); },
+    success(){ note(7,0,0.16); note(12,0.1,0.16); api.sparkle(0.15); },
+    fanfare(){ [-5,0,4,7,12].forEach((n,i)=>note(n,i*0.09,0.12)); joue("bulles",0.1,{t:0.4}); api.sparkle(0.45); },
+    sparkle(t=0){ joue("eclat",0.07,{t,r:peu(0.04),wet:0.4}); },
+    fail(){ joue("pose",0.15); joue("pose2",0.13,{t:0.13,r:0.8}); },
     test(){ api.clink(); setTimeout(()=>api.pour(0.5),300); setTimeout(()=>api.chime(),900); },
-    jingle(){ if(!ac()) return;
-      osc("triangle",560,0,0.09,0.05,{f2:1200}); noise(0.08,0.05,0.5,{f:2300,q:1.4,f2:700,att:0.002}); osc("sine",220,0.08,0.16,0.35,{f2:58});
-      for(let k=0;k<36;k++) osc("sine",2400+Math.random()*4800,0.14+Math.pow(Math.random(),1.7)*1.0,0.03,0.012+Math.random()*0.02,{att:0.001,wet:0.3});
-      noise(0.12,1.0,0.035,{type:"highpass",f:5600});
-      [880,1109,1319,1760].forEach((f,i)=>bell(f,0.98+i*0.075,0.075,1.3,0.7));
-      [440,554,659].forEach(f=>osc("triangle",f,1.34,1.8,0.04,{wet:0.5})); },
-    jingleSplash(stillOpen){ if(!on()) return; const c=ac(); if(!c) return; if(c.state==="running"){ api.jingle(); return; } c.resume().then(()=>{ if(stillOpen()) api.jingle(); }).catch(()=>{}); }
+    // ouverture : le bouchon, les bulles, puis l'accord
+    jingle(){ joue("bouchon",0.32,{wet:0.2}); joue("bulles",0.16,{t:0.07}); [0,4,7,12].forEach((n,i)=>note(n,0.3+i*0.08,0.11)); },
+    jingleSplash(stillOpen){ if(!on()) return; const c=ac(); if(!c) return; c.resume().then(()=>pret).then(()=>{ if(stillOpen()) api.jingle(); }).catch(()=>{}); }
   };
   return api;
 })();
