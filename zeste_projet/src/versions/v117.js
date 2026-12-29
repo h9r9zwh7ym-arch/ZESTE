@@ -73,7 +73,6 @@ function openMapFS(){ if(MFS) return;
     if(!MFS.moved&&!MFS.ptr.size){ const pin=e.target.closest&&e.target.closest(".mpin"); if(pin) mfSelect(+pin.dataset.i); else { const now=Date.now(); if(now-(MFS.lastTap||0)<300){ const R=svg.getBoundingClientRect(); mfZoomAt(0.5,e.clientX-R.left,e.clientY-R.top); } MFS.lastTap=now; } } };
   svg.addEventListener("pointerup",up); svg.addEventListener("pointercancel",up);
   svg.addEventListener("wheel",e=>{ e.preventDefault(); const R=svg.getBoundingClientRect(); mfZoomAt(e.deltaY>0?1.15:0.87,e.clientX-R.left,e.clientY-R.top,true); },{passive:false});
-  if(typeof SND!=="undefined") SND.whoosh();
 }
 function mfFit(){ const svg=document.getElementById("mfsvg"), R=svg.getBoundingClientRect(), ar=R.height/Math.max(R.width,1); const c={x:MFS.vb.x+MFS.vb.w/2,y:MFS.vb.y+MFS.vb.h/2}; MFS.vb.h=MFS.vb.w*ar; MFS.vb.x=c.x-MFS.vb.w/2; MFS.vb.y=c.y-MFS.vb.h/2; }
 function mfClamp(){ const v=MFS.vb; v.x=Math.max(-40,Math.min(360-v.w*0.3,v.x)); v.y=Math.max(-30,Math.min(150-v.h*0.3,v.y)); }
@@ -86,7 +85,7 @@ function mfDraw(){ if(!MFS) return; const v=MFS.vb, svg=document.getElementById(
   document.getElementById("mfpins").innerHTML=CITIES.map((c,i)=>{ const [px,py]=cityXY(c[1],c[2]), ids=c[3].filter(id=>RMAP[id]), n=ids.length, ok=ids.some(id=>status(RMAP[id]).ok), made=ids.some(id=>madeCount(id)), sel=MFS.sel===i;
     const pos=LABPOS[c[0]]||"r", fs=r*1.7; const [tx,ty,anc]= pos==="l"?[px-r*1.6,py+r*0.5,"end"]: pos==="u"?[px,py-r*1.6,"middle"]: pos==="d"?[px,py+r*2.6,"middle"]:[px+r*1.6,py+r*0.5,"start"];
     return `<g class="mpin pin ${made?"made":""} ${sel?"sel":""}" data-i="${i}"><circle cx="${px}" cy="${py}" r="${(r*2.6).toFixed(2)}" fill="transparent"/><circle class="pin-pulse" cx="${px}" cy="${py}" r="${(r*(1.6+Math.min(n,12)*0.14)).toFixed(2)}"/><circle class="pin-dot" cx="${px}" cy="${py}" r="${(r*(sel?1.5:0.9+Math.min(n,12)*0.07)).toFixed(2)}"/>${ok?`<circle cx="${px+r*0.9}" cy="${py-r*0.9}" r="${(r*0.45).toFixed(2)}" fill="var(--green)"/>`:""}${lab||sel?`<text x="${tx.toFixed(2)}" y="${ty.toFixed(2)}" text-anchor="${anc}" font-size="${fs.toFixed(2)}" class="pin-t">${esc(c[0])}</text>`:""}</g>`; }).join(""); }
-function mfSelect(i){ MFS.sel=i; mfDraw(); const c=CITIES[i], L=c[3].map(id=>RMAP[id]).filter(Boolean); if(typeof SND!=="undefined") SND.pop();
+function mfSelect(i){ MFS.sel=i; mfDraw(); const c=CITIES[i], L=c[3].map(id=>RMAP[id]).filter(Boolean);
   const box=MFS.el.querySelector(".mf-city"); box.innerHTML=`<div class="mfc-h"><b>${esc(c[0])}</b><span>${L.length} cocktail${L.length>1?"s":""}</span></div><p>${esc(c[4])}</p><div class="scroller mfc-list">${L.map(r=>`<button class="mfc-r" data-a="maprec" data-id="${r.id}"><span>${glassSVG(r)}</span><b>${esc(r.n)}</b></button>`).join("")}</div>`;
   box.classList.remove("show"); void box.offsetWidth; box.classList.add("show");
   const [px,py]=cityXY(c[1],c[2]), v=MFS.vb; if(px<v.x||px>v.x+v.w||py<v.y||py>v.y+v.h) mfAnim({x:px-v.w/2,y:py-v.h/2,w:v.w,h:v.h},400); }

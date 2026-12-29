@@ -175,7 +175,7 @@ document.addEventListener("change",e=>{ if(e.target.classList&&e.target.classLis
 let FBG=null;
 document.addEventListener("pointerdown",e=>{ const l=e.target.closest&&e.target.closest(".fb-l"); if(!l||(e.pointerType==="mouse"&&e.button!==0)) return; const b=caveBy(l.dataset.u); if(!b) return; FBG={l,b,h:fbAutour(l),x:e.clientX,y:e.clientY,q:b.q,w:l.clientWidth,id:e.pointerId,ml:null}; },{passive:true});
 document.addEventListener("pointermove",e=>{ const g=FBG; if(!g||e.pointerId!==g.id) return; const dx=e.clientX-g.x; if(g.ml==null){ if(Math.abs(dx)<4) return; if(Math.abs(e.clientY-g.y)>Math.abs(dx)*1.4){ FBG=null; return; } try{ g.l.setPointerCapture(g.id); }catch(_){} g.l.classList.add("tenu"); document.body.classList.add("fb-tire"); }
-  const av=g.ml; g.ml=fbGlisse(g.b.u,g.q+dx/g.w*g.b.v,g.h); if(av!=null&&(g.ml<=0)!==(av<=0)&&typeof SND!=="undefined"&&SND.tap) SND.tap(); },{passive:true});
+  g.ml=fbGlisse(g.b.u,g.q+dx/g.w*g.b.v,g.h); },{passive:true});
 ["pointerup","pointercancel"].forEach(k=>document.addEventListener(k,e=>{ const g=FBG; if(!g||e.pointerId!==g.id) return; FBG=null; g.l.classList.remove("tenu"); document.body.classList.remove("fb-tire"); if(g.ml==null) return; if(k==="pointerup") fbPose(g.b.u,g.ml,g.h); else { fbGlisse(g.b.u,g.q,g.h); if(g.h.closest("#v-bar")) fbPaint(); else refreshSheets(); } },{passive:true}));
 
 // ---------- actions ----------

@@ -9,6 +9,7 @@ L'ancien guide complet, l'historique des versions et les documents de la refonte
 - **Simple et moderne** : peu de texte, fond noir ou blanc pur, la couleur vient du cocktail. Ni bleu clair ni bleu marine, pas d'étagère, pas de lumière dessinée, verre dépoli seulement sur la barre d'onglets.
 - **Retirés à sa demande, ne pas remettre** : page « Au magasin », idées de repas, cartes à retourner, défis de la semaine, préparation étape par étape.
 - Un rôle par onglet : Aujourd'hui = que boire, Cocktails = chercher, Bar = ce que j'ai, Labo = créer, Profil = moi.
+- **Sons** : jamais sur l'interface (boutons, réglages, feuilles), seulement les gestes du bar et les moments forts ; doux, sans attaque sèche ni aigus.
 - Cibles de 44 px, contraste 4,5:1, rien sous 12 px, champs à 16 px au moins, « Réduire les animations » respecté. Rien ne bouge sans un toucher.
 - Dire honnêtement ce qui n'a pas été vérifié sur un vrai iPhone.
 
@@ -28,7 +29,7 @@ L'ancien guide complet, l'historique des versions et les documents de la refonte
 - `data-a="nom"` déclenche `ACT.nom(dataset, élément, événement)`.
 - État : objet `S`, dans `localStorage` (`zeste.v1`) avec une copie dans IndexedDB, uniquement sur l'appareil. `S.bottles` est la cave (`facade/cave.js`) ; `S.stock` en est déduit.
 
-- Sons : `assets/sons/*.mp3` (générés avec ElevenLabs, mono, 22 fichiers), inclus par `build.sh` dans `SONS`. `socle/sound.js` règle niveaux, hauteurs et enchaînements ; `node tests/sounds.js` mesure le volume de chacun. Formule gratuite d'ElevenLabs : citer ElevenLabs (fait dans À propos), pas d'usage commercial.
+- Sons : `assets/sons/*.mp3` (générés avec ElevenLabs, mono), inclus par `build.sh` dans `SONS`. `socle/sound.js` règle niveaux, hauteurs et enchaînements ; `node tests/sounds.js` mesure le volume de chacun. Formule gratuite d'ElevenLabs : citer ElevenLabs (fait dans À propos), pas d'usage commercial.
 
 ## Pièges
 

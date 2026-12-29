@@ -121,7 +121,7 @@ document.addEventListener("pointermove",e=>{ if(RADDRAG==null) return; const svg
   const v=Math.max(0,Math.min(1,(x*ax[0]+y*ax[1])/110)); RAD[i]=Math.round(v*100)/100; const pt=(j,vv)=>[150+Math.sin(j/8*2*Math.PI)*110*vv,150-Math.cos(j/8*2*Math.PI)*110*vv];
   document.getElementById("radpoly").setAttribute("points",RAD.map((vv,j)=>pt(j,Math.max(0.03,vv)).join(",")).join(" ")); const h=svg.querySelector(`.rad-h[data-ax="${i}"]`), p=pt(i,Math.max(0.03,RAD[i])); h.setAttribute("cx",p[0]); h.setAttribute("cy",p[1]);
   clearTimeout(RADT); RADT=setTimeout(()=>{ const el=document.getElementById("radres"); if(el) el.innerHTML=radarResults(); },90); });
-document.addEventListener("pointerup",()=>{ if(RADDRAG==null) return; document.querySelectorAll(".rad-h.drag").forEach(h=>h.classList.remove("drag")); RADDRAG=null; const el=document.getElementById("radres"); if(el) el.innerHTML=radarResults(); if(typeof SND!=="undefined") SND.select(); });
+document.addEventListener("pointerup",()=>{ if(RADDRAG==null) return; document.querySelectorAll(".rad-h.drag").forEach(h=>h.classList.remove("drag")); RADDRAG=null; const el=document.getElementById("radres"); if(el) el.innerHTML=radarResults(); });
 // (shelfView : remplacée plus loin, voir v125.js)
 Object.assign(ACT,{
   cmode2:(d)=>{ if(d.v==="world"&&CF.mode!=="world") WORLD_FIRST=true; CF.mode=d.v; renderView("cocktails"); },

@@ -26,4 +26,4 @@ function occActive(){
 }
 function occRecs(o){ return o.r.map(id=>RMAP[id]).filter(Boolean).sort((a,b)=>score(b)-score(a)); }
 function occDaysLabel(days){ return days===0?"C’est aujourd’hui !":days===1?"C’est demain":"Dans "+days+" jours"; }
-Object.assign(ACT,{ occasion:(d)=>{ if(typeof SND!=="undefined") SND.pop(); occasionSheet(d.id); } });
+Object.assign(ACT,{ occasion:(d)=>{ occasionSheet(d.id); } });

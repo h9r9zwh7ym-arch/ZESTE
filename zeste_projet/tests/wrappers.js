@@ -6,9 +6,7 @@ const VOULU={
   "labScore@v166.js":"barème v3 (1.62) remplace le v2 ; le décor est hors note dans v3",
   "labSummary@v166.js":"résumé v3 : exclut déjà le décor",
   "tonightRaw@v161.js":"moteur 1.59 ; le filtre « créations à tester » est rétabli par v174",
-  "reasons@v161.js":"explications 1.59 ; « Pour finir … ouvert » rétabli par v174",
-  "ACT.setfx@ui_final.js":"joue lui-même le son (1.70)",
-  "ACT.advdo@v117.js":"son rétabli par v174","ACT.mapfs@v117.js":"openMapFS joue le souffle","ACT.mapclose@v117.js":"son rétabli par v174"
+  "reasons@v161.js":"explications 1.59 ; « Pour finir … ouvert » rétabli par v174"
 };
 const ts=require('typescript'),fs=require('fs');
 const FULL={}, order=require('../tools/ordre.js')().map(p=>{ const b=p.split('/').pop(); FULL[b]=p; return b; }); // (1.84) noms de fichiers ; chemin réel dans src/ via FULL (ordre de src/ORDRE)

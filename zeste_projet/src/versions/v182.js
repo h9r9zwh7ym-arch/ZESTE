@@ -13,7 +13,7 @@ document.addEventListener("pointermove",e=>{ if(LP&&(Math.abs(e.clientX-LP.x)>8|
 ["pointerup","pointercancel","scroll"].forEach(k=>document.addEventListener(k,()=>{ if(LP){ clearTimeout(LP.tm); LP=null; } },{passive:true,capture:k==="scroll"}));
 document.addEventListener("click",e=>{ if(Date.now()-LP_EAT<500&&e.target.closest(LP_SEL)){ e.stopPropagation(); e.preventDefault(); } },true);
 document.addEventListener("contextmenu",e=>{ if(e.target.closest(LP_SEL)) e.preventDefault(); });
-function recPeek(id){ const r=RMAP[id]; if(!r) return; try{ SND.pop(1.2); }catch(_){}
+function recPeek(id){ const r=RMAP[id]; if(!r) return;
   const e={_mult:1,_ver:getAdj(id)?"mine":"orig"}, [c,c2]=RE_COL(r.ing.length);
   const sh=feuille(()=>({title:"",body:`<div class="re-h"><div class="re-c"><div class="re-t"><h2 style="--f:${reTaille(r.n)}">${esc(r.n)}</h2><div class="re-p">${reSous(r,e)}</div></div><div class="re-g">${reVerre(r)}</div></div><div class="re-i${c>4?" pt":""}" style="--c:${c};--c2:${c2}">${reIngs(r,e)}</div></div>`,
     foot:`<button class="fb-ac" data-a="peekopen" data-id="${id}">Voir la recette</button><button class="fb-go" data-a="servc" data-id="${id}">Je me sers</button>`}),()=>{},"re",{short:true});

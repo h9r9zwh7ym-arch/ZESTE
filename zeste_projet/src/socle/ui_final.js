@@ -87,7 +87,7 @@ Object.assign(ACT,{
   settings:()=>settingsSheet(),
   settheme:(d)=>{ S.settings.theme=d.v; applyTheme(); changed(); },
   setfxp:(d)=>{ const f=S.settings.fx||{}, s=f.splash===false; S.settings.fx=Object.assign({},FX_PRESETS[d.v]); if(s) S.settings.fx.splash=false; applyFx(); changed(); },
-  setfx:(d)=>{ S.settings.fx=S.settings.fx||{}; S.settings.fx[d.k]=!FX(d.k); if(S.settings.fx[d.k]) delete S.settings.fx[d.k]; applyFx(); changed(); if(typeof SND!=="undefined"&&SND.toggle) SND.toggle(FX(d.k)); },   // (1.70) son de sound.js, perdu car défini ici après lui
+  setfx:(d)=>{ S.settings.fx=S.settings.fx||{}; S.settings.fx[d.k]=!FX(d.k); if(S.settings.fx[d.k]) delete S.settings.fx[d.k]; applyFx(); changed(); },
   setexplore:(d)=>{ S.settings.explore=+d.v; changed(); },
   setctx:()=>{ S.settings.ctx=S.settings.ctx===false; changed(); },
   setcur:(d)=>{ S.settings.cur=d.v; changed(); },
